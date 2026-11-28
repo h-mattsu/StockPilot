@@ -1,0 +1,35 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+    command: sleep infinity
+    volumes:
+      - ..:/workspaces/StockPilot
+      - codex-data:/home/vscode/.codex
+      - ${HOME}/.codex/sessions:/home/vscode/.codex/sessions
+      - ${HOME}/.codex/archived_sessions:/home/vscode/.codex/archived_sessions
+    working_dir: /workspaces/StockPilot
+    environment:
+      DATABASE_URL: postgresql://stockpilot:stockpilot_dev@db:5432/stockpilot
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_DB: stockpilot
+      POSTGRES_USER: stockpilot
+      POSTGRES_PASSWORD: stockpilot_dev
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U stockpilot -d stockpilot"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  codex-data:
+  postgres-data:

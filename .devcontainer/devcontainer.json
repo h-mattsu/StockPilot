@@ -1,0 +1,26 @@
+{
+  "name": "StockPilot",
+  "dockerComposeFile": "compose.yaml",
+  "service": "app",
+  "workspaceFolder": "/workspaces/StockPilot",
+  "remoteUser": "vscode",
+  "initializeCommand": ["sh", "-c", "umask 077 && mkdir -p \"$HOME/.codex/sessions\" \"$HOME/.codex/archived_sessions\""],
+  "shutdownAction": "stopCompose",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
+      "dockerDashComposeVersion": "v2"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-python.python",
+        "mhutchie.git-graph",
+        "openai.chatgpt"
+      ],
+      "settings": {
+        "python.defaultInterpreterPath": "/opt/venv/bin/python"
+      }
+    }
+  }
+}
