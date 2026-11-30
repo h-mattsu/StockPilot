@@ -1,0 +1,58 @@
+{
+  "top10": [
+    "93410",
+    "21460",
+    "70330",
+    "47840",
+    "39630",
+    "79140",
+    "87710",
+    "40220",
+    "94500",
+    "77170"
+  ],
+  "selected": [
+    {
+      "code": "93410",
+      "name": "ＧＥＮＯＶＡ",
+      "rank": 1,
+      "day_pct": "-25.52",
+      "volume": "1210000.0",
+      "turnover": "922703500.0",
+      "summary": {
+        "DiscDate": "2025-05-14",
+        "DiscTime": "15:30:00",
+        "DiscNo": "20250514551320",
+        "DocType": "FYFinancialStatements_Consolidated_JP",
+        "CurPerType": "FY",
+        "CurFYEn": "2025-03-31",
+        "Sales": "10006000000",
+        "OP": "2026000000",
+        "NP": "1413000000",
+        "NxFSales": "11406000000",
+        "NxFOP": "1435000000"
+      }
+    },
+    {
+      "code": "21460",
+      "name": "ＵＴグループ",
+      "rank": 2,
+      "day_pct": "19.04",
+      "volume": "1615900.0",
+      "turnover": "3917191300.0",
+      "summary": {
+        "DiscDate": "2025-05-14",
+        "DiscTime": "17:00:00",
+        "DiscNo": "20250514551366",
+        "DocType": "FYFinancialStatements_Consolidated_JP",
+        "CurPerType": "FY",
+        "CurFYEn": "2025-03-31",
+        "Sales": "194748000000",
+        "OP": "8074000000",
+        "NP": "8965000000",
+        "NxFSales": "196200000000",
+        "NxFOP": "11700000000"
+      }
+    }
+  ]
+}

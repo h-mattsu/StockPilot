@@ -1,0 +1,41 @@
+{
+  "git_commit": "710dd5b98880b4436bc41befbbecf2db8f0e7375",
+  "working_tree_dirty": true,
+  "as_of": "2026-02-06 00:00:00+09:00",
+  "evidence_sha256": "f223d51338973f89567cbf62024ef5dc88c7028f66d2d1d50f79696e64af37a5",
+  "case": {
+    "code": "67580",
+    "horizon_end": "2026-06-08",
+    "mode": "holding",
+    "position": {
+      "entry_date": "2025-12-08",
+      "entry_price_yen": "4285",
+      "shares": 200,
+      "thesis": "継続事業の増益と増配を支えに、年末商戦後もゲームの収益が全社成長を下支えすると仮定。"
+    }
+  },
+  "decision": {
+    "action": "sell_partial",
+    "thesis_status": "weakened",
+    "reason": "年末商戦のPS5販売が前年同期を下回り、購入時のゲーム収益への期待が弱まった。全社通期予想の引き上げを踏まえ、半分を保有。",
+    "evidence_ids": [
+      "supplement:sony-fy25-q3-supplement",
+      "disclosure:20260204547822",
+      "supplement:trendforce-2025-11-memory"
+    ],
+    "outlook": {
+      "direction": "flat",
+      "reason": "直近の急落、全社見通しの上方修正、ゲームの販売減を踏まえると残存期間の強い方向は見通しにくい。",
+      "evidence_ids": [
+        "price:67580:2026-02-05",
+        "supplement:sony-fy25-q3-supplement",
+        "disclosure:20260204547822"
+      ]
+    },
+    "downside_risk": "販売減が続き、原価増が利益を圧迫する可能性。個社の調達価格は不明。",
+    "recheck_condition": "次の決算でハード販売、ゲームの営業利益、調達コストへの対策を確認。",
+    "limit_price_yen": null,
+    "sell_fraction": 0.5
+  },
+  "model": "externally_supplied"
+}

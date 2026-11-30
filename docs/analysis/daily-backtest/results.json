@@ -1,0 +1,3666 @@
+{
+  "git_commit": "710dd5b98880b4436bc41befbbecf2db8f0e7375",
+  "working_tree_dirty": true,
+  "rule_version": "daily-empirical-v1",
+  "config_sha256": "407fad6f926577370ac9fb3c66df8727a76c9376fc4ba9a73b314905bd3a0ede",
+  "input_sha256": "945ff48f045c8c0176e191df4ac3c2c9b7d6737d70ef9bfdba0ae415cfdd6206",
+  "overlays_sha256": "6155719d477acf8e63c09260134a5ad650735a66ca1238107d7a106e683a6b60",
+  "windows": [
+    {
+      "window": [
+        "2025-10-06",
+        "2025-10-10"
+      ],
+      "signals": [
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2025-10-06T17:00:00+09:00",
+          "execution_date": "2025-10-07",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "e78c065c3006ea19443ff7412a4f977c1cdfb1ed2b470804cd4c37cc4bc255cd",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "200",
+            "88010": "600"
+          },
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "buy",
+            "80580": "buy",
+            "88010": "buy"
+          }
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2025-10-06T17:00:00+09:00",
+          "execution_date": "2025-10-07",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "e78c065c3006ea19443ff7412a4f977c1cdfb1ed2b470804cd4c37cc4bc255cd",
+          "positions": {
+            "13060": "0"
+          },
+          "target_shares": {
+            "13060": "880"
+          },
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {
+            "13060": "buy"
+          }
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2025-10-06T17:00:00+09:00",
+          "execution_date": "2025-10-07",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "e78c065c3006ea19443ff7412a4f977c1cdfb1ed2b470804cd4c37cc4bc255cd",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "300",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "buy",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2025-10-06T17:00:00+09:00",
+          "execution_date": "2025-10-07",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "e78c065c3006ea19443ff7412a4f977c1cdfb1ed2b470804cd4c37cc4bc255cd",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "300",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "送電網と鉄道の需要が増益の裏付け。関税・顧客投資抑制は定量条件で見直す。",
+              "evidence_ids": [
+                "supplement:hitachi-q1"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "資源価格の前提と事業ごとの成長要因が足りず新規購入の裏付けを保留。",
+              "evidence_ids": [
+                "supplement:mc-q1"
+              ]
+            },
+            "88010": {
+              "view": "watch",
+              "reason": "分譲売却の時期で利益が振れるため、増益の持続性を次の開示で確認したい。",
+              "evidence_ids": [
+                "supplement:mitsui-q1"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "buy",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2025-10-07T17:00:00+09:00",
+          "execution_date": "2025-10-08",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8e3cc4585023e4d527283fd924034280aa5c57c7e775a92c8723812ce0c3c8eb",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2025-10-07T17:00:00+09:00",
+          "execution_date": "2025-10-08",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8e3cc4585023e4d527283fd924034280aa5c57c7e775a92c8723812ce0c3c8eb",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2025-10-07T17:00:00+09:00",
+          "execution_date": "2025-10-08",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8e3cc4585023e4d527283fd924034280aa5c57c7e775a92c8723812ce0c3c8eb",
+          "positions": {
+            "65010": "300",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "700"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "sell",
+            "80580": "cash_wait",
+            "88010": "buy"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2025-10-07T17:00:00+09:00",
+          "execution_date": "2025-10-08",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8e3cc4585023e4d527283fd924034280aa5c57c7e775a92c8723812ce0c3c8eb",
+          "positions": {
+            "65010": "300",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "300",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "送電網と鉄道の需要が増益の裏付け。関税・顧客投資抑制は定量条件で見直す。",
+              "evidence_ids": [
+                "supplement:hitachi-q1"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "資源価格の前提と事業ごとの成長要因が足りず新規購入の裏付けを保留。",
+              "evidence_ids": [
+                "supplement:mc-q1"
+              ]
+            },
+            "88010": {
+              "view": "watch",
+              "reason": "分譲売却の時期で利益が振れるため、増益の持続性を次の開示で確認したい。",
+              "evidence_ids": [
+                "supplement:mitsui-q1"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2025-10-08T17:00:00+09:00",
+          "execution_date": "2025-10-09",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "7a8d77d95aa63b9004c66d84f6b2233dde3d405955ea640056d3eced09205e92",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2025-10-08T17:00:00+09:00",
+          "execution_date": "2025-10-09",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "7a8d77d95aa63b9004c66d84f6b2233dde3d405955ea640056d3eced09205e92",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2025-10-08T17:00:00+09:00",
+          "execution_date": "2025-10-09",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "7a8d77d95aa63b9004c66d84f6b2233dde3d405955ea640056d3eced09205e92",
+          "positions": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "700"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "sell"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2025-10-08T17:00:00+09:00",
+          "execution_date": "2025-10-09",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "7a8d77d95aa63b9004c66d84f6b2233dde3d405955ea640056d3eced09205e92",
+          "positions": {
+            "65010": "300",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "300",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "送電網と鉄道の需要が増益の裏付け。関税・顧客投資抑制は定量条件で見直す。",
+              "evidence_ids": [
+                "supplement:hitachi-q1"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "資源価格の前提と事業ごとの成長要因が足りず新規購入の裏付けを保留。",
+              "evidence_ids": [
+                "supplement:mc-q1"
+              ]
+            },
+            "88010": {
+              "view": "watch",
+              "reason": "分譲売却の時期で利益が振れるため、増益の持続性を次の開示で確認したい。",
+              "evidence_ids": [
+                "supplement:mitsui-q1"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2025-10-09T17:00:00+09:00",
+          "execution_date": "2025-10-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "7fc9c97f39433fcf069991e2c12a76a6148a9a6ef62ab68299e833061d4392da",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2025-10-09T17:00:00+09:00",
+          "execution_date": "2025-10-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "7fc9c97f39433fcf069991e2c12a76a6148a9a6ef62ab68299e833061d4392da",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2025-10-09T17:00:00+09:00",
+          "execution_date": "2025-10-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "7fc9c97f39433fcf069991e2c12a76a6148a9a6ef62ab68299e833061d4392da",
+          "positions": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2025-10-09T17:00:00+09:00",
+          "execution_date": "2025-10-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "7fc9c97f39433fcf069991e2c12a76a6148a9a6ef62ab68299e833061d4392da",
+          "positions": {
+            "65010": "300",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "送電網と鉄道の需要が増益の裏付け。関税・顧客投資抑制は定量条件で見直す。",
+              "evidence_ids": [
+                "supplement:hitachi-q1"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "資源価格の前提と事業ごとの成長要因が足りず新規購入の裏付けを保留。",
+              "evidence_ids": [
+                "supplement:mc-q1"
+              ]
+            },
+            "88010": {
+              "view": "watch",
+              "reason": "分譲売却の時期で利益が振れるため、増益の持続性を次の開示で確認したい。",
+              "evidence_ids": [
+                "supplement:mitsui-q1"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "sell",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2025-10-10T17:00:00+09:00",
+          "execution_date": "2025-10-14",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "5e1c1fcfc6404bb4bffb73047e210ee2ec277b86a0b833355e813b35fa1c4741",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2025-10-10T17:00:00+09:00",
+          "execution_date": "2025-10-14",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "5e1c1fcfc6404bb4bffb73047e210ee2ec277b86a0b833355e813b35fa1c4741",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2025-10-10T17:00:00+09:00",
+          "execution_date": "2025-10-14",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "5e1c1fcfc6404bb4bffb73047e210ee2ec277b86a0b833355e813b35fa1c4741",
+          "positions": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "300",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "buy",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2025-10-10T17:00:00+09:00",
+          "execution_date": "2025-10-14",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "5e1c1fcfc6404bb4bffb73047e210ee2ec277b86a0b833355e813b35fa1c4741",
+          "positions": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "300",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "送電網と鉄道の需要が増益の裏付け。関税・顧客投資抑制は定量条件で見直す。",
+              "evidence_ids": [
+                "supplement:hitachi-q1"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "資源価格の前提と事業ごとの成長要因が足りず新規購入の裏付けを保留。",
+              "evidence_ids": [
+                "supplement:mc-q1"
+              ]
+            },
+            "88010": {
+              "view": "watch",
+              "reason": "分譲売却の時期で利益が振れるため、増益の持続性を次の開示で確認したい。",
+              "evidence_ids": [
+                "supplement:mitsui-q1"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "buy",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          }
+        }
+      ],
+      "strategies": {
+        "buy_and_hold": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 3,
+            "trade_cost_yen": "2618.2000",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-3.3739400",
+            "max_drawdown_pct": "-3.713567922319865216749798990",
+            "sharpe": -9.580820237452537
+          },
+          "trades": [
+            {
+              "code": "65010",
+              "date": "2025-10-07",
+              "signal_at": "2025-10-06T17:00:00+09:00",
+              "shares": "200",
+              "price_yen": "4520.0",
+              "fee_yen": "904.0000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "80580",
+              "date": "2025-10-07",
+              "signal_at": "2025-10-06T17:00:00+09:00",
+              "shares": "200",
+              "price_yen": "3531.0",
+              "fee_yen": "706.2000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "88010",
+              "date": "2025-10-07",
+              "signal_at": "2025-10-06T17:00:00+09:00",
+              "shares": "600",
+              "price_yen": "1680.0",
+              "fee_yen": "1008.0000",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2025-10-07",
+              "equity_yen": "2994281.8000"
+            },
+            {
+              "date": "2025-10-08",
+              "equity_yen": "2999781.8000"
+            },
+            {
+              "date": "2025-10-09",
+              "equity_yen": "3010581.8000"
+            },
+            {
+              "date": "2025-10-10",
+              "equity_yen": "2946081.8000"
+            },
+            {
+              "date": "2025-10-14",
+              "equity_yen": "2898781.8000"
+            }
+          ],
+          "missing": []
+        },
+        "topix_etf": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 1,
+            "trade_cost_yen": "2990.2400",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-3.355674666666666666666666670",
+            "max_drawdown_pct": "-3.739745381773022847347577620",
+            "sharpe": -9.02833278916511
+          },
+          "trades": [
+            {
+              "code": "13060",
+              "date": "2025-10-07",
+              "signal_at": "2025-10-06T17:00:00+09:00",
+              "shares": "880",
+              "price_yen": "3398.0",
+              "fee_yen": "2990.2400",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2025-10-07",
+              "equity_yen": "2983809.7600"
+            },
+            {
+              "date": "2025-10-08",
+              "equity_yen": "2993489.7600"
+            },
+            {
+              "date": "2025-10-09",
+              "equity_yen": "3011969.7600"
+            },
+            {
+              "date": "2025-10-10",
+              "equity_yen": "2954769.7600"
+            },
+            {
+              "date": "2025-10-14",
+              "equity_yen": "2899329.7600"
+            }
+          ],
+          "missing": []
+        },
+        "quantitative": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 5,
+            "trade_cost_yen": "5228.6000",
+            "closed_sales": 2,
+            "win_rate_pct": 0.0,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-2.4476200",
+            "max_drawdown_pct": "-2.4476200",
+            "sharpe": -11.823952528793585
+          },
+          "trades": [
+            {
+              "code": "65010",
+              "date": "2025-10-07",
+              "signal_at": "2025-10-06T17:00:00+09:00",
+              "shares": "300",
+              "price_yen": "4520.0",
+              "fee_yen": "1356.0000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "65010",
+              "date": "2025-10-08",
+              "signal_at": "2025-10-07T17:00:00+09:00",
+              "shares": "-100",
+              "price_yen": "4503.0",
+              "fee_yen": "450.3000",
+              "realized_pnl_yen": "-2602.3000"
+            },
+            {
+              "code": "88010",
+              "date": "2025-10-08",
+              "signal_at": "2025-10-07T17:00:00+09:00",
+              "shares": "700",
+              "price_yen": "1700.0",
+              "fee_yen": "1190.0000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "88010",
+              "date": "2025-10-09",
+              "signal_at": "2025-10-08T17:00:00+09:00",
+              "shares": "-700",
+              "price_yen": "1680.0",
+              "fee_yen": "1176.0000",
+              "realized_pnl_yen": "-16366.0000"
+            },
+            {
+              "code": "80580",
+              "date": "2025-10-14",
+              "signal_at": "2025-10-10T17:00:00+09:00",
+              "shares": "300",
+              "price_yen": "3521.0",
+              "fee_yen": "1056.3000",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2025-10-07",
+              "equity_yen": "2984544.0000"
+            },
+            {
+              "date": "2025-10-08",
+              "equity_yen": "2973403.7000"
+            },
+            {
+              "date": "2025-10-09",
+              "equity_yen": "2989727.7000"
+            },
+            {
+              "date": "2025-10-10",
+              "equity_yen": "2958927.7000"
+            },
+            {
+              "date": "2025-10-14",
+              "equity_yen": "2926571.4000"
+            }
+          ],
+          "missing": []
+        },
+        "ai_assisted": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 3,
+            "trade_cost_yen": "2247.5000",
+            "closed_sales": 1,
+            "win_rate_pct": 100.0,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-2.004916666666666666666666670",
+            "max_drawdown_pct": "-2.429154702022273820096885410",
+            "sharpe": -6.979570019538294
+          },
+          "trades": [
+            {
+              "code": "65010",
+              "date": "2025-10-07",
+              "signal_at": "2025-10-06T17:00:00+09:00",
+              "shares": "300",
+              "price_yen": "4520.0",
+              "fee_yen": "1356.0000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "65010",
+              "date": "2025-10-10",
+              "signal_at": "2025-10-09T17:00:00+09:00",
+              "shares": "-100",
+              "price_yen": "4555.0",
+              "fee_yen": "455.5000",
+              "realized_pnl_yen": "2592.5000"
+            },
+            {
+              "code": "65010",
+              "date": "2025-10-14",
+              "signal_at": "2025-10-10T17:00:00+09:00",
+              "shares": "100",
+              "price_yen": "4360.0",
+              "fee_yen": "436.0000",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2025-10-07",
+              "equity_yen": "2984544.0000"
+            },
+            {
+              "date": "2025-10-08",
+              "equity_yen": "2985744.0000"
+            },
+            {
+              "date": "2025-10-09",
+              "equity_yen": "3013044.0000"
+            },
+            {
+              "date": "2025-10-10",
+              "equity_yen": "2980488.5000"
+            },
+            {
+              "date": "2025-10-14",
+              "equity_yen": "2939852.5000"
+            }
+          ],
+          "missing": []
+        }
+      }
+    },
+    {
+      "window": [
+        "2025-11-19",
+        "2025-11-26"
+      ],
+      "signals": [
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2025-11-19T17:00:00+09:00",
+          "execution_date": "2025-11-20",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8a495317b694515e745326dd5bf655d51b601680d79fdee88361530c1e2edc45",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "200",
+            "88010": "500"
+          },
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "buy",
+            "80580": "buy",
+            "88010": "buy"
+          }
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2025-11-19T17:00:00+09:00",
+          "execution_date": "2025-11-20",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8a495317b694515e745326dd5bf655d51b601680d79fdee88361530c1e2edc45",
+          "positions": {
+            "13060": "0"
+          },
+          "target_shares": {
+            "13060": "880"
+          },
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {
+            "13060": "buy"
+          }
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2025-11-19T17:00:00+09:00",
+          "execution_date": "2025-11-20",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8a495317b694515e745326dd5bf655d51b601680d79fdee88361530c1e2edc45",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "buy",
+            "80580": "cash_wait",
+            "88010": "buy"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2025-11-19T17:00:00+09:00",
+          "execution_date": "2025-11-20",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8a495317b694515e745326dd5bf655d51b601680d79fdee88361530c1e2edc45",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+              "evidence_ids": [
+                "supplement:hitachi-q2"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+              "evidence_ids": [
+                "supplement:mc-q2"
+              ]
+            },
+            "88010": {
+              "view": "allow",
+              "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+              "evidence_ids": [
+                "supplement:mitsui-q2"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "buy",
+            "80580": "cash_wait",
+            "88010": "buy"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2025-11-20T17:00:00+09:00",
+          "execution_date": "2025-11-21",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "2d870770e423a9bde6239d7f411423b88620c1b3bd81c98a0516f276d4aff514",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2025-11-20T17:00:00+09:00",
+          "execution_date": "2025-11-21",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "2d870770e423a9bde6239d7f411423b88620c1b3bd81c98a0516f276d4aff514",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2025-11-20T17:00:00+09:00",
+          "execution_date": "2025-11-21",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "2d870770e423a9bde6239d7f411423b88620c1b3bd81c98a0516f276d4aff514",
+          "positions": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "hold"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2025-11-20T17:00:00+09:00",
+          "execution_date": "2025-11-21",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "2d870770e423a9bde6239d7f411423b88620c1b3bd81c98a0516f276d4aff514",
+          "positions": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+              "evidence_ids": [
+                "supplement:hitachi-q2"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+              "evidence_ids": [
+                "supplement:mc-q2"
+              ]
+            },
+            "88010": {
+              "view": "allow",
+              "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+              "evidence_ids": [
+                "supplement:mitsui-q2"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "hold"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2025-11-21T17:00:00+09:00",
+          "execution_date": "2025-11-25",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "2b2cca746cdb474f17a8b43f7041d86f66f12bcc5a7a674035d3d9f38727a03d",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2025-11-21T17:00:00+09:00",
+          "execution_date": "2025-11-25",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "2b2cca746cdb474f17a8b43f7041d86f66f12bcc5a7a674035d3d9f38727a03d",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2025-11-21T17:00:00+09:00",
+          "execution_date": "2025-11-25",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "2b2cca746cdb474f17a8b43f7041d86f66f12bcc5a7a674035d3d9f38727a03d",
+          "positions": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "hold"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2025-11-21T17:00:00+09:00",
+          "execution_date": "2025-11-25",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "2b2cca746cdb474f17a8b43f7041d86f66f12bcc5a7a674035d3d9f38727a03d",
+          "positions": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+              "evidence_ids": [
+                "supplement:hitachi-q2"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+              "evidence_ids": [
+                "supplement:mc-q2"
+              ]
+            },
+            "88010": {
+              "view": "allow",
+              "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+              "evidence_ids": [
+                "supplement:mitsui-q2"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "hold"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2025-11-25T17:00:00+09:00",
+          "execution_date": "2025-11-26",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "02a4ab50084ee2b5d3602097c34273ff86ca37c43681c0350745fccade7826db",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2025-11-25T17:00:00+09:00",
+          "execution_date": "2025-11-26",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "02a4ab50084ee2b5d3602097c34273ff86ca37c43681c0350745fccade7826db",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2025-11-25T17:00:00+09:00",
+          "execution_date": "2025-11-26",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "02a4ab50084ee2b5d3602097c34273ff86ca37c43681c0350745fccade7826db",
+          "positions": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "hold"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2025-11-25T17:00:00+09:00",
+          "execution_date": "2025-11-26",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "02a4ab50084ee2b5d3602097c34273ff86ca37c43681c0350745fccade7826db",
+          "positions": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+              "evidence_ids": [
+                "supplement:hitachi-q2"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+              "evidence_ids": [
+                "supplement:mc-q2"
+              ]
+            },
+            "88010": {
+              "view": "allow",
+              "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+              "evidence_ids": [
+                "supplement:mitsui-q2"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "hold"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2025-11-26T17:00:00+09:00",
+          "execution_date": "2025-11-27",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "76923b0e982925795ea8f554151e73fbd5bc4eabab1ea62e658e19094378c095",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2025-11-26T17:00:00+09:00",
+          "execution_date": "2025-11-27",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "76923b0e982925795ea8f554151e73fbd5bc4eabab1ea62e658e19094378c095",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2025-11-26T17:00:00+09:00",
+          "execution_date": "2025-11-27",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "76923b0e982925795ea8f554151e73fbd5bc4eabab1ea62e658e19094378c095",
+          "positions": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "700"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "buy",
+            "80580": "cash_wait",
+            "88010": "hold"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2025-11-26T17:00:00+09:00",
+          "execution_date": "2025-11-27",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "76923b0e982925795ea8f554151e73fbd5bc4eabab1ea62e658e19094378c095",
+          "positions": {
+            "65010": "100",
+            "80580": "0",
+            "88010": "700"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "700"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+              "evidence_ids": [
+                "supplement:hitachi-q2"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+              "evidence_ids": [
+                "supplement:mc-q2"
+              ]
+            },
+            "88010": {
+              "view": "allow",
+              "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+              "evidence_ids": [
+                "supplement:mitsui-q2"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "buy",
+            "80580": "cash_wait",
+            "88010": "hold"
+          }
+        }
+      ],
+      "strategies": {
+        "buy_and_hold": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 3,
+            "trade_cost_yen": "2598.2500",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "1.768391666666666666666666700",
+            "max_drawdown_pct": "-1.45827500",
+            "sharpe": 4.799430369100432
+          },
+          "trades": [
+            {
+              "code": "65010",
+              "date": "2025-11-20",
+              "signal_at": "2025-11-19T17:00:00+09:00",
+              "shares": "200",
+              "price_yen": "5050.0",
+              "fee_yen": "1010.0000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "80580",
+              "date": "2025-11-20",
+              "signal_at": "2025-11-19T17:00:00+09:00",
+              "shares": "200",
+              "price_yen": "3645.0",
+              "fee_yen": "729.0000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "88010",
+              "date": "2025-11-20",
+              "signal_at": "2025-11-19T17:00:00+09:00",
+              "shares": "500",
+              "price_yen": "1718.5",
+              "fee_yen": "859.2500",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2025-11-20",
+              "equity_yen": "2962251.7500"
+            },
+            {
+              "date": "2025-11-21",
+              "equity_yen": "2956251.7500"
+            },
+            {
+              "date": "2025-11-25",
+              "equity_yen": "2969251.7500"
+            },
+            {
+              "date": "2025-11-26",
+              "equity_yen": "3025051.7500"
+            },
+            {
+              "date": "2025-11-27",
+              "equity_yen": "3053051.7500"
+            }
+          ],
+          "missing": []
+        },
+        "topix_etf": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 1,
+            "trade_cost_yen": "2991.9400",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "1.390935333333333333333333300",
+            "max_drawdown_pct": "-0.90239800",
+            "sharpe": 4.363701482044661
+          },
+          "trades": [
+            {
+              "code": "13060",
+              "date": "2025-11-20",
+              "signal_at": "2025-11-19T17:00:00+09:00",
+              "shares": "860",
+              "price_yen": "3479.0",
+              "fee_yen": "2991.9400",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2025-11-20",
+              "equity_yen": "2979808.0600"
+            },
+            {
+              "date": "2025-11-21",
+              "equity_yen": "2978088.0600"
+            },
+            {
+              "date": "2025-11-25",
+              "equity_yen": "2972928.0600"
+            },
+            {
+              "date": "2025-11-26",
+              "equity_yen": "3032268.0600"
+            },
+            {
+              "date": "2025-11-27",
+              "equity_yen": "3041728.0600"
+            }
+          ],
+          "missing": []
+        },
+        "quantitative": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 3,
+            "trade_cost_yen": "2200.2500",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "2.921658333333333333333333300",
+            "max_drawdown_pct": "-0.39526500",
+            "sharpe": 14.281186726704899
+          },
+          "trades": [
+            {
+              "code": "65010",
+              "date": "2025-11-20",
+              "signal_at": "2025-11-19T17:00:00+09:00",
+              "shares": "100",
+              "price_yen": "5050.0",
+              "fee_yen": "505.0000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "88010",
+              "date": "2025-11-20",
+              "signal_at": "2025-11-19T17:00:00+09:00",
+              "shares": "700",
+              "price_yen": "1718.5",
+              "fee_yen": "1202.9500",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "65010",
+              "date": "2025-11-27",
+              "signal_at": "2025-11-26T17:00:00+09:00",
+              "shares": "100",
+              "price_yen": "4923.0",
+              "fee_yen": "492.3000",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2025-11-20",
+              "equity_yen": "2988142.0500"
+            },
+            {
+              "date": "2025-11-21",
+              "equity_yen": "2998242.0500"
+            },
+            {
+              "date": "2025-11-25",
+              "equity_yen": "3022042.0500"
+            },
+            {
+              "date": "2025-11-26",
+              "equity_yen": "3061542.0500"
+            },
+            {
+              "date": "2025-11-27",
+              "equity_yen": "3087649.7500"
+            }
+          ],
+          "missing": []
+        },
+        "ai_assisted": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 3,
+            "trade_cost_yen": "2200.2500",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "2.921658333333333333333333300",
+            "max_drawdown_pct": "-0.39526500",
+            "sharpe": 14.281186726704899
+          },
+          "trades": [
+            {
+              "code": "65010",
+              "date": "2025-11-20",
+              "signal_at": "2025-11-19T17:00:00+09:00",
+              "shares": "100",
+              "price_yen": "5050.0",
+              "fee_yen": "505.0000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "88010",
+              "date": "2025-11-20",
+              "signal_at": "2025-11-19T17:00:00+09:00",
+              "shares": "700",
+              "price_yen": "1718.5",
+              "fee_yen": "1202.9500",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "65010",
+              "date": "2025-11-27",
+              "signal_at": "2025-11-26T17:00:00+09:00",
+              "shares": "100",
+              "price_yen": "4923.0",
+              "fee_yen": "492.3000",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2025-11-20",
+              "equity_yen": "2988142.0500"
+            },
+            {
+              "date": "2025-11-21",
+              "equity_yen": "2998242.0500"
+            },
+            {
+              "date": "2025-11-25",
+              "equity_yen": "3022042.0500"
+            },
+            {
+              "date": "2025-11-26",
+              "equity_yen": "3061542.0500"
+            },
+            {
+              "date": "2025-11-27",
+              "equity_yen": "3087649.7500"
+            }
+          ],
+          "missing": []
+        }
+      }
+    },
+    {
+      "window": [
+        "2026-01-19",
+        "2026-01-23"
+      ],
+      "signals": [
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-01-19T17:00:00+09:00",
+          "execution_date": "2026-01-20",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "d19909746fb78d3cd2fed0d95a89b229e1a92e3cddeb9839df6e8253637d4b45",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "200",
+            "88010": "500"
+          },
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "buy",
+            "80580": "buy",
+            "88010": "buy"
+          }
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-01-19T17:00:00+09:00",
+          "execution_date": "2026-01-20",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "d19909746fb78d3cd2fed0d95a89b229e1a92e3cddeb9839df6e8253637d4b45",
+          "positions": {
+            "13060": "0"
+          },
+          "target_shares": {
+            "13060": "780"
+          },
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {
+            "13060": "buy"
+          }
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-01-19T17:00:00+09:00",
+          "execution_date": "2026-01-20",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "d19909746fb78d3cd2fed0d95a89b229e1a92e3cddeb9839df6e8253637d4b45",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "0",
+            "80580": "300",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "定量条件または新規の定性条件を満たさない",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "cash_wait",
+            "80580": "buy",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-01-19T17:00:00+09:00",
+          "execution_date": "2026-01-20",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "d19909746fb78d3cd2fed0d95a89b229e1a92e3cddeb9839df6e8253637d4b45",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "定量条件または新規の定性条件を満たさない",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+              "evidence_ids": [
+                "supplement:hitachi-q2"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+              "evidence_ids": [
+                "supplement:mc-q2"
+              ]
+            },
+            "88010": {
+              "view": "allow",
+              "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+              "evidence_ids": [
+                "supplement:mitsui-q2"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "cash_wait",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-01-20T17:00:00+09:00",
+          "execution_date": "2026-01-21",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "d731b40d8eced4df4f6cf427992673394532c74ada4d165be8b7f1bbce354224",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-01-20T17:00:00+09:00",
+          "execution_date": "2026-01-21",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "d731b40d8eced4df4f6cf427992673394532c74ada4d165be8b7f1bbce354224",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-01-20T17:00:00+09:00",
+          "execution_date": "2026-01-21",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "d731b40d8eced4df4f6cf427992673394532c74ada4d165be8b7f1bbce354224",
+          "positions": {
+            "65010": "0",
+            "80580": "300",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "0",
+            "80580": "300",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "定量条件または新規の定性条件を満たさない",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "cash_wait",
+            "80580": "hold",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-01-20T17:00:00+09:00",
+          "execution_date": "2026-01-21",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "d731b40d8eced4df4f6cf427992673394532c74ada4d165be8b7f1bbce354224",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "定量条件または新規の定性条件を満たさない",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+              "evidence_ids": [
+                "supplement:hitachi-q2"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+              "evidence_ids": [
+                "supplement:mc-q2"
+              ]
+            },
+            "88010": {
+              "view": "allow",
+              "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+              "evidence_ids": [
+                "supplement:mitsui-q2"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "cash_wait",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-01-21T17:00:00+09:00",
+          "execution_date": "2026-01-22",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "b7e82052701a042e2ca054e9c19546a7734c7d8a3779f21976f9d6a8dc5f4fe9",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-01-21T17:00:00+09:00",
+          "execution_date": "2026-01-22",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "b7e82052701a042e2ca054e9c19546a7734c7d8a3779f21976f9d6a8dc5f4fe9",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-01-21T17:00:00+09:00",
+          "execution_date": "2026-01-22",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "b7e82052701a042e2ca054e9c19546a7734c7d8a3779f21976f9d6a8dc5f4fe9",
+          "positions": {
+            "65010": "0",
+            "80580": "300",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "300",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "buy",
+            "80580": "hold",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-01-21T17:00:00+09:00",
+          "execution_date": "2026-01-22",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "b7e82052701a042e2ca054e9c19546a7734c7d8a3779f21976f9d6a8dc5f4fe9",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+              "evidence_ids": [
+                "supplement:hitachi-q2"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+              "evidence_ids": [
+                "supplement:mc-q2"
+              ]
+            },
+            "88010": {
+              "view": "allow",
+              "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+              "evidence_ids": [
+                "supplement:mitsui-q2"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "buy",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-01-22T17:00:00+09:00",
+          "execution_date": "2026-01-23",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "49c0f80726a3e08919c029fd73d168ee2af40f392e5a3dcd118f11fb6f5d038f",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-01-22T17:00:00+09:00",
+          "execution_date": "2026-01-23",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "49c0f80726a3e08919c029fd73d168ee2af40f392e5a3dcd118f11fb6f5d038f",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-01-22T17:00:00+09:00",
+          "execution_date": "2026-01-23",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "49c0f80726a3e08919c029fd73d168ee2af40f392e5a3dcd118f11fb6f5d038f",
+          "positions": {
+            "65010": "100",
+            "80580": "300",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "300",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "hold",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-01-22T17:00:00+09:00",
+          "execution_date": "2026-01-23",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "49c0f80726a3e08919c029fd73d168ee2af40f392e5a3dcd118f11fb6f5d038f",
+          "positions": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+              "evidence_ids": [
+                "supplement:hitachi-q2"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+              "evidence_ids": [
+                "supplement:mc-q2"
+              ]
+            },
+            "88010": {
+              "view": "allow",
+              "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+              "evidence_ids": [
+                "supplement:mitsui-q2"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-01-23T17:00:00+09:00",
+          "execution_date": "2026-01-26",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "701127ae7bbf9005dae0e78abfb66b7fafea3c97296db1c07bc6ccd270a7f09b",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-01-23T17:00:00+09:00",
+          "execution_date": "2026-01-26",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "701127ae7bbf9005dae0e78abfb66b7fafea3c97296db1c07bc6ccd270a7f09b",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-01-23T17:00:00+09:00",
+          "execution_date": "2026-01-26",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "701127ae7bbf9005dae0e78abfb66b7fafea3c97296db1c07bc6ccd270a7f09b",
+          "positions": {
+            "65010": "100",
+            "80580": "300",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "0",
+            "80580": "300",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "定量条件または新規の定性条件を満たさない",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "sell",
+            "80580": "hold",
+            "88010": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-01-23T17:00:00+09:00",
+          "execution_date": "2026-01-26",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "701127ae7bbf9005dae0e78abfb66b7fafea3c97296db1c07bc6ccd270a7f09b",
+          "positions": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "定量条件または新規の定性条件を満たさない",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "65010": {
+              "view": "allow",
+              "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+              "evidence_ids": [
+                "supplement:hitachi-q2"
+              ]
+            },
+            "80580": {
+              "view": "watch",
+              "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+              "evidence_ids": [
+                "supplement:mc-q2"
+              ]
+            },
+            "88010": {
+              "view": "allow",
+              "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+              "evidence_ids": [
+                "supplement:mitsui-q2"
+              ]
+            }
+          },
+          "actions": {
+            "65010": "sell",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          }
+        }
+      ],
+      "strategies": {
+        "buy_and_hold": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 3,
+            "trade_cost_yen": "2256.1000",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-2.430203333333333333333333330",
+            "max_drawdown_pct": "-2.485263404106594613128274010",
+            "sharpe": -6.333166768159352
+          },
+          "trades": [
+            {
+              "code": "65010",
+              "date": "2026-01-20",
+              "signal_at": "2026-01-19T17:00:00+09:00",
+              "shares": "100",
+              "price_yen": "5221.0",
+              "fee_yen": "522.1000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "80580",
+              "date": "2026-01-20",
+              "signal_at": "2026-01-19T17:00:00+09:00",
+              "shares": "200",
+              "price_yen": "4100.0",
+              "fee_yen": "820.0000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "88010",
+              "date": "2026-01-20",
+              "signal_at": "2026-01-19T17:00:00+09:00",
+              "shares": "500",
+              "price_yen": "1828.0",
+              "fee_yen": "914.0000",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-01-20",
+              "equity_yen": "2987093.9000"
+            },
+            {
+              "date": "2026-01-21",
+              "equity_yen": "2959443.9000"
+            },
+            {
+              "date": "2026-01-22",
+              "equity_yen": "3001693.9000"
+            },
+            {
+              "date": "2026-01-23",
+              "equity_yen": "2984243.9000"
+            },
+            {
+              "date": "2026-01-26",
+              "equity_yen": "2927093.9000"
+            }
+          ],
+          "missing": []
+        },
+        "topix_etf": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 1,
+            "trade_cost_yen": "2981.1600",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-2.51737200",
+            "max_drawdown_pct": "-2.51737200",
+            "sharpe": -6.805791741877867
+          },
+          "trades": [
+            {
+              "code": "13060",
+              "date": "2026-01-20",
+              "signal_at": "2026-01-19T17:00:00+09:00",
+              "shares": "780",
+              "price_yen": "3822.0",
+              "fee_yen": "2981.1600",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-01-20",
+              "equity_yen": "2982978.8400"
+            },
+            {
+              "date": "2026-01-21",
+              "equity_yen": "2955678.8400"
+            },
+            {
+              "date": "2026-01-22",
+              "equity_yen": "2980638.8400"
+            },
+            {
+              "date": "2026-01-23",
+              "equity_yen": "2989998.8400"
+            },
+            {
+              "date": "2026-01-26",
+              "equity_yen": "2924478.8400"
+            }
+          ],
+          "missing": []
+        },
+        "quantitative": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 3,
+            "trade_cost_yen": "2279.2000",
+            "closed_sales": 1,
+            "win_rate_pct": 0.0,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-2.449306666666666666666666670",
+            "max_drawdown_pct": "-2.449306666666666666666666670",
+            "sharpe": -11.293931511345201
+          },
+          "trades": [
+            {
+              "code": "80580",
+              "date": "2026-01-20",
+              "signal_at": "2026-01-19T17:00:00+09:00",
+              "shares": "300",
+              "price_yen": "4100.0",
+              "fee_yen": "1230.0000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "65010",
+              "date": "2026-01-22",
+              "signal_at": "2026-01-21T17:00:00+09:00",
+              "shares": "100",
+              "price_yen": "5317.0",
+              "fee_yen": "531.7000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "65010",
+              "date": "2026-01-26",
+              "signal_at": "2026-01-23T17:00:00+09:00",
+              "shares": "-100",
+              "price_yen": "5175.0",
+              "fee_yen": "517.5000",
+              "realized_pnl_yen": "-15249.2000"
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-01-20",
+              "equity_yen": "2995770.0000"
+            },
+            {
+              "date": "2026-01-21",
+              "equity_yen": "2982570.0000"
+            },
+            {
+              "date": "2026-01-22",
+              "equity_yen": "2987538.3000"
+            },
+            {
+              "date": "2026-01-23",
+              "equity_yen": "2975738.3000"
+            },
+            {
+              "date": "2026-01-26",
+              "equity_yen": "2926520.8000"
+            }
+          ],
+          "missing": []
+        },
+        "ai_assisted": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 2,
+            "trade_cost_yen": "2098.4000",
+            "closed_sales": 1,
+            "win_rate_pct": 0.0,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-1.016613333333333333333333330",
+            "max_drawdown_pct": "-1.016613333333333333333333330",
+            "sharpe": -7.491809167898825
+          },
+          "trades": [
+            {
+              "code": "65010",
+              "date": "2026-01-22",
+              "signal_at": "2026-01-21T17:00:00+09:00",
+              "shares": "200",
+              "price_yen": "5317.0",
+              "fee_yen": "1063.4000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "65010",
+              "date": "2026-01-26",
+              "signal_at": "2026-01-23T17:00:00+09:00",
+              "shares": "-200",
+              "price_yen": "5175.0",
+              "fee_yen": "1035.0000",
+              "realized_pnl_yen": "-30498.4000"
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-01-20",
+              "equity_yen": "3000000"
+            },
+            {
+              "date": "2026-01-21",
+              "equity_yen": "3000000"
+            },
+            {
+              "date": "2026-01-22",
+              "equity_yen": "2988336.6000"
+            },
+            {
+              "date": "2026-01-23",
+              "equity_yen": "2995336.6000"
+            },
+            {
+              "date": "2026-01-26",
+              "equity_yen": "2969501.6000"
+            }
+          ],
+          "missing": []
+        }
+      }
+    }
+  ],
+  "forward_outcomes": [
+    {
+      "code": "65010",
+      "signal_date": "2025-10-06",
+      "entry_date": "2025-10-07",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-14",
+          "return_pct": -5.707964601769912
+        },
+        "10": {
+          "end_date": "2025-10-21",
+          "return_pct": -0.48672566371681414
+        },
+        "20": {
+          "end_date": "2025-11-05",
+          "return_pct": 10.575221238938052
+        },
+        "60": {
+          "end_date": "2026-01-06",
+          "return_pct": 20.464601769911507
+        },
+        "120": {
+          "end_date": "2026-04-06",
+          "return_pct": 4.402654867256637
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2025-10-06",
+      "entry_date": "2025-10-07",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-14",
+          "return_pct": -0.36816765788728406
+        },
+        "10": {
+          "end_date": "2025-10-21",
+          "return_pct": 2.747097139620504
+        },
+        "20": {
+          "end_date": "2025-11-05",
+          "return_pct": 1.1611441517983574
+        },
+        "60": {
+          "end_date": "2026-01-06",
+          "return_pct": 7.2500708014726705
+        },
+        "120": {
+          "end_date": "2026-04-06",
+          "return_pct": 53.07278391390541
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2025-10-06",
+      "entry_date": "2025-10-07",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-14",
+          "return_pct": -4.404761904761905
+        },
+        "10": {
+          "end_date": "2025-10-21",
+          "return_pct": -3.601190476190476
+        },
+        "20": {
+          "end_date": "2025-11-05",
+          "return_pct": -4.910714285714286
+        },
+        "60": {
+          "end_date": "2026-01-06",
+          "return_pct": 9.880952380952381
+        },
+        "120": {
+          "end_date": "2026-04-06",
+          "return_pct": -1.7857142857142856
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2025-10-07",
+      "entry_date": "2025-10-08",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-15",
+          "return_pct": 0.04441483455474128
+        },
+        "10": {
+          "end_date": "2025-10-22",
+          "return_pct": -0.7328447701532311
+        },
+        "20": {
+          "end_date": "2025-11-06",
+          "return_pct": 15.500777259604709
+        },
+        "60": {
+          "end_date": "2026-01-07",
+          "return_pct": 16.877637130801688
+        },
+        "120": {
+          "end_date": "2026-04-07",
+          "return_pct": 5.796135909393738
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2025-10-07",
+      "entry_date": "2025-10-08",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-15",
+          "return_pct": -0.05555555555555555
+        },
+        "10": {
+          "end_date": "2025-10-22",
+          "return_pct": 2.0277777777777777
+        },
+        "20": {
+          "end_date": "2025-11-06",
+          "return_pct": 1.0833333333333335
+        },
+        "60": {
+          "end_date": "2026-01-07",
+          "return_pct": 4.722222222222222
+        },
+        "120": {
+          "end_date": "2026-04-07",
+          "return_pct": 50.69444444444444
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2025-10-07",
+      "entry_date": "2025-10-08",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-15",
+          "return_pct": -5.647058823529412
+        },
+        "10": {
+          "end_date": "2025-10-22",
+          "return_pct": -3.9411764705882355
+        },
+        "20": {
+          "end_date": "2025-11-06",
+          "return_pct": -3.882352941176471
+        },
+        "60": {
+          "end_date": "2026-01-07",
+          "return_pct": 7.11764705882353
+        },
+        "120": {
+          "end_date": "2026-04-07",
+          "return_pct": -1.647058823529412
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2025-10-08",
+      "entry_date": "2025-10-09",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-16",
+          "return_pct": 0.043478260869565216
+        },
+        "10": {
+          "end_date": "2025-10-23",
+          "return_pct": -3.7173913043478257
+        },
+        "20": {
+          "end_date": "2025-11-07",
+          "return_pct": 11.695652173913043
+        },
+        "60": {
+          "end_date": "2026-01-08",
+          "return_pct": 10.608695652173914
+        },
+        "120": {
+          "end_date": "2026-04-08",
+          "return_pct": 6.8478260869565215
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2025-10-08",
+      "entry_date": "2025-10-09",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-16",
+          "return_pct": -0.6694560669456067
+        },
+        "10": {
+          "end_date": "2025-10-23",
+          "return_pct": 3.1241283124128314
+        },
+        "20": {
+          "end_date": "2025-11-07",
+          "return_pct": 1.4504881450488145
+        },
+        "60": {
+          "end_date": "2026-01-08",
+          "return_pct": 4.295676429567643
+        },
+        "120": {
+          "end_date": "2026-04-08",
+          "return_pct": 51.63179916317991
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2025-10-08",
+      "entry_date": "2025-10-09",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-16",
+          "return_pct": -3.125
+        },
+        "10": {
+          "end_date": "2025-10-23",
+          "return_pct": -0.08928571428571429
+        },
+        "20": {
+          "end_date": "2025-11-07",
+          "return_pct": -2.3214285714285716
+        },
+        "60": {
+          "end_date": "2026-01-08",
+          "return_pct": 10.089285714285715
+        },
+        "120": {
+          "end_date": "2026-04-08",
+          "return_pct": 5.357142857142857
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2025-10-09",
+      "entry_date": "2025-10-10",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-17",
+          "return_pct": -1.4270032930845227
+        },
+        "10": {
+          "end_date": "2025-10-24",
+          "return_pct": 0.30735455543358947
+        },
+        "20": {
+          "end_date": "2025-11-10",
+          "return_pct": 12.272228320526892
+        },
+        "60": {
+          "end_date": "2026-01-09",
+          "return_pct": 12.733260153677278
+        },
+        "120": {
+          "end_date": "2026-04-09",
+          "return_pct": 6.322722283205269
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2025-10-09",
+      "entry_date": "2025-10-10",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-17",
+          "return_pct": -0.7508342602892102
+        },
+        "10": {
+          "end_date": "2025-10-24",
+          "return_pct": 2.39154616240267
+        },
+        "20": {
+          "end_date": "2025-11-10",
+          "return_pct": 2.1134593993325916
+        },
+        "60": {
+          "end_date": "2026-01-09",
+          "return_pct": 5.172413793103448
+        },
+        "120": {
+          "end_date": "2026-04-09",
+          "return_pct": 50.52836484983315
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2025-10-09",
+      "entry_date": "2025-10-10",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-17",
+          "return_pct": -2.3622047244094486
+        },
+        "10": {
+          "end_date": "2025-10-24",
+          "return_pct": -0.7268322228952151
+        },
+        "20": {
+          "end_date": "2025-11-10",
+          "return_pct": 0.4542701393095093
+        },
+        "60": {
+          "end_date": "2026-01-09",
+          "return_pct": 12.477286493034525
+        },
+        "120": {
+          "end_date": "2026-04-09",
+          "return_pct": 4.179285281647487
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2025-10-10",
+      "entry_date": "2025-10-14",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-20",
+          "return_pct": 4.954128440366973
+        },
+        "10": {
+          "end_date": "2025-10-27",
+          "return_pct": 8.669724770642203
+        },
+        "20": {
+          "end_date": "2025-11-11",
+          "return_pct": 17.431192660550458
+        },
+        "60": {
+          "end_date": "2026-01-13",
+          "return_pct": 22.24770642201835
+        },
+        "120": {
+          "end_date": "2026-04-10",
+          "return_pct": 10.321100917431194
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2025-10-10",
+      "entry_date": "2025-10-14",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-20",
+          "return_pct": 3.322919625106504
+        },
+        "10": {
+          "end_date": "2025-10-27",
+          "return_pct": 7.128656631638738
+        },
+        "20": {
+          "end_date": "2025-11-11",
+          "return_pct": 3.322919625106504
+        },
+        "60": {
+          "end_date": "2026-01-13",
+          "return_pct": 13.007668276057938
+        },
+        "120": {
+          "end_date": "2026-04-10",
+          "return_pct": 50.7242260721386
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2025-10-10",
+      "entry_date": "2025-10-14",
+      "horizons": {
+        "5": {
+          "end_date": "2025-10-20",
+          "return_pct": 2.78734732226746
+        },
+        "10": {
+          "end_date": "2025-10-27",
+          "return_pct": 1.9104290635765737
+        },
+        "20": {
+          "end_date": "2025-11-11",
+          "return_pct": 6.1384278108362045
+        },
+        "60": {
+          "end_date": "2026-01-13",
+          "return_pct": 17.569683683056684
+        },
+        "120": {
+          "end_date": "2026-04-10",
+          "return_pct": 8.36204196680238
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2025-11-19",
+      "entry_date": "2025-11-20",
+      "horizons": {
+        "5": {
+          "end_date": "2025-11-27",
+          "return_pct": -1.8217821782178216
+        },
+        "10": {
+          "end_date": "2025-12-04",
+          "return_pct": -1.8415841584158414
+        },
+        "20": {
+          "end_date": "2025-12-18",
+          "return_pct": -4.712871287128713
+        },
+        "60": {
+          "end_date": "2026-02-19",
+          "return_pct": -1.1485148514851484
+        },
+        "120": {
+          "end_date": "2026-05-22",
+          "return_pct": -0.9504950495049505
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2025-11-19",
+      "entry_date": "2025-11-20",
+      "horizons": {
+        "5": {
+          "end_date": "2025-11-27",
+          "return_pct": 0.7956104252400549
+        },
+        "10": {
+          "end_date": "2025-12-04",
+          "return_pct": 5.2949245541838135
+        },
+        "20": {
+          "end_date": "2025-12-18",
+          "return_pct": -0.4663923182441701
+        },
+        "60": {
+          "end_date": "2026-02-19",
+          "return_pct": 36.54320987654321
+        },
+        "120": {
+          "end_date": "2026-05-22",
+          "return_pct": 49.02606310013717
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2025-11-19",
+      "entry_date": "2025-11-20",
+      "horizons": {
+        "5": {
+          "end_date": "2025-11-27",
+          "return_pct": 7.942973523421588
+        },
+        "10": {
+          "end_date": "2025-12-04",
+          "return_pct": 3.956939191155077
+        },
+        "20": {
+          "end_date": "2025-12-18",
+          "return_pct": 3.5496072155949956
+        },
+        "60": {
+          "end_date": "2026-02-19",
+          "return_pct": 22.286878091358744
+        },
+        "120": {
+          "end_date": "2026-05-22",
+          "return_pct": -13.878382310154205
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2025-11-20",
+      "entry_date": "2025-11-21",
+      "horizons": {
+        "5": {
+          "end_date": "2025-11-28",
+          "return_pct": 4.523458868083316
+        },
+        "10": {
+          "end_date": "2025-12-05",
+          "return_pct": 2.73511466442247
+        },
+        "20": {
+          "end_date": "2025-12-19",
+          "return_pct": 3.324216284451925
+        },
+        "60": {
+          "end_date": "2026-02-20",
+          "return_pct": 3.723963812329055
+        },
+        "120": {
+          "end_date": "2026-05-25",
+          "return_pct": 6.332842415316642
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2025-11-20",
+      "entry_date": "2025-11-21",
+      "horizons": {
+        "5": {
+          "end_date": "2025-11-28",
+          "return_pct": 3.5524475524475525
+        },
+        "10": {
+          "end_date": "2025-12-05",
+          "return_pct": 4.7272727272727275
+        },
+        "20": {
+          "end_date": "2025-12-19",
+          "return_pct": 1.1748251748251748
+        },
+        "60": {
+          "end_date": "2026-02-20",
+          "return_pct": 39.60839160839161
+        },
+        "120": {
+          "end_date": "2026-05-25",
+          "return_pct": 48.81118881118881
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2025-11-20",
+      "entry_date": "2025-11-21",
+      "horizons": {
+        "5": {
+          "end_date": "2025-11-28",
+          "return_pct": 5.86027713625866
+        },
+        "10": {
+          "end_date": "2025-12-05",
+          "return_pct": 1.0969976905311778
+        },
+        "20": {
+          "end_date": "2025-12-19",
+          "return_pct": 2.8579676674364896
+        },
+        "60": {
+          "end_date": "2026-02-20",
+          "return_pct": 20.438799076212472
+        },
+        "120": {
+          "end_date": "2026-05-25",
+          "return_pct": -12.066974595842957
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2025-11-21",
+      "entry_date": "2025-11-25",
+      "horizons": {
+        "5": {
+          "end_date": "2025-12-01",
+          "return_pct": 1.9706498951781972
+        },
+        "10": {
+          "end_date": "2025-12-08",
+          "return_pct": 2.955974842767296
+        },
+        "20": {
+          "end_date": "2025-12-22",
+          "return_pct": 4.905660377358491
+        },
+        "60": {
+          "end_date": "2026-02-24",
+          "return_pct": 0.9014675052410902
+        },
+        "120": {
+          "end_date": "2026-05-26",
+          "return_pct": 5.9958071278826
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2025-11-21",
+      "entry_date": "2025-11-25",
+      "horizons": {
+        "5": {
+          "end_date": "2025-12-01",
+          "return_pct": 0.027285129604365622
+        },
+        "10": {
+          "end_date": "2025-12-08",
+          "return_pct": 4.201909959072306
+        },
+        "20": {
+          "end_date": "2025-12-22",
+          "return_pct": -1.6371077762619373
+        },
+        "60": {
+          "end_date": "2026-02-24",
+          "return_pct": 40.027285129604365
+        },
+        "120": {
+          "end_date": "2026-05-26",
+          "return_pct": 41.50068212824011
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2025-11-21",
+      "entry_date": "2025-11-25",
+      "horizons": {
+        "5": {
+          "end_date": "2025-12-01",
+          "return_pct": -1.3135830072666295
+        },
+        "10": {
+          "end_date": "2025-12-08",
+          "return_pct": 0.5589714924538848
+        },
+        "20": {
+          "end_date": "2025-12-22",
+          "return_pct": -0.5589714924538848
+        },
+        "60": {
+          "end_date": "2026-02-24",
+          "return_pct": 15.176076020122975
+        },
+        "120": {
+          "end_date": "2026-05-26",
+          "return_pct": -13.666852990497485
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2025-11-25",
+      "entry_date": "2025-11-26",
+      "horizons": {
+        "5": {
+          "end_date": "2025-12-02",
+          "return_pct": 2.25705329153605
+        },
+        "10": {
+          "end_date": "2025-12-09",
+          "return_pct": 2.612330198537095
+        },
+        "20": {
+          "end_date": "2025-12-23",
+          "return_pct": 4.723092998955068
+        },
+        "60": {
+          "end_date": "2026-02-25",
+          "return_pct": 1.9853709508881923
+        },
+        "120": {
+          "end_date": "2026-05-27",
+          "return_pct": 3.657262277951933
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2025-11-25",
+      "entry_date": "2025-11-26",
+      "horizons": {
+        "5": {
+          "end_date": "2025-12-02",
+          "return_pct": -0.2170374389582203
+        },
+        "10": {
+          "end_date": "2025-12-09",
+          "return_pct": 3.3640803038524147
+        },
+        "20": {
+          "end_date": "2025-12-23",
+          "return_pct": -3.2013022246337495
+        },
+        "60": {
+          "end_date": "2026-02-25",
+          "return_pct": 40.01627780792187
+        },
+        "120": {
+          "end_date": "2026-05-27",
+          "return_pct": 39.0124796527401
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2025-11-25",
+      "entry_date": "2025-11-26",
+      "horizons": {
+        "5": {
+          "end_date": "2025-12-02",
+          "return_pct": -4.065934065934066
+        },
+        "10": {
+          "end_date": "2025-12-09",
+          "return_pct": -3.021978021978022
+        },
+        "20": {
+          "end_date": "2025-12-23",
+          "return_pct": -2.7472527472527473
+        },
+        "60": {
+          "end_date": "2026-02-25",
+          "return_pct": 15.10989010989011
+        },
+        "120": {
+          "end_date": "2026-05-27",
+          "return_pct": -15.824175824175823
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2025-11-26",
+      "entry_date": "2025-11-27",
+      "horizons": {
+        "5": {
+          "end_date": "2025-12-03",
+          "return_pct": -0.9343895998374975
+        },
+        "10": {
+          "end_date": "2025-12-10",
+          "return_pct": -0.7312614259597806
+        },
+        "20": {
+          "end_date": "2025-12-24",
+          "return_pct": 1.3203331302051595
+        },
+        "60": {
+          "end_date": "2026-02-26",
+          "return_pct": 4.570383912248629
+        },
+        "120": {
+          "end_date": "2026-05-28",
+          "return_pct": 5.098517164330692
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2025-11-26",
+      "entry_date": "2025-11-27",
+      "horizons": {
+        "5": {
+          "end_date": "2025-12-03",
+          "return_pct": -0.5420054200542005
+        },
+        "10": {
+          "end_date": "2025-12-10",
+          "return_pct": 1.4092140921409213
+        },
+        "20": {
+          "end_date": "2025-12-24",
+          "return_pct": -4.823848238482385
+        },
+        "60": {
+          "end_date": "2026-02-26",
+          "return_pct": 39.864498644986455
+        },
+        "120": {
+          "end_date": "2026-05-28",
+          "return_pct": 36.53116531165312
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2025-11-26",
+      "entry_date": "2025-11-27",
+      "horizons": {
+        "5": {
+          "end_date": "2025-12-03",
+          "return_pct": -3.9740470397404706
+        },
+        "10": {
+          "end_date": "2025-12-10",
+          "return_pct": -3.0008110300081103
+        },
+        "20": {
+          "end_date": "2025-12-24",
+          "return_pct": -4.028115706947824
+        },
+        "60": {
+          "end_date": "2026-02-26",
+          "return_pct": 13.652338469856717
+        },
+        "120": {
+          "end_date": "2026-05-28",
+          "return_pct": -18.626655852933226
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-01-19",
+      "entry_date": "2026-01-20",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-26",
+          "return_pct": -2.1834897529208965
+        },
+        "10": {
+          "end_date": "2026-02-02",
+          "return_pct": 1.3024324841984294
+        },
+        "20": {
+          "end_date": "2026-02-17",
+          "return_pct": -6.205707718827811
+        },
+        "60": {
+          "end_date": "2026-04-16",
+          "return_pct": -0.01915341888527102
+        },
+        "120": {
+          "end_date": "2026-07-15",
+          "return_pct": -8.140203026240183
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-01-19",
+      "entry_date": "2026-01-20",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-26",
+          "return_pct": -4.634146341463414
+        },
+        "10": {
+          "end_date": "2026-02-02",
+          "return_pct": -0.46341463414634143
+        },
+        "20": {
+          "end_date": "2026-02-17",
+          "return_pct": 19.26829268292683
+        },
+        "60": {
+          "end_date": "2026-04-16",
+          "return_pct": 24.048780487804876
+        },
+        "120": {
+          "end_date": "2026-07-15",
+          "return_pct": 11.829268292682926
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-01-19",
+      "entry_date": "2026-01-20",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-26",
+          "return_pct": -2.324945295404814
+        },
+        "10": {
+          "end_date": "2026-02-02",
+          "return_pct": -3.282275711159737
+        },
+        "20": {
+          "end_date": "2026-02-17",
+          "return_pct": 11.570021881838075
+        },
+        "60": {
+          "end_date": "2026-04-16",
+          "return_pct": -3.774617067833698
+        },
+        "120": {
+          "end_date": "2026-07-15",
+          "return_pct": -14.989059080962802
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-01-20",
+      "entry_date": "2026-01-21",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-27",
+          "return_pct": -0.07846214201647705
+        },
+        "10": {
+          "end_date": "2026-02-03",
+          "return_pct": 5.551196547665752
+        },
+        "20": {
+          "end_date": "2026-02-18",
+          "return_pct": -3.648489603766183
+        },
+        "60": {
+          "end_date": "2026-04-17",
+          "return_pct": 1.1573165947430364
+        },
+        "120": {
+          "end_date": "2026-07-16",
+          "return_pct": -5.296194586112201
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-01-20",
+      "entry_date": "2026-01-21",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-27",
+          "return_pct": -0.2985074626865672
+        },
+        "10": {
+          "end_date": "2026-02-03",
+          "return_pct": 4.701492537313433
+        },
+        "20": {
+          "end_date": "2026-02-18",
+          "return_pct": 21.890547263681594
+        },
+        "60": {
+          "end_date": "2026-04-17",
+          "return_pct": 23.18407960199005
+        },
+        "120": {
+          "end_date": "2026-07-16",
+          "return_pct": 12.686567164179104
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-01-20",
+      "entry_date": "2026-01-21",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-27",
+          "return_pct": -2.3856300870053326
+        },
+        "10": {
+          "end_date": "2026-02-03",
+          "return_pct": 0.5332584900364862
+        },
+        "20": {
+          "end_date": "2026-02-18",
+          "return_pct": 15.268032556834129
+        },
+        "60": {
+          "end_date": "2026-04-17",
+          "return_pct": -2.8346898680886894
+        },
+        "120": {
+          "end_date": "2026-07-16",
+          "return_pct": -13.050799887735053
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-01-21",
+      "entry_date": "2026-01-22",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-28",
+          "return_pct": -4.32574760203122
+        },
+        "10": {
+          "end_date": "2026-02-04",
+          "return_pct": -2.9527929283430505
+        },
+        "20": {
+          "end_date": "2026-02-19",
+          "return_pct": -6.112469437652812
+        },
+        "60": {
+          "end_date": "2026-04-20",
+          "return_pct": -3.084446116230957
+        },
+        "120": {
+          "end_date": "2026-07-17",
+          "return_pct": -11.284558961820576
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-01-21",
+      "entry_date": "2026-01-22",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-28",
+          "return_pct": -0.6802721088435374
+        },
+        "10": {
+          "end_date": "2026-02-04",
+          "return_pct": 5.369290573372206
+        },
+        "20": {
+          "end_date": "2026-02-19",
+          "return_pct": 20.918367346938776
+        },
+        "60": {
+          "end_date": "2026-04-20",
+          "return_pct": 19.290573372206023
+        },
+        "120": {
+          "end_date": "2026-07-17",
+          "return_pct": 8.04178814382896
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-01-21",
+      "entry_date": "2026-01-22",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-28",
+          "return_pct": -5.057724024189115
+        },
+        "10": {
+          "end_date": "2026-02-04",
+          "return_pct": 0.9620670698185816
+        },
+        "20": {
+          "end_date": "2026-02-19",
+          "return_pct": 15.530511269928532
+        },
+        "60": {
+          "end_date": "2026-04-20",
+          "return_pct": -3.628367234744365
+        },
+        "120": {
+          "end_date": "2026-07-17",
+          "return_pct": -15.503023639362286
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-01-22",
+      "entry_date": "2026-01-23",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-29",
+          "return_pct": -5.102803738317757
+        },
+        "10": {
+          "end_date": "2026-02-05",
+          "return_pct": -3.4766355140186915
+        },
+        "20": {
+          "end_date": "2026-02-20",
+          "return_pct": -7.850467289719626
+        },
+        "60": {
+          "end_date": "2026-04-21",
+          "return_pct": -3.0093457943925235
+        },
+        "120": {
+          "end_date": "2026-07-21",
+          "return_pct": -10.429906542056075
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-01-22",
+      "entry_date": "2026-01-23",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-29",
+          "return_pct": -0.7340347443112307
+        },
+        "10": {
+          "end_date": "2026-02-05",
+          "return_pct": 13.163689747981405
+        },
+        "20": {
+          "end_date": "2026-02-20",
+          "return_pct": 22.11891362857842
+        },
+        "60": {
+          "end_date": "2026-04-21",
+          "return_pct": 18.522143381453386
+        },
+        "120": {
+          "end_date": "2026-07-21",
+          "return_pct": 14.117934915586005
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-01-22",
+      "entry_date": "2026-01-23",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-29",
+          "return_pct": -5.178082191780821
+        },
+        "10": {
+          "end_date": "2026-02-05",
+          "return_pct": 2.9315068493150687
+        },
+        "20": {
+          "end_date": "2026-02-20",
+          "return_pct": 14.301369863013699
+        },
+        "60": {
+          "end_date": "2026-04-21",
+          "return_pct": -4.164383561643835
+        },
+        "120": {
+          "end_date": "2026-07-21",
+          "return_pct": -13.726027397260273
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-01-23",
+      "entry_date": "2026-01-26",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-30",
+          "return_pct": 3.5942028985507246
+        },
+        "10": {
+          "end_date": "2026-02-06",
+          "return_pct": 3.710144927536232
+        },
+        "20": {
+          "end_date": "2026-02-24",
+          "return_pct": -6.995169082125603
+        },
+        "60": {
+          "end_date": "2026-04-22",
+          "return_pct": -2.7246376811594204
+        },
+        "120": {
+          "end_date": "2026-07-22",
+          "return_pct": -7.111111111111111
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-01-23",
+      "entry_date": "2026-01-26",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-30",
+          "return_pct": 3.7215189873417724
+        },
+        "10": {
+          "end_date": "2026-02-06",
+          "return_pct": 19.569620253164558
+        },
+        "20": {
+          "end_date": "2026-02-24",
+          "return_pct": 29.924050632911392
+        },
+        "60": {
+          "end_date": "2026-04-22",
+          "return_pct": 20.151898734177216
+        },
+        "120": {
+          "end_date": "2026-07-22",
+          "return_pct": 23.746835443037977
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-01-23",
+      "entry_date": "2026-01-26",
+      "horizons": {
+        "5": {
+          "end_date": "2026-01-30",
+          "return_pct": -0.674346726608598
+        },
+        "10": {
+          "end_date": "2026-02-06",
+          "return_pct": 6.462489463332396
+        },
+        "20": {
+          "end_date": "2026-02-24",
+          "return_pct": 15.790952514751336
+        },
+        "60": {
+          "end_date": "2026-04-22",
+          "return_pct": -3.399831413318348
+        },
+        "120": {
+          "end_date": "2026-07-22",
+          "return_pct": -12.503512222534418
+        }
+      }
+    }
+  ]
+}

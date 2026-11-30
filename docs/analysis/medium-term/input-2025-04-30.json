@@ -1,0 +1,30 @@
+[
+  {
+    "code": "94320",
+    "close": 149.3,
+    "day": "2025-04-30",
+    "change20": 3.32,
+    "change60": -2.48,
+    "since_entry": 2.4,
+    "disclosures": []
+  },
+  {
+    "code": "90200",
+    "close": 3096.0,
+    "day": "2025-04-30",
+    "change20": 4.3,
+    "change60": 11.53,
+    "since_entry": 3.74,
+    "disclosures": [
+      {
+        "DiscDate": "2025-04-30",
+        "DiscTime": "15:30:00",
+        "DiscNo": "20250303586980",
+        "DocType": "FYFinancialStatements_Consolidated_JP",
+        "Sales": "2887553000000",
+        "OP": "376786000000",
+        "NxFOP": "387000000000"
+      }
+    ]
+  }
+]

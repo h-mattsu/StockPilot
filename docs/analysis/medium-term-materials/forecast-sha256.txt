@@ -1,0 +1,2 @@
+f4873a52307855ae72eeb32656474300b17685c9588dab3cfd35a98eff2c24e3  docs/analysis/medium-term-materials/forecasts-a.csv
+e26ef1b4b59dfb7515d273f7f06310fc330b3c18f284bc168bb0e5dea77474ce  docs/analysis/medium-term-materials/forecasts-b.csv

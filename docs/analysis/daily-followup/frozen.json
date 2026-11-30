@@ -1,0 +1,276 @@
+{
+  "rule_version": "five-session-comparison-v1",
+  "inputs_sha256": "586bf80c6393383d999ab2e41d0a5a1dc860f9f57d9e45e23c90cc10200a82e6",
+  "overlays_sha256": "98e453780b32542b98a409d6c20a8e1043a07c29f1fd7a00e3afab073216d241",
+  "config_sha256": "d3158d3814951be01df671c583f54fc3ceb3541ad6437a7d839098446383f5d3",
+  "fee": 0.001,
+  "signals": {
+    "2026-03-09": {
+      "as_of": "2026-03-09T17:00:00+09:00",
+      "expected": {
+        "45030": 0.7417104181999017,
+        "54010": 0.03461862255279098,
+        "77510": -0.11077117441716876
+      },
+      "ai_pick": "45030",
+      "quant_pick": "45030",
+      "invested_fraction": 0.45,
+      "quant_stress_pct": 10.378627714779931,
+      "ai_stress_pct": 10.378627714779931,
+      "ai_screened": [],
+      "exclusions": {
+        "54010": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ],
+        "77510": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ]
+      },
+      "input_sha256": "aac4b3a0d46b51b2aba96fc8fcffa208e2357c2c92e7280736deac8425087b1d"
+    },
+    "2026-03-10": {
+      "as_of": "2026-03-10T17:00:00+09:00",
+      "expected": {
+        "45030": 0.7417104181999017,
+        "54010": 0.03461862255279098,
+        "77510": -0.11077117441716876
+      },
+      "ai_pick": "45030",
+      "quant_pick": "45030",
+      "invested_fraction": 0.45,
+      "quant_stress_pct": 10.378627714779931,
+      "ai_stress_pct": 10.378627714779931,
+      "ai_screened": [],
+      "exclusions": {
+        "54010": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ],
+        "77510": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ]
+      },
+      "input_sha256": "2a3260f5863765fc0969ebb5ef673c2f8056f9d3b16c8fa2f358841be76974b6"
+    },
+    "2026-03-11": {
+      "as_of": "2026-03-11T17:00:00+09:00",
+      "expected": {
+        "45030": 0.7417104181999017,
+        "54010": 0.03461862255279098,
+        "77510": -0.11077117441716876
+      },
+      "ai_pick": "45030",
+      "quant_pick": "45030",
+      "invested_fraction": 0.45,
+      "quant_stress_pct": 10.378627714779931,
+      "ai_stress_pct": 10.378627714779931,
+      "ai_screened": [],
+      "exclusions": {
+        "54010": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ],
+        "77510": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ]
+      },
+      "input_sha256": "6e0e0f043b98a1666cf2134e6bfb35883299f9f676c2787c844f462f4dcce861"
+    },
+    "2026-03-12": {
+      "as_of": "2026-03-12T17:00:00+09:00",
+      "expected": {
+        "45030": 0.7417104181999017,
+        "54010": 0.03461862255279098,
+        "77510": -0.11077117441716876
+      },
+      "ai_pick": null,
+      "quant_pick": null,
+      "invested_fraction": null,
+      "quant_stress_pct": null,
+      "ai_stress_pct": null,
+      "ai_screened": [],
+      "exclusions": {
+        "45030": [
+          "relative_return_not_positive"
+        ],
+        "54010": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ],
+        "77510": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ]
+      },
+      "input_sha256": "ee68f7680049ce533dcb43cd9c5da22c26a8b8ec0dca63bebae1cbe18fedda8e"
+    },
+    "2026-03-13": {
+      "as_of": "2026-03-13T17:00:00+09:00",
+      "expected": {
+        "45030": 0.7417104181999017,
+        "54010": 0.03461862255279098,
+        "77510": -0.11077117441716876
+      },
+      "ai_pick": "45030",
+      "quant_pick": "45030",
+      "invested_fraction": 0.45,
+      "quant_stress_pct": 10.378627714779931,
+      "ai_stress_pct": 10.378627714779931,
+      "ai_screened": [],
+      "exclusions": {
+        "54010": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ],
+        "77510": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ]
+      },
+      "input_sha256": "8153383605e34c1b5674791fdc2c3e5a667bc4e6186d8edb9d5d4211877133fc"
+    },
+    "2026-07-06": {
+      "as_of": "2026-07-06T17:00:00+09:00",
+      "expected": {
+        "45030": 0.7417104181999017,
+        "54010": 0.03461862255279098,
+        "77510": -0.11077117441716876
+      },
+      "ai_pick": null,
+      "quant_pick": null,
+      "invested_fraction": null,
+      "quant_stress_pct": null,
+      "ai_stress_pct": null,
+      "ai_screened": [],
+      "exclusions": {
+        "45030": [
+          "relative_return_not_positive"
+        ],
+        "54010": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ],
+        "77510": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ]
+      },
+      "input_sha256": "23ca815523bf0ec7e62abf7b518d80c8b7bc31cd66c5af516d8d046dfcef062e"
+    },
+    "2026-07-07": {
+      "as_of": "2026-07-07T17:00:00+09:00",
+      "expected": {
+        "45030": 0.7417104181999017,
+        "54010": 0.03461862255279098,
+        "77510": -0.11077117441716876
+      },
+      "ai_pick": null,
+      "quant_pick": null,
+      "invested_fraction": null,
+      "quant_stress_pct": null,
+      "ai_stress_pct": null,
+      "ai_screened": [],
+      "exclusions": {
+        "45030": [
+          "relative_return_not_positive"
+        ],
+        "54010": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ],
+        "77510": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ]
+      },
+      "input_sha256": "f9b764bc6202f64fdbf1daeb8a0a25765de72b7369c82b2830bbd0c08ad2c6e7"
+    },
+    "2026-07-08": {
+      "as_of": "2026-07-08T17:00:00+09:00",
+      "expected": {
+        "45030": 0.7417104181999017,
+        "54010": 0.03461862255279098,
+        "77510": -0.11077117441716876
+      },
+      "ai_pick": null,
+      "quant_pick": null,
+      "invested_fraction": null,
+      "quant_stress_pct": null,
+      "ai_stress_pct": null,
+      "ai_screened": [],
+      "exclusions": {
+        "45030": [
+          "relative_return_not_positive"
+        ],
+        "54010": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ],
+        "77510": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ]
+      },
+      "input_sha256": "fa38e85861ae1d3cf3714d077a71427840acd1d191855c6747f73a59800a09bf"
+    },
+    "2026-07-09": {
+      "as_of": "2026-07-09T17:00:00+09:00",
+      "expected": {
+        "45030": 0.7417104181999017,
+        "54010": 0.03461862255279098,
+        "77510": -0.11077117441716876
+      },
+      "ai_pick": null,
+      "quant_pick": null,
+      "invested_fraction": null,
+      "quant_stress_pct": null,
+      "ai_stress_pct": null,
+      "ai_screened": [],
+      "exclusions": {
+        "45030": [
+          "relative_return_not_positive"
+        ],
+        "54010": [
+          "expected_return_below_cost"
+        ],
+        "77510": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ]
+      },
+      "input_sha256": "8cf252bc3c84c0f482765cd10b688933ecaf3726239b5ce1f7d612b3acccaba1"
+    },
+    "2026-07-10": {
+      "as_of": "2026-07-10T17:00:00+09:00",
+      "expected": {
+        "45030": 0.7417104181999017,
+        "54010": 0.03461862255279098,
+        "77510": -0.11077117441716876
+      },
+      "ai_pick": null,
+      "quant_pick": null,
+      "invested_fraction": null,
+      "quant_stress_pct": null,
+      "ai_stress_pct": null,
+      "ai_screened": [],
+      "exclusions": {
+        "45030": [
+          "relative_return_not_positive"
+        ],
+        "54010": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ],
+        "77510": [
+          "expected_return_below_cost",
+          "relative_return_not_positive"
+        ]
+      },
+      "input_sha256": "f274ab45549af1047b820744289c31487e591b187f227452f12df54a0e34dfcb"
+    }
+  }
+}

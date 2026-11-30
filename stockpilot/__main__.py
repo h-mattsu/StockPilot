@@ -1,0 +1,271 @@
+"""StockPilot command line."""
+
+import argparse
+from dataclasses import asdict
+from datetime import date, datetime
+import json
+import os
+import sys
+
+from .analysis import ModelError, analyze_stock
+from .jquants import JQuantsMarketData, issue_code
+from .market import JAPAN, MarketDataError
+from .openai_analyzer import DEFAULT_MODEL, OpenAIStockAnalyzer
+from .research import research_candidates
+from .scan import run_scan
+
+
+def watchlist_code(value: str) -> str:
+    try:
+        return issue_code(value)
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(str(error)) from error
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="python -m stockpilot")
+    commands = parser.add_subparsers(dest="command", required=True)
+    scan = commands.add_parser("scan", help="Screen TSE Prime and propose watchlist changes")
+    scan.add_argument("--date", type=date.fromisoformat, help="Trading date (default: today in JST)")
+    scan.add_argument("--watch", type=watchlist_code, action="append", default=[],
+                      help="Existing watchlist code (repeatable)")
+    analyze = commands.add_parser("analyze", help="Analyze one issue using OpenAI")
+    analyze.add_argument("code", type=watchlist_code, help="Issue code")
+    analyze.add_argument("--date", type=date.fromisoformat,
+                         help="Trading date (default: today in JST)")
+    analyze.add_argument("--question", default="この銘柄の値動きと注目点を説明してください。",
+                         help="Question to answer about the issue")
+    research = commands.add_parser("research", help="Collect evidence for the market scan candidates")
+    research.add_argument("--date", type=date.fromisoformat, required=True, help="Trading date")
+    research.add_argument("--code", type=watchlist_code, action="append", default=[],
+                          help="Limit research to this scan candidate (repeatable)")
+    evidence = commands.add_parser("evidence", help="Collect point-in-time evidence for one issue")
+    evidence.add_argument("--code", required=True, type=watchlist_code)
+    evidence.add_argument("--as-of", required=True, type=datetime.fromisoformat)
+    evidence.add_argument("--policy-query", help="Industry or policy search terms for the US Federal Register")
+    evidence.add_argument("--benchmark", type=watchlist_code, action="append", default=[],
+                          help="Benchmark ETF or peer issue code (repeatable)")
+    evidence.add_argument("--materials", help="JSON of reviewed source material and publication dates")
+    evidence.add_argument("--previous", help="Earlier evidence JSON for the same issue")
+    events = commands.add_parser("events", help="Find research candidates from material TDnet headlines")
+    events.add_argument("--as-of", required=True, type=datetime.fromisoformat)
+    review_parser = commands.add_parser("review", help="Evaluate a saved evidence JSON with OpenAI")
+    review_parser.add_argument("evidence_file")
+    review_parser.add_argument("--assessment", help="Validate a Codex assessment JSON offline")
+    decision_parser = commands.add_parser("decision", help="Evaluate a new purchase or existing position")
+    decision_parser.add_argument("evidence_file")
+    decision_parser.add_argument("--case", required=True, help="Decision context JSON")
+    decision_parser.add_argument("--assessment", help="Validate a Codex decision JSON offline")
+    portfolio_parser = commands.add_parser("portfolio", help="Compare portfolio allocations for user review")
+    portfolio_parser.add_argument("plan_file")
+    portfolio_parser.add_argument("--quant-inputs", help="Quantitative inputs by trading date")
+    portfolio_parser.add_argument("--hypothetical", action="store_true",
+                                  help="Compare manually specified scenarios without a trade proposal")
+    portfolio_parser.add_argument("--horizon", type=int, help="Estimate horizon in trading sessions")
+    quantify = commands.add_parser("quantify", help="Build a quantitative input for one decision date")
+    quantify.add_argument("config_file")
+    quantify.add_argument("--date", required=True, type=date.fromisoformat)
+    prepare = commands.add_parser("backtest-inputs", help="Collect date-cutoff inputs for an AI backtest")
+    prepare.add_argument("config_file")
+    replay_parser = commands.add_parser("backtest", help="Replay a frozen daily strategy on market data")
+    replay_parser.add_argument("config_file")
+    replay_parser.add_argument("--inputs", required=True)
+    replay_parser.add_argument("--ai-decisions", help="Saved daily AI qualitative decisions")
+    comparison = commands.add_parser("backtest-diagnostics", help="Freeze or score five-session comparisons")
+    steps = comparison.add_subparsers(dest="comparison_step", required=True)
+    freeze_parser = steps.add_parser("freeze")
+    freeze_parser.add_argument("config_file")
+    freeze_parser.add_argument("inputs_file")
+    freeze_parser.add_argument("ai_decisions_file")
+    score_parser = steps.add_parser("score")
+    score_parser.add_argument("frozen_file")
+    score_parser.add_argument("results_file")
+    args = parser.parse_args()
+
+    api_key = os.environ.get("JQUANTS_API_KEY", "").strip()
+    if args.command == "backtest-diagnostics":
+        from .diagnostics import freeze, score
+
+        try:
+            if args.comparison_step == "freeze":
+                report = freeze(read_json(args.inputs_file), read_json(args.ai_decisions_file),
+                                read_json(args.config_file))
+            else:
+                report = score(read_json(args.frozen_file), read_json(args.results_file))
+            return write_result(report)
+        except (OSError, ValueError, TypeError, KeyError, AttributeError) as err:
+            comparison.exit(1, f"backtest-diagnostics: {err}\n")
+    if args.command in ("quantify", "backtest-inputs", "backtest"):
+        from decimal import InvalidOperation
+        from .backtest import replay
+        from .history import attach_qualitative, market_dataset
+        from .quantitative import dated_inputs
+        if not api_key:
+            parser.error("JQUANTS_API_KEY must be set")
+        try:
+            config = read_json(args.config_file)
+            source = JQuantsMarketData(api_key, retry_rate_limits=True)
+            if args.command == "quantify":
+                if JAPAN.available_from(args.date) > datetime.now(JAPAN.timezone):
+                    raise ValueError("日足の配信目安17時以降に実行してください")
+                day = args.date.isoformat()
+                config["validation_windows"] = [[day, day]]
+                sessions, series = market_dataset(source, config, args.date)
+                inputs = dated_inputs(sessions, series, config)
+                attach_qualitative(inputs, config)
+                return write_result(inputs)
+            if args.command == "backtest-inputs":
+                end = date.fromisoformat(config["validation_windows"][-1][1])
+                if end >= datetime.now(JAPAN.timezone).date():
+                    raise ValueError("入力生成には終了済みの日付を指定してください")
+                sessions, series = market_dataset(source, config, end)
+                inputs = dated_inputs(sessions, series, config)
+                attach_qualitative(inputs, config)
+                return write_result(inputs)
+            end = date.fromisoformat(config["followup_end"])
+            if end >= datetime.now(JAPAN.timezone).date():
+                raise ValueError("採点には終了済みの日付を指定してください")
+            inputs = read_json(args.inputs)
+            overlays = read_json(args.ai_decisions) if args.ai_decisions else None
+            sessions, series = market_dataset(source, config, end)
+            return write_result(replay(sessions, series, config, inputs, overlays))
+        except (ValueError, TypeError, KeyError, IndexError, InvalidOperation, MarketDataError, OSError) as err:
+            message = f"{args.command}: {err}\n"
+            {"backtest-inputs": prepare, "backtest": replay_parser, "quantify": quantify
+             }[args.command].exit(1, message)
+    if args.command == "portfolio":
+        from decimal import InvalidOperation
+        from .portfolio import compare_allocations
+        try:
+            plan = read_json(args.plan_file)
+            if (args.quant_inputs is None) != (args.horizon is None):
+                raise ValueError("--quant-inputs と --horizon は一緒に指定してください")
+            if args.hypothetical == bool(args.quant_inputs):
+                raise ValueError("売買案には --quant-inputs を、手入力の比較には --hypothetical を指定してください")
+            daily = None
+            if args.quant_inputs:
+                cutoff = datetime.fromisoformat(plan["as_of"])
+                daily = read_json(args.quant_inputs)[cutoff.astimezone(JAPAN.timezone).date().isoformat()]
+            report = compare_allocations(plan, daily, args.horizon)
+            if args.hypothetical:
+                report["hypothetical_preference"] = report["proposal_for_user_review"]
+                report["proposal_for_user_review"] = None
+            return write_result(report)
+        except (OSError, ValueError, TypeError, AttributeError, KeyError, InvalidOperation) as err:
+            portfolio_parser.exit(1, f"portfolio: {err}\n")
+    if args.command == "decision":
+        from .decision import evaluate, validate_decision
+        key = os.environ.get("OPENAI_API_KEY", "").strip()
+        if not key and not args.assessment:
+            decision_parser.error("OPENAI_API_KEY must be set or --assessment supplied")
+        try:
+            evidence_data = read_json(args.evidence_file)
+            case = read_json(args.case)
+            if args.assessment:
+                report = validate_decision(evidence_data, case, read_json(args.assessment))
+                model = "externally_supplied"
+            else:
+                model = os.environ.get("STOCKPILOT_OPENAI_MODEL", "").strip() or DEFAULT_MODEL
+                report = evaluate(evidence_data, case, OpenAIStockAnalyzer(key, model))
+        except (OSError, ValueError, TypeError, AttributeError, KeyError, ModelError) as err:
+            decision_parser.exit(1, f"decision: {err}\n")
+        return write_result({**report, "model": model})
+    if args.command == "review":
+        from .review import review, validate_review
+        key = os.environ.get("OPENAI_API_KEY", "").strip()
+        if not key and not args.assessment:
+            review_parser.error("OPENAI_API_KEY must be set")
+        model = os.environ.get("STOCKPILOT_OPENAI_MODEL", "").strip() or DEFAULT_MODEL
+        try:
+            with open(args.evidence_file, encoding="utf-8") as stream:
+                evidence_data = json.load(stream)
+            if args.assessment:
+                with open(args.assessment, encoding="utf-8") as stream:
+                    report = validate_review(evidence_data, json.load(stream))
+                model = "externally_supplied"
+            else:
+                report = review(evidence_data, OpenAIStockAnalyzer(key, model))
+        except (OSError, ValueError, TypeError, KeyError, ModelError) as err:
+            review_parser.exit(1, f"review: {err}\n")
+        return write_result({**report, "model": model})
+    if args.command in ("evidence", "events"):
+        from .evidence import collect, download
+        if args.as_of.utcoffset() is None or args.as_of > datetime.now(JAPAN.timezone):
+            parser.error("--as-of requires a timezone and must not be in the future")
+        if args.command == "events":
+            from .company_news import tdnet
+            cutoff = args.as_of.astimezone(JAPAN.timezone)
+            rows, missing = tdnet(cutoff, download)
+            candidates = {}
+            for row in rows:
+                if row["topics"]:
+                    candidates.setdefault(row["code"], []).append(row)
+            write_result(dict(as_of=cutoff, status="partial" if missing else "ok",
+                              source="TDnet", candidates=candidates, missing=missing))
+            return int(bool(missing))
+        source = JQuantsMarketData(api_key, retry_rate_limits=True) if api_key else None
+        try:
+            materials = read_json(args.materials) if args.materials else None
+            previous = read_json(args.previous) if args.previous else None
+            if previous is not None and materials is None:
+                raise ValueError("--previous requires --materials")
+            report = collect(source, args.code, args.as_of, fred_key=os.getenv("FRED_API_KEY"),
+                             policy_query=args.policy_query, materials=materials, previous=previous,
+                             benchmarks=[c for c in dict.fromkeys(args.benchmark) if c != args.code])
+        except (OSError, KeyError, TypeError, ValueError) as err:
+            evidence.exit(1, f"evidence: {err}\n")
+        write_result(report)
+        return int(report["status"] == "partial")
+    if not api_key:
+        parser.error("JQUANTS_API_KEY must be set")
+    source = JQuantsMarketData(api_key, retry_rate_limits=args.command == "research")
+    now = datetime.now(JAPAN.timezone)
+    trade_date = args.date or now.date()
+
+    if args.command == "analyze":
+        openai_key = os.environ.get("OPENAI_API_KEY", "").strip()
+        if not openai_key:
+            analyze.error("OPENAI_API_KEY must be set")
+        model = os.environ.get("STOCKPILOT_OPENAI_MODEL", "").strip() or DEFAULT_MODEL
+        result = analyze_stock(
+            source, OpenAIStockAnalyzer(openai_key, model), args.code, trade_date, now, args.question,
+            market=JAPAN,
+        )
+        return write_result(asdict(result))
+
+    try:
+        if args.command == "research":
+            report = research_candidates(source, trade_date, now, set(args.code))
+            write_result(report)
+            return int(report["status"] == "partial")
+        result = run_scan(source, trade_date, now, set(args.watch), market=JAPAN)
+    except MarketDataError as error:
+        json.dump(
+            {"trade_date": str(trade_date), "status": "data_error", "reason": str(error)},
+            sys.stdout, ensure_ascii=False,
+        )
+        print()
+        return 1
+
+    payload = asdict(result)
+    # The domestic scan CLI has historically exposed this amount as turnover_yen.
+    for decision in (*payload["new_candidates"], *payload["existing_watchlist"]):
+        metrics = decision["metrics"]
+        if metrics is not None:
+            metrics["turnover_yen"] = metrics.pop("turnover")
+    return write_result(payload)
+
+
+def read_json(path):
+    with open(path, encoding="utf-8") as stream:
+        return json.load(stream)
+
+
+def write_result(result: dict) -> int:
+    json.dump(result, sys.stdout, default=str, ensure_ascii=False, indent=2)
+    print()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

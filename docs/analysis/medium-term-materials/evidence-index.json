@@ -1,0 +1,542 @@
+[
+  {
+    "code": "67580",
+    "as_of": "2025-12-05 23:59:00+09:00",
+    "input_sha256": "d8839ec1dbdc775653fac35533fcc5dee7ff0f4cf3f2fdb7e1c4f0f5cabe7424",
+    "sources": {
+      "prices": {
+        "status": "ok",
+        "missing": [],
+        "retrieved_at": "2026-11-29 20:51:18.878515+09:00",
+        "items": [
+          {
+            "id": "price:67580:2025-12-05",
+            "source": "J-Quants /equities/bars/daily",
+            "published_at": "2025-12-05 17:00:00+09:00",
+            "close_yen": "4332.0",
+            "return_20_sessions_pct": "-0.414",
+            "return_60_sessions_pct": "5.865",
+            "trade_date": "2025-12-05"
+          }
+        ]
+      },
+      "disclosures": {
+        "status": "partial",
+        "missing": [
+          "20251110594968 対応する連結XBRL指標なし"
+        ],
+        "retrieved_at": "2026-11-29 20:51:19.545006+09:00",
+        "items": [
+          {
+            "id": "disclosure:20251110594968",
+            "source": "J-Quants /fins/summary",
+            "original_url": "https://www2.jpx.co.jp/disc/67580/140120251110594968.pdf",
+            "published_at": "2025-11-11 12:00:00+09:00",
+            "sha256": "71be282a22d525e6c62618f97ba5964f1e52cfbd5585ab9e38c2b1c8137524fb"
+          }
+        ]
+      },
+      "social_news": {
+        "status": "no_match",
+        "missing": [],
+        "retrieved_at": "2026-11-29 20:51:19.888851+09:00",
+        "items": []
+      },
+      "timely_disclosures": {
+        "status": "partial",
+        "missing": [
+          "TDnet公開一覧の31日間の掲載期間外"
+        ],
+        "retrieved_at": "2026-11-29 20:51:19.888858+09:00",
+        "items": []
+      },
+      "industry_policy": {
+        "status": "ok",
+        "missing": [],
+        "retrieved_at": "2026-11-29 20:51:22.469648+09:00",
+        "items": [
+          {
+            "id": "fedreg:2025-21665",
+            "source": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=semiconductors+export+controls&conditions%5Bpublication_date%5D%5Bgte%5D=2025-11-05&conditions%5Bpublication_date%5D%5Blte%5D=2025-12-04&order=newest&per_page=5",
+            "original_url": "https://www.govinfo.gov/content/pkg/FR-2025-11-28/pdf/2025-21665.pdf",
+            "published_date": "2025-11-28",
+            "title": "Launching the Genesis Mission",
+            "sha256": "95c1d2558fb15337f9667eaf02db5044c71eff35dad49ac75476d1b99c73986b",
+            "pages": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "fedreg:2025-19826",
+            "source": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=semiconductors+export+controls&conditions%5Bpublication_date%5D%5Bgte%5D=2025-11-05&conditions%5Bpublication_date%5D%5Blte%5D=2025-12-04&order=newest&per_page=5",
+            "original_url": "https://www.govinfo.gov/content/pkg/FR-2025-11-07/pdf/2025-19826.pdf",
+            "published_date": "2025-11-07",
+            "title": "Modifying Reciprocal Tariff Rates Consistent With the Economic and Trade Arrangement Between the United States and the People's Republic of China",
+            "sha256": "7c3db855863a388d7593655a07317622d281d5d796ef93bd4e7b9a73dbab5353",
+            "pages": [
+              1,
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      "macro": {
+        "status": "partial",
+        "missing": [
+          "FRED_API_KEY未設定。過去時点の為替・米国金利を取得できません"
+        ],
+        "retrieved_at": "2026-11-29 20:51:22.469655+09:00",
+        "items": []
+      },
+      "company_archive": {
+        "status": "ok",
+        "missing": [],
+        "retrieved_at": "2026-11-29 20:51:52.724937+09:00",
+        "items": [
+          {
+            "id": "tdnet:140120251202513292",
+            "source": "https://www2.jpx.co.jp/tseHpFront/StockSearch.do?callJorEFlg=0&method=topsearch&topSearchStr=67580",
+            "original_url": "https://www2.jpx.co.jp/disc/67580/140120251202513292.pdf",
+            "published_date": "2025-12-03",
+            "title": "自己株式の取得状況に関するお知らせ（会社法第４５９条第１項の規定による定款の定めに基づく自己株式の取得）",
+            "sha256": "e5eaf12592db9463836ba4908b11f0aef6955699b7b01305b3a61ece4e2900ce",
+            "pages": [
+              1
+            ]
+          },
+          {
+            "id": "tdnet:140120251125508321",
+            "source": "https://www2.jpx.co.jp/tseHpFront/StockSearch.do?callJorEFlg=0&method=topsearch&topSearchStr=67580",
+            "original_url": "https://www2.jpx.co.jp/disc/67580/140120251125508321.pdf",
+            "published_date": "2025-11-25",
+            "title": "新株予約権を用いたストック・オプションの行使価額等確定に関するお知らせ",
+            "sha256": "4b4006606aebab603d147b3c6838760a5247bf9699850b1e6da387f1f6627871",
+            "pages": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "tdnet:140120251114503175",
+            "source": "https://www2.jpx.co.jp/tseHpFront/StockSearch.do?callJorEFlg=0&method=topsearch&topSearchStr=67580",
+            "original_url": "https://www2.jpx.co.jp/disc/67580/140120251114503175.pdf",
+            "published_date": "2025-11-14",
+            "title": "譲渡制限付株式ユニット（RSU）の権利確定に伴う自己株式処分に関するお知らせ",
+            "sha256": "6eeeb34627e6977502cac063e34c8e95bbd778e4e1b8c13c70b58ed7650f0a55",
+            "pages": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "id": "tdnet:140120251110594972",
+            "source": "https://www2.jpx.co.jp/tseHpFront/StockSearch.do?callJorEFlg=0&method=topsearch&topSearchStr=67580",
+            "original_url": "https://www2.jpx.co.jp/disc/67580/140120251110594972.pdf",
+            "published_date": "2025-11-11",
+            "title": "2025年度第２四半期連結業績概要（決算説明会資料）",
+            "sha256": "345a039eab5f1e170e115baa4c126c10721cedef11ce24b60832e8323499fdff",
+            "pages": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "tdnet:140120251110594968",
+            "source": "https://www2.jpx.co.jp/tseHpFront/StockSearch.do?callJorEFlg=0&method=topsearch&topSearchStr=67580",
+            "original_url": "https://www2.jpx.co.jp/disc/67580/140120251110594968.pdf",
+            "published_date": "2025-11-11",
+            "title": "2026年３月期 第２四半期（中間期）決算短信〔IFRS〕（連結）"
+          },
+          {
+            "id": "tdnet:140120251110594962",
+            "source": "https://www2.jpx.co.jp/tseHpFront/StockSearch.do?callJorEFlg=0&method=topsearch&topSearchStr=67580",
+            "original_url": "https://www2.jpx.co.jp/disc/67580/140120251110594962.pdf",
+            "published_date": "2025-11-11",
+            "title": "自己株式の取得枠設定に関するお知らせ（会社法第 459 条第１項の規定による定款の定めに基づく自己株式の取得）",
+            "sha256": "5f38fc38492cce1cce0d3b3f9354bfe299869f55924760ee313c7d4ab1ef9dfa",
+            "pages": [
+              1
+            ]
+          },
+          {
+            "id": "edinet:S100W19Q",
+            "source": "https://www2.jpx.co.jp/tseHpFront/StockSearch.do?callJorEFlg=0&method=topsearch&topSearchStr=67580",
+            "original_url": "https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100W19Q.pdf",
+            "published_date": "2025-06-20",
+            "title": "有価証券報告書－第108期(2024/04/01－2025/03/31)",
+            "sha256": "5eafc0bdcd2ecb7a75fcaec794a3fd1b5e487a7c75a8e7b4b88c7019618f04eb",
+            "pages": [
+              17,
+              20,
+              27
+            ]
+          }
+        ]
+      },
+      "issuer_news": {
+        "status": "partial",
+        "missing": [
+          "企業公式ニュースのアーカイブ未登録"
+        ],
+        "retrieved_at": "2026-11-29 20:51:25.039200+09:00",
+        "items": []
+      }
+    }
+  },
+  {
+    "code": "90200",
+    "as_of": "2025-12-05 23:59:00+09:00",
+    "input_sha256": "2251095c3184e913ae8a8256ffb78339f9d2bbcb122e838df78bbf651d740f90",
+    "sources": {
+      "prices": {
+        "status": "ok",
+        "missing": [],
+        "retrieved_at": "2026-11-29 20:49:12.773604+09:00",
+        "items": [
+          {
+            "id": "price:90200:2025-12-05",
+            "source": "J-Quants /equities/bars/daily",
+            "published_at": "2025-12-05 17:00:00+09:00",
+            "close_yen": "3861.0",
+            "return_20_sessions_pct": "2.062",
+            "return_60_sessions_pct": "2.987",
+            "trade_date": "2025-12-05"
+          }
+        ]
+      },
+      "disclosures": {
+        "status": "partial",
+        "missing": [
+          "20251028580322 対応する連結XBRL指標なし"
+        ],
+        "retrieved_at": "2026-11-29 20:49:13.510476+09:00",
+        "items": [
+          {
+            "id": "disclosure:20251028580322",
+            "source": "J-Quants /fins/summary",
+            "original_url": "https://www2.jpx.co.jp/disc/90200/140120251028580322.pdf",
+            "published_at": "2025-10-30 15:30:00+09:00",
+            "sha256": "0ece5c7cced1793cc19332bc10034739cb536679cc19424b33addb85534b2db7"
+          }
+        ]
+      },
+      "social_news": {
+        "status": "no_match",
+        "missing": [],
+        "retrieved_at": "2026-11-29 20:49:13.853306+09:00",
+        "items": []
+      },
+      "timely_disclosures": {
+        "status": "partial",
+        "missing": [
+          "TDnet公開一覧の31日間の掲載期間外"
+        ],
+        "retrieved_at": "2026-11-29 20:49:13.853314+09:00",
+        "items": []
+      },
+      "industry_policy": {
+        "status": "ok",
+        "missing": [],
+        "retrieved_at": "2026-11-29 20:49:16.546325+09:00",
+        "items": [
+          {
+            "id": "fedreg:2025-21324",
+            "source": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=railway+safety&conditions%5Bpublication_date%5D%5Bgte%5D=2025-11-05&conditions%5Bpublication_date%5D%5Blte%5D=2025-12-04&order=newest&per_page=5",
+            "original_url": "https://www.govinfo.gov/content/pkg/FR-2025-11-26/pdf/2025-21324.pdf",
+            "published_date": "2025-11-26",
+            "title": "Advancing IP Interconnection",
+            "sha256": "d201a668faa0a43a691dedbcd13913d8996468e1d1b06a445869c27dd10ae48a",
+            "pages": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "fedreg:2025-20738",
+            "source": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=railway+safety&conditions%5Bpublication_date%5D%5Bgte%5D=2025-11-05&conditions%5Bpublication_date%5D%5Blte%5D=2025-12-04&order=newest&per_page=5",
+            "original_url": "https://www.govinfo.gov/content/pkg/FR-2025-11-24/pdf/2025-20738.pdf",
+            "published_date": "2025-11-24",
+            "title": "Review of Quiet Zone in Miami, Florida",
+            "sha256": "56102396b339b7c5f213a84afaa828800f1346663366569630317b7e73b4d8bc",
+            "pages": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "fedreg:2025-20322",
+            "source": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=railway+safety&conditions%5Bpublication_date%5D%5Bgte%5D=2025-11-05&conditions%5Bpublication_date%5D%5Blte%5D=2025-12-04&order=newest&per_page=5",
+            "original_url": "https://www.govinfo.gov/content/pkg/FR-2025-11-19/pdf/2025-20322.pdf",
+            "published_date": "2025-11-19",
+            "title": "Notice of Permit Applications Received Under the Antarctic Conservation Act of 1978"
+          },
+          {
+            "id": "fedreg:2025-20285",
+            "source": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=railway+safety&conditions%5Bpublication_date%5D%5Bgte%5D=2025-11-05&conditions%5Bpublication_date%5D%5Blte%5D=2025-12-04&order=newest&per_page=5",
+            "original_url": "https://www.govinfo.gov/content/pkg/FR-2025-11-19/pdf/2025-20285.pdf",
+            "published_date": "2025-11-19",
+            "title": "Notice of Petition for Extension of Waiver of Compliance"
+          }
+        ]
+      },
+      "macro": {
+        "status": "partial",
+        "missing": [
+          "FRED_API_KEY未設定。過去時点の為替・米国金利を取得できません"
+        ],
+        "retrieved_at": "2026-11-29 20:49:16.546330+09:00",
+        "items": []
+      },
+      "company_archive": {
+        "status": "ok",
+        "missing": [],
+        "retrieved_at": "2026-11-29 20:49:17.921410+09:00",
+        "items": [
+          {
+            "id": "tdnet:140120251201513123",
+            "source": "https://www2.jpx.co.jp/tseHpFront/StockSearch.do?callJorEFlg=0&method=topsearch&topSearchStr=90200",
+            "original_url": "https://www2.jpx.co.jp/disc/90200/140120251201513123.pdf",
+            "published_date": "2025-12-02",
+            "title": "会社分割（簡易吸収分割）による事業の承継に関するお知らせ",
+            "sha256": "b212ac02f3fc2855340c7f628877b8760a531661e02e3c0b57b7b7ffb9ac3557",
+            "pages": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "id": "edinet:S100VYOS",
+            "source": "https://www2.jpx.co.jp/tseHpFront/StockSearch.do?callJorEFlg=0&method=topsearch&topSearchStr=90200",
+            "original_url": "https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100VYOS.pdf",
+            "published_date": "2025-06-18",
+            "title": "有価証券報告書－第38期(2024/04/01－2025/03/31)",
+            "sha256": "31915913eb58d21b4899cf6f5b154fa6bcf25feb0cf1ac7aec24467b7798cc37",
+            "pages": [
+              20,
+              21,
+              22
+            ]
+          }
+        ]
+      },
+      "issuer_news": {
+        "status": "partial",
+        "missing": [
+          "企業公式ニュースのアーカイブ未登録"
+        ],
+        "retrieved_at": "2026-11-29 20:49:17.921418+09:00",
+        "items": []
+      }
+    }
+  },
+  {
+    "code": "94330",
+    "as_of": "2025-12-05 23:59:00+09:00",
+    "input_sha256": "ccfc6485160500122113b00a4345288f5848e215a228b5547c6cf5281981d4ce",
+    "sources": {
+      "prices": {
+        "status": "ok",
+        "missing": [],
+        "retrieved_at": "2026-11-29 20:49:18.396715+09:00",
+        "items": [
+          {
+            "id": "price:94330:2025-12-05",
+            "source": "J-Quants /equities/bars/daily",
+            "published_at": "2025-12-05 17:00:00+09:00",
+            "close_yen": "2675.0",
+            "return_20_sessions_pct": "8.343",
+            "return_60_sessions_pct": "6.025",
+            "trade_date": "2025-12-05"
+          }
+        ]
+      },
+      "disclosures": {
+        "status": "partial",
+        "missing": [
+          "20251105588815 対応する連結XBRL指標なし"
+        ],
+        "retrieved_at": "2026-11-29 20:49:19.173041+09:00",
+        "items": [
+          {
+            "id": "disclosure:20251105588815",
+            "source": "J-Quants /fins/summary",
+            "original_url": "https://www2.jpx.co.jp/disc/94330/140120251105588815.pdf",
+            "published_at": "2025-11-06 15:45:00+09:00",
+            "sha256": "c6d9040fdf1581133624ff1ada4333e75501341c4adb1a0cc7456dc3b53b7678"
+          }
+        ]
+      },
+      "social_news": {
+        "status": "no_match",
+        "missing": [],
+        "retrieved_at": "2026-11-29 20:49:19.624506+09:00",
+        "items": []
+      },
+      "timely_disclosures": {
+        "status": "partial",
+        "missing": [
+          "TDnet公開一覧の31日間の掲載期間外"
+        ],
+        "retrieved_at": "2026-11-29 20:49:19.624514+09:00",
+        "items": []
+      },
+      "industry_policy": {
+        "status": "partial",
+        "missing": [
+          "該当9件のうち最新5件を取得"
+        ],
+        "retrieved_at": "2026-11-29 20:49:58.435305+09:00",
+        "items": [
+          {
+            "id": "fedreg:2025-21805",
+            "source": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=telecommunications+spectrum&conditions%5Bpublication_date%5D%5Bgte%5D=2025-11-05&conditions%5Bpublication_date%5D%5Blte%5D=2025-12-04&order=newest&per_page=5",
+            "original_url": "https://www.govinfo.gov/content/pkg/FR-2025-12-03/pdf/2025-21805.pdf",
+            "published_date": "2025-12-03",
+            "title": "Facilitating More Intensive Use of Upper Microwave Spectrum",
+            "sha256": "49982fe8e7ac0293a75ef32db1e2eb2976549c32169c8cd3bda64da523af2f21",
+            "pages": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "fedreg:2025-21767",
+            "source": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=telecommunications+spectrum&conditions%5Bpublication_date%5D%5Bgte%5D=2025-11-05&conditions%5Bpublication_date%5D%5Blte%5D=2025-12-04&order=newest&per_page=5",
+            "original_url": "https://www.govinfo.gov/content/pkg/FR-2025-12-02/pdf/2025-21767.pdf",
+            "published_date": "2025-12-02",
+            "title": "Medicare and Medicaid Programs; Calendar Year 2026 Home Health Prospective Payment System (HH PPS) Rate Update; Requirements for the HH Quality Reporting Program and the HH Value-Based Purchasing Expanded Model; Durable Medical Equipment, Prosthetics, Orthotics, and Supplies (DMEPOS) Competitive Bidding Program Updates; DMEPOS Accreditation Requirements; Provider Enrollment; and Other Medicare and Medicaid Policies",
+            "sha256": "5559def20dd3dd791125dd7e1262b7cf7fc32e247c8e5a7c767b9357b6f0bce4",
+            "pages": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "fedreg:2025-21620",
+            "source": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=telecommunications+spectrum&conditions%5Bpublication_date%5D%5Bgte%5D=2025-11-05&conditions%5Bpublication_date%5D%5Blte%5D=2025-12-04&order=newest&per_page=5",
+            "original_url": "https://www.govinfo.gov/content/pkg/FR-2025-12-01/pdf/2025-21620.pdf",
+            "published_date": "2025-12-01",
+            "title": "Build America: Eliminating Barriers to Wireless Deployments"
+          },
+          {
+            "id": "fedreg:2025-21325",
+            "source": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=telecommunications+spectrum&conditions%5Bpublication_date%5D%5Bgte%5D=2025-11-05&conditions%5Bpublication_date%5D%5Blte%5D=2025-12-04&order=newest&per_page=5",
+            "original_url": "https://www.govinfo.gov/content/pkg/FR-2025-11-26/pdf/2025-21325.pdf",
+            "published_date": "2025-11-26",
+            "title": "Promoting Technological Solutions To Combat Contraband Wireless Device Use in Correctional Facilities"
+          },
+          {
+            "id": "fedreg:2025-21295",
+            "source": "https://www.federalregister.gov/api/v1/documents.json?conditions%5Bterm%5D=telecommunications+spectrum&conditions%5Bpublication_date%5D%5Bgte%5D=2025-11-05&conditions%5Bpublication_date%5D%5Blte%5D=2025-12-04&order=newest&per_page=5",
+            "original_url": "https://www.govinfo.gov/content/pkg/FR-2025-11-26/pdf/2025-21295.pdf",
+            "published_date": "2025-11-26",
+            "title": "NTIA Listening Session on Kids' Excessive Screen Time"
+          }
+        ]
+      },
+      "macro": {
+        "status": "partial",
+        "missing": [
+          "FRED_API_KEY未設定。過去時点の為替・米国金利を取得できません"
+        ],
+        "retrieved_at": "2026-11-29 20:49:58.435313+09:00",
+        "items": []
+      },
+      "company_archive": {
+        "status": "ok",
+        "missing": [],
+        "retrieved_at": "2026-11-29 20:50:00.769333+09:00",
+        "items": [
+          {
+            "id": "tdnet:140120251105588357",
+            "source": "https://www2.jpx.co.jp/tseHpFront/StockSearch.do?callJorEFlg=0&method=topsearch&topSearchStr=94330",
+            "original_url": "https://www2.jpx.co.jp/disc/94330/140120251105588357.pdf",
+            "published_date": "2025-11-06",
+            "title": "2026年3月期　第2四半期決算詳細資料（データブック）",
+            "sha256": "fea28967ffe3609d7415846b6aeb075ce0f9d2fb7ff86e779cee922df174fc1e",
+            "pages": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "tdnet:140120251105588350",
+            "source": "https://www2.jpx.co.jp/tseHpFront/StockSearch.do?callJorEFlg=0&method=topsearch&topSearchStr=94330",
+            "original_url": "https://www2.jpx.co.jp/disc/94330/140120251105588350.pdf",
+            "published_date": "2025-11-06",
+            "title": "2026年3月期　第2四半期決算説明会資料",
+            "sha256": "a7cb032f5437e8b7f735e00ca5f6ab40c3a2d51b980a16c348ca84b88492f02d",
+            "pages": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "tdnet:140120251105588815",
+            "source": "https://www2.jpx.co.jp/tseHpFront/StockSearch.do?callJorEFlg=0&method=topsearch&topSearchStr=94330",
+            "original_url": "https://www2.jpx.co.jp/disc/94330/140120251105588815.pdf",
+            "published_date": "2025-11-06",
+            "title": "2026年３月期　第２四半期（中間期）決算短信〔ＩＦＲＳ〕（連結）",
+            "sha256": "c6d9040fdf1581133624ff1ada4333e75501341c4adb1a0cc7456dc3b53b7678",
+            "pages": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          {
+            "id": "edinet:S100VXGZ",
+            "source": "https://www2.jpx.co.jp/tseHpFront/StockSearch.do?callJorEFlg=0&method=topsearch&topSearchStr=94330",
+            "original_url": "https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/S100VXGZ.pdf",
+            "published_date": "2025-06-13",
+            "title": "有価証券報告書－第41期(2024/04/01－2025/03/31)",
+            "sha256": "299f9ea36e92602deafc4c86851c87e410f3b900477b0487e75ff363114b8807",
+            "pages": [
+              22,
+              23,
+              30
+            ]
+          }
+        ]
+      },
+      "issuer_news": {
+        "status": "partial",
+        "missing": [
+          "企業公式ニュースのアーカイブ未登録"
+        ],
+        "retrieved_at": "2026-11-29 20:50:00.769341+09:00",
+        "items": []
+      }
+    }
+  }
+]

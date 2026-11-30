@@ -1,0 +1,30 @@
+[
+  {
+    "code": "94320",
+    "close": 152.7,
+    "day": "2025-07-31",
+    "change20": -1.8,
+    "change60": 0.39,
+    "since_entry": 4.73,
+    "disclosures": []
+  },
+  {
+    "code": "90200",
+    "close": 3218.0,
+    "day": "2025-07-31",
+    "change20": 0.72,
+    "change60": -0.16,
+    "since_entry": 7.82,
+    "disclosures": [
+      {
+        "DiscDate": "2025-07-31",
+        "DiscTime": "15:30:00",
+        "DiscNo": "20250730523886",
+        "DocType": "1QFinancialStatements_Consolidated_JP",
+        "Sales": "715349000000",
+        "OP": "114787000000",
+        "FOP": "387000000000"
+      }
+    ]
+  }
+]

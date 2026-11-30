@@ -1,0 +1,3332 @@
+{
+  "2025-10-06": {
+    "as_of": "2025-10-06T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 4476.0,
+          "atr14_pct": 2.7767139027192647,
+          "volatility20_annual_pct": 47.33188223216569,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 16.77537177145838,
+          "momentum60_pct": 8.667152221412966
+        },
+        "relative": {
+          "market20_pp": 10.961054797403992,
+          "market60_pp": -4.335685368304954,
+          "peer20_pp": 2.7377863500460897,
+          "peer60_pp": -21.959070870563547
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 23.09559366158094
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 32.662101787265854
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 3526.0,
+          "atr14_pct": 2.1716230451341056,
+          "volatility20_annual_pct": 20.453999913251874,
+          "max_drawdown_pct": -5.732267392413681,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 4.165435745937951,
+          "momentum60_pct": 21.88040096785344
+        },
+        "relative": {
+          "market20_pp": -1.648881228116439,
+          "market60_pp": 8.87756337813552,
+          "peer20_pp": 5.3140527173397345,
+          "peer60_pp": 11.18345911196683
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 5.732267392413681
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 6.867275041934411
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 9.71179350084991
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 16.821319776089258
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 23.788938564360183
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1663.5,
+          "atr14_pct": 2.406715616814805,
+          "volatility20_annual_pct": 33.38690741300932,
+          "max_drawdown_pct": -11.68743684742337,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 4.919583727530741,
+          "momentum60_pct": 21.68983174835406
+        },
+        "relative": {
+          "market20_pp": -0.894733246523649,
+          "market60_pp": 8.68699415863614,
+          "peer20_pp": -2.5804162724692548,
+          "peer60_pp": -6.357813887231266
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 11.68743684742337
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 11.68743684742337
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 11.68743684742337
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 18.642339005962103
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 26.36424865658857
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2025-10-07": {
+    "as_of": "2025-10-07T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 4473.0,
+          "atr14_pct": 2.8871642553735106,
+          "volatility20_annual_pct": 47.326107683291376,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 14.81006160164271,
+          "momentum60_pct": 8.567961165048544
+        },
+        "relative": {
+          "market20_pp": 10.07321949637956,
+          "market60_pp": -6.597996281759965,
+          "peer20_pp": 5.567513064590491,
+          "peer60_pp": -19.641281453693438
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 23.092775970247096
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 32.658116969966954
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 3555.0,
+          "atr14_pct": 2.167972674301788,
+          "volatility20_annual_pct": 19.75894368497067,
+          "max_drawdown_pct": -5.732267392413681,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 3.1930333817126177,
+          "momentum60_pct": 23.71672176787889
+        },
+        "relative": {
+          "market20_pp": -1.5438087235505327,
+          "market60_pp": 8.550764321070382,
+          "peer20_pp": 5.316742329142121,
+          "peer60_pp": 13.655388086553046
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 5.732267392413681
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 6.855731555800042
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 9.695468546201619
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 16.793044125207164
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 23.748950755397797
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1682.5,
+          "atr14_pct": 2.4559541498620248,
+          "volatility20_annual_pct": 33.527504832316104,
+          "max_drawdown_pct": -11.68743684742337,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 5.618330194601384,
+          "momentum60_pct": 22.185911401597668
+        },
+        "relative": {
+          "market20_pp": 0.8814880893382337,
+          "market60_pp": 7.019953954789159,
+          "peer20_pp": -0.5928499296222078,
+          "peer60_pp": -2.7227810746623753
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 11.68743684742337
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 11.68743684742337
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 11.68743684742337
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 19.023739042929233
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 26.903629761557085
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2025-10-08": {
+    "as_of": "2025-10-08T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 4477.0,
+          "atr14_pct": 2.8399119308210214,
+          "volatility20_annual_pct": 47.375813931939845,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 13.889595522767738,
+          "momentum60_pct": 8.797083839611176
+        },
+        "relative": {
+          "market20_pp": 9.842998343123343,
+          "market60_pp": -7.6351631586735635,
+          "peer20_pp": 2.1377507564381375,
+          "peer60_pp": -23.276559571241528
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 23.117030136088115
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 32.69241754024337
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 3583.0,
+          "atr14_pct": 2.208843347553925,
+          "volatility20_annual_pct": 19.267397568401144,
+          "max_drawdown_pct": -5.732267392413681,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 2.459250786388334,
+          "momentum60_pct": 24.712843717368592
+        },
+        "relative": {
+          "market20_pp": -1.5873463932560616,
+          "market60_pp": 8.280596719083853,
+          "peer20_pp": 4.487671597756659,
+          "peer60_pp": 12.077797604061601
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 5.732267392413681
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 6.984975972781317
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 9.878247753557542
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 17.109626998914788
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 24.196666549010168
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1681.0,
+          "atr14_pct": 2.558001189767995,
+          "volatility20_annual_pct": 32.441118790443454,
+          "max_drawdown_pct": -11.68743684742337,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 2.8763769889840862,
+          "momentum60_pct": 22.165697674418606
+        },
+        "relative": {
+          "market20_pp": -1.1702201906603094,
+          "market60_pp": 5.733450676133867,
+          "peer20_pp": 1.892770431607027,
+          "peer60_pp": -2.2787467700258404
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 11.68743684742337
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 11.68743684742337
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 11.68743684742337
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 19.814192015100407
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 28.02149907521968
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2025-10-09": {
+    "as_of": "2025-10-09T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 4568.0,
+          "atr14_pct": 2.9428321240930693,
+          "volatility20_annual_pct": 47.59242439174263,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 14.889336016096589,
+          "momentum60_pct": 13.06930693069306
+        },
+        "relative": {
+          "market20_pp": 9.650507048454072,
+          "market60_pp": -3.3842310062208263,
+          "peer20_pp": 4.673119799880366,
+          "peer60_pp": -19.85116243045426
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 23.222725217849593
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 32.841892958346584
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 3603.0,
+          "atr14_pct": 2.0994409420720825,
+          "volatility20_annual_pct": 18.84540728119185,
+          "max_drawdown_pct": -5.732267392413681,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 4.072790294627393,
+          "momentum60_pct": 24.4559585492228
+        },
+        "relative": {
+          "market20_pp": -1.166038673015124,
+          "market60_pp": 8.002420612308914,
+          "peer20_pp": 4.3382872356409035,
+          "peer60_pp": 11.025474106528831
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 5.732267392413681
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 6.639015189957403
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 9.38898532243875
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 16.26219960998237
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 22.998223242455527
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1662.0,
+          "atr14_pct": 2.619477393845625,
+          "volatility20_annual_pct": 32.762091554235646,
+          "max_drawdown_pct": -11.68743684742337,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 1.7135862913096656,
+          "momentum60_pct": 20.872727272727264
+        },
+        "relative": {
+          "market20_pp": -3.5252426763328515,
+          "market60_pp": 4.419189335813378,
+          "peer20_pp": 0.490435933314437,
+          "peer60_pp": -3.481313408965981
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 11.68743684742337
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 11.68743684742337
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 11.714659036325614
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 20.290384644261824
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 28.69493714968186
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2025-10-10": {
+    "as_of": "2025-10-10T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 4414.0,
+          "atr14_pct": 3.110233672082335,
+          "volatility20_annual_pct": 48.45948229259752,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 7.161932507890256,
+          "momentum60_pct": 7.9481535827830685
+        },
+        "relative": {
+          "market20_pp": 4.432708343523495,
+          "market60_pp": -6.269371135934976,
+          "peer20_pp": 0.565841302678538,
+          "peer60_pp": -20.092276805218237
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 24.09176642957685
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 34.07090282623241
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 3577.0,
+          "atr14_pct": 1.9809097807420426,
+          "volatility20_annual_pct": 19.066924686062592,
+          "max_drawdown_pct": -5.732267392413681,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 3.5910802200984637,
+          "momentum60_pct": 23.047815617475067
+        },
+        "relative": {
+          "market20_pp": 0.8618560557317023,
+          "market60_pp": 8.830290898757022,
+          "peer20_pp": 4.976921541267187,
+          "peer60_pp": 12.281179218460927
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 5.732267392413681
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 6.264186746449604
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 8.858897854066823
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 15.344061182306634
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 21.699779425900587
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1614.5,
+          "atr14_pct": 2.7562712914214926,
+          "volatility20_annual_pct": 34.384396245195916,
+          "max_drawdown_pct": -11.68743684742337,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -1.5248551387618159,
+          "momentum60_pct": 16.781193490054246
+        },
+        "relative": {
+          "market20_pp": -4.254079303128577,
+          "market60_pp": 2.563668771336202,
+          "peer20_pp": -0.4788300341593055,
+          "peer60_pp": -3.0523208060007754
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 11.68743684742337
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 11.68743684742337
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 12.326419944099182
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 21.349985618610102
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 30.19343921830894
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2025-11-19": {
+    "as_of": "2025-11-19T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 4700.0,
+          "atr14_pct": 4.758358662613982,
+          "volatility20_annual_pct": 53.94082869091934,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 4.490884837705655,
+          "momentum60_pct": 14.46663419386265
+        },
+        "relative": {
+          "market20_pp": 4.578913006719743,
+          "market60_pp": 8.160046619713412,
+          "peer20_pp": 2.384820387058606,
+          "peer60_pp": 4.999822441958402
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 21.280026861859703
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 36.8580877111715
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 52.12520752427584
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:hitachi-q2": {
+            "id": "supplement:hitachi-q2",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/10/1030/2025_2Qpre.pdf",
+            "published": "2025-10-30",
+            "available_from": "2025-10-31 00:00:00+09:00",
+            "title": "日立 FY2025 第2四半期決算説明資料",
+            "note": "第2四半期の調整後営業利益は前年同期2071億円から2970億円へ増加。通期調整後営業利益予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "5c75d4f5e3a867713295e54413700d530154b67220f439dcb0caa89a4df91828",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 3591.0,
+          "atr14_pct": 2.2635954966782035,
+          "volatility20_annual_pct": 25.388264757860902,
+          "max_drawdown_pct": -5.732267392413681,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -1.0198456449834636,
+          "momentum60_pct": 11.69517884914464
+        },
+        "relative": {
+          "market20_pp": -0.9318174759693765,
+          "market60_pp": 5.388591274995403,
+          "peer20_pp": -5.453687143877916,
+          "peer60_pp": 1.0416646691199691
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 5.732267392413681
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 7.15811747080323
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 10.123106808269725
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 17.533735322369576
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 24.79644629195525
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mc-q2": {
+            "id": "supplement:mc-q2",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202511e.pdf",
+            "published": "2025-11-04",
+            "available_from": "2025-11-05 00:00:00+09:00",
+            "title": "三菱商事 中間期決算短信",
+            "note": "中間期は収益と利益が前年同期から減少。5月に示した通期予想は据え置き。市場の期待との差は未確認。",
+            "corrects": [],
+            "version_sha256": "5a48367b7366a1c9cccb03617833bf0a6e17dd8570c47e13e9b1074c5c95865b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1706.0,
+          "atr14_pct": 2.853374644113214,
+          "volatility20_annual_pct": 27.96562383551336,
+          "max_drawdown_pct": -7.7734787196623305,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 5.341154677369553,
+          "momentum60_pct": 5.081613797351392
+        },
+        "relative": {
+          "market20_pp": 5.42918284638364,
+          "market60_pp": -1.2249737767978441,
+          "peer20_pp": 5.672380211847116,
+          "peer60_pp": 1.708721854815476
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 7.7734787196623305
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 9.023162893170117
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 12.760679339022834
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 22.102144954281986
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 31.257153151881656
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mitsui-q2": {
+            "id": "supplement:mitsui-q2",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2511E.pdf",
+            "published": "2025-11-07",
+            "available_from": "2025-11-08 00:00:00+09:00",
+            "title": "三井不動産 第2四半期決算説明要旨",
+            "note": "マネジメント事業や純支払利息の改善を反映し通期の事業利益と配当予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "7acf2c46b75e20145f72b528632ff88d43d31b7958cb7e30ed200d5fbef33324",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2025-11-20": {
+    "as_of": "2025-11-20T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 4875.0,
+          "atr14_pct": 4.914285714285715,
+          "volatility20_annual_pct": 55.17372752498327,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 9.060402684563762,
+          "momentum60_pct": 18.21047526673132
+        },
+        "relative": {
+          "market20_pp": 7.949616364774226,
+          "market60_pp": 10.788115018284117,
+          "peer20_pp": 0.8753493037808369,
+          "peer60_pp": 3.1523514494834046
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 21.977353835997935
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 38.06589345986718
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 53.833302794793475
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:hitachi-q2": {
+            "id": "supplement:hitachi-q2",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/10/1030/2025_2Qpre.pdf",
+            "published": "2025-10-30",
+            "available_from": "2025-10-31 00:00:00+09:00",
+            "title": "日立 FY2025 第2四半期決算説明資料",
+            "note": "第2四半期の調整後営業利益は前年同期2071億円から2970億円へ増加。通期調整後営業利益予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "5c75d4f5e3a867713295e54413700d530154b67220f439dcb0caa89a4df91828",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 3618.0,
+          "atr14_pct": 2.2940851299060254,
+          "volatility20_annual_pct": 25.119583217977716,
+          "max_drawdown_pct": -5.587734241908004,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -1.49741355839913,
+          "momentum60_pct": 11.908444169502008
+        },
+        "relative": {
+          "market20_pp": -2.608199878188666,
+          "market60_pp": 4.4860839210548065,
+          "peer20_pp": -5.040585213025894,
+          "peer60_pp": 1.3279886221103876
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 5.587734241908004
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 7.254534156826299
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 10.259460593282618
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 17.76990700581623
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 25.13044348973399
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mc-q2": {
+            "id": "supplement:mc-q2",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202511e.pdf",
+            "published": "2025-11-04",
+            "available_from": "2025-11-05 00:00:00+09:00",
+            "title": "三菱商事 中間期決算短信",
+            "note": "中間期は収益と利益が前年同期から減少。5月に示した通期予想は据え置き。市場の期待との差は未確認。",
+            "corrects": [],
+            "version_sha256": "5a48367b7366a1c9cccb03617833bf0a6e17dd8570c47e13e9b1074c5c95865b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1729.0,
+          "atr14_pct": 2.842270511443444,
+          "volatility20_annual_pct": 28.160851008721153,
+          "max_drawdown_pct": -7.7734787196623305,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 5.878750765462337,
+          "momentum60_pct": 7.158351409978314
+        },
+        "relative": {
+          "market20_pp": 4.767964445672801,
+          "market60_pp": -0.2640088384688877,
+          "peer20_pp": 5.848935619368123,
+          "peer60_pp": 2.347354846404426
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 7.7734787196623305
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 8.988048542492958
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 12.711020148061271
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 22.016132712473794
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 31.135513472986396
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mitsui-q2": {
+            "id": "supplement:mitsui-q2",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2511E.pdf",
+            "published": "2025-11-07",
+            "available_from": "2025-11-08 00:00:00+09:00",
+            "title": "三井不動産 第2四半期決算説明要旨",
+            "note": "マネジメント事業や純支払利息の改善を反映し通期の事業利益と配当予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "7acf2c46b75e20145f72b528632ff88d43d31b7958cb7e30ed200d5fbef33324",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2025-11-21": {
+    "as_of": "2025-11-21T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 4710.0,
+          "atr14_pct": 4.463148316651502,
+          "volatility20_annual_pct": 56.68415753548608,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 6.344547301874015,
+          "momentum60_pct": 14.487117160913954
+        },
+        "relative": {
+          "market20_pp": 4.876980527585784,
+          "market60_pp": 7.2268006855804146,
+          "peer20_pp": 1.185214980174476,
+          "peer60_pp": 2.472030954017402
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 19.95980605939303
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 34.57139820408987
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 48.89134021042475
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:hitachi-q2": {
+            "id": "supplement:hitachi-q2",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/10/1030/2025_2Qpre.pdf",
+            "published": "2025-10-30",
+            "available_from": "2025-10-31 00:00:00+09:00",
+            "title": "日立 FY2025 第2四半期決算説明資料",
+            "note": "第2四半期の調整後営業利益は前年同期2071億円から2970億円へ増加。通期調整後営業利益予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "5c75d4f5e3a867713295e54413700d530154b67220f439dcb0caa89a4df91828",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 3658.0,
+          "atr14_pct": 2.425212840740451,
+          "volatility20_annual_pct": 25.34102378682187,
+          "max_drawdown_pct": -5.587734241908004,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -1.054909385988645,
+          "momentum60_pct": 11.185410334346502
+        },
+        "relative": {
+          "market20_pp": -2.5224761602768764,
+          "market60_pp": 3.9250938590129625,
+          "peer20_pp": -6.516017909509841,
+          "peer60_pp": 2.470970291134412
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 5.587734241908004
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 7.669196387427022
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 10.84588154360204
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 18.785617886392295
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 26.566875592494583
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mc-q2": {
+            "id": "supplement:mc-q2",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202511e.pdf",
+            "published": "2025-11-04",
+            "available_from": "2025-11-05 00:00:00+09:00",
+            "title": "三菱商事 中間期決算短信",
+            "note": "中間期は収益と利益が前年同期から減少。5月に示した通期予想は据え置き。市場の期待との差は未確認。",
+            "corrects": [],
+            "version_sha256": "5a48367b7366a1c9cccb03617833bf0a6e17dd8570c47e13e9b1074c5c95865b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1767.0,
+          "atr14_pct": 2.769019322499798,
+          "volatility20_annual_pct": 27.542722956124017,
+          "max_drawdown_pct": -7.7734787196623305,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 5.272564789991074,
+          "momentum60_pct": 9.649394973627047
+        },
+        "relative": {
+          "market20_pp": 3.804998015702843,
+          "market60_pp": 2.3890784982935074,
+          "peer20_pp": 1.7721198181726239,
+          "peer60_pp": -0.3442998561333557
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 7.7734787196623305
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 8.756407944115693
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 12.383430872239924
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 21.448731442736527
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 30.333086902016237
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mitsui-q2": {
+            "id": "supplement:mitsui-q2",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2511E.pdf",
+            "published": "2025-11-07",
+            "available_from": "2025-11-08 00:00:00+09:00",
+            "title": "三井不動産 第2四半期決算説明要旨",
+            "note": "マネジメント事業や純支払利息の改善を反映し通期の事業利益と配当予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "7acf2c46b75e20145f72b528632ff88d43d31b7958cb7e30ed200d5fbef33324",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2025-11-25": {
+    "as_of": "2025-11-25T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 4710.0,
+          "atr14_pct": 4.34940855323021,
+          "volatility20_annual_pct": 55.72132658420468,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 3.0860144451740013,
+          "momentum60_pct": 16.382505559673845
+        },
+        "relative": {
+          "market20_pp": 2.326890357582756,
+          "market60_pp": 8.234589545885054,
+          "peer20_pp": -0.5603392011796382,
+          "peer60_pp": 2.402829646463191
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 19.451146373883525
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 33.69037378502539
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 47.6453835282019
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:hitachi-q2": {
+            "id": "supplement:hitachi-q2",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/10/1030/2025_2Qpre.pdf",
+            "published": "2025-10-30",
+            "available_from": "2025-10-31 00:00:00+09:00",
+            "title": "日立 FY2025 第2四半期決算説明資料",
+            "note": "第2四半期の調整後営業利益は前年同期2071億円から2970億円へ増加。通期調整後営業利益予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "5c75d4f5e3a867713295e54413700d530154b67220f439dcb0caa89a4df91828",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 3638.0,
+          "atr14_pct": 2.1891934343830988,
+          "volatility20_annual_pct": 25.37288038993541,
+          "max_drawdown_pct": -5.587734241908004,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -1.195002715915261,
+          "momentum60_pct": 11.492491572172847
+        },
+        "relative": {
+          "market20_pp": -1.9541268035065062,
+          "market60_pp": 3.344575558384056,
+          "peer20_pp": -5.457859858772407,
+          "peer60_pp": 0.23639401119723935
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 5.587734241908004
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 6.922837491336964
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 9.790370670353669
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 16.95741942598472
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 23.98141253507658
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mc-q2": {
+            "id": "supplement:mc-q2",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202511e.pdf",
+            "published": "2025-11-04",
+            "available_from": "2025-11-05 00:00:00+09:00",
+            "title": "三菱商事 中間期決算短信",
+            "note": "中間期は収益と利益が前年同期から減少。5月に示した通期予想は据え置き。市場の期待との差は未確認。",
+            "corrects": [],
+            "version_sha256": "5a48367b7366a1c9cccb03617833bf0a6e17dd8570c47e13e9b1074c5c95865b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1801.0,
+          "atr14_pct": 2.6909653367176967,
+          "volatility20_annual_pct": 26.292686678361523,
+          "max_drawdown_pct": -7.7734787196623305,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 9.884075655887736,
+          "momentum60_pct": 13.413098236775811
+        },
+        "relative": {
+          "market20_pp": 9.124951568296492,
+          "market60_pp": 5.26518222298702,
+          "peer20_pp": 4.7312895564269875,
+          "peer60_pp": 1.5940475837015864
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 7.7734787196623305
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 8.509579568589853
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 12.034362835992761
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 20.84412786865815
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 29.478048327695348
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mitsui-q2": {
+            "id": "supplement:mitsui-q2",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2511E.pdf",
+            "published": "2025-11-07",
+            "available_from": "2025-11-08 00:00:00+09:00",
+            "title": "三井不動産 第2四半期決算説明要旨",
+            "note": "マネジメント事業や純支払利息の改善を反映し通期の事業利益と配当予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "7acf2c46b75e20145f72b528632ff88d43d31b7958cb7e30ed200d5fbef33324",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2025-11-26": {
+    "as_of": "2025-11-26T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 4853.0,
+          "atr14_pct": 3.90627299755674,
+          "volatility20_annual_pct": 55.218464280200244,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 2.4271844660194164,
+          "momentum60_pct": 20.064324591786242
+        },
+        "relative": {
+          "market20_pp": 1.4228803053307537,
+          "market60_pp": 9.650271894170181,
+          "peer20_pp": -1.7048448738338884,
+          "peer60_pp": 2.6070714202473653
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 30.25786053055396
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 42.79107673070298
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:hitachi-q2": {
+            "id": "supplement:hitachi-q2",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/10/1030/2025_2Qpre.pdf",
+            "published": "2025-10-30",
+            "available_from": "2025-10-31 00:00:00+09:00",
+            "title": "日立 FY2025 第2四半期決算説明資料",
+            "note": "第2四半期の調整後営業利益は前年同期2071億円から2970億円へ増加。通期調整後営業利益予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "5c75d4f5e3a867713295e54413700d530154b67220f439dcb0caa89a4df91828",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 3684.0,
+          "atr14_pct": 2.0939972080037226,
+          "volatility20_annual_pct": 24.152087197293262,
+          "max_drawdown_pct": -5.408271474019088,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -2.332979851537642,
+          "momentum60_pct": 13.318978775761314
+        },
+        "relative": {
+          "market20_pp": -3.3372840122263048,
+          "market60_pp": 2.9049260781452535,
+          "peer20_pp": -5.808915680414639,
+          "peer60_pp": 0.7235126586561993
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 5.408271474019088
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 6.621800591325131
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 9.364640203582182
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 16.220032627206493
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 22.938590123529526
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mc-q2": {
+            "id": "supplement:mc-q2",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202511e.pdf",
+            "published": "2025-11-04",
+            "available_from": "2025-11-05 00:00:00+09:00",
+            "title": "三菱商事 中間期決算短信",
+            "note": "中間期は収益と利益が前年同期から減少。5月に示した通期予想は据え置き。市場の期待との差は未確認。",
+            "corrects": [],
+            "version_sha256": "5a48367b7366a1c9cccb03617833bf0a6e17dd8570c47e13e9b1074c5c95865b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1837.0,
+          "atr14_pct": 2.743214868963372,
+          "volatility20_annual_pct": 26.402145503577255,
+          "max_drawdown_pct": -7.7734787196623305,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 12.907191149354635,
+          "momentum60_pct": 14.526184538653375
+        },
+        "relative": {
+          "market20_pp": 11.902886988665973,
+          "market60_pp": 4.112131841037314,
+          "peer20_pp": 5.267274063183479,
+          "peer60_pp": -0.6877615786207834
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 7.7734787196623305
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 8.6748070971646
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 12.268029847780555
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 21.248851005127403
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 30.050413276296347
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mitsui-q2": {
+            "id": "supplement:mitsui-q2",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2511E.pdf",
+            "published": "2025-11-07",
+            "available_from": "2025-11-08 00:00:00+09:00",
+            "title": "三井不動産 第2四半期決算説明要旨",
+            "note": "マネジメント事業や純支払利息の改善を反映し通期の事業利益と配当予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "7acf2c46b75e20145f72b528632ff88d43d31b7958cb7e30ed200d5fbef33324",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2026-01-19": {
+    "as_of": "2026-01-19T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 5219.0,
+          "atr14_pct": 2.756412011058495,
+          "volatility20_annual_pct": 42.19882104860304,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 7.408931878987457,
+          "momentum60_pct": 16.23608017817373
+        },
+        "relative": {
+          "market20_pp": -1.1269641074455494,
+          "market60_pp": 0.7126144742026117,
+          "peer20_pp": -1.635327261487208,
+          "peer60_pp": -16.507282653684683
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 21.351075628231293
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 30.194980724698343
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:hitachi-q2": {
+            "id": "supplement:hitachi-q2",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/10/1030/2025_2Qpre.pdf",
+            "published": "2025-10-30",
+            "available_from": "2025-10-31 00:00:00+09:00",
+            "title": "日立 FY2025 第2四半期決算説明資料",
+            "note": "第2四半期の調整後営業利益は前年同期2071億円から2970億円へ増加。通期調整後営業利益予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "5c75d4f5e3a867713295e54413700d530154b67220f439dcb0caa89a4df91828",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 4118.0,
+          "atr14_pct": 2.0935960591133003,
+          "volatility20_annual_pct": 27.71022846628711,
+          "max_drawdown_pct": -8.494007295466389,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 13.85125794857618,
+          "momentum60_pct": 15.382460072849536
+        },
+        "relative": {
+          "market20_pp": 5.315361962143173,
+          "market60_pp": -0.1410056311215815,
+          "peer20_pp": 2.751858770753902,
+          "peer60_pp": -10.799749911587185
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 8.494007295466389
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 8.494007295466389
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 9.362846211206016
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 16.21692534126258
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 22.934195757605476
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mc-q2": {
+            "id": "supplement:mc-q2",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202511e.pdf",
+            "published": "2025-11-04",
+            "available_from": "2025-11-05 00:00:00+09:00",
+            "title": "三菱商事 中間期決算短信",
+            "note": "中間期は収益と利益が前年同期から減少。5月に示した通期予想は据え置き。市場の期待との差は未確認。",
+            "corrects": [],
+            "version_sha256": "5a48367b7366a1c9cccb03617833bf0a6e17dd8570c47e13e9b1074c5c95865b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1838.5,
+          "atr14_pct": 2.2009402074672675,
+          "volatility20_annual_pct": 19.603081340517562,
+          "max_drawdown_pct": -6.329866270430906,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 3.083823941687691,
+          "momentum60_pct": 14.050868486352353
+        },
+        "relative": {
+          "market20_pp": -5.452072044745315,
+          "market60_pp": -1.4725972176187643,
+          "peer20_pp": -1.027199886539587,
+          "peer60_pp": -5.67210652117549
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 6.329866270430906
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 6.959984049440099
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 9.842903836618602
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 17.048409539038047
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 24.11009198699845
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mitsui-q2": {
+            "id": "supplement:mitsui-q2",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2511E.pdf",
+            "published": "2025-11-07",
+            "available_from": "2025-11-08 00:00:00+09:00",
+            "title": "三井不動産 第2四半期決算説明要旨",
+            "note": "マネジメント事業や純支払利息の改善を反映し通期の事業利益と配当予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "7acf2c46b75e20145f72b528632ff88d43d31b7958cb7e30ed200d5fbef33324",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2026-01-20": {
+    "as_of": "2026-01-20T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 5197.0,
+          "atr14_pct": 2.810687484537783,
+          "volatility20_annual_pct": 41.81585208742757,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 4.799354708610615,
+          "momentum60_pct": 13.570804195804186
+        },
+        "relative": {
+          "market20_pp": -2.749415435579383,
+          "market60_pp": 1.688451254627708,
+          "peer20_pp": -3.3128679969135266,
+          "peer60_pp": -12.118197068418326
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 21.7714916380169
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 30.789538747575932
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:hitachi-q2": {
+            "id": "supplement:hitachi-q2",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/10/1030/2025_2Qpre.pdf",
+            "published": "2025-10-30",
+            "available_from": "2025-10-31 00:00:00+09:00",
+            "title": "日立 FY2025 第2四半期決算説明資料",
+            "note": "第2四半期の調整後営業利益は前年同期2071億円から2970億円へ増加。通期調整後営業利益予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "5c75d4f5e3a867713295e54413700d530154b67220f439dcb0caa89a4df91828",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 4090.0,
+          "atr14_pct": 2.130632203981837,
+          "volatility20_annual_pct": 27.834019355421262,
+          "max_drawdown_pct": -8.494007295466389,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 13.611111111111107,
+          "momentum60_pct": 12.424409015942818
+        },
+        "relative": {
+          "market20_pp": 6.062340966921109,
+          "market60_pp": 0.5420560747663394,
+          "peer20_pp": 3.439373593884355,
+          "peer60_pp": -9.239135821331821
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 8.494007295466389
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 8.494007295466389
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 9.528476886307171
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 16.50380608582972
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 23.33990639735601
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mc-q2": {
+            "id": "supplement:mc-q2",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202511e.pdf",
+            "published": "2025-11-04",
+            "available_from": "2025-11-05 00:00:00+09:00",
+            "title": "三菱商事 中間期決算短信",
+            "note": "中間期は収益と利益が前年同期から減少。5月に示した通期予想は据え置き。市場の期待との差は未確認。",
+            "corrects": [],
+            "version_sha256": "5a48367b7366a1c9cccb03617833bf0a6e17dd8570c47e13e9b1074c5c95865b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1815.5,
+          "atr14_pct": 2.262265412912617,
+          "volatility20_annual_pct": 20.182616592980676,
+          "max_drawdown_pct": -6.329866270430906,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 1.311383928571419,
+          "momentum60_pct": 10.633759902498486
+        },
+        "relative": {
+          "market20_pp": -6.237386215618579,
+          "market60_pp": -1.248593038677992,
+          "peer20_pp": -3.248531235797625,
+          "peer60_pp": -6.537957269218683
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 6.329866270430906
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 7.153911376625164
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 10.117158492838486
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 17.523432537823226
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 24.781875954319588
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mitsui-q2": {
+            "id": "supplement:mitsui-q2",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2511E.pdf",
+            "published": "2025-11-07",
+            "available_from": "2025-11-08 00:00:00+09:00",
+            "title": "三井不動産 第2四半期決算説明要旨",
+            "note": "マネジメント事業や純支払利息の改善を反映し通期の事業利益と配当予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "7acf2c46b75e20145f72b528632ff88d43d31b7958cb7e30ed200d5fbef33324",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2026-01-21": {
+    "as_of": "2026-01-21T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 5181.0,
+          "atr14_pct": 2.899329969393664,
+          "volatility20_annual_pct": 40.122035483247295,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 7.668329177057354,
+          "momentum60_pct": 15.184526456202763
+        },
+        "relative": {
+          "market20_pp": 0.6248756127290367,
+          "market60_pp": 4.591803451507937,
+          "peer20_pp": -1.597057983763305,
+          "peer60_pp": -10.494235279397346
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 22.45811337324344
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 31.760568517753452
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:hitachi-q2": {
+            "id": "supplement:hitachi-q2",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/10/1030/2025_2Qpre.pdf",
+            "published": "2025-10-30",
+            "available_from": "2025-10-31 00:00:00+09:00",
+            "title": "日立 FY2025 第2四半期決算説明資料",
+            "note": "第2四半期の調整後営業利益は前年同期2071億円から2970億円へ増加。通期調整後営業利益予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "5c75d4f5e3a867713295e54413700d530154b67220f439dcb0caa89a4df91828",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 4046.0,
+          "atr14_pct": 2.245604124002542,
+          "volatility20_annual_pct": 28.49491068673587,
+          "max_drawdown_pct": -8.494007295466389,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 11.521499448732087,
+          "momentum60_pct": 11.521499448732087
+        },
+        "relative": {
+          "market20_pp": 4.47804588440377,
+          "market60_pp": 0.9287764440372612,
+          "peer20_pp": 1.3688605150547808,
+          "peer60_pp": -7.732544540561513
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 8.494007295466389
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 8.494007295466389
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 10.042646943647103
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 17.394374748873084
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 24.59936067885641
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mc-q2": {
+            "id": "supplement:mc-q2",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202511e.pdf",
+            "published": "2025-11-04",
+            "available_from": "2025-11-05 00:00:00+09:00",
+            "title": "三菱商事 中間期決算短信",
+            "note": "中間期は収益と利益が前年同期から減少。5月に示した通期予想は据え置き。市場の期待との差は未確認。",
+            "corrects": [],
+            "version_sha256": "5a48367b7366a1c9cccb03617833bf0a6e17dd8570c47e13e9b1074c5c95865b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1781.0,
+          "atr14_pct": 2.3361674821528835,
+          "volatility20_annual_pct": 21.2165248329456,
+          "max_drawdown_pct": -6.329866270430906,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 0.08429334082606932,
+          "momentum60_pct": 9.9722136461871
+        },
+        "relative": {
+          "market20_pp": -6.959160223502248,
+          "market60_pp": -0.620509358507725,
+          "peer20_pp": -3.6743090943248014,
+          "peer60_pp": -8.064522276727693
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 6.329866270430906
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 7.387610239223875
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 10.44765859383675
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 18.095875504658864
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 25.591432561703638
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mitsui-q2": {
+            "id": "supplement:mitsui-q2",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2511E.pdf",
+            "published": "2025-11-07",
+            "available_from": "2025-11-08 00:00:00+09:00",
+            "title": "三井不動産 第2四半期決算説明要旨",
+            "note": "マネジメント事業や純支払利息の改善を反映し通期の事業利益と配当予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "7acf2c46b75e20145f72b528632ff88d43d31b7958cb7e30ed200d5fbef33324",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2026-01-22": {
+    "as_of": "2026-01-22T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 5264.0,
+          "atr14_pct": 2.939101172383847,
+          "volatility20_annual_pct": 39.90451541267651,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 7.187945428629616,
+          "momentum60_pct": 17.76286353467562
+        },
+        "relative": {
+          "market20_pp": 0.20792854149198625,
+          "market60_pp": 6.655000336780258,
+          "peer20_pp": -1.1453879047037088,
+          "peer60_pp": -8.800430822213048
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 22.76617978692267
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 32.19624021809026
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:hitachi-q2": {
+            "id": "supplement:hitachi-q2",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/10/1030/2025_2Qpre.pdf",
+            "published": "2025-10-30",
+            "available_from": "2025-10-31 00:00:00+09:00",
+            "title": "日立 FY2025 第2四半期決算説明資料",
+            "note": "第2四半期の調整後営業利益は前年同期2071億円から2970億円へ増加。通期調整後営業利益予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "5c75d4f5e3a867713295e54413700d530154b67220f439dcb0caa89a4df91828",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 4082.0,
+          "atr14_pct": 2.3062924336809685,
+          "volatility20_annual_pct": 28.328771856412647,
+          "max_drawdown_pct": -8.494007295466389,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 12.855957976223387,
+          "momentum60_pct": 11.135311734277153
+        },
+        "relative": {
+          "market20_pp": 5.875941089085757,
+          "market60_pp": 0.027448536381790234,
+          "peer20_pp": 3.25306220277508,
+          "peer60_pp": -6.913077211944607
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 8.494007295466389
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 8.494007295466389
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 10.314053315408142
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 17.86446437426113
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 25.264167802611077
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mc-q2": {
+            "id": "supplement:mc-q2",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202511e.pdf",
+            "published": "2025-11-04",
+            "available_from": "2025-11-05 00:00:00+09:00",
+            "title": "三菱商事 中間期決算短信",
+            "note": "中間期は収益と利益が前年同期から減少。5月に示した通期予想は据え置き。市場の期待との差は未確認。",
+            "corrects": [],
+            "version_sha256": "5a48367b7366a1c9cccb03617833bf0a6e17dd8570c47e13e9b1074c5c95865b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1834.5,
+          "atr14_pct": 2.388739633220418,
+          "volatility20_annual_pct": 23.730661953537954,
+          "max_drawdown_pct": -6.329866270430906,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 2.97502104967724,
+          "momentum60_pct": 12.339252908756881
+        },
+        "relative": {
+          "market20_pp": -4.00499583746039,
+          "market60_pp": 1.231389710861519,
+          "peer20_pp": -0.8010549999662775,
+          "peer60_pp": -4.834271241511457
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 6.329866270430906
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 7.553857978091736
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 10.68276840085754
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 18.503097635776584
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 26.167331622428797
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mitsui-q2": {
+            "id": "supplement:mitsui-q2",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2511E.pdf",
+            "published": "2025-11-07",
+            "available_from": "2025-11-08 00:00:00+09:00",
+            "title": "三井不動産 第2四半期決算説明要旨",
+            "note": "マネジメント事業や純支払利息の改善を反映し通期の事業利益と配当予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "7acf2c46b75e20145f72b528632ff88d43d31b7958cb7e30ed200d5fbef33324",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2026-01-23": {
+    "as_of": "2026-01-23T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2025-09-30",
+    "benchmark": "13060",
+    "symbols": {
+      "65010": {
+        "metrics": {
+          "close_yen": 5299.0,
+          "atr14_pct": 2.9978702181004504,
+          "volatility20_annual_pct": 39.52166762861209,
+          "max_drawdown_pct": -18.479880774962744,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 5.895283772981608,
+          "momentum60_pct": 19.643260329645518
+        },
+        "relative": {
+          "market20_pp": -0.8516367197395569,
+          "market60_pp": 7.7266181224251,
+          "peer20_pp": -0.30659817740332773,
+          "peer60_pp": -5.951074521138498
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.09386546975493258,
+            "worst_decile_pct": -6.51219512195122,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 0.16107255156136507,
+            "worst_decile_pct": -7.9017857142857135,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 0.38698326359255864,
+            "worst_decile_pct": -10.80216535433071,
+            "stress_loss_pct": 18.479880774962744
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 2.798716876877602,
+            "worst_decile_pct": -12.600536193029491,
+            "stress_loss_pct": 23.221402857588483
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 7.217739273889053,
+            "worst_decile_pct": -0.25412960609911056,
+            "stress_loss_pct": 32.84002285853098
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:hitachi-q1": {
+            "id": "supplement:hitachi-q1",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+            "published": "2025-07-31",
+            "available_from": "2025-08-01 00:00:00+09:00",
+            "title": "日立 FY2025 第1四半期決算説明資料",
+            "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。",
+            "corrects": [],
+            "version_sha256": "1997af058221b8a2406054e091f7643d2c2b56957cadc44a024332d2398cfd05",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:hitachi-q2": {
+            "id": "supplement:hitachi-q2",
+            "source": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/10/1030/2025_2Qpre.pdf",
+            "published": "2025-10-30",
+            "available_from": "2025-10-31 00:00:00+09:00",
+            "title": "日立 FY2025 第2四半期決算説明資料",
+            "note": "第2四半期の調整後営業利益は前年同期2071億円から2970億円へ増加。通期調整後営業利益予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "5c75d4f5e3a867713295e54413700d530154b67220f439dcb0caa89a4df91828",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "80580": {
+        "metrics": {
+          "close_yen": 4031.0,
+          "atr14_pct": 2.390402948577099,
+          "volatility20_annual_pct": 28.91938682452372,
+          "max_drawdown_pct": -8.494007295466389,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 11.816920943134534,
+          "momentum60_pct": 9.034352177441175
+        },
+        "relative": {
+          "market20_pp": 5.070000450413369,
+          "market60_pp": -2.8822900297792433,
+          "peer20_pp": 3.2254166314130472,
+          "peer60_pp": -9.736025093168976
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6921560645161614,
+            "worst_decile_pct": -2.864406779661017,
+            "stress_loss_pct": 8.494007295466389
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.6025389958505534,
+            "worst_decile_pct": -4.031311154598826,
+            "stress_loss_pct": 8.494007295466389
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.5350230663911395,
+            "worst_decile_pct": -4.121306376360809,
+            "stress_loss_pct": 10.690206973268655
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 10.735116583320337,
+            "worst_decile_pct": -0.437845040928993,
+            "stress_loss_pct": 18.515981621128418
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 21.757381880624678,
+            "worst_decile_pct": 10.441458733205375,
+            "stress_loss_pct": 26.185552329250775
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mc-q1": {
+            "id": "supplement:mc-q1",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+            "published": "2025-08-07",
+            "available_from": "2025-08-08 00:00:00+09:00",
+            "title": "三菱商事 第1四半期決算短信 レビュー付",
+            "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。",
+            "corrects": [],
+            "version_sha256": "51e42b5c1f11abdacd4b8e0a05b2364e7f01d8cf8559810549bfbfc458e976ad",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mc-q2": {
+            "id": "supplement:mc-q2",
+            "source": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202511e.pdf",
+            "published": "2025-11-04",
+            "available_from": "2025-11-05 00:00:00+09:00",
+            "title": "三菱商事 中間期決算短信",
+            "note": "中間期は収益と利益が前年同期から減少。5月に示した通期予想は据え置き。市場の期待との差は未確認。",
+            "corrects": [],
+            "version_sha256": "5a48367b7366a1c9cccb03617833bf0a6e17dd8570c47e13e9b1074c5c95865b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "88010": {
+        "metrics": {
+          "close_yen": 1813.0,
+          "atr14_pct": 2.527381609014262,
+          "volatility20_annual_pct": 24.1804853657432,
+          "max_drawdown_pct": -6.329866270430906,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 1.9111860595840469,
+          "momentum60_pct": 8.013106940720881
+        },
+        "relative": {
+          "market20_pp": -4.835734433137118,
+          "market60_pp": -3.903535266499537,
+          "peer20_pp": -0.8607804676125985,
+          "peer60_pp": -8.569509493571605
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 197,
+            "expected_return_pct": 0.6599619050512886,
+            "worst_decile_pct": -4.0344827586206895,
+            "stress_loss_pct": 6.329866270430906
+          },
+          "10": {
+            "sample_count": 192,
+            "expected_return_pct": 1.4461912875263394,
+            "worst_decile_pct": -4.480796586059744,
+            "stress_loss_pct": 7.992282400906214
+          },
+          "20": {
+            "sample_count": 182,
+            "expected_return_pct": 3.0545475011238157,
+            "worst_decile_pct": -5.482844004244782,
+            "stress_loss_pct": 11.30279416567737
+          },
+          "60": {
+            "sample_count": 142,
+            "expected_return_pct": 6.859616410750243,
+            "worst_decile_pct": -2.7586206896551726,
+            "stress_loss_pct": 19.57701376244628
+          },
+          "120": {
+            "sample_count": 82,
+            "expected_return_pct": 13.099092864733397,
+            "worst_decile_pct": 0.46846846846846846,
+            "stress_loss_pct": 27.686078373616265
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:mitsui-q1": {
+            "id": "supplement:mitsui-q1",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+            "published": "2025-08-05",
+            "available_from": "2025-08-06 00:00:00+09:00",
+            "title": "三井不動産 第1四半期決算説明要旨",
+            "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。",
+            "corrects": [],
+            "version_sha256": "9fc63d6238b9cc25698dd0b0feb8845d3ea02e42f002a741da9878b0b50ef217",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:mitsui-q2": {
+            "id": "supplement:mitsui-q2",
+            "source": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2511E.pdf",
+            "published": "2025-11-07",
+            "available_from": "2025-11-08 00:00:00+09:00",
+            "title": "三井不動産 第2四半期決算説明要旨",
+            "note": "マネジメント事業や純支払利息の改善を反映し通期の事業利益と配当予想を引き上げ。",
+            "corrects": [],
+            "version_sha256": "7acf2c46b75e20145f72b528632ff88d43d31b7958cb7e30ed200d5fbef33324",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  }
+}

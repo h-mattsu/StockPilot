@@ -1,0 +1,407 @@
+{
+  "2025-10-06": {
+    "input_sha256": "e78c065c3006ea19443ff7412a4f977c1cdfb1ed2b470804cd4c37cc4bc255cd",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "送電網と鉄道の需要が増益の裏付け。関税・顧客投資抑制は定量条件で見直す。",
+        "evidence_ids": [
+          "supplement:hitachi-q1"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "資源価格の前提と事業ごとの成長要因が足りず新規購入の裏付けを保留。",
+        "evidence_ids": [
+          "supplement:mc-q1"
+        ]
+      },
+      "88010": {
+        "view": "watch",
+        "reason": "分譲売却の時期で利益が振れるため、増益の持続性を次の開示で確認したい。",
+        "evidence_ids": [
+          "supplement:mitsui-q1"
+        ]
+      }
+    }
+  },
+  "2025-10-07": {
+    "input_sha256": "8e3cc4585023e4d527283fd924034280aa5c57c7e775a92c8723812ce0c3c8eb",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "送電網と鉄道の需要が増益の裏付け。関税・顧客投資抑制は定量条件で見直す。",
+        "evidence_ids": [
+          "supplement:hitachi-q1"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "資源価格の前提と事業ごとの成長要因が足りず新規購入の裏付けを保留。",
+        "evidence_ids": [
+          "supplement:mc-q1"
+        ]
+      },
+      "88010": {
+        "view": "watch",
+        "reason": "分譲売却の時期で利益が振れるため、増益の持続性を次の開示で確認したい。",
+        "evidence_ids": [
+          "supplement:mitsui-q1"
+        ]
+      }
+    }
+  },
+  "2025-10-08": {
+    "input_sha256": "7a8d77d95aa63b9004c66d84f6b2233dde3d405955ea640056d3eced09205e92",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "送電網と鉄道の需要が増益の裏付け。関税・顧客投資抑制は定量条件で見直す。",
+        "evidence_ids": [
+          "supplement:hitachi-q1"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "資源価格の前提と事業ごとの成長要因が足りず新規購入の裏付けを保留。",
+        "evidence_ids": [
+          "supplement:mc-q1"
+        ]
+      },
+      "88010": {
+        "view": "watch",
+        "reason": "分譲売却の時期で利益が振れるため、増益の持続性を次の開示で確認したい。",
+        "evidence_ids": [
+          "supplement:mitsui-q1"
+        ]
+      }
+    }
+  },
+  "2025-10-09": {
+    "input_sha256": "7fc9c97f39433fcf069991e2c12a76a6148a9a6ef62ab68299e833061d4392da",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "送電網と鉄道の需要が増益の裏付け。関税・顧客投資抑制は定量条件で見直す。",
+        "evidence_ids": [
+          "supplement:hitachi-q1"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "資源価格の前提と事業ごとの成長要因が足りず新規購入の裏付けを保留。",
+        "evidence_ids": [
+          "supplement:mc-q1"
+        ]
+      },
+      "88010": {
+        "view": "watch",
+        "reason": "分譲売却の時期で利益が振れるため、増益の持続性を次の開示で確認したい。",
+        "evidence_ids": [
+          "supplement:mitsui-q1"
+        ]
+      }
+    }
+  },
+  "2025-10-10": {
+    "input_sha256": "5e1c1fcfc6404bb4bffb73047e210ee2ec277b86a0b833355e813b35fa1c4741",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "送電網と鉄道の需要が増益の裏付け。関税・顧客投資抑制は定量条件で見直す。",
+        "evidence_ids": [
+          "supplement:hitachi-q1"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "資源価格の前提と事業ごとの成長要因が足りず新規購入の裏付けを保留。",
+        "evidence_ids": [
+          "supplement:mc-q1"
+        ]
+      },
+      "88010": {
+        "view": "watch",
+        "reason": "分譲売却の時期で利益が振れるため、増益の持続性を次の開示で確認したい。",
+        "evidence_ids": [
+          "supplement:mitsui-q1"
+        ]
+      }
+    }
+  },
+  "2025-11-19": {
+    "input_sha256": "8a495317b694515e745326dd5bf655d51b601680d79fdee88361530c1e2edc45",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+        "evidence_ids": [
+          "supplement:hitachi-q2"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+        "evidence_ids": [
+          "supplement:mc-q2"
+        ]
+      },
+      "88010": {
+        "view": "allow",
+        "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+        "evidence_ids": [
+          "supplement:mitsui-q2"
+        ]
+      }
+    }
+  },
+  "2025-11-20": {
+    "input_sha256": "2d870770e423a9bde6239d7f411423b88620c1b3bd81c98a0516f276d4aff514",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+        "evidence_ids": [
+          "supplement:hitachi-q2"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+        "evidence_ids": [
+          "supplement:mc-q2"
+        ]
+      },
+      "88010": {
+        "view": "allow",
+        "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+        "evidence_ids": [
+          "supplement:mitsui-q2"
+        ]
+      }
+    }
+  },
+  "2025-11-21": {
+    "input_sha256": "2b2cca746cdb474f17a8b43f7041d86f66f12bcc5a7a674035d3d9f38727a03d",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+        "evidence_ids": [
+          "supplement:hitachi-q2"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+        "evidence_ids": [
+          "supplement:mc-q2"
+        ]
+      },
+      "88010": {
+        "view": "allow",
+        "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+        "evidence_ids": [
+          "supplement:mitsui-q2"
+        ]
+      }
+    }
+  },
+  "2025-11-25": {
+    "input_sha256": "02a4ab50084ee2b5d3602097c34273ff86ca37c43681c0350745fccade7826db",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+        "evidence_ids": [
+          "supplement:hitachi-q2"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+        "evidence_ids": [
+          "supplement:mc-q2"
+        ]
+      },
+      "88010": {
+        "view": "allow",
+        "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+        "evidence_ids": [
+          "supplement:mitsui-q2"
+        ]
+      }
+    }
+  },
+  "2025-11-26": {
+    "input_sha256": "76923b0e982925795ea8f554151e73fbd5bc4eabab1ea62e658e19094378c095",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+        "evidence_ids": [
+          "supplement:hitachi-q2"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+        "evidence_ids": [
+          "supplement:mc-q2"
+        ]
+      },
+      "88010": {
+        "view": "allow",
+        "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+        "evidence_ids": [
+          "supplement:mitsui-q2"
+        ]
+      }
+    }
+  },
+  "2026-01-19": {
+    "input_sha256": "d19909746fb78d3cd2fed0d95a89b229e1a92e3cddeb9839df6e8253637d4b45",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+        "evidence_ids": [
+          "supplement:hitachi-q2"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+        "evidence_ids": [
+          "supplement:mc-q2"
+        ]
+      },
+      "88010": {
+        "view": "allow",
+        "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+        "evidence_ids": [
+          "supplement:mitsui-q2"
+        ]
+      }
+    }
+  },
+  "2026-01-20": {
+    "input_sha256": "d731b40d8eced4df4f6cf427992673394532c74ada4d165be8b7f1bbce354224",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+        "evidence_ids": [
+          "supplement:hitachi-q2"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+        "evidence_ids": [
+          "supplement:mc-q2"
+        ]
+      },
+      "88010": {
+        "view": "allow",
+        "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+        "evidence_ids": [
+          "supplement:mitsui-q2"
+        ]
+      }
+    }
+  },
+  "2026-01-21": {
+    "input_sha256": "b7e82052701a042e2ca054e9c19546a7734c7d8a3779f21976f9d6a8dc5f4fe9",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+        "evidence_ids": [
+          "supplement:hitachi-q2"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+        "evidence_ids": [
+          "supplement:mc-q2"
+        ]
+      },
+      "88010": {
+        "view": "allow",
+        "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+        "evidence_ids": [
+          "supplement:mitsui-q2"
+        ]
+      }
+    }
+  },
+  "2026-01-22": {
+    "input_sha256": "49c0f80726a3e08919c029fd73d168ee2af40f392e5a3dcd118f11fb6f5d038f",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+        "evidence_ids": [
+          "supplement:hitachi-q2"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+        "evidence_ids": [
+          "supplement:mc-q2"
+        ]
+      },
+      "88010": {
+        "view": "allow",
+        "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+        "evidence_ids": [
+          "supplement:mitsui-q2"
+        ]
+      }
+    }
+  },
+  "2026-01-23": {
+    "input_sha256": "701127ae7bbf9005dae0e78abfb66b7fafea3c97296db1c07bc6ccd270a7f09b",
+    "author": "Codex",
+    "issues": {
+      "65010": {
+        "view": "allow",
+        "reason": "調整後営業利益が伸び、会社が通期見通しも引き上げた。",
+        "evidence_ids": [
+          "supplement:hitachi-q2"
+        ]
+      },
+      "80580": {
+        "view": "watch",
+        "reason": "中間利益は減少しており、据え置いた通期予想を支える回復要因と市場予想が未確認。",
+        "evidence_ids": [
+          "supplement:mc-q2"
+        ]
+      },
+      "88010": {
+        "view": "allow",
+        "reason": "分譲の時期だけでなく管理事業と支払利息改善が事業利益の見通しを支える。",
+        "evidence_ids": [
+          "supplement:mitsui-q2"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "calibration_start": "2025-01-06",
+  "calibration_end": "2026-02-27",
+  "as_of_universe": "2025-01-06",
+  "validation_windows": [
+    [
+      "2026-03-09",
+      "2026-03-13"
+    ],
+    [
+      "2026-07-06",
+      "2026-07-10"
+    ]
+  ],
+  "followup_end": "2026-07-17",
+  "benchmark": "13060",
+  "universe": {
+    "45030": {
+      "peer": "45680",
+      "lot": 100
+    },
+    "54010": {
+      "peer": "54110",
+      "lot": 100
+    },
+    "77510": {
+      "peer": "49010",
+      "lot": 100
+    }
+  },
+  "fee_bps": 10,
+  "max_weight_pct": 45,
+  "max_loss_pct": 12,
+  "cash_yen": 3000000,
+  "benchmark_lot": 10,
+  "sizing_horizon": 20,
+  "qualitative": {
+    "45030": {
+      "code": "45030",
+      "items": [
+        {
+          "id": "astellas-revision",
+          "published": "2026-02-04",
+          "title": "アステラス製薬 通期連結業績予想修正",
+          "url": "https://jp.newsroom.astellas.com/2026-02-04-notice-regarding-revision-of-financial-forecasts-for-fy2025",
+          "note": "XTANDIと過活動膀胱治療剤の販売、為替を反映し通期見通しを上方修正。"
+        },
+        {
+          "id": "astellas-annual",
+          "published": "2026-04-27",
+          "title": "アステラス製薬 通期補足資料",
+          "url": "https://www.astellas.com/content/dam/astellas-com/global/en/confidential-documents/financial-results/4q2025_sup_en.pdf",
+          "note": "翌期は米国XTANDI共同販促収入の減少を見込む。減損減少が当期の営業増益に寄与。"
+        }
+      ]
+    },
+    "54010": {
+      "code": "54010",
+      "items": [
+        {
+          "id": "steel-q3",
+          "published": "2026-02-24",
+          "title": "日本製鉄 第3四半期決算短信 期中レビュー完了版",
+          "url": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/02/24/20260224_100.pdf",
+          "note": "2月の修正予想から変更なし。親会社帰属通期損益は赤字予想。"
+        },
+        {
+          "id": "steel-annual",
+          "published": "2026-05-13",
+          "title": "日本製鉄 通期決算・予想差異",
+          "url": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/05/13/20260513_300.pdf",
+          "note": "事業利益は2月予想を上回ったが前年実績を下回った。"
+        }
+      ]
+    },
+    "77510": {
+      "code": "77510",
+      "items": [
+        {
+          "id": "canon-annual",
+          "published": "2026-01-29",
+          "title": "キヤノン 通期決算",
+          "url": "https://global.canon/ja/ir/results/2025/rslt2025j.pdf",
+          "note": "通期は増収増益で、翌年度も営業増益予想。市場が織り込んだ水準は未確認。"
+        },
+        {
+          "id": "canon-q1",
+          "published": "2026-04-23",
+          "title": "キヤノン 第1四半期決算",
+          "url": "https://global.canon/ja/ir/results/2026/rslt2026q1j.pdf",
+          "note": "第1四半期は増収・営業減益。通期営業利益予想は1月公表の4790億円から4560億円へ低下。"
+        }
+      ]
+    }
+  }
+}

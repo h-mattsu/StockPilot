@@ -1,0 +1,272 @@
+{
+  "2026-03-09": {
+    "input_sha256": "aac4b3a0d46b51b2aba96fc8fcffa208e2357c2c92e7280736deac8425087b1d",
+    "author": "Codex",
+    "issues": {
+      "45030": {
+        "view": "allow",
+        "reason": "主要製品の販売を受けた業績見通しの引き上げを確認。為替寄与と市場の期待は別途確認する。",
+        "evidence_ids": [
+          "supplement:astellas-revision"
+        ]
+      },
+      "54010": {
+        "view": "watch",
+        "reason": "通期赤字予想が維持され、回復時期の手掛かりが不足。",
+        "evidence_ids": [
+          "supplement:steel-q3"
+        ]
+      },
+      "77510": {
+        "view": "allow",
+        "reason": "通期増収増益と次年度の営業増益計画がある。市場の期待と比較できていないので定量条件を満たす日に限る。",
+        "evidence_ids": [
+          "supplement:canon-annual"
+        ]
+      }
+    }
+  },
+  "2026-03-10": {
+    "input_sha256": "2a3260f5863765fc0969ebb5ef673c2f8056f9d3b16c8fa2f358841be76974b6",
+    "author": "Codex",
+    "issues": {
+      "45030": {
+        "view": "allow",
+        "reason": "主要製品の販売を受けた業績見通しの引き上げを確認。為替寄与と市場の期待は別途確認する。",
+        "evidence_ids": [
+          "supplement:astellas-revision"
+        ]
+      },
+      "54010": {
+        "view": "watch",
+        "reason": "通期赤字予想が維持され、回復時期の手掛かりが不足。",
+        "evidence_ids": [
+          "supplement:steel-q3"
+        ]
+      },
+      "77510": {
+        "view": "allow",
+        "reason": "通期増収増益と次年度の営業増益計画がある。市場の期待と比較できていないので定量条件を満たす日に限る。",
+        "evidence_ids": [
+          "supplement:canon-annual"
+        ]
+      }
+    }
+  },
+  "2026-03-11": {
+    "input_sha256": "6e0e0f043b98a1666cf2134e6bfb35883299f9f676c2787c844f462f4dcce861",
+    "author": "Codex",
+    "issues": {
+      "45030": {
+        "view": "allow",
+        "reason": "主要製品の販売を受けた業績見通しの引き上げを確認。為替寄与と市場の期待は別途確認する。",
+        "evidence_ids": [
+          "supplement:astellas-revision"
+        ]
+      },
+      "54010": {
+        "view": "watch",
+        "reason": "通期赤字予想が維持され、回復時期の手掛かりが不足。",
+        "evidence_ids": [
+          "supplement:steel-q3"
+        ]
+      },
+      "77510": {
+        "view": "allow",
+        "reason": "通期増収増益と次年度の営業増益計画がある。市場の期待と比較できていないので定量条件を満たす日に限る。",
+        "evidence_ids": [
+          "supplement:canon-annual"
+        ]
+      }
+    }
+  },
+  "2026-03-12": {
+    "input_sha256": "ee68f7680049ce533dcb43cd9c5da22c26a8b8ec0dca63bebae1cbe18fedda8e",
+    "author": "Codex",
+    "issues": {
+      "45030": {
+        "view": "allow",
+        "reason": "主要製品の販売を受けた業績見通しの引き上げを確認。為替寄与と市場の期待は別途確認する。",
+        "evidence_ids": [
+          "supplement:astellas-revision"
+        ]
+      },
+      "54010": {
+        "view": "watch",
+        "reason": "通期赤字予想が維持され、回復時期の手掛かりが不足。",
+        "evidence_ids": [
+          "supplement:steel-q3"
+        ]
+      },
+      "77510": {
+        "view": "allow",
+        "reason": "通期増収増益と次年度の営業増益計画がある。市場の期待と比較できていないので定量条件を満たす日に限る。",
+        "evidence_ids": [
+          "supplement:canon-annual"
+        ]
+      }
+    }
+  },
+  "2026-03-13": {
+    "input_sha256": "8153383605e34c1b5674791fdc2c3e5a667bc4e6186d8edb9d5d4211877133fc",
+    "author": "Codex",
+    "issues": {
+      "45030": {
+        "view": "allow",
+        "reason": "主要製品の販売を受けた業績見通しの引き上げを確認。為替寄与と市場の期待は別途確認する。",
+        "evidence_ids": [
+          "supplement:astellas-revision"
+        ]
+      },
+      "54010": {
+        "view": "watch",
+        "reason": "通期赤字予想が維持され、回復時期の手掛かりが不足。",
+        "evidence_ids": [
+          "supplement:steel-q3"
+        ]
+      },
+      "77510": {
+        "view": "allow",
+        "reason": "通期増収増益と次年度の営業増益計画がある。市場の期待と比較できていないので定量条件を満たす日に限る。",
+        "evidence_ids": [
+          "supplement:canon-annual"
+        ]
+      }
+    }
+  },
+  "2026-07-06": {
+    "input_sha256": "23ca815523bf0ec7e62abf7b518d80c8b7bc31cd66c5af516d8d046dfcef062e",
+    "author": "Codex",
+    "issues": {
+      "45030": {
+        "view": "watch",
+        "reason": "営業増益の一部が減損減少で、米国の主力薬共同販促収入の減少を見込む。基礎的な成長を確認したい。",
+        "evidence_ids": [
+          "supplement:astellas-annual"
+        ]
+      },
+      "54010": {
+        "view": "allow",
+        "reason": "通期の事業利益は直近の会社計画を上回った。前年割れもあり、市場に対して強い日だけ候補に残す。",
+        "evidence_ids": [
+          "supplement:steel-annual"
+        ]
+      },
+      "77510": {
+        "view": "watch",
+        "reason": "四半期営業減益と通期利益見通しの引き下げを確認し、利益悪化が一巡したかを判断できない。",
+        "evidence_ids": [
+          "supplement:canon-q1"
+        ]
+      }
+    }
+  },
+  "2026-07-07": {
+    "input_sha256": "f9b764bc6202f64fdbf1daeb8a0a25765de72b7369c82b2830bbd0c08ad2c6e7",
+    "author": "Codex",
+    "issues": {
+      "45030": {
+        "view": "watch",
+        "reason": "営業増益の一部が減損減少で、米国の主力薬共同販促収入の減少を見込む。基礎的な成長を確認したい。",
+        "evidence_ids": [
+          "supplement:astellas-annual"
+        ]
+      },
+      "54010": {
+        "view": "allow",
+        "reason": "通期の事業利益は直近の会社計画を上回った。前年割れもあり、市場に対して強い日だけ候補に残す。",
+        "evidence_ids": [
+          "supplement:steel-annual"
+        ]
+      },
+      "77510": {
+        "view": "watch",
+        "reason": "四半期営業減益と通期利益見通しの引き下げを確認し、利益悪化が一巡したかを判断できない。",
+        "evidence_ids": [
+          "supplement:canon-q1"
+        ]
+      }
+    }
+  },
+  "2026-07-08": {
+    "input_sha256": "fa38e85861ae1d3cf3714d077a71427840acd1d191855c6747f73a59800a09bf",
+    "author": "Codex",
+    "issues": {
+      "45030": {
+        "view": "watch",
+        "reason": "営業増益の一部が減損減少で、米国の主力薬共同販促収入の減少を見込む。基礎的な成長を確認したい。",
+        "evidence_ids": [
+          "supplement:astellas-annual"
+        ]
+      },
+      "54010": {
+        "view": "allow",
+        "reason": "通期の事業利益は直近の会社計画を上回った。前年割れもあり、市場に対して強い日だけ候補に残す。",
+        "evidence_ids": [
+          "supplement:steel-annual"
+        ]
+      },
+      "77510": {
+        "view": "watch",
+        "reason": "四半期営業減益と通期利益見通しの引き下げを確認し、利益悪化が一巡したかを判断できない。",
+        "evidence_ids": [
+          "supplement:canon-q1"
+        ]
+      }
+    }
+  },
+  "2026-07-09": {
+    "input_sha256": "8cf252bc3c84c0f482765cd10b688933ecaf3726239b5ce1f7d612b3acccaba1",
+    "author": "Codex",
+    "issues": {
+      "45030": {
+        "view": "watch",
+        "reason": "営業増益の一部が減損減少で、米国の主力薬共同販促収入の減少を見込む。基礎的な成長を確認したい。",
+        "evidence_ids": [
+          "supplement:astellas-annual"
+        ]
+      },
+      "54010": {
+        "view": "allow",
+        "reason": "通期の事業利益は直近の会社計画を上回った。前年割れもあり、市場に対して強い日だけ候補に残す。",
+        "evidence_ids": [
+          "supplement:steel-annual"
+        ]
+      },
+      "77510": {
+        "view": "watch",
+        "reason": "四半期営業減益と通期利益見通しの引き下げを確認し、利益悪化が一巡したかを判断できない。",
+        "evidence_ids": [
+          "supplement:canon-q1"
+        ]
+      }
+    }
+  },
+  "2026-07-10": {
+    "input_sha256": "f274ab45549af1047b820744289c31487e591b187f227452f12df54a0e34dfcb",
+    "author": "Codex",
+    "issues": {
+      "45030": {
+        "view": "watch",
+        "reason": "営業増益の一部が減損減少で、米国の主力薬共同販促収入の減少を見込む。基礎的な成長を確認したい。",
+        "evidence_ids": [
+          "supplement:astellas-annual"
+        ]
+      },
+      "54010": {
+        "view": "allow",
+        "reason": "通期の事業利益は直近の会社計画を上回った。前年割れもあり、市場に対して強い日だけ候補に残す。",
+        "evidence_ids": [
+          "supplement:steel-annual"
+        ]
+      },
+      "77510": {
+        "view": "watch",
+        "reason": "四半期営業減益と通期利益見通しの引き下げを確認し、利益悪化が一巡したかを判断できない。",
+        "evidence_ids": [
+          "supplement:canon-q1"
+        ]
+      }
+    }
+  }
+}

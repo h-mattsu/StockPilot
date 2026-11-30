@@ -1,0 +1,57 @@
+{
+  "top10": [
+    "285A0",
+    "62980",
+    "37690",
+    "26920",
+    "39930",
+    "79110",
+    "63610",
+    "66990",
+    "66320",
+    "19750"
+  ],
+  "selected": [
+    {
+      "code": "285A0",
+      "name": "キオクシアホールディングス",
+      "rank": 1,
+      "day_pct": "-23.03",
+      "volume": "5498000.0",
+      "turnover": "55117450000.0",
+      "summary": {
+        "DiscDate": "2025-11-13",
+        "DiscTime": "15:30:00",
+        "DiscNo": "20251113599856",
+        "DocType": "2QFinancialStatements_Consolidated_IFRS",
+        "CurPerType": "2Q",
+        "CurFYEn": "2026-03-31",
+        "Sales": "791145000000",
+        "OP": "130820000000",
+        "NP": "58946000000"
+      }
+    },
+    {
+      "code": "62980",
+      "name": "ワイエイシイホールディングス",
+      "rank": 2,
+      "day_pct": "16.99",
+      "volume": "1252000.0",
+      "turnover": "1260352900.0",
+      "summary": {
+        "DiscDate": "2025-11-13",
+        "DiscTime": "15:30:00",
+        "DiscNo": "20251107592578",
+        "DocType": "2QFinancialStatements_Consolidated_JP",
+        "CurPerType": "2Q",
+        "CurFYEn": "2026-03-31",
+        "Sales": "12850000000",
+        "OP": "773000000",
+        "NP": "369000000",
+        "FSales": "30000000000",
+        "FOP": "2000000000",
+        "FNP": "1200000000"
+      }
+    }
+  ]
+}

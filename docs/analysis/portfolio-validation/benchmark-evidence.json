@@ -1,0 +1,69 @@
+{
+  "code": "94330",
+  "as_of": "2025-10-17 23:59:00+09:00",
+  "prices": {
+    "status": "ok",
+    "retrieved_at": "2026-11-30 07:51:07.834011+09:00",
+    "items": [
+      {
+        "id": "price:94330:2025-10-17",
+        "source": "J-Quants /equities/bars/daily",
+        "trade_date": "2025-10-17",
+        "published_at": "2025-10-17 17:00:00+09:00",
+        "time_basis": "estimated daily availability",
+        "close_yen": "2368.0",
+        "volume": "8678400.0",
+        "turnover_yen": "20467507200.0",
+        "return_20_sessions_pct": "-5.845",
+        "return_60_sessions_pct": "-3.877"
+      }
+    ],
+    "missing": []
+  },
+  "benchmark": {
+    "status": "partial",
+    "retrieved_at": "2026-11-30 07:52:12.888795+09:00",
+    "items": [
+      {
+        "id": "benchmark:13060:2025-10-17",
+        "source": "J-Quants /equities/bars/daily",
+        "trade_date": "2025-10-17",
+        "published_at": "2025-10-17 17:00:00+09:00",
+        "time_basis": "estimated daily availability",
+        "close_yen": "3324.0",
+        "volume": "1828820.0",
+        "turnover_yen": "6085444190.0",
+        "return_20_sessions_pct": "1.714",
+        "return_60_sessions_pct": "12.908",
+        "code": "13060",
+        "compared_price_id": "price:94330:2025-10-17",
+        "stock_minus_benchmark_20_pp": "-7.559",
+        "stock_minus_benchmark_60_pp": "-16.785"
+      }
+    ],
+    "missing": [
+      "94320: J-Quants /equities/bars/daily returned HTTP 429"
+    ]
+  },
+  "retry_94320": {
+    "items": [
+      {
+        "id": "benchmark:94320:2025-10-17",
+        "source": "J-Quants /equities/bars/daily",
+        "trade_date": "2025-10-17",
+        "published_at": "2025-10-17 17:00:00+09:00",
+        "time_basis": "estimated daily availability",
+        "close_yen": "158.3",
+        "volume": "211294100.0",
+        "turnover_yen": "33264206860.0",
+        "return_20_sessions_pct": "-1.677",
+        "return_60_sessions_pct": "4.904",
+        "code": "94320",
+        "compared_price_id": "price:94330:2025-10-17",
+        "stock_minus_benchmark_20_pp": "-4.168",
+        "stock_minus_benchmark_60_pp": "-8.781"
+      }
+    ],
+    "missing": []
+  }
+}

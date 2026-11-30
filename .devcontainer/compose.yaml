@@ -10,6 +10,9 @@ services:
       - ${HOME}/.codex/sessions:/home/vscode/.codex/sessions
       - ${HOME}/.codex/archived_sessions:/home/vscode/.codex/archived_sessions
     working_dir: /workspaces/StockPilot
+    env_file:
+      - path: ../.env
+        required: false
     environment:
       DATABASE_URL: postgresql://stockpilot:stockpilot_dev@db:5432/stockpilot
     depends_on:

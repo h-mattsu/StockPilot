@@ -1,0 +1,20 @@
+[
+  {
+    "code": "94320",
+    "close": 154.0,
+    "day": "2025-06-30",
+    "change20": -1.91,
+    "change60": 7.92,
+    "since_entry": 5.62,
+    "disclosures": []
+  },
+  {
+    "code": "90200",
+    "close": 3108.0,
+    "day": "2025-06-30",
+    "change20": 4.3,
+    "change60": 5.75,
+    "since_entry": 4.14,
+    "disclosures": []
+  }
+]

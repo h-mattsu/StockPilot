@@ -1,0 +1,39 @@
+{
+  "git_commit": "710dd5b98880b4436bc41befbbecf2db8f0e7375",
+  "working_tree_dirty": true,
+  "as_of": "2025-10-17 23:59:00+09:00",
+  "evidence_sha256": "9710da9c1fbf2569acd9b3d3bec3707cbe1c7fc562dce22ef38e8ef842f98008",
+  "case": {
+    "code": "94330",
+    "mode": "holding",
+    "horizon_end": "2026-04-20",
+    "position": {
+      "entry_date": "2025-09-01",
+      "entry_price_yen": 2450,
+      "shares": 200,
+      "thesis": "通信収益の安定と増配"
+    }
+  },
+  "decision": {
+    "action": "keep",
+    "reason": "第1四半期は増収・小幅営業減益。配当予想は維持されており、事業の前提は大きく崩れていない。直近20日で約6%安だが、市場予想との差や同業比が未確認のため織り込みは不明。",
+    "evidence_ids": [
+      "price:94330:2025-10-17",
+      "disclosure:20250731526086"
+    ],
+    "outlook": {
+      "direction": "flat",
+      "reason": "足元の減益と配当維持が混在。",
+      "evidence_ids": [
+        "price:94330:2025-10-17",
+        "disclosure:20250731526086"
+      ]
+    },
+    "downside_risk": "営業減益が続いて増配の余地が縮む。",
+    "recheck_condition": "次の決算で営業利益と通期見通しを確認。",
+    "limit_price_yen": null,
+    "sell_fraction": null,
+    "thesis_status": "intact"
+  },
+  "model": "externally_supplied"
+}

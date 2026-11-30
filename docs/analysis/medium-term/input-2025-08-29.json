@@ -1,0 +1,30 @@
+[
+  {
+    "code": "94320",
+    "close": 155.8,
+    "day": "2025-08-29",
+    "change20": 2.03,
+    "change60": -1.7,
+    "since_entry": 6.86,
+    "disclosures": [
+      {
+        "DiscDate": "2025-08-06",
+        "DiscTime": "14:00:00",
+        "DiscNo": "20250805530993",
+        "DocType": "1QFinancialStatements_Consolidated_IFRS",
+        "Sales": "3262039000000",
+        "OP": "405193000000",
+        "FOP": "1770000000000"
+      }
+    ]
+  },
+  {
+    "code": "90200",
+    "close": 3614.0,
+    "day": "2025-08-29",
+    "change20": 12.31,
+    "change60": 21.72,
+    "since_entry": 21.09,
+    "disclosures": []
+  }
+]

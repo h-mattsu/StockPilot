@@ -1,0 +1,40 @@
+[
+  {
+    "code": "94320",
+    "close": 145.4,
+    "day": "2025-02-28",
+    "change20": -5.09,
+    "change60": -4.72,
+    "since_entry": null,
+    "disclosures": [
+      {
+        "DiscDate": "2025-02-07",
+        "DiscTime": "14:00:00",
+        "DiscNo": "20250207566017",
+        "DocType": "3QFinancialStatements_Consolidated_IFRS",
+        "Sales": "10049724000000",
+        "OP": "1399233000000",
+        "FOP": "1810000000000"
+      }
+    ]
+  },
+  {
+    "code": "90200",
+    "close": 2968.0,
+    "day": "2025-02-28",
+    "change20": 7.38,
+    "change60": 4.51,
+    "since_entry": null,
+    "disclosures": [
+      {
+        "DiscDate": "2025-02-03",
+        "DiscTime": "15:30:00",
+        "DiscNo": "20241206535337",
+        "DocType": "3QFinancialStatements_Consolidated_JP",
+        "Sales": "2126070000000",
+        "OP": "352553000000",
+        "FOP": "370000000000"
+      }
+    ]
+  }
+]

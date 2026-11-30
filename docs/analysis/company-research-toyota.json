@@ -1,0 +1,97 @@
+{
+  "git_commit": "710dd5b98880b4436bc41befbbecf2db8f0e7375",
+  "working_tree_dirty": true,
+  "code": "72030",
+  "as_of": "2025-05-16 23:59:00+09:00",
+  "evidence_sha256": "84488a8cb1656a909f41f1f45ceaa2c87e70c21f85c8617d93b39ee2e0436551",
+  "weights": {
+    "growth": 25,
+    "valuation": 20,
+    "financial_quality": 15,
+    "issuer_news": 15,
+    "industry_macro": 10,
+    "technicals": 10,
+    "shareholder_returns": 5
+  },
+  "points_on_assessed_axes": 42,
+  "assessed_maximum": 80,
+  "total_out_of_100": null,
+  "review": {
+    "assessment": {
+      "growth": {
+        "points": 10,
+        "reason": "会社は増収を予想する一方、営業減益を見込む。将来投資の回収時期は未確認。",
+        "evidence_ids": [
+          "disclosure:20250425524402",
+          "tdnet:140120250508534308"
+        ]
+      },
+      "valuation": {
+        "points": null,
+        "reason": "予想EPSは確認できたが、同業の予想倍率と利益予想の前提に対する市場評価が不足。",
+        "evidence_ids": [
+          "disclosure:20250425524402"
+        ]
+      },
+      "financial_quality": {
+        "points": 11,
+        "reason": "連結営業利益率10.0%、ROE13.6%。関税影響が通期化した場合の利益耐性には幅がある。",
+        "evidence_ids": [
+          "disclosure:20250425524402",
+          "tdnet:140120250508534308"
+        ]
+      },
+      "issuer_news": {
+        "points": 7,
+        "reason": "決算説明で関税を暫定的に見積もった。次の開示で対象期間の拡大を確認したい。",
+        "evidence_ids": [
+          "tdnet:140120250508534308"
+        ]
+      },
+      "industry_macro": {
+        "points": 4,
+        "reason": "自動車関税の対象・適用条件が変化し、輸入条件や負担の配分が利益の不確実性になる。",
+        "evidence_ids": [
+          "fedreg:2025-07833",
+          "tdnet:140120250508534308"
+        ]
+      },
+      "technicals": {
+        "points": 6,
+        "reason": "直近20営業日は上昇。決算・政策要因のどちらが主因かは特定できない。",
+        "evidence_ids": [
+          "price:72030:2025-05-16"
+        ]
+      },
+      "shareholder_returns": {
+        "points": 4,
+        "reason": "減益の見通しでも、会社は年間配当を90円から95円へ引き上げる予想を示した。",
+        "evidence_ids": [
+          "tdnet:140120250508534308"
+        ]
+      }
+    },
+    "three_months": {
+      "direction": "hold",
+      "reason": "当期予想に織り込んだ関税負担の期間が短く、株価に反映済みの範囲も不明。",
+      "evidence_ids": [
+        "tdnet:140120250508534308",
+        "fedreg:2025-07833",
+        "price:72030:2025-05-16"
+      ]
+    },
+    "six_months": {
+      "direction": "hold",
+      "reason": "価格改定・原価低減による吸収と追加の関税負担を比較する材料が不足。",
+      "evidence_ids": [
+        "tdnet:140120250508534308",
+        "fedreg:2025-07833"
+      ]
+    },
+    "upside_scenario": "販売価格とコスト改善で、会社予想以上に利益を確保する。",
+    "downside_scenario": "関税負担が想定期間を超え、販売数量も鈍化する。",
+    "priced_in": "同日までの市場予想と発表直後の比較が不足し、不明。",
+    "confidence_reason": "会社の見通しと政策の公表は確認できたが、利益への通期影響は未確定。"
+  },
+  "model": "externally_supplied"
+}

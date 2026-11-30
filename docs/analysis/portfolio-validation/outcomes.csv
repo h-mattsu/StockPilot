@@ -1,0 +1,4 @@
+name,entry_open,terminal_close,terminal_equity,return_pct,max_drawdown_pct
+keep_current,2395.0,2626.5,525300.0000,9.666,-9.218
+trim_100,2395.0,2626.5,501910.5000,4.783,-4.970
+cash_only,2395.0,2626.5,478521.0000,-0.100,-0.100

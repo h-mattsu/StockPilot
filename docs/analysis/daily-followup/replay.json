@@ -1,0 +1,2424 @@
+{
+  "git_commit": "710dd5b98880b4436bc41befbbecf2db8f0e7375",
+  "working_tree_dirty": true,
+  "rule_version": "daily-empirical-v1",
+  "config_sha256": "d3158d3814951be01df671c583f54fc3ceb3541ad6437a7d839098446383f5d3",
+  "input_sha256": "586bf80c6393383d999ab2e41d0a5a1dc860f9f57d9e45e23c90cc10200a82e6",
+  "overlays_sha256": "98e453780b32542b98a409d6c20a8e1043a07c29f1fd7a00e3afab073216d241",
+  "windows": [
+    {
+      "window": [
+        "2026-03-09",
+        "2026-03-13"
+      ],
+      "signals": [
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-03-09T17:00:00+09:00",
+          "execution_date": "2026-03-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "aac4b3a0d46b51b2aba96fc8fcffa208e2357c2c92e7280736deac8425087b1d",
+          "positions": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "400",
+            "54010": "1600",
+            "77510": "200"
+          },
+          "reasons": {
+            "45030": "期初に等配分し継続保有",
+            "54010": "期初に等配分し継続保有",
+            "77510": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {
+            "45030": "buy",
+            "54010": "buy",
+            "77510": "buy"
+          }
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-03-09T17:00:00+09:00",
+          "execution_date": "2026-03-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "aac4b3a0d46b51b2aba96fc8fcffa208e2357c2c92e7280736deac8425087b1d",
+          "positions": {
+            "13060": "0"
+          },
+          "target_shares": {
+            "13060": "790"
+          },
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {
+            "13060": "buy"
+          }
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-03-09T17:00:00+09:00",
+          "execution_date": "2026-03-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "aac4b3a0d46b51b2aba96fc8fcffa208e2357c2c92e7280736deac8425087b1d",
+          "positions": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "500",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "費用超過の期待値と対市場相対騰落を確認",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "45030": "buy",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-03-09T17:00:00+09:00",
+          "execution_date": "2026-03-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "aac4b3a0d46b51b2aba96fc8fcffa208e2357c2c92e7280736deac8425087b1d",
+          "positions": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "500",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "費用超過の期待値と対市場相対騰落を確認",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "45030": {
+              "view": "allow",
+              "reason": "主要製品の販売を受けた業績見通しの引き上げを確認。為替寄与と市場の期待は別途確認する。",
+              "evidence_ids": [
+                "supplement:astellas-revision"
+              ]
+            },
+            "54010": {
+              "view": "watch",
+              "reason": "通期赤字予想が維持され、回復時期の手掛かりが不足。",
+              "evidence_ids": [
+                "supplement:steel-q3"
+              ]
+            },
+            "77510": {
+              "view": "allow",
+              "reason": "通期増収増益と次年度の営業増益計画がある。市場の期待と比較できていないので定量条件を満たす日に限る。",
+              "evidence_ids": [
+                "supplement:canon-annual"
+              ]
+            }
+          },
+          "actions": {
+            "45030": "buy",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-03-10T17:00:00+09:00",
+          "execution_date": "2026-03-11",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "2a3260f5863765fc0969ebb5ef673c2f8056f9d3b16c8fa2f358841be76974b6",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "45030": "期初に等配分し継続保有",
+            "54010": "期初に等配分し継続保有",
+            "77510": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-03-10T17:00:00+09:00",
+          "execution_date": "2026-03-11",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "2a3260f5863765fc0969ebb5ef673c2f8056f9d3b16c8fa2f358841be76974b6",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-03-10T17:00:00+09:00",
+          "execution_date": "2026-03-11",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "2a3260f5863765fc0969ebb5ef673c2f8056f9d3b16c8fa2f358841be76974b6",
+          "positions": {
+            "45030": "500",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "500",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "費用超過の期待値と対市場相対騰落を確認",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "45030": "hold",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-03-10T17:00:00+09:00",
+          "execution_date": "2026-03-11",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "2a3260f5863765fc0969ebb5ef673c2f8056f9d3b16c8fa2f358841be76974b6",
+          "positions": {
+            "45030": "500",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "500",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "費用超過の期待値と対市場相対騰落を確認",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "45030": {
+              "view": "allow",
+              "reason": "主要製品の販売を受けた業績見通しの引き上げを確認。為替寄与と市場の期待は別途確認する。",
+              "evidence_ids": [
+                "supplement:astellas-revision"
+              ]
+            },
+            "54010": {
+              "view": "watch",
+              "reason": "通期赤字予想が維持され、回復時期の手掛かりが不足。",
+              "evidence_ids": [
+                "supplement:steel-q3"
+              ]
+            },
+            "77510": {
+              "view": "allow",
+              "reason": "通期増収増益と次年度の営業増益計画がある。市場の期待と比較できていないので定量条件を満たす日に限る。",
+              "evidence_ids": [
+                "supplement:canon-annual"
+              ]
+            }
+          },
+          "actions": {
+            "45030": "hold",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-03-11T17:00:00+09:00",
+          "execution_date": "2026-03-12",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "6e0e0f043b98a1666cf2134e6bfb35883299f9f676c2787c844f462f4dcce861",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "45030": "期初に等配分し継続保有",
+            "54010": "期初に等配分し継続保有",
+            "77510": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-03-11T17:00:00+09:00",
+          "execution_date": "2026-03-12",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "6e0e0f043b98a1666cf2134e6bfb35883299f9f676c2787c844f462f4dcce861",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-03-11T17:00:00+09:00",
+          "execution_date": "2026-03-12",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "6e0e0f043b98a1666cf2134e6bfb35883299f9f676c2787c844f462f4dcce861",
+          "positions": {
+            "45030": "500",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "500",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "費用超過の期待値と対市場相対騰落を確認",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "45030": "hold",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-03-11T17:00:00+09:00",
+          "execution_date": "2026-03-12",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "6e0e0f043b98a1666cf2134e6bfb35883299f9f676c2787c844f462f4dcce861",
+          "positions": {
+            "45030": "500",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "500",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "費用超過の期待値と対市場相対騰落を確認",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "45030": {
+              "view": "allow",
+              "reason": "主要製品の販売を受けた業績見通しの引き上げを確認。為替寄与と市場の期待は別途確認する。",
+              "evidence_ids": [
+                "supplement:astellas-revision"
+              ]
+            },
+            "54010": {
+              "view": "watch",
+              "reason": "通期赤字予想が維持され、回復時期の手掛かりが不足。",
+              "evidence_ids": [
+                "supplement:steel-q3"
+              ]
+            },
+            "77510": {
+              "view": "allow",
+              "reason": "通期増収増益と次年度の営業増益計画がある。市場の期待と比較できていないので定量条件を満たす日に限る。",
+              "evidence_ids": [
+                "supplement:canon-annual"
+              ]
+            }
+          },
+          "actions": {
+            "45030": "hold",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-03-12T17:00:00+09:00",
+          "execution_date": "2026-03-13",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "ee68f7680049ce533dcb43cd9c5da22c26a8b8ec0dca63bebae1cbe18fedda8e",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "45030": "期初に等配分し継続保有",
+            "54010": "期初に等配分し継続保有",
+            "77510": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-03-12T17:00:00+09:00",
+          "execution_date": "2026-03-13",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "ee68f7680049ce533dcb43cd9c5da22c26a8b8ec0dca63bebae1cbe18fedda8e",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-03-12T17:00:00+09:00",
+          "execution_date": "2026-03-13",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "ee68f7680049ce533dcb43cd9c5da22c26a8b8ec0dca63bebae1cbe18fedda8e",
+          "positions": {
+            "45030": "500",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "定量条件または新規の定性条件を満たさない",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "45030": "sell",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-03-12T17:00:00+09:00",
+          "execution_date": "2026-03-13",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "ee68f7680049ce533dcb43cd9c5da22c26a8b8ec0dca63bebae1cbe18fedda8e",
+          "positions": {
+            "45030": "500",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "定量条件または新規の定性条件を満たさない",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "45030": {
+              "view": "allow",
+              "reason": "主要製品の販売を受けた業績見通しの引き上げを確認。為替寄与と市場の期待は別途確認する。",
+              "evidence_ids": [
+                "supplement:astellas-revision"
+              ]
+            },
+            "54010": {
+              "view": "watch",
+              "reason": "通期赤字予想が維持され、回復時期の手掛かりが不足。",
+              "evidence_ids": [
+                "supplement:steel-q3"
+              ]
+            },
+            "77510": {
+              "view": "allow",
+              "reason": "通期増収増益と次年度の営業増益計画がある。市場の期待と比較できていないので定量条件を満たす日に限る。",
+              "evidence_ids": [
+                "supplement:canon-annual"
+              ]
+            }
+          },
+          "actions": {
+            "45030": "sell",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-03-13T17:00:00+09:00",
+          "execution_date": "2026-03-16",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8153383605e34c1b5674791fdc2c3e5a667bc4e6186d8edb9d5d4211877133fc",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "45030": "期初に等配分し継続保有",
+            "54010": "期初に等配分し継続保有",
+            "77510": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-03-13T17:00:00+09:00",
+          "execution_date": "2026-03-16",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8153383605e34c1b5674791fdc2c3e5a667bc4e6186d8edb9d5d4211877133fc",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-03-13T17:00:00+09:00",
+          "execution_date": "2026-03-16",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8153383605e34c1b5674791fdc2c3e5a667bc4e6186d8edb9d5d4211877133fc",
+          "positions": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "500",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "費用超過の期待値と対市場相対騰落を確認",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "45030": "buy",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-03-13T17:00:00+09:00",
+          "execution_date": "2026-03-16",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8153383605e34c1b5674791fdc2c3e5a667bc4e6186d8edb9d5d4211877133fc",
+          "positions": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "500",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "費用超過の期待値と対市場相対騰落を確認",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "45030": {
+              "view": "allow",
+              "reason": "主要製品の販売を受けた業績見通しの引き上げを確認。為替寄与と市場の期待は別途確認する。",
+              "evidence_ids": [
+                "supplement:astellas-revision"
+              ]
+            },
+            "54010": {
+              "view": "watch",
+              "reason": "通期赤字予想が維持され、回復時期の手掛かりが不足。",
+              "evidence_ids": [
+                "supplement:steel-q3"
+              ]
+            },
+            "77510": {
+              "view": "allow",
+              "reason": "通期増収増益と次年度の営業増益計画がある。市場の期待と比較できていないので定量条件を満たす日に限る。",
+              "evidence_ids": [
+                "supplement:canon-annual"
+              ]
+            }
+          },
+          "actions": {
+            "45030": "buy",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        }
+      ],
+      "strategies": {
+        "buy_and_hold": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 3,
+            "trade_cost_yen": "2827.7600",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-2.93559200",
+            "max_drawdown_pct": "-4.139984898536001790622475960",
+            "sharpe": -6.8353728322575575
+          },
+          "trades": [
+            {
+              "code": "45030",
+              "date": "2026-03-10",
+              "signal_at": "2026-03-09T17:00:00+09:00",
+              "shares": "400",
+              "price_yen": "2420.0",
+              "fee_yen": "968.0000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "54010",
+              "date": "2026-03-10",
+              "signal_at": "2026-03-09T17:00:00+09:00",
+              "shares": "1600",
+              "price_yen": "596.1",
+              "fee_yen": "953.7600",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "77510",
+              "date": "2026-03-10",
+              "signal_at": "2026-03-09T17:00:00+09:00",
+              "shares": "200",
+              "price_yen": "4530.0",
+              "fee_yen": "906.0000",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-03-10",
+              "equity_yen": "2991012.2400"
+            },
+            {
+              "date": "2026-03-11",
+              "equity_yen": "3037692.2400"
+            },
+            {
+              "date": "2026-03-12",
+              "equity_yen": "2973772.2400"
+            },
+            {
+              "date": "2026-03-13",
+              "equity_yen": "2944732.2400"
+            },
+            {
+              "date": "2026-03-16",
+              "equity_yen": "2911932.2400"
+            }
+          ],
+          "missing": []
+        },
+        "topix_etf": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 1,
+            "trade_cost_yen": "2982.7200",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-0.98342400",
+            "max_drawdown_pct": "-2.383802540861411990325665680",
+            "sharpe": -3.361763890251538
+          },
+          "trades": [
+            {
+              "code": "13060",
+              "date": "2026-03-10",
+              "signal_at": "2026-03-09T17:00:00+09:00",
+              "shares": "780",
+              "price_yen": "3824.0",
+              "fee_yen": "2982.7200",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-03-10",
+              "equity_yen": "3014957.2800"
+            },
+            {
+              "date": "2026-03-11",
+              "equity_yen": "3043037.2800"
+            },
+            {
+              "date": "2026-03-12",
+              "equity_yen": "3000917.2800"
+            },
+            {
+              "date": "2026-03-13",
+              "equity_yen": "2985317.2800"
+            },
+            {
+              "date": "2026-03-16",
+              "equity_yen": "2970497.2800"
+            }
+          ],
+          "missing": []
+        },
+        "quantitative": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 3,
+            "trade_cost_yen": "3547.2500",
+            "closed_sales": 1,
+            "win_rate_pct": 0.0,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-1.518241666666666666666666670",
+            "max_drawdown_pct": "-2.320648974381023568399955020",
+            "sharpe": -5.19567333432903
+          },
+          "trades": [
+            {
+              "code": "45030",
+              "date": "2026-03-10",
+              "signal_at": "2026-03-09T17:00:00+09:00",
+              "shares": "500",
+              "price_yen": "2420.0",
+              "fee_yen": "1210.0000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "45030",
+              "date": "2026-03-13",
+              "signal_at": "2026-03-12T17:00:00+09:00",
+              "shares": "-500",
+              "price_yen": "2331.5",
+              "fee_yen": "1165.7500",
+              "realized_pnl_yen": "-46625.7500"
+            },
+            {
+              "code": "45030",
+              "date": "2026-03-16",
+              "signal_at": "2026-03-13T17:00:00+09:00",
+              "shares": "500",
+              "price_yen": "2343.0",
+              "fee_yen": "1171.5000",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-03-10",
+              "equity_yen": "2997540.0000"
+            },
+            {
+              "date": "2026-03-11",
+              "equity_yen": "3023540.0000"
+            },
+            {
+              "date": "2026-03-12",
+              "equity_yen": "2975040.0000"
+            },
+            {
+              "date": "2026-03-13",
+              "equity_yen": "2953374.2500"
+            },
+            {
+              "date": "2026-03-16",
+              "equity_yen": "2954452.7500"
+            }
+          ],
+          "missing": []
+        },
+        "ai_assisted": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 3,
+            "trade_cost_yen": "3547.2500",
+            "closed_sales": 1,
+            "win_rate_pct": 0.0,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-1.518241666666666666666666670",
+            "max_drawdown_pct": "-2.320648974381023568399955020",
+            "sharpe": -5.19567333432903
+          },
+          "trades": [
+            {
+              "code": "45030",
+              "date": "2026-03-10",
+              "signal_at": "2026-03-09T17:00:00+09:00",
+              "shares": "500",
+              "price_yen": "2420.0",
+              "fee_yen": "1210.0000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "45030",
+              "date": "2026-03-13",
+              "signal_at": "2026-03-12T17:00:00+09:00",
+              "shares": "-500",
+              "price_yen": "2331.5",
+              "fee_yen": "1165.7500",
+              "realized_pnl_yen": "-46625.7500"
+            },
+            {
+              "code": "45030",
+              "date": "2026-03-16",
+              "signal_at": "2026-03-13T17:00:00+09:00",
+              "shares": "500",
+              "price_yen": "2343.0",
+              "fee_yen": "1171.5000",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-03-10",
+              "equity_yen": "2997540.0000"
+            },
+            {
+              "date": "2026-03-11",
+              "equity_yen": "3023540.0000"
+            },
+            {
+              "date": "2026-03-12",
+              "equity_yen": "2975040.0000"
+            },
+            {
+              "date": "2026-03-13",
+              "equity_yen": "2953374.2500"
+            },
+            {
+              "date": "2026-03-16",
+              "equity_yen": "2954452.7500"
+            }
+          ],
+          "missing": []
+        }
+      }
+    },
+    {
+      "window": [
+        "2026-07-06",
+        "2026-07-10"
+      ],
+      "signals": [
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-07-06T17:00:00+09:00",
+          "execution_date": "2026-07-07",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "23ca815523bf0ec7e62abf7b518d80c8b7bc31cd66c5af516d8d046dfcef062e",
+          "positions": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "400",
+            "54010": "1700",
+            "77510": "200"
+          },
+          "reasons": {
+            "45030": "期初に等配分し継続保有",
+            "54010": "期初に等配分し継続保有",
+            "77510": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {
+            "45030": "buy",
+            "54010": "buy",
+            "77510": "buy"
+          }
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-07-06T17:00:00+09:00",
+          "execution_date": "2026-07-07",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "23ca815523bf0ec7e62abf7b518d80c8b7bc31cd66c5af516d8d046dfcef062e",
+          "positions": {
+            "13060": "0"
+          },
+          "target_shares": {
+            "13060": "6880"
+          },
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {
+            "13060": "buy"
+          }
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-07-06T17:00:00+09:00",
+          "execution_date": "2026-07-07",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "23ca815523bf0ec7e62abf7b518d80c8b7bc31cd66c5af516d8d046dfcef062e",
+          "positions": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "定量条件または新規の定性条件を満たさない",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "45030": "cash_wait",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-07-06T17:00:00+09:00",
+          "execution_date": "2026-07-07",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "23ca815523bf0ec7e62abf7b518d80c8b7bc31cd66c5af516d8d046dfcef062e",
+          "positions": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "定量条件または新規の定性条件を満たさない",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "45030": {
+              "view": "watch",
+              "reason": "営業増益の一部が減損減少で、米国の主力薬共同販促収入の減少を見込む。基礎的な成長を確認したい。",
+              "evidence_ids": [
+                "supplement:astellas-annual"
+              ]
+            },
+            "54010": {
+              "view": "allow",
+              "reason": "通期の事業利益は直近の会社計画を上回った。前年割れもあり、市場に対して強い日だけ候補に残す。",
+              "evidence_ids": [
+                "supplement:steel-annual"
+              ]
+            },
+            "77510": {
+              "view": "watch",
+              "reason": "四半期営業減益と通期利益見通しの引き下げを確認し、利益悪化が一巡したかを判断できない。",
+              "evidence_ids": [
+                "supplement:canon-q1"
+              ]
+            }
+          },
+          "actions": {
+            "45030": "cash_wait",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-07-07T17:00:00+09:00",
+          "execution_date": "2026-07-08",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "f9b764bc6202f64fdbf1daeb8a0a25765de72b7369c82b2830bbd0c08ad2c6e7",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "45030": "期初に等配分し継続保有",
+            "54010": "期初に等配分し継続保有",
+            "77510": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-07-07T17:00:00+09:00",
+          "execution_date": "2026-07-08",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "f9b764bc6202f64fdbf1daeb8a0a25765de72b7369c82b2830bbd0c08ad2c6e7",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-07-07T17:00:00+09:00",
+          "execution_date": "2026-07-08",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "f9b764bc6202f64fdbf1daeb8a0a25765de72b7369c82b2830bbd0c08ad2c6e7",
+          "positions": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "定量条件または新規の定性条件を満たさない",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "45030": "cash_wait",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-07-07T17:00:00+09:00",
+          "execution_date": "2026-07-08",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "f9b764bc6202f64fdbf1daeb8a0a25765de72b7369c82b2830bbd0c08ad2c6e7",
+          "positions": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "定量条件または新規の定性条件を満たさない",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "45030": {
+              "view": "watch",
+              "reason": "営業増益の一部が減損減少で、米国の主力薬共同販促収入の減少を見込む。基礎的な成長を確認したい。",
+              "evidence_ids": [
+                "supplement:astellas-annual"
+              ]
+            },
+            "54010": {
+              "view": "allow",
+              "reason": "通期の事業利益は直近の会社計画を上回った。前年割れもあり、市場に対して強い日だけ候補に残す。",
+              "evidence_ids": [
+                "supplement:steel-annual"
+              ]
+            },
+            "77510": {
+              "view": "watch",
+              "reason": "四半期営業減益と通期利益見通しの引き下げを確認し、利益悪化が一巡したかを判断できない。",
+              "evidence_ids": [
+                "supplement:canon-q1"
+              ]
+            }
+          },
+          "actions": {
+            "45030": "cash_wait",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-07-08T17:00:00+09:00",
+          "execution_date": "2026-07-09",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "fa38e85861ae1d3cf3714d077a71427840acd1d191855c6747f73a59800a09bf",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "45030": "期初に等配分し継続保有",
+            "54010": "期初に等配分し継続保有",
+            "77510": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-07-08T17:00:00+09:00",
+          "execution_date": "2026-07-09",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "fa38e85861ae1d3cf3714d077a71427840acd1d191855c6747f73a59800a09bf",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-07-08T17:00:00+09:00",
+          "execution_date": "2026-07-09",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "fa38e85861ae1d3cf3714d077a71427840acd1d191855c6747f73a59800a09bf",
+          "positions": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "定量条件または新規の定性条件を満たさない",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "45030": "cash_wait",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-07-08T17:00:00+09:00",
+          "execution_date": "2026-07-09",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "fa38e85861ae1d3cf3714d077a71427840acd1d191855c6747f73a59800a09bf",
+          "positions": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "定量条件または新規の定性条件を満たさない",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "45030": {
+              "view": "watch",
+              "reason": "営業増益の一部が減損減少で、米国の主力薬共同販促収入の減少を見込む。基礎的な成長を確認したい。",
+              "evidence_ids": [
+                "supplement:astellas-annual"
+              ]
+            },
+            "54010": {
+              "view": "allow",
+              "reason": "通期の事業利益は直近の会社計画を上回った。前年割れもあり、市場に対して強い日だけ候補に残す。",
+              "evidence_ids": [
+                "supplement:steel-annual"
+              ]
+            },
+            "77510": {
+              "view": "watch",
+              "reason": "四半期営業減益と通期利益見通しの引き下げを確認し、利益悪化が一巡したかを判断できない。",
+              "evidence_ids": [
+                "supplement:canon-q1"
+              ]
+            }
+          },
+          "actions": {
+            "45030": "cash_wait",
+            "54010": "cash_wait",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-07-09T17:00:00+09:00",
+          "execution_date": "2026-07-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8cf252bc3c84c0f482765cd10b688933ecaf3726239b5ce1f7d612b3acccaba1",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "45030": "期初に等配分し継続保有",
+            "54010": "期初に等配分し継続保有",
+            "77510": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-07-09T17:00:00+09:00",
+          "execution_date": "2026-07-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8cf252bc3c84c0f482765cd10b688933ecaf3726239b5ce1f7d612b3acccaba1",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-07-09T17:00:00+09:00",
+          "execution_date": "2026-07-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8cf252bc3c84c0f482765cd10b688933ecaf3726239b5ce1f7d612b3acccaba1",
+          "positions": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "0",
+            "54010": "2400",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "定量条件または新規の定性条件を満たさない",
+            "54010": "費用超過の期待値と対市場相対騰落を確認",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "45030": "cash_wait",
+            "54010": "buy",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-07-09T17:00:00+09:00",
+          "execution_date": "2026-07-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "8cf252bc3c84c0f482765cd10b688933ecaf3726239b5ce1f7d612b3acccaba1",
+          "positions": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "0",
+            "54010": "2400",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "定量条件または新規の定性条件を満たさない",
+            "54010": "費用超過の期待値と対市場相対騰落を確認",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "45030": {
+              "view": "watch",
+              "reason": "営業増益の一部が減損減少で、米国の主力薬共同販促収入の減少を見込む。基礎的な成長を確認したい。",
+              "evidence_ids": [
+                "supplement:astellas-annual"
+              ]
+            },
+            "54010": {
+              "view": "allow",
+              "reason": "通期の事業利益は直近の会社計画を上回った。前年割れもあり、市場に対して強い日だけ候補に残す。",
+              "evidence_ids": [
+                "supplement:steel-annual"
+              ]
+            },
+            "77510": {
+              "view": "watch",
+              "reason": "四半期営業減益と通期利益見通しの引き下げを確認し、利益悪化が一巡したかを判断できない。",
+              "evidence_ids": [
+                "supplement:canon-q1"
+              ]
+            }
+          },
+          "actions": {
+            "45030": "cash_wait",
+            "54010": "buy",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-07-10T17:00:00+09:00",
+          "execution_date": "2026-07-13",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "f274ab45549af1047b820744289c31487e591b187f227452f12df54a0e34dfcb",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "45030": "期初に等配分し継続保有",
+            "54010": "期初に等配分し継続保有",
+            "77510": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-07-10T17:00:00+09:00",
+          "execution_date": "2026-07-13",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "f274ab45549af1047b820744289c31487e591b187f227452f12df54a0e34dfcb",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-07-10T17:00:00+09:00",
+          "execution_date": "2026-07-13",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "f274ab45549af1047b820744289c31487e591b187f227452f12df54a0e34dfcb",
+          "positions": {
+            "45030": "0",
+            "54010": "2400",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "定量条件または新規の定性条件を満たさない",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "45030": "cash_wait",
+            "54010": "sell",
+            "77510": "cash_wait"
+          }
+        },
+        {
+          "strategy": "ai_assisted",
+          "as_of": "2026-07-10T17:00:00+09:00",
+          "execution_date": "2026-07-13",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "f274ab45549af1047b820744289c31487e591b187f227452f12df54a0e34dfcb",
+          "positions": {
+            "45030": "0",
+            "54010": "2400",
+            "77510": "0"
+          },
+          "target_shares": {
+            "45030": "0",
+            "54010": "0",
+            "77510": "0"
+          },
+          "reasons": {
+            "45030": "定量条件または新規の定性条件を満たさない",
+            "54010": "定量条件または新規の定性条件を満たさない",
+            "77510": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": {
+            "45030": {
+              "view": "watch",
+              "reason": "営業増益の一部が減損減少で、米国の主力薬共同販促収入の減少を見込む。基礎的な成長を確認したい。",
+              "evidence_ids": [
+                "supplement:astellas-annual"
+              ]
+            },
+            "54010": {
+              "view": "allow",
+              "reason": "通期の事業利益は直近の会社計画を上回った。前年割れもあり、市場に対して強い日だけ候補に残す。",
+              "evidence_ids": [
+                "supplement:steel-annual"
+              ]
+            },
+            "77510": {
+              "view": "watch",
+              "reason": "四半期営業減益と通期利益見通しの引き下げを確認し、利益悪化が一巡したかを判断できない。",
+              "evidence_ids": [
+                "supplement:canon-q1"
+              ]
+            }
+          },
+          "actions": {
+            "45030": "cash_wait",
+            "54010": "sell",
+            "77510": "cash_wait"
+          }
+        }
+      ],
+      "strategies": {
+        "buy_and_hold": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 3,
+            "trade_cost_yen": "2696.1600",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-1.20187200",
+            "max_drawdown_pct": "-1.290538666666666666666666670",
+            "sharpe": -10.14808301785835
+          },
+          "trades": [
+            {
+              "code": "45030",
+              "date": "2026-07-07",
+              "signal_at": "2026-07-06T17:00:00+09:00",
+              "shares": "400",
+              "price_yen": "2186.0",
+              "fee_yen": "874.4000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "54010",
+              "date": "2026-07-07",
+              "signal_at": "2026-07-06T17:00:00+09:00",
+              "shares": "1700",
+              "price_yen": "562.8",
+              "fee_yen": "956.7600",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "77510",
+              "date": "2026-07-07",
+              "signal_at": "2026-07-06T17:00:00+09:00",
+              "shares": "200",
+              "price_yen": "4325.0",
+              "fee_yen": "865.0000",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-07-07",
+              "equity_yen": "2986653.8400"
+            },
+            {
+              "date": "2026-07-08",
+              "equity_yen": "2962543.8400"
+            },
+            {
+              "date": "2026-07-09",
+              "equity_yen": "2962143.8400"
+            },
+            {
+              "date": "2026-07-10",
+              "equity_yen": "2961283.8400"
+            },
+            {
+              "date": "2026-07-13",
+              "equity_yen": "2963943.8400"
+            }
+          ],
+          "missing": []
+        },
+        "topix_etf": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 1,
+            "trade_cost_yen": "2996.6940",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-4.313489800",
+            "max_drawdown_pct": "-4.313489800",
+            "sharpe": -14.907789142871128
+          },
+          "trades": [
+            {
+              "code": "13060",
+              "date": "2026-07-07",
+              "signal_at": "2026-07-06T17:00:00+09:00",
+              "shares": "6870",
+              "price_yen": "436.2",
+              "fee_yen": "2996.6940",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-07-07",
+              "equity_yen": "2966775.3060"
+            },
+            {
+              "date": "2026-07-08",
+              "equity_yen": "2930364.3060"
+            },
+            {
+              "date": "2026-07-09",
+              "equity_yen": "2879526.3060"
+            },
+            {
+              "date": "2026-07-10",
+              "equity_yen": "2900136.3060"
+            },
+            {
+              "date": "2026-07-13",
+              "equity_yen": "2870595.3060"
+            }
+          ],
+          "missing": []
+        },
+        "quantitative": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 2,
+            "trade_cost_yen": "2677.2000",
+            "closed_sales": 1,
+            "win_rate_pct": 100.0,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "0.2707600",
+            "max_drawdown_pct": "-0.4684400",
+            "sharpe": 2.002802593251848
+          },
+          "trades": [
+            {
+              "code": "54010",
+              "date": "2026-07-10",
+              "signal_at": "2026-07-09T17:00:00+09:00",
+              "shares": "2400",
+              "price_yen": "555.5",
+              "fee_yen": "1333.2000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "54010",
+              "date": "2026-07-13",
+              "signal_at": "2026-07-10T17:00:00+09:00",
+              "shares": "-2400",
+              "price_yen": "560.0",
+              "fee_yen": "1344.0000",
+              "realized_pnl_yen": "8122.8000"
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-07-07",
+              "equity_yen": "3000000"
+            },
+            {
+              "date": "2026-07-08",
+              "equity_yen": "3000000"
+            },
+            {
+              "date": "2026-07-09",
+              "equity_yen": "3000000"
+            },
+            {
+              "date": "2026-07-10",
+              "equity_yen": "2985946.8000"
+            },
+            {
+              "date": "2026-07-13",
+              "equity_yen": "3008122.8000"
+            }
+          ],
+          "missing": []
+        },
+        "ai_assisted": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 2,
+            "trade_cost_yen": "2677.2000",
+            "closed_sales": 1,
+            "win_rate_pct": 100.0,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "0.2707600",
+            "max_drawdown_pct": "-0.4684400",
+            "sharpe": 2.002802593251848
+          },
+          "trades": [
+            {
+              "code": "54010",
+              "date": "2026-07-10",
+              "signal_at": "2026-07-09T17:00:00+09:00",
+              "shares": "2400",
+              "price_yen": "555.5",
+              "fee_yen": "1333.2000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "54010",
+              "date": "2026-07-13",
+              "signal_at": "2026-07-10T17:00:00+09:00",
+              "shares": "-2400",
+              "price_yen": "560.0",
+              "fee_yen": "1344.0000",
+              "realized_pnl_yen": "8122.8000"
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-07-07",
+              "equity_yen": "3000000"
+            },
+            {
+              "date": "2026-07-08",
+              "equity_yen": "3000000"
+            },
+            {
+              "date": "2026-07-09",
+              "equity_yen": "3000000"
+            },
+            {
+              "date": "2026-07-10",
+              "equity_yen": "2985946.8000"
+            },
+            {
+              "date": "2026-07-13",
+              "equity_yen": "3008122.8000"
+            }
+          ],
+          "missing": []
+        }
+      }
+    }
+  ],
+  "forward_outcomes": [
+    {
+      "code": "45030",
+      "signal_date": "2026-03-09",
+      "entry_date": "2026-03-10",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-16",
+          "return_pct": -2.9958677685950414
+        },
+        "10": {
+          "end_date": "2026-03-24",
+          "return_pct": 2.706611570247934
+        },
+        "20": {
+          "end_date": "2026-04-07",
+          "return_pct": 7.933884297520661
+        },
+        "60": {
+          "end_date": "2026-06-08",
+          "return_pct": -11.198347107438018
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "54010",
+      "signal_date": "2026-03-09",
+      "entry_date": "2026-03-10",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-16",
+          "return_pct": -2.2479449756752223
+        },
+        "10": {
+          "end_date": "2026-03-24",
+          "return_pct": -1.023318235195437
+        },
+        "20": {
+          "end_date": "2026-04-07",
+          "return_pct": -1.6943465861432645
+        },
+        "60": {
+          "end_date": "2026-06-08",
+          "return_pct": -9.61248112732763
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "77510",
+      "signal_date": "2026-03-09",
+      "entry_date": "2026-03-10",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-16",
+          "return_pct": -3.8410596026490067
+        },
+        "10": {
+          "end_date": "2026-03-24",
+          "return_pct": -3.818984547461369
+        },
+        "20": {
+          "end_date": "2026-04-07",
+          "return_pct": -0.5518763796909493
+        },
+        "60": {
+          "end_date": "2026-06-08",
+          "return_pct": -4.370860927152318
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "45030",
+      "signal_date": "2026-03-10",
+      "entry_date": "2026-03-11",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-17",
+          "return_pct": -3.4475806451612905
+        },
+        "10": {
+          "end_date": "2026-03-25",
+          "return_pct": 2.3588709677419355
+        },
+        "20": {
+          "end_date": "2026-04-08",
+          "return_pct": 5.806451612903226
+        },
+        "60": {
+          "end_date": "2026-06-09",
+          "return_pct": -13.528225806451614
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "54010",
+      "signal_date": "2026-03-10",
+      "entry_date": "2026-03-11",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-17",
+          "return_pct": -2.8688524590163933
+        },
+        "10": {
+          "end_date": "2026-03-25",
+          "return_pct": -2.5245901639344264
+        },
+        "20": {
+          "end_date": "2026-04-08",
+          "return_pct": -1.639344262295082
+        },
+        "60": {
+          "end_date": "2026-06-09",
+          "return_pct": -11.344262295081966
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "77510",
+      "signal_date": "2026-03-10",
+      "entry_date": "2026-03-11",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-17",
+          "return_pct": -3.5333333333333337
+        },
+        "10": {
+          "end_date": "2026-03-25",
+          "return_pct": -2.2222222222222223
+        },
+        "20": {
+          "end_date": "2026-04-08",
+          "return_pct": 0.2222222222222222
+        },
+        "60": {
+          "end_date": "2026-06-09",
+          "return_pct": -2.888888888888889
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "45030",
+      "signal_date": "2026-03-11",
+      "entry_date": "2026-03-12",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-18",
+          "return_pct": 1.0741582317702953
+        },
+        "10": {
+          "end_date": "2026-03-26",
+          "return_pct": 4.730427597603801
+        },
+        "20": {
+          "end_date": "2026-04-09",
+          "return_pct": 7.415823177029539
+        },
+        "60": {
+          "end_date": "2026-06-10",
+          "return_pct": -11.567857880603182
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "54010",
+      "signal_date": "2026-03-11",
+      "entry_date": "2026-03-12",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-18",
+          "return_pct": 0.7301692665117823
+        },
+        "10": {
+          "end_date": "2026-03-26",
+          "return_pct": -1.0952538997676735
+        },
+        "20": {
+          "end_date": "2026-04-09",
+          "return_pct": 0.1327580484566877
+        },
+        "60": {
+          "end_date": "2026-06-10",
+          "return_pct": -10.006637902422835
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "77510",
+      "signal_date": "2026-03-11",
+      "entry_date": "2026-03-12",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-18",
+          "return_pct": -2.909171663335554
+        },
+        "10": {
+          "end_date": "2026-03-26",
+          "return_pct": -2.331778814123917
+        },
+        "20": {
+          "end_date": "2026-04-09",
+          "return_pct": -1.73217854763491
+        },
+        "60": {
+          "end_date": "2026-06-10",
+          "return_pct": -3.9751276926493446
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "45030",
+      "signal_date": "2026-03-12",
+      "entry_date": "2026-03-13",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-19",
+          "return_pct": 2.1659875616555864
+        },
+        "10": {
+          "end_date": "2026-03-27",
+          "return_pct": 11.92365429980699
+        },
+        "20": {
+          "end_date": "2026-04-10",
+          "return_pct": 11.81642719279434
+        },
+        "60": {
+          "end_date": "2026-06-11",
+          "return_pct": -9.628994209736222
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "54010",
+      "signal_date": "2026-03-12",
+      "entry_date": "2026-03-13",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-19",
+          "return_pct": 0.42358522534733983
+        },
+        "10": {
+          "end_date": "2026-03-27",
+          "return_pct": 1.1690952219586581
+        },
+        "20": {
+          "end_date": "2026-04-10",
+          "return_pct": 1.6943409013893593
+        },
+        "60": {
+          "end_date": "2026-06-11",
+          "return_pct": -9.352761775669265
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "77510",
+      "signal_date": "2026-03-12",
+      "entry_date": "2026-03-13",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-19",
+          "return_pct": -1.9362186788154898
+        },
+        "10": {
+          "end_date": "2026-03-27",
+          "return_pct": 1.1389521640091116
+        },
+        "20": {
+          "end_date": "2026-04-10",
+          "return_pct": -0.45558086560364464
+        },
+        "60": {
+          "end_date": "2026-06-11",
+          "return_pct": -2.619589977220957
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "45030",
+      "signal_date": "2026-03-13",
+      "entry_date": "2026-03-16",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-23",
+          "return_pct": 0.7682458386683738
+        },
+        "10": {
+          "end_date": "2026-03-30",
+          "return_pct": 9.197609901835254
+        },
+        "20": {
+          "end_date": "2026-04-13",
+          "return_pct": 9.282970550576184
+        },
+        "60": {
+          "end_date": "2026-06-12",
+          "return_pct": -8.664105847204437
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "54010",
+      "signal_date": "2026-03-13",
+      "entry_date": "2026-03-16",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-23",
+          "return_pct": -0.9991532599491956
+        },
+        "10": {
+          "end_date": "2026-03-30",
+          "return_pct": -2.6756985605419135
+        },
+        "20": {
+          "end_date": "2026-04-13",
+          "return_pct": 0.8975444538526672
+        },
+        "60": {
+          "end_date": "2026-06-12",
+          "return_pct": -6.587637595258256
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "77510",
+      "signal_date": "2026-03-13",
+      "entry_date": "2026-03-16",
+      "horizons": {
+        "5": {
+          "end_date": "2026-03-23",
+          "return_pct": -2.665148063781321
+        },
+        "10": {
+          "end_date": "2026-03-30",
+          "return_pct": -0.8200455580865604
+        },
+        "20": {
+          "end_date": "2026-04-13",
+          "return_pct": -0.36446469248291574
+        },
+        "60": {
+          "end_date": "2026-06-12",
+          "return_pct": -2.665148063781321
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "45030",
+      "signal_date": "2026-07-06",
+      "entry_date": "2026-07-07",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-13",
+          "return_pct": -2.9734675205855443
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "54010",
+      "signal_date": "2026-07-06",
+      "entry_date": "2026-07-07",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-13",
+          "return_pct": -0.4975124378109453
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "77510",
+      "signal_date": "2026-07-06",
+      "entry_date": "2026-07-07",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-13",
+          "return_pct": -0.3005780346820809
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "45030",
+      "signal_date": "2026-07-07",
+      "entry_date": "2026-07-08",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-14",
+          "return_pct": -2.3879918125994997
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "54010",
+      "signal_date": "2026-07-07",
+      "entry_date": "2026-07-08",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-14",
+          "return_pct": 1.4295925661186561
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "77510",
+      "signal_date": "2026-07-07",
+      "entry_date": "2026-07-08",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-14",
+          "return_pct": 2.2129047286279993
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "45030",
+      "signal_date": "2026-07-08",
+      "entry_date": "2026-07-09",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-15",
+          "return_pct": -0.13986013986013987
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "54010",
+      "signal_date": "2026-07-08",
+      "entry_date": "2026-07-09",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-15",
+          "return_pct": 3.4774774774774775
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "77510",
+      "signal_date": "2026-07-08",
+      "entry_date": "2026-07-09",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-15",
+          "return_pct": 3.055037313432836
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "45030",
+      "signal_date": "2026-07-09",
+      "entry_date": "2026-07-10",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-16",
+          "return_pct": -1.2640772236267523
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "54010",
+      "signal_date": "2026-07-09",
+      "entry_date": "2026-07-10",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-16",
+          "return_pct": 4.446444644464447
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "77510",
+      "signal_date": "2026-07-09",
+      "entry_date": "2026-07-10",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-16",
+          "return_pct": 1.0804597701149425
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "45030",
+      "signal_date": "2026-07-10",
+      "entry_date": "2026-07-13",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-17",
+          "return_pct": 1.1283497884344147
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "54010",
+      "signal_date": "2026-07-10",
+      "entry_date": "2026-07-13",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-17",
+          "return_pct": 4.571428571428571
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "77510",
+      "signal_date": "2026-07-10",
+      "entry_date": "2026-07-13",
+      "horizons": {
+        "5": {
+          "end_date": "2026-07-17",
+          "return_pct": 2.666666666666667
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    }
+  ]
+}

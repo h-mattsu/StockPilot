@@ -1,0 +1,2167 @@
+{
+  "2026-03-09": {
+    "as_of": "2026-03-09T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2026-02-27",
+    "benchmark": "13060",
+    "symbols": {
+      "45030": {
+        "metrics": {
+          "close_yen": 2370.0,
+          "atr14_pct": 3.5412899336949972,
+          "volatility20_annual_pct": 37.468380022751816,
+          "max_drawdown_pct": -10.378627714779931,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -2.106567534076831,
+          "momentum60_pct": 18.500000000000007
+        },
+        "relative": {
+          "market20_pp": 0.03107584444246303,
+          "market60_pp": 11.91283361726292,
+          "peer20_pp": 0.7905013139122619,
+          "peer60_pp": 36.06365740740742
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.7417104181999017,
+            "worst_decile_pct": -3.695073235685752,
+            "stress_loss_pct": 10.378627714779931
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 1.7674871568238437,
+            "worst_decile_pct": -3.8181818181818183,
+            "stress_loss_pct": 11.198542045502851
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 3.767692478440907,
+            "worst_decile_pct": -4.127906976744186,
+            "stress_loss_pct": 15.837130039555474
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 12.414133434694776,
+            "worst_decile_pct": -8.366533864541832,
+            "stress_loss_pct": 27.430713874585386
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 27.29583451707961,
+            "worst_decile_pct": -2.936378466557912,
+            "stress_loss_pct": 38.792887587014484
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:astellas-revision": {
+            "id": "supplement:astellas-revision",
+            "source": "https://jp.newsroom.astellas.com/2026-02-04-notice-regarding-revision-of-financial-forecasts-for-fy2025",
+            "published": "2026-02-04",
+            "available_from": "2026-02-05 00:00:00+09:00",
+            "title": "アステラス製薬 通期連結業績予想修正",
+            "note": "XTANDIと過活動膀胱治療剤の販売、為替を反映し通期見通しを上方修正。",
+            "corrects": [],
+            "version_sha256": "aedf21c01da50e07e4a7afdc9185eb129d2221b8da54afe17b21cf281adcd2b9",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "54010": {
+        "metrics": {
+          "close_yen": 590.6,
+          "atr14_pct": 3.171109283537319,
+          "volatility20_annual_pct": 41.46240270613988,
+          "max_drawdown_pct": -15.386819484240688,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -11.4011401140114,
+          "momentum60_pct": -4.98712998712999
+        },
+        "relative": {
+          "market20_pp": -9.263496735492105,
+          "market60_pp": -11.574296369867076,
+          "peer20_pp": -0.7289294418007302,
+          "peer60_pp": -4.8322113194305345
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.03461862255279098,
+            "worst_decile_pct": -4.049295774647888,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 0.3008415326262751,
+            "worst_decile_pct": -5.8193208044840095,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 0.631004088851059,
+            "worst_decile_pct": -7.8434752628857085,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 0.06332804974103358,
+            "worst_decile_pct": -14.815905743740796,
+            "stress_loss_pct": 24.563306888287542
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 3.0772291238895777,
+            "worst_decile_pct": -9.596122778675282,
+            "stress_loss_pct": 34.737761738148706
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:steel-q3": {
+            "id": "supplement:steel-q3",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/02/24/20260224_100.pdf",
+            "published": "2026-02-24",
+            "available_from": "2026-02-25 00:00:00+09:00",
+            "title": "日本製鉄 第3四半期決算短信 期中レビュー完了版",
+            "note": "2月の修正予想から変更なし。親会社帰属通期損益は赤字予想。",
+            "corrects": [],
+            "version_sha256": "00e55e96e6ae7b2ea1b2471d8ac89758c1406b550a0f2cf503ca13b9e4a5322b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "77510": {
+        "metrics": {
+          "close_yen": 4460.0,
+          "atr14_pct": 1.9106342088404866,
+          "volatility20_annual_pct": 18.62459486092175,
+          "max_drawdown_pct": -9.515114627713528,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -8.531583264971287,
+          "momentum60_pct": -1.5452538631346546
+        },
+        "relative": {
+          "market20_pp": -6.393939886451993,
+          "market60_pp": -8.13242024587174,
+          "peer20_pp": -3.643762752150769,
+          "peer60_pp": 7.147053829173034
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": -0.11077117441716876,
+            "worst_decile_pct": -3.6987818383167217,
+            "stress_loss_pct": 9.515114627713528
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": -0.12276354595869214,
+            "worst_decile_pct": -4.789833822091887,
+            "stress_loss_pct": 9.515114627713528
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": -0.14304139737984142,
+            "worst_decile_pct": -6.839622641509433,
+            "stress_loss_pct": 9.515114627713528
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": -0.9959385804575875,
+            "worst_decile_pct": -14.000805801772763,
+            "stress_loss_pct": 14.799708943066777
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": -0.33464868083637617,
+            "worst_decile_pct": -17.01522842639594,
+            "stress_loss_pct": 20.92994910645942
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:canon-annual": {
+            "id": "supplement:canon-annual",
+            "source": "https://global.canon/ja/ir/results/2025/rslt2025j.pdf",
+            "published": "2026-01-29",
+            "available_from": "2026-01-30 00:00:00+09:00",
+            "title": "キヤノン 通期決算",
+            "note": "通期は増収増益で、翌年度も営業増益予想。市場が織り込んだ水準は未確認。",
+            "corrects": [],
+            "version_sha256": "7d5fdddfee087fecab3aef80bd372d1a98c3bb5b5d749e00b8e13415691e8ee4",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2026-03-10": {
+    "as_of": "2026-03-10T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2026-02-27",
+    "benchmark": "13060",
+    "symbols": {
+      "45030": {
+        "metrics": {
+          "close_yen": 2417.5,
+          "atr14_pct": 3.5736445560644112,
+          "volatility20_annual_pct": 38.07463141450902,
+          "max_drawdown_pct": -10.378627714779931,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -0.9627201966407206,
+          "momentum60_pct": 20.45341305430992
+        },
+        "relative": {
+          "market20_pp": 0.01540078148025703,
+          "market60_pp": 12.087215871211331,
+          "peer20_pp": -0.16104713982649788,
+          "peer60_pp": 37.45545446580015
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.7417104181999017,
+            "worst_decile_pct": -3.695073235685752,
+            "stress_loss_pct": 10.378627714779931
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 1.7674871568238437,
+            "worst_decile_pct": -3.8181818181818183,
+            "stress_loss_pct": 11.300856345024833
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 3.767692478440907,
+            "worst_decile_pct": -4.127906976744186,
+            "stress_loss_pct": 15.981824309564164
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 12.414133434694776,
+            "worst_decile_pct": -8.366533864541832,
+            "stress_loss_pct": 27.681331701804524
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 27.29583451707961,
+            "worst_decile_pct": -2.936378466557912,
+            "stress_loss_pct": 39.14731471724026
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:astellas-revision": {
+            "id": "supplement:astellas-revision",
+            "source": "https://jp.newsroom.astellas.com/2026-02-04-notice-regarding-revision-of-financial-forecasts-for-fy2025",
+            "published": "2026-02-04",
+            "available_from": "2026-02-05 00:00:00+09:00",
+            "title": "アステラス製薬 通期連結業績予想修正",
+            "note": "XTANDIと過活動膀胱治療剤の販売、為替を反映し通期見通しを上方修正。",
+            "corrects": [],
+            "version_sha256": "aedf21c01da50e07e4a7afdc9185eb129d2221b8da54afe17b21cf281adcd2b9",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "54010": {
+        "metrics": {
+          "close_yen": 600.0,
+          "atr14_pct": 3.090476190476188,
+          "volatility20_annual_pct": 41.51426039069124,
+          "max_drawdown_pct": -15.386819484240688,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -11.334417023791943,
+          "momentum60_pct": -4.443382704252263
+        },
+        "relative": {
+          "market20_pp": -10.356296045670966,
+          "market60_pp": -12.809579887350852,
+          "peer20_pp": 0.1362368481116487,
+          "peer60_pp": -5.875241563878952
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.03461862255279098,
+            "worst_decile_pct": -4.049295774647888,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 0.3008415326262751,
+            "worst_decile_pct": -5.8193208044840095,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 0.631004088851059,
+            "worst_decile_pct": -7.8434752628857085,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 0.06332804974103358,
+            "worst_decile_pct": -14.815905743740796,
+            "stress_loss_pct": 23.938725635129636
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 3.0772291238895777,
+            "worst_decile_pct": -9.596122778675282,
+            "stress_loss_pct": 33.85447045912881
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:steel-q3": {
+            "id": "supplement:steel-q3",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/02/24/20260224_100.pdf",
+            "published": "2026-02-24",
+            "available_from": "2026-02-25 00:00:00+09:00",
+            "title": "日本製鉄 第3四半期決算短信 期中レビュー完了版",
+            "note": "2月の修正予想から変更なし。親会社帰属通期損益は赤字予想。",
+            "corrects": [],
+            "version_sha256": "00e55e96e6ae7b2ea1b2471d8ac89758c1406b550a0f2cf503ca13b9e4a5322b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "77510": {
+        "metrics": {
+          "close_yen": 4473.0,
+          "atr14_pct": 1.9513908849924948,
+          "volatility20_annual_pct": 18.775177342637615,
+          "max_drawdown_pct": -9.515114627713528,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -8.15195071868583,
+          "momentum60_pct": -2.250874125874125
+        },
+        "relative": {
+          "market20_pp": -7.173829740564853,
+          "market60_pp": -10.617071308972713,
+          "peer20_pp": -7.920469237204353,
+          "peer60_pp": 5.711297930257664
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": -0.11077117441716876,
+            "worst_decile_pct": -3.6987818383167217,
+            "stress_loss_pct": 9.515114627713528
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": -0.12276354595869214,
+            "worst_decile_pct": -4.789833822091887,
+            "stress_loss_pct": 9.515114627713528
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": -0.14304139737984142,
+            "worst_decile_pct": -6.839622641509433,
+            "stress_loss_pct": 9.515114627713528
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": -0.9959385804575875,
+            "worst_decile_pct": -14.000805801772763,
+            "stress_loss_pct": 15.115408799033771
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": -0.33464868083637617,
+            "worst_decile_pct": -17.01522842639594,
+            "stress_loss_pct": 21.376416124407175
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:canon-annual": {
+            "id": "supplement:canon-annual",
+            "source": "https://global.canon/ja/ir/results/2025/rslt2025j.pdf",
+            "published": "2026-01-29",
+            "available_from": "2026-01-30 00:00:00+09:00",
+            "title": "キヤノン 通期決算",
+            "note": "通期は増収増益で、翌年度も営業増益予想。市場が織り込んだ水準は未確認。",
+            "corrects": [],
+            "version_sha256": "7d5fdddfee087fecab3aef80bd372d1a98c3bb5b5d749e00b8e13415691e8ee4",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2026-03-11": {
+    "as_of": "2026-03-11T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2026-02-27",
+    "benchmark": "13060",
+    "symbols": {
+      "45030": {
+        "metrics": {
+          "close_yen": 2469.5,
+          "atr14_pct": 3.447777167153559,
+          "volatility20_annual_pct": 37.71385391036953,
+          "max_drawdown_pct": -10.378627714779931,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -1.3777955271565445,
+          "momentum60_pct": 22.25247524752476
+        },
+        "relative": {
+          "market20_pp": 0.8874951851515323,
+          "market60_pp": 12.810536126893423,
+          "peer20_pp": 1.9250500012987448,
+          "peer60_pp": 39.99022740890804
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.7417104181999017,
+            "worst_decile_pct": -3.695073235685752,
+            "stress_loss_pct": 10.378627714779931
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 1.7674871568238437,
+            "worst_decile_pct": -3.8181818181818183,
+            "stress_loss_pct": 10.90282871292832
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 3.767692478440907,
+            "worst_decile_pct": -4.127906976744186,
+            "stress_loss_pct": 15.418928234054027
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 12.414133434694776,
+            "worst_decile_pct": -8.366533864541832,
+            "stress_loss_pct": 26.706367099639838
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 27.29583451707961,
+            "worst_decile_pct": -2.936378466557912,
+            "stress_loss_pct": 37.76850655402528
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:astellas-revision": {
+            "id": "supplement:astellas-revision",
+            "source": "https://jp.newsroom.astellas.com/2026-02-04-notice-regarding-revision-of-financial-forecasts-for-fy2025",
+            "published": "2026-02-04",
+            "available_from": "2026-02-05 00:00:00+09:00",
+            "title": "アステラス製薬 通期連結業績予想修正",
+            "note": "XTANDIと過活動膀胱治療剤の販売、為替を反映し通期見通しを上方修正。",
+            "corrects": [],
+            "version_sha256": "aedf21c01da50e07e4a7afdc9185eb129d2221b8da54afe17b21cf281adcd2b9",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "54010": {
+        "metrics": {
+          "close_yen": 611.3,
+          "atr14_pct": 2.9749246336846515,
+          "volatility20_annual_pct": 42.41549661149427,
+          "max_drawdown_pct": -15.386819484240688,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -9.154406301084862,
+          "momentum60_pct": -1.7044540922978024
+        },
+        "relative": {
+          "market20_pp": -6.889115588776785,
+          "market60_pp": -11.14639321292914,
+          "peer20_pp": 3.226966464309088,
+          "peer60_pp": -4.982289680227048
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.03461862255279098,
+            "worst_decile_pct": -4.049295774647888,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 0.3008415326262751,
+            "worst_decile_pct": -5.8193208044840095,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 0.631004088851059,
+            "worst_decile_pct": -7.8434752628857085,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 0.06332804974103358,
+            "worst_decile_pct": -14.815905743740796,
+            "stress_loss_pct": 23.04366712496571
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 3.0772291238895777,
+            "worst_decile_pct": -9.596122778675282,
+            "stress_loss_pct": 32.588666574937534
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:steel-q3": {
+            "id": "supplement:steel-q3",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/02/24/20260224_100.pdf",
+            "published": "2026-02-24",
+            "available_from": "2026-02-25 00:00:00+09:00",
+            "title": "日本製鉄 第3四半期決算短信 期中レビュー完了版",
+            "note": "2月の修正予想から変更なし。親会社帰属通期損益は赤字予想。",
+            "corrects": [],
+            "version_sha256": "00e55e96e6ae7b2ea1b2471d8ac89758c1406b550a0f2cf503ca13b9e4a5322b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "77510": {
+        "metrics": {
+          "close_yen": 4512.0,
+          "atr14_pct": 1.9424392097264436,
+          "volatility20_annual_pct": 18.855343347039895,
+          "max_drawdown_pct": -9.515114627713528,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -8.068459657701709,
+          "momentum60_pct": -2.6537216828478982
+        },
+        "relative": {
+          "market20_pp": -5.803168945393632,
+          "market60_pp": -12.095660803479236,
+          "peer20_pp": -9.018345016365313,
+          "peer60_pp": 4.150027939166012
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": -0.11077117441716876,
+            "worst_decile_pct": -3.6987818383167217,
+            "stress_loss_pct": 9.515114627713528
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": -0.12276354595869214,
+            "worst_decile_pct": -4.789833822091887,
+            "stress_loss_pct": 9.515114627713528
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": -0.14304139737984142,
+            "worst_decile_pct": -6.839622641509433,
+            "stress_loss_pct": 9.515114627713528
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": -0.9959385804575875,
+            "worst_decile_pct": -14.000805801772763,
+            "stress_loss_pct": 15.046069420581624
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": -0.33464868083637617,
+            "worst_decile_pct": -17.01522842639594,
+            "stress_loss_pct": 21.278355434993628
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:canon-annual": {
+            "id": "supplement:canon-annual",
+            "source": "https://global.canon/ja/ir/results/2025/rslt2025j.pdf",
+            "published": "2026-01-29",
+            "available_from": "2026-01-30 00:00:00+09:00",
+            "title": "キヤノン 通期決算",
+            "note": "通期は増収増益で、翌年度も営業増益予想。市場が織り込んだ水準は未確認。",
+            "corrects": [],
+            "version_sha256": "7d5fdddfee087fecab3aef80bd372d1a98c3bb5b5d749e00b8e13415691e8ee4",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2026-03-12": {
+    "as_of": "2026-03-12T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2026-02-27",
+    "benchmark": "13060",
+    "symbols": {
+      "45030": {
+        "metrics": {
+          "close_yen": 2372.5,
+          "atr14_pct": 3.664007225651061,
+          "volatility20_annual_pct": 39.85683185984407,
+          "max_drawdown_pct": -10.378627714779931,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -6.280861149516093,
+          "momentum60_pct": 14.39247830279653
+        },
+        "relative": {
+          "market20_pp": -0.8941549473910575,
+          "market60_pp": 6.594054879373101,
+          "peer20_pp": -3.4821348213780023,
+          "peer60_pp": 29.47300538918013
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.7417104181999017,
+            "worst_decile_pct": -3.695073235685752,
+            "stress_loss_pct": 10.378627714779931
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 1.7674871568238437,
+            "worst_decile_pct": -3.8181818181818183,
+            "stress_loss_pct": 11.586608196371873
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 3.767692478440907,
+            "worst_decile_pct": -4.127906976744186,
+            "stress_loss_pct": 16.38593845321237
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 12.414133434694776,
+            "worst_decile_pct": -8.366533864541832,
+            "stress_loss_pct": 28.381277930660403
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 27.29583451707961,
+            "worst_decile_pct": -2.936378466557912,
+            "stress_loss_pct": 40.13718816702015
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:astellas-revision": {
+            "id": "supplement:astellas-revision",
+            "source": "https://jp.newsroom.astellas.com/2026-02-04-notice-regarding-revision-of-financial-forecasts-for-fy2025",
+            "published": "2026-02-04",
+            "available_from": "2026-02-05 00:00:00+09:00",
+            "title": "アステラス製薬 通期連結業績予想修正",
+            "note": "XTANDIと過活動膀胱治療剤の販売、為替を反映し通期見通しを上方修正。",
+            "corrects": [],
+            "version_sha256": "aedf21c01da50e07e4a7afdc9185eb129d2221b8da54afe17b21cf281adcd2b9",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "54010": {
+        "metrics": {
+          "close_yen": 602.1,
+          "atr14_pct": 3.0358032600185036,
+          "volatility20_annual_pct": 41.74784017310545,
+          "max_drawdown_pct": -15.386819484240688,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -12.06367752300278,
+          "momentum60_pct": -2.8714308759477225
+        },
+        "relative": {
+          "market20_pp": -6.676971320877746,
+          "market60_pp": -10.669854299371151,
+          "peer20_pp": 3.38989771712529,
+          "peer60_pp": -4.618155766777421
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.03461862255279098,
+            "worst_decile_pct": -4.049295774647888,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 0.3008415326262751,
+            "worst_decile_pct": -5.8193208044840095,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 0.631004088851059,
+            "worst_decile_pct": -7.8434752628857085,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 0.06332804974103358,
+            "worst_decile_pct": -14.815905743740796,
+            "stress_loss_pct": 23.5152309368277
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 3.0772291238895777,
+            "worst_decile_pct": -9.596122778675282,
+            "stress_loss_pct": 33.255558513197116
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:steel-q3": {
+            "id": "supplement:steel-q3",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/02/24/20260224_100.pdf",
+            "published": "2026-02-24",
+            "available_from": "2026-02-25 00:00:00+09:00",
+            "title": "日本製鉄 第3四半期決算短信 期中レビュー完了版",
+            "note": "2月の修正予想から変更なし。親会社帰属通期損益は赤字予想。",
+            "corrects": [],
+            "version_sha256": "00e55e96e6ae7b2ea1b2471d8ac89758c1406b550a0f2cf503ca13b9e4a5322b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "77510": {
+        "metrics": {
+          "close_yen": 4460.0,
+          "atr14_pct": 1.953875720691864,
+          "volatility20_annual_pct": 18.75479333720489,
+          "max_drawdown_pct": -9.515114627713528,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -9.515114627713528,
+          "momentum60_pct": -5.748098055790363
+        },
+        "relative": {
+          "market20_pp": -4.128408425588493,
+          "market60_pp": -13.54652147921379,
+          "peer20_pp": -9.71183593918894,
+          "peer60_pp": 3.407668888323789
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": -0.11077117441716876,
+            "worst_decile_pct": -3.6987818383167217,
+            "stress_loss_pct": 9.515114627713528
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": -0.12276354595869214,
+            "worst_decile_pct": -4.789833822091887,
+            "stress_loss_pct": 9.515114627713528
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": -0.14304139737984142,
+            "worst_decile_pct": -6.839622641509433,
+            "stress_loss_pct": 9.515114627713528
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": -0.9959385804575875,
+            "worst_decile_pct": -14.000805801772763,
+            "stress_loss_pct": 15.134656253597209
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": -0.33464868083637617,
+            "worst_decile_pct": -17.01522842639594,
+            "stress_loss_pct": 21.403636135691947
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:canon-annual": {
+            "id": "supplement:canon-annual",
+            "source": "https://global.canon/ja/ir/results/2025/rslt2025j.pdf",
+            "published": "2026-01-29",
+            "available_from": "2026-01-30 00:00:00+09:00",
+            "title": "キヤノン 通期決算",
+            "note": "通期は増収増益で、翌年度も営業増益予想。市場が織り込んだ水準は未確認。",
+            "corrects": [],
+            "version_sha256": "7d5fdddfee087fecab3aef80bd372d1a98c3bb5b5d749e00b8e13415691e8ee4",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2026-03-13": {
+    "as_of": "2026-03-13T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2026-02-27",
+    "benchmark": "13060",
+    "symbols": {
+      "45030": {
+        "metrics": {
+          "close_yen": 2361.5,
+          "atr14_pct": 3.637216055170745,
+          "volatility20_annual_pct": 39.062653900227,
+          "max_drawdown_pct": -10.378627714779931,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -4.392712550607292,
+          "momentum60_pct": 15.3076171875
+        },
+        "relative": {
+          "market20_pp": 2.180748327489346,
+          "market60_pp": 7.250879598847515,
+          "peer20_pp": -1.3817008506761153,
+          "peer60_pp": 31.42368861607143
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.7417104181999017,
+            "worst_decile_pct": -3.695073235685752,
+            "stress_loss_pct": 10.378627714779931
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 1.7674871568238437,
+            "worst_decile_pct": -3.8181818181818183,
+            "stress_loss_pct": 11.501887076472206
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 3.767692478440907,
+            "worst_decile_pct": -4.127906976744186,
+            "stress_loss_pct": 16.266124696430822
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 12.414133434694776,
+            "worst_decile_pct": -8.366533864541832,
+            "stress_loss_pct": 28.173754416469066
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 27.29583451707961,
+            "worst_decile_pct": -2.936378466557912,
+            "stress_loss_pct": 39.84370559873943
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:astellas-revision": {
+            "id": "supplement:astellas-revision",
+            "source": "https://jp.newsroom.astellas.com/2026-02-04-notice-regarding-revision-of-financial-forecasts-for-fy2025",
+            "published": "2026-02-04",
+            "available_from": "2026-02-05 00:00:00+09:00",
+            "title": "アステラス製薬 通期連結業績予想修正",
+            "note": "XTANDIと過活動膀胱治療剤の販売、為替を反映し通期見通しを上方修正。",
+            "corrects": [],
+            "version_sha256": "aedf21c01da50e07e4a7afdc9185eb129d2221b8da54afe17b21cf281adcd2b9",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "54010": {
+        "metrics": {
+          "close_yen": 593.2,
+          "atr14_pct": 3.03800211925633,
+          "volatility20_annual_pct": 40.73032895512836,
+          "max_drawdown_pct": -15.386819484240688,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -15.014326647564468,
+          "momentum60_pct": -2.9132569558101395
+        },
+        "relative": {
+          "market20_pp": -8.44086576946783,
+          "market60_pp": -10.969994544462624,
+          "peer20_pp": 3.616449104873011,
+          "peer60_pp": -1.5768395823842818
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.03461862255279098,
+            "worst_decile_pct": -4.049295774647888,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 0.3008415326262751,
+            "worst_decile_pct": -5.8193208044840095,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 0.631004088851059,
+            "worst_decile_pct": -7.8434752628857085,
+            "stress_loss_pct": 15.386819484240688
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 0.06332804974103358,
+            "worst_decile_pct": -14.815905743740796,
+            "stress_loss_pct": 23.53226322724521
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 3.0772291238895777,
+            "worst_decile_pct": -9.596122778675282,
+            "stress_loss_pct": 33.27964580930383
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:steel-q3": {
+            "id": "supplement:steel-q3",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/02/24/20260224_100.pdf",
+            "published": "2026-02-24",
+            "available_from": "2026-02-25 00:00:00+09:00",
+            "title": "日本製鉄 第3四半期決算短信 期中レビュー完了版",
+            "note": "2月の修正予想から変更なし。親会社帰属通期損益は赤字予想。",
+            "corrects": [],
+            "version_sha256": "00e55e96e6ae7b2ea1b2471d8ac89758c1406b550a0f2cf503ca13b9e4a5322b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "77510": {
+        "metrics": {
+          "close_yen": 4408.0,
+          "atr14_pct": 1.9915089447757326,
+          "volatility20_annual_pct": 18.90639613162595,
+          "max_drawdown_pct": -10.570095354027186,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -10.059171597633132,
+          "momentum60_pct": -5.8119658119658135
+        },
+        "relative": {
+          "market20_pp": -3.4857107195364936,
+          "market60_pp": -13.868703400618298,
+          "peer20_pp": -8.523223885214836,
+          "peer60_pp": 6.447789575337626
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": -0.11077117441716876,
+            "worst_decile_pct": -3.6987818383167217,
+            "stress_loss_pct": 10.570095354027186
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": -0.12276354595869214,
+            "worst_decile_pct": -4.789833822091887,
+            "stress_loss_pct": 10.570095354027186
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": -0.14304139737984142,
+            "worst_decile_pct": -6.839622641509433,
+            "stress_loss_pct": 10.570095354027186
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": -0.9959385804575875,
+            "worst_decile_pct": -14.000805801772763,
+            "stress_loss_pct": 15.426161953879038
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": -0.33464868083637617,
+            "worst_decile_pct": -17.01522842639594,
+            "stress_loss_pct": 21.815887450539577
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:canon-annual": {
+            "id": "supplement:canon-annual",
+            "source": "https://global.canon/ja/ir/results/2025/rslt2025j.pdf",
+            "published": "2026-01-29",
+            "available_from": "2026-01-30 00:00:00+09:00",
+            "title": "キヤノン 通期決算",
+            "note": "通期は増収増益で、翌年度も営業増益予想。市場が織り込んだ水準は未確認。",
+            "corrects": [],
+            "version_sha256": "7d5fdddfee087fecab3aef80bd372d1a98c3bb5b5d749e00b8e13415691e8ee4",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2026-07-06": {
+    "as_of": "2026-07-06T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2026-02-27",
+    "benchmark": "13060",
+    "symbols": {
+      "45030": {
+        "metrics": {
+          "close_yen": 2208.0,
+          "atr14_pct": 2.1447981366459627,
+          "volatility20_annual_pct": 21.63962297556272,
+          "max_drawdown_pct": -20.71495766698025,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 2.74546300604932,
+          "momentum60_pct": -15.46707503828484
+        },
+        "relative": {
+          "market20_pp": -3.7613863090191657,
+          "market60_pp": -27.741443269331768,
+          "peer20_pp": -6.331064579475697,
+          "peer60_pp": -11.464290492513863
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.7417104181999017,
+            "worst_decile_pct": -3.695073235685752,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 1.7674871568238437,
+            "worst_decile_pct": -3.8181818181818183,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 3.767692478440907,
+            "worst_decile_pct": -4.127906976744186,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 12.414133434694776,
+            "worst_decile_pct": -8.366533864541832,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 27.29583451707961,
+            "worst_decile_pct": -2.936378466557912,
+            "stress_loss_pct": 23.49508641472083
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:astellas-revision": {
+            "id": "supplement:astellas-revision",
+            "source": "https://jp.newsroom.astellas.com/2026-02-04-notice-regarding-revision-of-financial-forecasts-for-fy2025",
+            "published": "2026-02-04",
+            "available_from": "2026-02-05 00:00:00+09:00",
+            "title": "アステラス製薬 通期連結業績予想修正",
+            "note": "XTANDIと過活動膀胱治療剤の販売、為替を反映し通期見通しを上方修正。",
+            "corrects": [],
+            "version_sha256": "aedf21c01da50e07e4a7afdc9185eb129d2221b8da54afe17b21cf281adcd2b9",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:astellas-annual": {
+            "id": "supplement:astellas-annual",
+            "source": "https://www.astellas.com/content/dam/astellas-com/global/en/confidential-documents/financial-results/4q2025_sup_en.pdf",
+            "published": "2026-04-27",
+            "available_from": "2026-04-28 00:00:00+09:00",
+            "title": "アステラス製薬 通期補足資料",
+            "note": "翌期は米国XTANDI共同販促収入の減少を見込む。減損減少が当期の営業増益に寄与。",
+            "corrects": [],
+            "version_sha256": "aaf163044a8e648f1c6c52098ed9da5c7b3713c6460426971988dc61b98e661b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "54010": {
+        "metrics": {
+          "close_yen": 559.0,
+          "atr14_pct": 1.8706874520828007,
+          "volatility20_annual_pct": 26.792102928933346,
+          "max_drawdown_pct": -23.925501432664753,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 3.7490720118782628,
+          "momentum60_pct": -4.607508532423211
+        },
+        "relative": {
+          "market20_pp": -2.757777303190223,
+          "market60_pp": -16.88187676347014,
+          "peer20_pp": -0.9344722919192083,
+          "peer60_pp": 4.8615664538931505
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.03461862255279098,
+            "worst_decile_pct": -4.049295774647888,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 0.3008415326262751,
+            "worst_decile_pct": -5.8193208044840095,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 0.631004088851059,
+            "worst_decile_pct": -7.8434752628857085,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 0.06332804974103358,
+            "worst_decile_pct": -14.815905743740796,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 3.0772291238895777,
+            "worst_decile_pct": -9.596122778675282,
+            "stress_loss_pct": 23.925501432664753
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:steel-q3": {
+            "id": "supplement:steel-q3",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/02/24/20260224_100.pdf",
+            "published": "2026-02-24",
+            "available_from": "2026-02-25 00:00:00+09:00",
+            "title": "日本製鉄 第3四半期決算短信 期中レビュー完了版",
+            "note": "2月の修正予想から変更なし。親会社帰属通期損益は赤字予想。",
+            "corrects": [],
+            "version_sha256": "00e55e96e6ae7b2ea1b2471d8ac89758c1406b550a0f2cf503ca13b9e4a5322b",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:steel-annual": {
+            "id": "supplement:steel-annual",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/05/13/20260513_300.pdf",
+            "published": "2026-05-13",
+            "available_from": "2026-05-14 00:00:00+09:00",
+            "title": "日本製鉄 通期決算・予想差異",
+            "note": "事業利益は2月予想を上回ったが前年実績を下回った。",
+            "corrects": [],
+            "version_sha256": "73b9ebe7c050fa890f9cca78dd68f1062c82305c25d50563c91fa7c2315c95a8",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "77510": {
+        "metrics": {
+          "close_yen": 4338.0,
+          "atr14_pct": 1.8392280840413622,
+          "volatility20_annual_pct": 20.56612681951057,
+          "max_drawdown_pct": -18.746195982958003,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 0.13850415512466352,
+          "momentum60_pct": -3.706992230854611
+        },
+        "relative": {
+          "market20_pp": -6.368345159943822,
+          "market60_pp": -15.98136046190154,
+          "peer20_pp": -5.582453229580531,
+          "peer60_pp": -18.691119214981597
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": -0.11077117441716876,
+            "worst_decile_pct": -3.6987818383167217,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": -0.12276354595869214,
+            "worst_decile_pct": -4.789833822091887,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": -0.14304139737984142,
+            "worst_decile_pct": -6.839622641509433,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": -0.9959385804575875,
+            "worst_decile_pct": -14.000805801772763,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": -0.33464868083637617,
+            "worst_decile_pct": -17.01522842639594,
+            "stress_loss_pct": 20.14773420052923
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:canon-annual": {
+            "id": "supplement:canon-annual",
+            "source": "https://global.canon/ja/ir/results/2025/rslt2025j.pdf",
+            "published": "2026-01-29",
+            "available_from": "2026-01-30 00:00:00+09:00",
+            "title": "キヤノン 通期決算",
+            "note": "通期は増収増益で、翌年度も営業増益予想。市場が織り込んだ水準は未確認。",
+            "corrects": [],
+            "version_sha256": "7d5fdddfee087fecab3aef80bd372d1a98c3bb5b5d749e00b8e13415691e8ee4",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:canon-q1": {
+            "id": "supplement:canon-q1",
+            "source": "https://global.canon/ja/ir/results/2026/rslt2026q1j.pdf",
+            "published": "2026-04-23",
+            "available_from": "2026-04-24 00:00:00+09:00",
+            "title": "キヤノン 第1四半期決算",
+            "note": "第1四半期は増収・営業減益。通期営業利益予想は1月公表の4790億円から4560億円へ低下。",
+            "corrects": [],
+            "version_sha256": "ca8547992666ba987beca769dbeb548e3dbc94e1a53edbb11d4283fc6e2c2776",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2026-07-07": {
+    "as_of": "2026-07-07T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2026-02-27",
+    "benchmark": "13060",
+    "symbols": {
+      "45030": {
+        "metrics": {
+          "close_yen": 2174.5,
+          "atr14_pct": 2.1909798640081464,
+          "volatility20_annual_pct": 22.407494962237532,
+          "max_drawdown_pct": -20.71495766698025,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 1.3989274889251613,
+          "momentum60_pct": -17.130335365853654
+        },
+        "relative": {
+          "market20_pp": -3.102524592391398,
+          "market60_pp": -24.972493208011503,
+          "peer20_pp": -4.853514871371822,
+          "peer60_pp": -13.123274465588873
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.7417104181999017,
+            "worst_decile_pct": -3.695073235685752,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 1.7674871568238437,
+            "worst_decile_pct": -3.8181818181818183,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 3.767692478440907,
+            "worst_decile_pct": -4.127906976744186,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 12.414133434694776,
+            "worst_decile_pct": -8.366533864541832,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 27.29583451707961,
+            "worst_decile_pct": -2.936378466557912,
+            "stress_loss_pct": 24.00098189113726
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:astellas-revision": {
+            "id": "supplement:astellas-revision",
+            "source": "https://jp.newsroom.astellas.com/2026-02-04-notice-regarding-revision-of-financial-forecasts-for-fy2025",
+            "published": "2026-02-04",
+            "available_from": "2026-02-05 00:00:00+09:00",
+            "title": "アステラス製薬 通期連結業績予想修正",
+            "note": "XTANDIと過活動膀胱治療剤の販売、為替を反映し通期見通しを上方修正。",
+            "corrects": [],
+            "version_sha256": "aedf21c01da50e07e4a7afdc9185eb129d2221b8da54afe17b21cf281adcd2b9",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:astellas-annual": {
+            "id": "supplement:astellas-annual",
+            "source": "https://www.astellas.com/content/dam/astellas-com/global/en/confidential-documents/financial-results/4q2025_sup_en.pdf",
+            "published": "2026-04-27",
+            "available_from": "2026-04-28 00:00:00+09:00",
+            "title": "アステラス製薬 通期補足資料",
+            "note": "翌期は米国XTANDI共同販促収入の減少を見込む。減損減少が当期の営業増益に寄与。",
+            "corrects": [],
+            "version_sha256": "aaf163044a8e648f1c6c52098ed9da5c7b3713c6460426971988dc61b98e661b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "54010": {
+        "metrics": {
+          "close_yen": 560.3,
+          "atr14_pct": 1.8357512557048523,
+          "volatility20_annual_pct": 26.784707363266172,
+          "max_drawdown_pct": -23.925501432664753,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 3.605769230769229,
+          "momentum60_pct": -6.616666666666671
+        },
+        "relative": {
+          "market20_pp": -0.8956828505473302,
+          "market60_pp": -14.45882450882452,
+          "peer20_pp": -1.610515756508124,
+          "peer60_pp": 5.498104852993269
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.03461862255279098,
+            "worst_decile_pct": -4.049295774647888,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 0.3008415326262751,
+            "worst_decile_pct": -5.8193208044840095,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 0.631004088851059,
+            "worst_decile_pct": -7.8434752628857085,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 0.06332804974103358,
+            "worst_decile_pct": -14.815905743740796,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 3.0772291238895777,
+            "worst_decile_pct": -9.596122778675282,
+            "stress_loss_pct": 23.925501432664753
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:steel-q3": {
+            "id": "supplement:steel-q3",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/02/24/20260224_100.pdf",
+            "published": "2026-02-24",
+            "available_from": "2026-02-25 00:00:00+09:00",
+            "title": "日本製鉄 第3四半期決算短信 期中レビュー完了版",
+            "note": "2月の修正予想から変更なし。親会社帰属通期損益は赤字予想。",
+            "corrects": [],
+            "version_sha256": "00e55e96e6ae7b2ea1b2471d8ac89758c1406b550a0f2cf503ca13b9e4a5322b",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:steel-annual": {
+            "id": "supplement:steel-annual",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/05/13/20260513_300.pdf",
+            "published": "2026-05-13",
+            "available_from": "2026-05-14 00:00:00+09:00",
+            "title": "日本製鉄 通期決算・予想差異",
+            "note": "事業利益は2月予想を上回ったが前年実績を下回った。",
+            "corrects": [],
+            "version_sha256": "73b9ebe7c050fa890f9cca78dd68f1062c82305c25d50563c91fa7c2315c95a8",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "77510": {
+        "metrics": {
+          "close_yen": 4316.0,
+          "atr14_pct": 1.8452932609559114,
+          "volatility20_annual_pct": 20.38253560925357,
+          "max_drawdown_pct": -18.746195982958003,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -1.235697940503433,
+          "momentum60_pct": -4.301552106430151
+        },
+        "relative": {
+          "market20_pp": -5.737150021819993,
+          "market60_pp": -12.143709948588,
+          "peer20_pp": -5.288209356028551,
+          "peer60_pp": -18.025819105806317
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": -0.11077117441716876,
+            "worst_decile_pct": -3.6987818383167217,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": -0.12276354595869214,
+            "worst_decile_pct": -4.789833822091887,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": -0.14304139737984142,
+            "worst_decile_pct": -6.839622641509433,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": -0.9959385804575875,
+            "worst_decile_pct": -14.000805801772763,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": -0.33464868083637617,
+            "worst_decile_pct": -17.01522842639594,
+            "stress_loss_pct": 20.214174884756392
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:canon-annual": {
+            "id": "supplement:canon-annual",
+            "source": "https://global.canon/ja/ir/results/2025/rslt2025j.pdf",
+            "published": "2026-01-29",
+            "available_from": "2026-01-30 00:00:00+09:00",
+            "title": "キヤノン 通期決算",
+            "note": "通期は増収増益で、翌年度も営業増益予想。市場が織り込んだ水準は未確認。",
+            "corrects": [],
+            "version_sha256": "7d5fdddfee087fecab3aef80bd372d1a98c3bb5b5d749e00b8e13415691e8ee4",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:canon-q1": {
+            "id": "supplement:canon-q1",
+            "source": "https://global.canon/ja/ir/results/2026/rslt2026q1j.pdf",
+            "published": "2026-04-23",
+            "available_from": "2026-04-24 00:00:00+09:00",
+            "title": "キヤノン 第1四半期決算",
+            "note": "第1四半期は増収・営業減益。通期営業利益予想は1月公表の4790億円から4560億円へ低下。",
+            "corrects": [],
+            "version_sha256": "ca8547992666ba987beca769dbeb548e3dbc94e1a53edbb11d4283fc6e2c2776",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2026-07-08": {
+    "as_of": "2026-07-08T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2026-02-27",
+    "benchmark": "13060",
+    "symbols": {
+      "45030": {
+        "metrics": {
+          "close_yen": 2146.5,
+          "atr14_pct": 2.2178962430534757,
+          "volatility20_annual_pct": 22.91565982427031,
+          "max_drawdown_pct": -20.71495766698025,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 0.2803083391730965,
+          "momentum60_pct": -17.44230769230769
+        },
+        "relative": {
+          "market20_pp": -4.305272828065743,
+          "market60_pp": -24.954281476023354,
+          "peer20_pp": -8.945822314093244,
+          "peer60_pp": -14.253282215735451
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.7417104181999017,
+            "worst_decile_pct": -3.695073235685752,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 1.7674871568238437,
+            "worst_decile_pct": -3.8181818181818183,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 3.767692478440907,
+            "worst_decile_pct": -4.127906976744186,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 12.414133434694776,
+            "worst_decile_pct": -8.366533864541832,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 27.29583451707961,
+            "worst_decile_pct": -2.936378466557912,
+            "stress_loss_pct": 24.295836050526983
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:astellas-revision": {
+            "id": "supplement:astellas-revision",
+            "source": "https://jp.newsroom.astellas.com/2026-02-04-notice-regarding-revision-of-financial-forecasts-for-fy2025",
+            "published": "2026-02-04",
+            "available_from": "2026-02-05 00:00:00+09:00",
+            "title": "アステラス製薬 通期連結業績予想修正",
+            "note": "XTANDIと過活動膀胱治療剤の販売、為替を反映し通期見通しを上方修正。",
+            "corrects": [],
+            "version_sha256": "aedf21c01da50e07e4a7afdc9185eb129d2221b8da54afe17b21cf281adcd2b9",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:astellas-annual": {
+            "id": "supplement:astellas-annual",
+            "source": "https://www.astellas.com/content/dam/astellas-com/global/en/confidential-documents/financial-results/4q2025_sup_en.pdf",
+            "published": "2026-04-27",
+            "available_from": "2026-04-28 00:00:00+09:00",
+            "title": "アステラス製薬 通期補足資料",
+            "note": "翌期は米国XTANDI共同販促収入の減少を見込む。減損減少が当期の営業増益に寄与。",
+            "corrects": [],
+            "version_sha256": "aaf163044a8e648f1c6c52098ed9da5c7b3713c6460426971988dc61b98e661b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "54010": {
+        "metrics": {
+          "close_yen": 556.0,
+          "atr14_pct": 1.8036998972250766,
+          "volatility20_annual_pct": 26.995782052537496,
+          "max_drawdown_pct": -23.925501432664753,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 2.5262769684676556,
+          "momentum60_pct": -7.855485581703681
+        },
+        "relative": {
+          "market20_pp": -2.0593041987711835,
+          "market60_pp": -15.367459365419345,
+          "peer20_pp": -1.581147992037879,
+          "peer60_pp": 4.3246849939892815
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.03461862255279098,
+            "worst_decile_pct": -4.049295774647888,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 0.3008415326262751,
+            "worst_decile_pct": -5.8193208044840095,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 0.631004088851059,
+            "worst_decile_pct": -7.8434752628857085,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 0.06332804974103358,
+            "worst_decile_pct": -14.815905743740796,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 3.0772291238895777,
+            "worst_decile_pct": -9.596122778675282,
+            "stress_loss_pct": 23.925501432664753
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:steel-q3": {
+            "id": "supplement:steel-q3",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/02/24/20260224_100.pdf",
+            "published": "2026-02-24",
+            "available_from": "2026-02-25 00:00:00+09:00",
+            "title": "日本製鉄 第3四半期決算短信 期中レビュー完了版",
+            "note": "2月の修正予想から変更なし。親会社帰属通期損益は赤字予想。",
+            "corrects": [],
+            "version_sha256": "00e55e96e6ae7b2ea1b2471d8ac89758c1406b550a0f2cf503ca13b9e4a5322b",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:steel-annual": {
+            "id": "supplement:steel-annual",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/05/13/20260513_300.pdf",
+            "published": "2026-05-13",
+            "available_from": "2026-05-14 00:00:00+09:00",
+            "title": "日本製鉄 通期決算・予想差異",
+            "note": "事業利益は2月予想を上回ったが前年実績を下回った。",
+            "corrects": [],
+            "version_sha256": "73b9ebe7c050fa890f9cca78dd68f1062c82305c25d50563c91fa7c2315c95a8",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "77510": {
+        "metrics": {
+          "close_yen": 4288.0,
+          "atr14_pct": 1.8490138592750536,
+          "volatility20_annual_pct": 20.169470835278286,
+          "max_drawdown_pct": -18.746195982958003,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -0.8325624421831601,
+          "momentum60_pct": -3.096045197740116
+        },
+        "relative": {
+          "market20_pp": -5.418143609422,
+          "market60_pp": -10.60801898145578,
+          "peer20_pp": -2.3378166313339777,
+          "peer60_pp": -17.831197685701582
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": -0.11077117441716876,
+            "worst_decile_pct": -3.6987818383167217,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": -0.12276354595869214,
+            "worst_decile_pct": -4.789833822091887,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": -0.14304139737984142,
+            "worst_decile_pct": -6.839622641509433,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": -0.9959385804575875,
+            "worst_decile_pct": -14.000805801772763,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": -0.33464868083637617,
+            "worst_decile_pct": -17.01522842639594,
+            "stress_loss_pct": 20.254931997292594
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:canon-annual": {
+            "id": "supplement:canon-annual",
+            "source": "https://global.canon/ja/ir/results/2025/rslt2025j.pdf",
+            "published": "2026-01-29",
+            "available_from": "2026-01-30 00:00:00+09:00",
+            "title": "キヤノン 通期決算",
+            "note": "通期は増収増益で、翌年度も営業増益予想。市場が織り込んだ水準は未確認。",
+            "corrects": [],
+            "version_sha256": "7d5fdddfee087fecab3aef80bd372d1a98c3bb5b5d749e00b8e13415691e8ee4",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:canon-q1": {
+            "id": "supplement:canon-q1",
+            "source": "https://global.canon/ja/ir/results/2026/rslt2026q1j.pdf",
+            "published": "2026-04-23",
+            "available_from": "2026-04-24 00:00:00+09:00",
+            "title": "キヤノン 第1四半期決算",
+            "note": "第1四半期は増収・営業減益。通期営業利益予想は1月公表の4790億円から4560億円へ低下。",
+            "corrects": [],
+            "version_sha256": "ca8547992666ba987beca769dbeb548e3dbc94e1a53edbb11d4283fc6e2c2776",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2026-07-09": {
+    "as_of": "2026-07-09T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2026-02-27",
+    "benchmark": "13060",
+    "symbols": {
+      "45030": {
+        "metrics": {
+          "close_yen": 2137.5,
+          "atr14_pct": 2.14703425229741,
+          "volatility20_annual_pct": 22.21205725878972,
+          "max_drawdown_pct": -20.71495766698025,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 1.4475557664926475,
+          "momentum60_pct": -18.00920598388953
+        },
+        "relative": {
+          "market20_pp": -1.7028257250160994,
+          "market60_pp": -23.709079880484737,
+          "peer20_pp": -8.091522389819982,
+          "peer60_pp": -16.584499040697462
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.7417104181999017,
+            "worst_decile_pct": -3.695073235685752,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 1.7674871568238437,
+            "worst_decile_pct": -3.8181818181818183,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 3.767692478440907,
+            "worst_decile_pct": -4.127906976744186,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 12.414133434694776,
+            "worst_decile_pct": -8.366533864541832,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 27.29583451707961,
+            "worst_decile_pct": -2.936378466557912,
+            "stress_loss_pct": 23.519581834390593
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:astellas-revision": {
+            "id": "supplement:astellas-revision",
+            "source": "https://jp.newsroom.astellas.com/2026-02-04-notice-regarding-revision-of-financial-forecasts-for-fy2025",
+            "published": "2026-02-04",
+            "available_from": "2026-02-05 00:00:00+09:00",
+            "title": "アステラス製薬 通期連結業績予想修正",
+            "note": "XTANDIと過活動膀胱治療剤の販売、為替を反映し通期見通しを上方修正。",
+            "corrects": [],
+            "version_sha256": "aedf21c01da50e07e4a7afdc9185eb129d2221b8da54afe17b21cf281adcd2b9",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:astellas-annual": {
+            "id": "supplement:astellas-annual",
+            "source": "https://www.astellas.com/content/dam/astellas-com/global/en/confidential-documents/financial-results/4q2025_sup_en.pdf",
+            "published": "2026-04-27",
+            "available_from": "2026-04-28 00:00:00+09:00",
+            "title": "アステラス製薬 通期補足資料",
+            "note": "翌期は米国XTANDI共同販促収入の減少を見込む。減損減少が当期の営業増益に寄与。",
+            "corrects": [],
+            "version_sha256": "aaf163044a8e648f1c6c52098ed9da5c7b3713c6460426971988dc61b98e661b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "54010": {
+        "metrics": {
+          "close_yen": 556.0,
+          "atr14_pct": 1.7561664953751275,
+          "volatility20_annual_pct": 26.43093661901418,
+          "max_drawdown_pct": -23.925501432664753,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 3.9252336448598157,
+          "momentum60_pct": -7.364211929356889
+        },
+        "relative": {
+          "market20_pp": 0.7748521533510688,
+          "market60_pp": -13.064085825952098,
+          "peer20_pp": 0.9373124751204553,
+          "peer60_pp": 5.842324368526853
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.03461862255279098,
+            "worst_decile_pct": -4.049295774647888,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 0.3008415326262751,
+            "worst_decile_pct": -5.8193208044840095,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 0.631004088851059,
+            "worst_decile_pct": -7.8434752628857085,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 0.06332804974103358,
+            "worst_decile_pct": -14.815905743740796,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 3.0772291238895777,
+            "worst_decile_pct": -9.596122778675282,
+            "stress_loss_pct": 23.925501432664753
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:steel-q3": {
+            "id": "supplement:steel-q3",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/02/24/20260224_100.pdf",
+            "published": "2026-02-24",
+            "available_from": "2026-02-25 00:00:00+09:00",
+            "title": "日本製鉄 第3四半期決算短信 期中レビュー完了版",
+            "note": "2月の修正予想から変更なし。親会社帰属通期損益は赤字予想。",
+            "corrects": [],
+            "version_sha256": "00e55e96e6ae7b2ea1b2471d8ac89758c1406b550a0f2cf503ca13b9e4a5322b",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:steel-annual": {
+            "id": "supplement:steel-annual",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/05/13/20260513_300.pdf",
+            "published": "2026-05-13",
+            "available_from": "2026-05-14 00:00:00+09:00",
+            "title": "日本製鉄 通期決算・予想差異",
+            "note": "事業利益は2月予想を上回ったが前年実績を下回った。",
+            "corrects": [],
+            "version_sha256": "73b9ebe7c050fa890f9cca78dd68f1062c82305c25d50563c91fa7c2315c95a8",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "77510": {
+        "metrics": {
+          "close_yen": 4304.0,
+          "atr14_pct": 1.769118428040361,
+          "volatility20_annual_pct": 19.785867635322536,
+          "max_drawdown_pct": -18.746195982958003,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 0.6783625730994114,
+          "momentum60_pct": -1.5102974828375304
+        },
+        "relative": {
+          "market20_pp": -2.4720189184093355,
+          "market60_pp": -7.210171379432739,
+          "peer20_pp": -1.4737177712334404,
+          "peer60_pp": -15.75933471005191
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": -0.11077117441716876,
+            "worst_decile_pct": -3.6987818383167217,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": -0.12276354595869214,
+            "worst_decile_pct": -4.789833822091887,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": -0.14304139737984142,
+            "worst_decile_pct": -6.839622641509433,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": -0.9959385804575875,
+            "worst_decile_pct": -14.000805801772763,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": -0.33464868083637617,
+            "worst_decile_pct": -17.01522842639594,
+            "stress_loss_pct": 19.379721398715713
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:canon-annual": {
+            "id": "supplement:canon-annual",
+            "source": "https://global.canon/ja/ir/results/2025/rslt2025j.pdf",
+            "published": "2026-01-29",
+            "available_from": "2026-01-30 00:00:00+09:00",
+            "title": "キヤノン 通期決算",
+            "note": "通期は増収増益で、翌年度も営業増益予想。市場が織り込んだ水準は未確認。",
+            "corrects": [],
+            "version_sha256": "7d5fdddfee087fecab3aef80bd372d1a98c3bb5b5d749e00b8e13415691e8ee4",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:canon-q1": {
+            "id": "supplement:canon-q1",
+            "source": "https://global.canon/ja/ir/results/2026/rslt2026q1j.pdf",
+            "published": "2026-04-23",
+            "available_from": "2026-04-24 00:00:00+09:00",
+            "title": "キヤノン 第1四半期決算",
+            "note": "第1四半期は増収・営業減益。通期営業利益予想は1月公表の4790億円から4560億円へ低下。",
+            "corrects": [],
+            "version_sha256": "ca8547992666ba987beca769dbeb548e3dbc94e1a53edbb11d4283fc6e2c2776",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  },
+  "2026-07-10": {
+    "as_of": "2026-07-10T17:00:00+09:00",
+    "rule_version": "daily-empirical-v1",
+    "calibration_end": "2026-02-27",
+    "benchmark": "13060",
+    "symbols": {
+      "45030": {
+        "metrics": {
+          "close_yen": 2142.0,
+          "atr14_pct": 2.1641990129385085,
+          "volatility20_annual_pct": 21.52044344201274,
+          "max_drawdown_pct": -20.71495766698025,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 0.09345794392523477,
+          "momentum60_pct": -16.344463971880497
+        },
+        "relative": {
+          "market20_pp": -2.308288780965606,
+          "market60_pp": -23.259357588901786,
+          "peer20_pp": -9.10470242400119,
+          "peer60_pp": -16.307854050591832
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.7417104181999017,
+            "worst_decile_pct": -3.695073235685752,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 1.7674871568238437,
+            "worst_decile_pct": -3.8181818181818183,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 3.767692478440907,
+            "worst_decile_pct": -4.127906976744186,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 12.414133434694776,
+            "worst_decile_pct": -8.366533864541832,
+            "stress_loss_pct": 20.71495766698025
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 27.29583451707961,
+            "worst_decile_pct": -2.936378466557912,
+            "stress_loss_pct": 23.70761236633672
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:astellas-revision": {
+            "id": "supplement:astellas-revision",
+            "source": "https://jp.newsroom.astellas.com/2026-02-04-notice-regarding-revision-of-financial-forecasts-for-fy2025",
+            "published": "2026-02-04",
+            "available_from": "2026-02-05 00:00:00+09:00",
+            "title": "アステラス製薬 通期連結業績予想修正",
+            "note": "XTANDIと過活動膀胱治療剤の販売、為替を反映し通期見通しを上方修正。",
+            "corrects": [],
+            "version_sha256": "aedf21c01da50e07e4a7afdc9185eb129d2221b8da54afe17b21cf281adcd2b9",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:astellas-annual": {
+            "id": "supplement:astellas-annual",
+            "source": "https://www.astellas.com/content/dam/astellas-com/global/en/confidential-documents/financial-results/4q2025_sup_en.pdf",
+            "published": "2026-04-27",
+            "available_from": "2026-04-28 00:00:00+09:00",
+            "title": "アステラス製薬 通期補足資料",
+            "note": "翌期は米国XTANDI共同販促収入の減少を見込む。減損減少が当期の営業増益に寄与。",
+            "corrects": [],
+            "version_sha256": "aaf163044a8e648f1c6c52098ed9da5c7b3713c6460426971988dc61b98e661b",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "54010": {
+        "metrics": {
+          "close_yen": 550.2,
+          "atr14_pct": 1.6617333956483342,
+          "volatility20_annual_pct": 24.424670315912692,
+          "max_drawdown_pct": -23.925501432664753,
+          "drawdown_sessions": 120,
+          "momentum20_pct": -0.25380710659898,
+          "momentum60_pct": -7.6535750251762185
+        },
+        "relative": {
+          "market20_pp": -2.655553831489821,
+          "market60_pp": -14.568468642197509,
+          "peer20_pp": -0.8737699088308459,
+          "peer60_pp": 3.9477321643662684
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": 0.03461862255279098,
+            "worst_decile_pct": -4.049295774647888,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": 0.3008415326262751,
+            "worst_decile_pct": -5.8193208044840095,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": 0.631004088851059,
+            "worst_decile_pct": -7.8434752628857085,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": 0.06332804974103358,
+            "worst_decile_pct": -14.815905743740796,
+            "stress_loss_pct": 23.925501432664753
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": 3.0772291238895777,
+            "worst_decile_pct": -9.596122778675282,
+            "stress_loss_pct": 23.925501432664753
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:steel-q3": {
+            "id": "supplement:steel-q3",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/02/24/20260224_100.pdf",
+            "published": "2026-02-24",
+            "available_from": "2026-02-25 00:00:00+09:00",
+            "title": "日本製鉄 第3四半期決算短信 期中レビュー完了版",
+            "note": "2月の修正予想から変更なし。親会社帰属通期損益は赤字予想。",
+            "corrects": [],
+            "version_sha256": "00e55e96e6ae7b2ea1b2471d8ac89758c1406b550a0f2cf503ca13b9e4a5322b",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:steel-annual": {
+            "id": "supplement:steel-annual",
+            "source": "https://www.nipponsteel.com/newsroom/news/2026/__icsFiles/afieldfile/2026/05/13/20260513_300.pdf",
+            "published": "2026-05-13",
+            "available_from": "2026-05-14 00:00:00+09:00",
+            "title": "日本製鉄 通期決算・予想差異",
+            "note": "事業利益は2月予想を上回ったが前年実績を下回った。",
+            "corrects": [],
+            "version_sha256": "73b9ebe7c050fa890f9cca78dd68f1062c82305c25d50563c91fa7c2315c95a8",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      },
+      "77510": {
+        "metrics": {
+          "close_yen": 4340.0,
+          "atr14_pct": 1.7330480579328504,
+          "volatility20_annual_pct": 19.981193312169154,
+          "max_drawdown_pct": -18.746195982958003,
+          "drawdown_sessions": 120,
+          "momentum20_pct": 1.567985022232632,
+          "momentum60_pct": -0.7773205304069553
+        },
+        "relative": {
+          "market20_pp": -0.8337617026582089,
+          "market60_pp": -7.692214147428245,
+          "peer20_pp": -3.871591572886457,
+          "peer60_pp": -15.786942082684051
+        },
+        "horizons": {
+          "5": {
+            "sample_count": 275,
+            "expected_return_pct": -0.11077117441716876,
+            "worst_decile_pct": -3.6987818383167217,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "10": {
+            "sample_count": 270,
+            "expected_return_pct": -0.12276354595869214,
+            "worst_decile_pct": -4.789833822091887,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "20": {
+            "sample_count": 260,
+            "expected_return_pct": -0.14304139737984142,
+            "worst_decile_pct": -6.839622641509433,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "60": {
+            "sample_count": 220,
+            "expected_return_pct": -0.9959385804575875,
+            "worst_decile_pct": -14.000805801772763,
+            "stress_loss_pct": 18.746195982958003
+          },
+          "120": {
+            "sample_count": 160,
+            "expected_return_pct": -0.33464868083637617,
+            "worst_decile_pct": -17.01522842639594,
+            "stress_loss_pct": 18.984590291406843
+          }
+        },
+        "missing": [],
+        "qualitative": {
+          "supplement:canon-annual": {
+            "id": "supplement:canon-annual",
+            "source": "https://global.canon/ja/ir/results/2025/rslt2025j.pdf",
+            "published": "2026-01-29",
+            "available_from": "2026-01-30 00:00:00+09:00",
+            "title": "キヤノン 通期決算",
+            "note": "通期は増収増益で、翌年度も営業増益予想。市場が織り込んだ水準は未確認。",
+            "corrects": [],
+            "version_sha256": "7d5fdddfee087fecab3aef80bd372d1a98c3bb5b5d749e00b8e13415691e8ee4",
+            "time_basis": "user-supplied source and publication metadata"
+          },
+          "supplement:canon-q1": {
+            "id": "supplement:canon-q1",
+            "source": "https://global.canon/ja/ir/results/2026/rslt2026q1j.pdf",
+            "published": "2026-04-23",
+            "available_from": "2026-04-24 00:00:00+09:00",
+            "title": "キヤノン 第1四半期決算",
+            "note": "第1四半期は増収・営業減益。通期営業利益予想は1月公表の4790億円から4560億円へ低下。",
+            "corrects": [],
+            "version_sha256": "ca8547992666ba987beca769dbeb548e3dbc94e1a53edbb11d4283fc6e2c2776",
+            "time_basis": "user-supplied source and publication metadata"
+          }
+        },
+        "qualitative_missing": false
+      }
+    }
+  }
+}

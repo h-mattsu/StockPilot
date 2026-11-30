@@ -1,0 +1,2 @@
+761067b6529a082434c82d4088cb8bb37a823e173ff0bb9119703b9ea9a1270e  docs/analysis/position-decisions/sony-entry.json
+bc40812e8a99a6abad5d0802e81e14a43988b962f31a72e1b76f3dc30a404377  docs/analysis/position-decisions/sony-holding.json

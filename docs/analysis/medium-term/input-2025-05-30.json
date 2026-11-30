@@ -1,0 +1,30 @@
+[
+  {
+    "code": "94320",
+    "close": 160.4,
+    "day": "2025-05-30",
+    "change20": 7.43,
+    "change60": 9.04,
+    "since_entry": 10.01,
+    "disclosures": [
+      {
+        "DiscDate": "2025-05-09",
+        "DiscTime": "13:00:00",
+        "DiscNo": "20250509536933",
+        "DocType": "FYFinancialStatements_Consolidated_IFRS",
+        "Sales": "13704727000000",
+        "OP": "1649571000000",
+        "NxFOP": "1770000000000"
+      }
+    ]
+  },
+  {
+    "code": "90200",
+    "close": 3030.0,
+    "day": "2025-05-30",
+    "change20": -2.13,
+    "change60": 0.26,
+    "since_entry": 1.52,
+    "disclosures": []
+  }
+]

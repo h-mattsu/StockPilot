@@ -1,47 +1,47 @@
 <mxfile host="app.diagrams.net">
   <diagram id="stockpilot-boundaries" name="ローカルPCと外部サービス">
-    <mxGraphModel grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1510" pageHeight="760">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1510" pageHeight="920">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="heading" parent="1" vertex="1" value="StockPilot｜ローカルPCと外部サービス" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#173445;fontStyle=1;fontSize=28;">
           <mxGeometry as="geometry" x="30" y="20" width="1300" height="44" />
         </mxCell>
-        <mxCell id="key" parent="1" vertex="1" value="初期案　外部 API への矢印は HTTPS 接続を開始する向き。応答は同じ接続で受け取る。破線は任意の連携。" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#173445;fontSize=16;">
+        <mxCell id="key" parent="1" vertex="1" value="初期案　矢印のラベルは受け渡す内容を示す。紫の経路は、接続済みのホストに対するスマホからの操作。" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#173445;fontSize=16;">
           <mxGeometry as="geometry" x="30" y="67" width="1420" height="34" />
         </mxCell>
-        <mxCell id="local" parent="1" vertex="1" value="ローカルPC（Docker Compose）" style="swimlane;startSize=40;html=1;collapsible=0;align=left;spacingLeft=14;fontStyle=1;fontSize=17;fontColor=#173445;fillColor=#d5eae5;swimlaneFillColor=#f4faf8;strokeColor=#69998e;strokeWidth=2;">
-          <mxGeometry as="geometry" x="30" y="120" width="655" height="575" />
+        <mxCell id="local" parent="1" vertex="1" value="ローカルPC（Mac・Docker Compose）" style="swimlane;startSize=40;html=1;collapsible=0;align=left;spacingLeft=14;fontStyle=1;fontSize=17;fontColor=#173445;fillColor=#d5eae5;swimlaneFillColor=#f4faf8;strokeColor=#69998e;strokeWidth=2;">
+          <mxGeometry as="geometry" x="30" y="120" width="655" height="740" />
         </mxCell>
         <mxCell id="app-svc" parent="local" vertex="1" value="app コンテナ（Dev Container）" style="swimlane;startSize=40;html=1;collapsible=0;align=left;spacingLeft=14;fontStyle=1;fontSize=17;fontColor=#173445;fillColor=#e3efec;swimlaneFillColor=#ffffff;strokeColor=#85aaa1;strokeWidth=2;">
-          <mxGeometry as="geometry" x="295" y="70" width="330" height="435" />
+          <mxGeometry as="geometry" x="295" y="70" width="330" height="620" />
         </mxCell>
-        <mxCell id="schedule" parent="app-svc" vertex="1" value="&lt;b&gt;定期実行（案）&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;市場ごとのタイミングで起動&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f1f7f5;strokeColor=#73978f;strokeWidth=2;fontColor=#173445;fontSize=17;">
+        <mxCell id="schedule" parent="app-svc" vertex="1" value="&lt;b&gt;定期実行&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;対象市場の取引終了後に起動&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f1f7f5;strokeColor=#73978f;strokeWidth=2;fontColor=#173445;fontSize=17;">
           <mxGeometry as="geometry" x="25" y="65" width="280" height="70" />
         </mxCell>
-        <mxCell id="python" parent="app-svc" vertex="1" value="&lt;b&gt;Python 3.12 アプリ&lt;/b&gt;&lt;br&gt;&lt;br&gt;株式情報の収集&lt;br&gt;売買条件の判定&lt;br&gt;通知本文の作成・送信" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#e1f2ef;strokeColor=#368578;strokeWidth=2;fontColor=#173445;fontSize=17;">
-          <mxGeometry as="geometry" x="25" y="170" width="280" height="240" />
+        <mxCell id="python" parent="app-svc" vertex="1" value="&lt;b&gt;Python 3.12&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;株式情報の収集・指標計算&lt;br&gt;日報の保存・照会、個別通知&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#e1f2ef;strokeColor=#368578;strokeWidth=2;fontColor=#173445;fontSize=17;">
+          <mxGeometry as="geometry" x="25" y="170" width="280" height="190" />
         </mxCell>
         <mxCell id="database" parent="local" vertex="1" value="&lt;b&gt;db コンテナ&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;PostgreSQL 17&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#eaf2f8;strokeColor=#6086a0;strokeWidth=2;fontColor=#173445;fontSize=17;">
-          <mxGeometry as="geometry" x="20" y="310" width="194" height="100" />
+          <mxGeometry as="geometry" x="20" y="285" width="194" height="100" />
         </mxCell>
-        <mxCell id="disk" parent="local" vertex="1" value="&lt;b&gt;postgres-data&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;取得データ・判定結果&lt;br&gt;通知受付履歴&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f2f6fa;strokeColor=#6086a0;strokeWidth=2;fontColor=#173445;fontSize=17;">
-          <mxGeometry as="geometry" x="20" y="455" width="194" height="88" />
+        <mxCell id="disk" parent="local" vertex="1" value="&lt;b&gt;postgres-data&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;基準時点・指標・AI 日報&lt;br&gt;通知受付履歴&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f2f6fa;strokeColor=#6086a0;strokeWidth=2;fontColor=#173445;fontSize=17;">
+          <mxGeometry as="geometry" x="20" y="455" width="194" height="100" />
         </mxCell>
         <mxCell id="external" parent="1" vertex="1" value="外部サービス（インターネット）" style="swimlane;startSize=40;html=1;collapsible=0;align=left;spacingLeft=14;fontStyle=1;fontSize=17;fontColor=#173445;fillColor=#e1e9ef;swimlaneFillColor=#f6f8fa;strokeColor=#8399ab;strokeWidth=2;">
-          <mxGeometry as="geometry" x="995" y="120" width="300" height="575" />
+          <mxGeometry as="geometry" x="995" y="120" width="300" height="740" />
         </mxCell>
-        <mxCell id="quotes" parent="external" vertex="1" value="&lt;b&gt;株式データ API&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;国内・海外の市場データ&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#8196a6;strokeWidth=2;fontColor=#173445;fontSize=17;">
-          <mxGeometry as="geometry" x="20" y="244" width="260" height="64" />
+        <mxCell id="quotes" parent="external" vertex="1" value="&lt;b&gt;株式データ API&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;国内株の日足・銘柄情報&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#8196a6;strokeWidth=2;fontColor=#173445;fontSize=17;">
+          <mxGeometry as="geometry" x="20" y="237" width="260" height="64" />
         </mxCell>
-        <mxCell id="model" parent="external" vertex="1" value="&lt;b&gt;AI API（任意）&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;根拠の文章化を採用する場合&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#8196a6;strokeWidth=2;fontColor=#173445;fontSize=17;dashed=1;">
-          <mxGeometry as="geometry" x="20" y="328" width="260" height="64" />
+        <mxCell id="model" parent="external" vertex="1" value="&lt;b&gt;OpenAI モデル&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;指標の解釈・質問への回答&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#8196a6;strokeWidth=2;fontColor=#173445;fontSize=17;">
+          <mxGeometry as="geometry" x="20" y="490" width="260" height="64" />
         </mxCell>
-        <mxCell id="delivery" parent="external" vertex="1" value="&lt;b&gt;通知 API&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;通知の受付と配信&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#8196a6;strokeWidth=2;fontColor=#173445;fontSize=17;">
-          <mxGeometry as="geometry" x="20" y="412" width="260" height="64" />
+        <mxCell id="delivery" parent="external" vertex="1" value="&lt;b&gt;通知 API（将来案）&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;通知の受付と配信&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#8196a6;strokeWidth=2;fontColor=#173445;fontSize=17;">
+          <mxGeometry as="geometry" x="20" y="315" width="260" height="64" />
         </mxCell>
-        <mxCell id="recipient" parent="1" vertex="1" value="&lt;b&gt;利用者&lt;/b&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f7f8;strokeColor=#8196a6;strokeWidth=2;fontColor=#173445;fontSize=17;">
-          <mxGeometry as="geometry" x="1355" y="532" width="135" height="64" />
+        <mxCell id="recipient" parent="1" vertex="1" value="&lt;b&gt;スマホで通知受信&lt;/b&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f7f8;strokeColor=#8196a6;strokeWidth=2;fontColor=#173445;fontSize=17;">
+          <mxGeometry as="geometry" x="1355" y="435" width="150" height="64" />
         </mxCell>
         <mxCell id="trigger" parent="1" edge="1" source="schedule" target="python" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#486173;fontSize=14;fontColor=#203c4c;labelBackgroundColor=#ffffff;align=center;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
           <mxGeometry as="geometry" relative="1" />
@@ -55,13 +55,36 @@
         <mxCell id="fetch" parent="1" edge="1" source="python" target="quotes" value="要求　市場・銘柄・対象時点&lt;br&gt;応答　株式データ・基準時点" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#486173;fontSize=14;fontColor=#203c4c;labelBackgroundColor=#ffffff;align=center;exitX=1;exitY=0.15;entryX=0;entryY=0.5;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="explain" parent="1" edge="1" source="python" target="model" value="要求　判定結果・根拠&lt;br&gt;応答　説明文の候補" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#486173;fontSize=14;fontColor=#203c4c;labelBackgroundColor=#ffffff;align=center;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;strokeColor=#87639d;">
+        <mxCell id="explain" parent="1" edge="1" source="runner" target="model" value="指標・基準時点 ／ 解釈・根拠" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#486173;fontSize=14;fontColor=#203c4c;labelBackgroundColor=#ffffff;align=center;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="submit" parent="1" edge="1" source="python" target="delivery" value="要求　宛先・通知本文&lt;br&gt;応答　受付結果" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#486173;fontSize=14;fontColor=#203c4c;labelBackgroundColor=#ffffff;align=center;exitX=1;exitY=0.85;entryX=0;entryY=0.5;">
+        <mxCell id="submit" parent="1" edge="1" source="python" target="delivery" value="要求　宛先・通知本文&lt;br&gt;応答　受付結果" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#486173;fontSize=14;fontColor=#203c4c;labelBackgroundColor=#ffffff;align=center;exitX=1;exitY=0.56;entryX=0;entryY=0.5;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="to-user" parent="1" edge="1" source="delivery" target="recipient" value="配信" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#486173;fontSize=14;fontColor=#203c4c;labelBackgroundColor=#ffffff;align=center;exitX=1;exitY=0.5;entryX=0;entryY=0.5;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="runner" parent="app-svc" vertex="1" value="&lt;b&gt;Codex（ローカル）&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;定期処理は codex exec&lt;br&gt;対話は Remote 接続&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#e1f2ef;strokeColor=#368578;strokeWidth=2;fontColor=#173445;fontSize=17;">
+          <mxGeometry as="geometry" x="25" y="402" width="280" height="100" />
+        </mxCell>
+        <mxCell id="remote-service" parent="external" vertex="1" value="&lt;b&gt;Codex Remote&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;接続済みホストへの操作&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#8196a6;strokeWidth=2;fontColor=#173445;fontSize=17;">
+          <mxGeometry as="geometry" x="20" y="590" width="260" height="64" />
+        </mxCell>
+        <mxCell id="remote-phone" parent="1" vertex="1" value="&lt;b&gt;スマホ&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;ChatGPT の Remote&lt;/font&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#f5f7f8;strokeColor=#8196a6;strokeWidth=2;fontColor=#173445;fontSize=17;">
+          <mxGeometry as="geometry" x="1355" y="710" width="150" height="64" />
+        </mxCell>
+        <mxCell id="invoke" parent="1" edge="1" source="python" target="runner" value="日報生成 ／ 保存済み日報の照会" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#486173;fontSize=14;fontColor=#203c4c;labelBackgroundColor=#ffffff;align=center;exitX=0.5;exitY=1;entryX=0.5;entryY=0;startArrow=block;startFill=1;">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="remote-host" parent="1" edge="1" source="remote-service" target="runner" value="質問・追加指示 ／ 回答" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#486173;fontSize=14;fontColor=#203c4c;labelBackgroundColor=#ffffff;align=center;exitX=0;exitY=0.5;entryX=1;entryY=0.9;strokeColor=#85689b;startArrow=block;startFill=1;">
+          <mxGeometry as="geometry" relative="1">
+            <Array as="points">
+              <mxPoint x="730" y="742" />
+              <mxPoint x="730" y="682" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="phone-hub" parent="1" edge="1" source="remote-phone" target="remote-service" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeWidth=2;strokeColor=#486173;fontSize=14;fontColor=#203c4c;labelBackgroundColor=#ffffff;align=center;exitX=0;exitY=0.5;entryX=1;entryY=0.5;strokeColor=#85689b;startArrow=block;startFill=1;">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
       </root>
@@ -72,37 +95,37 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" value="StockPilot｜システム構成案" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontStyle=1;fontSize=30;fontColor=#173445;" vertex="1" parent="1">
+        <mxCell id="title" value="StockPilot｜市場終了後の日報と個別通知" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontStyle=1;fontSize=30;fontColor=#173445;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="36" y="20" width="710" height="50" />
         </mxCell>
         <mxCell id="frame" value="Python 3.12 アプリケーション" style="swimlane;horizontal=1;startSize=38;rounded=1;arcSize=5;html=1;collapsible=0;align=left;spacingLeft=14;fontStyle=1;fontSize=16;fontColor=#20584e;fillColor=#e2f1ed;swimlaneFillColor=#f6fbf9;strokeColor=#93beb3;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="245" y="240" width="735" height="180" />
         </mxCell>
-        <mxCell id="source" value="&lt;b&gt;株式データ提供元&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;国内市場・海外市場&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=2;fontSize=18;fontColor=#173445;fillColor=#eef3f7;strokeColor=#7890a1;" vertex="1" parent="1">
+        <mxCell id="source" value="&lt;b&gt;株式データ提供元&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;初版は国内株式&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=2;fontSize=18;fontColor=#173445;fillColor=#eef3f7;strokeColor=#7890a1;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="25" y="305" width="180" height="76" />
         </mxCell>
         <mxCell id="collect" value="&lt;b&gt;情報収集&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;銘柄・市場・時点を確認&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=2;fontSize=18;fontColor=#173445;fillColor=#ffffff;strokeColor=#368578;" vertex="1" parent="frame">
           <mxGeometry as="geometry" x="32" y="65" width="178" height="76" />
         </mxCell>
-        <mxCell id="judge" value="&lt;b&gt;売買タイミング判定&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;条件を評価し、根拠を記録&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=2;fontSize=18;fontColor=#173445;fillColor=#ffffff;strokeColor=#368578;" vertex="1" parent="frame">
+        <mxCell id="judge" value="&lt;b&gt;指標計算&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;値動き・出来高・欠損を集計&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=2;fontSize=18;fontColor=#173445;fillColor=#ffffff;strokeColor=#368578;" vertex="1" parent="frame">
           <mxGeometry as="geometry" x="265" y="65" width="200" height="76" />
         </mxCell>
-        <mxCell id="notify" value="&lt;b&gt;通知処理&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;判定結果と根拠を整形&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=2;fontSize=18;fontColor=#173445;fillColor=#ffffff;strokeColor=#368578;" vertex="1" parent="frame">
+        <mxCell id="notify" value="&lt;b&gt;日報保存・個別通知&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;注目銘柄があれば配信依頼&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=2;fontSize=18;fontColor=#173445;fillColor=#ffffff;strokeColor=#368578;" vertex="1" parent="frame">
           <mxGeometry as="geometry" x="520" y="65" width="180" height="76" />
         </mxCell>
-        <mxCell id="channel" value="&lt;b&gt;通知サービス&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;配信手段は未定&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=2;fontSize=18;fontColor=#173445;fillColor=#eef3f7;strokeColor=#7890a1;" vertex="1" parent="1">
+        <mxCell id="channel" value="&lt;b&gt;通知サービス&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;将来の拡張案&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=2;fontSize=18;fontColor=#173445;fillColor=#eef3f7;strokeColor=#7890a1;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="1020" y="305" width="170" height="76" />
         </mxCell>
         <mxCell id="user" value="&lt;b&gt;利用者&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=2;fontSize=18;fontColor=#173445;fillColor=#eef3f7;strokeColor=#7890a1;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="1250" y="305" width="140" height="76" />
         </mxCell>
-        <mxCell id="timer" value="&lt;b&gt;定期実行&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;起動方式・頻度は未定&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=2;fontSize=18;fontColor=#173445;fillColor=#eef3f7;strokeColor=#7890a1;" vertex="1" parent="1">
+        <mxCell id="timer" value="&lt;b&gt;定期実行&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;対象市場の取引終了後&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=2;fontSize=18;fontColor=#173445;fillColor=#eef3f7;strokeColor=#7890a1;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="277" y="125" width="178" height="70" />
         </mxCell>
-        <mxCell id="ai" value="&lt;b&gt;AI 連携の候補&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;Codex・Claude など&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=2;fontSize=18;fontColor=#173445;fillColor=#faf6ff;strokeColor=#8663a5;dashed=1;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="765" y="125" width="180" height="70" />
+        <mxCell id="ai" value="&lt;b&gt;Codex で解釈&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;注目理由・反対材料・保留理由&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=12;strokeWidth=2;fontSize=18;fontColor=#173445;fillColor=#faf6ff;strokeColor=#8663a5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="584" y="92" width="250" height="76" />
         </mxCell>
-        <mxCell id="db" value="&lt;b&gt;PostgreSQL 17&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:13px&quot;&gt;株式情報・判定結果・通知履歴&lt;/font&gt;" style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;strokeWidth=2;fontSize=18;fontColor=#254d67;fillColor=#eaf2f8;strokeColor=#6086a0;" vertex="1" parent="1">
+        <mxCell id="db" value="&lt;b&gt;PostgreSQL 17&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:14px&quot;&gt;取得値・指標・日報・通知履歴&lt;/font&gt;" style="shape=cylinder3;boundedLbl=1;size=12;whiteSpace=wrap;html=1;strokeWidth=2;fontSize=18;fontColor=#254d67;fillColor=#eaf2f8;strokeColor=#6086a0;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="495" y="510" width="230" height="100" />
         </mxCell>
         <mxCell id="start" source="timer" target="collect" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#496577;strokeWidth=2;fontSize=13;fontColor=#284458;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="">
@@ -114,7 +137,7 @@
         <mxCell id="evaluate" source="collect" target="judge" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#496577;strokeWidth=2;fontSize=13;fontColor=#284458;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="signal" source="judge" target="notify" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#496577;strokeWidth=2;fontSize=13;fontColor=#284458;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="">
+        <mxCell id="signal" source="judge" target="ai" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#496577;strokeWidth=2;fontSize=13;fontColor=#284458;labelBackgroundColor=#ffffff;exitX=0.5;exitY=0;entryX=0.12;entryY=1;" value="指標">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="send" source="notify" target="channel" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#496577;strokeWidth=2;fontSize=13;fontColor=#284458;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="">
@@ -123,7 +146,7 @@
         <mxCell id="deliver" source="channel" target="user" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#496577;strokeWidth=2;fontSize=13;fontColor=#284458;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="optional" source="ai" target="notify" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#496577;strokeWidth=2;fontSize=13;fontColor=#284458;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;dashed=1;strokeColor=#8663a5;" value="根拠の文章化（案）">
+        <mxCell id="optional" source="ai" target="notify" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#496577;strokeWidth=2;fontSize=13;fontColor=#284458;labelBackgroundColor=#ffffff;exitX=0.88;exitY=1;entryX=0.5;entryY=0;strokeColor=#8663a5;" value="日報・根拠">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="save-data" source="collect" target="db" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#496577;strokeWidth=2;fontSize=13;fontColor=#284458;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0;entryY=0.5;" value="">
@@ -133,7 +156,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="save-result" source="judge" target="db" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#496577;strokeWidth=2;fontSize=13;fontColor=#284458;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="判定結果">
+        <mxCell id="save-result" source="judge" target="db" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#496577;strokeWidth=2;fontSize=13;fontColor=#284458;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="基準時点・指標">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="save-status" source="notify" target="db" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;endArrow=block;endFill=1;strokeColor=#496577;strokeWidth=2;fontSize=13;fontColor=#284458;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=1;entryY=0.5;" value="">
@@ -146,9 +169,27 @@
         <mxCell id="data-label" value="取得データ" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=13;fontColor=#284458;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="382" y="523" width="105" height="30" />
         </mxCell>
-        <mxCell id="delivery-label" value="受付結果" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=13;fontColor=#284458;" vertex="1" parent="1">
-          <mxGeometry as="geometry" x="746" y="523" width="95" height="30" />
+        <mxCell id="delivery-label" value="日報・受付結果" style="text;html=1;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontSize=13;fontColor=#284458;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="746" y="523" width="170" height="30" />
         </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="investment-decisions" name="投資判断と資産配分">
+    <mxGraphModel grid="1" gridSize="10" page="1" pageWidth="1000" pageHeight="640">
+      <root>
+        <mxCell id="0" /><mxCell id="1" parent="0" />
+        <mxCell id="e" parent="1" vertex="1" value="判断時点の株価・決算・開示・ニュース" style="rounded=1;whiteSpace=wrap;fillColor=#e8f1f5;strokeColor=#487384;"><mxGeometry x="310" y="40" width="380" height="70" as="geometry" /></mxCell>
+        <mxCell id="h" parent="1" vertex="1" value="保有の再評価｜取得条件・購入理由・残存期間" style="rounded=1;whiteSpace=wrap;fillColor=#e8f1f5;strokeColor=#487384;"><mxGeometry x="45" y="155" width="405" height="70" as="geometry" /></mxCell>
+        <mxCell id="n" parent="1" vertex="1" value="新規銘柄の評価｜購入条件・期待収益・下落リスク" style="rounded=1;whiteSpace=wrap;fillColor=#e8f1f5;strokeColor=#487384;"><mxGeometry x="550" y="155" width="405" height="70" as="geometry" /></mxCell>
+        <mxCell id="p" parent="1" vertex="1" value="資産配分の比較｜現金・取引費用・集中・下振れ" style="rounded=1;whiteSpace=wrap;fillColor=#e8f1f5;strokeColor=#487384;"><mxGeometry x="280" y="280" width="440" height="70" as="geometry" /></mxCell>
+        <mxCell id="r" parent="1" vertex="1" value="日次レポート｜提案・現状維持・見直し条件を利用者が確認" style="rounded=1;whiteSpace=wrap;fillColor=#e8f1f5;strokeColor=#487384;"><mxGeometry x="255" y="405" width="490" height="70" as="geometry" /></mxCell>
+        <mxCell id="e-h" parent="1" edge="1" source="e" target="h" style="endArrow=block;rounded=0;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e-n" parent="1" edge="1" source="e" target="n" style="endArrow=block;rounded=0;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="h-p" parent="1" edge="1" source="h" target="p" style="endArrow=block;rounded=0;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="n-p" parent="1" edge="1" source="n" target="p" style="endArrow=block;rounded=0;"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="p-r" parent="1" edge="1" source="p" target="r" style="endArrow=block;rounded=0;"><mxGeometry relative="1" as="geometry" /></mxCell>
       </root>
     </mxGraphModel>
   </diagram>

@@ -1,0 +1,41 @@
+{
+  "code": "67580",
+  "items": [
+    {
+      "id": "sony-fy25-q2-supplement",
+      "published": "2025-11-11",
+      "title": "ソニー FY2025 第2四半期 決算補足資料",
+      "url": "https://www.sony.com/en/SonyInfo/IR/library/er/pdf/25q2_supplement.pdf",
+      "note": "PS5の第2四半期販売台数の当初公表値は390万台、前年同期は380万台。年末商戦を含む第3四半期の実績はこの時点で未公表。"
+    },
+    {
+      "id": "trendforce-2025-11-memory",
+      "published": "2025-11-12",
+      "title": "TrendForce 11月のメモリー市況",
+      "url": "https://www.trendforce.com/news/2025/11/12/insights-memory-spot-price-update-dram-chip-prices-surpass-module-prices-signaling-imminent-surge/",
+      "note": "DDR4・DDR5のスポット価格に上昇傾向。供給の逼迫を示す周辺情報。ソニーの調達価格や契約条件は未確認。"
+    },
+    {
+      "id": "sony-fy25-q3-supplement",
+      "published": "2026-02-05",
+      "title": "ソニー FY2025 第3四半期 決算補足資料",
+      "url": "https://www.sony.com/en/SonyInfo/IR/library/er/pdf/25q3_supplement.pdf",
+      "note": "PS5の年末商戦を含む第3四半期販売台数の当初公表値は800万台、前年同期は950万台。"
+    },
+    {
+      "id": "sony-fy25-q3-qa",
+      "published": "2026-02-20",
+      "title": "ソニー FY2025 第3四半期 説明会Q&A改訂版",
+      "url": "https://www.sony.com/en/SonyInfo/IR/library/er/pdf/25q3_qa.pdf",
+      "note": "メモリーの必要数量の確保と、価格上昇が利益に与える影響が質疑の論点になった。数量を確保できても調達コストへの影響は残る。"
+    },
+    {
+      "id": "sony-fy25-q4-correction",
+      "published": "2026-05-08",
+      "title": "ソニー FY2025 通期 決算補足資料に掲載された台数訂正",
+      "url": "https://www.sony.com/en/SonyInfo/IR/library/er/pdf/25q4_supplement.pdf",
+      "note": "FY2025のPS5販売台数を第2四半期400万台、第3四半期790万台へ訂正。従来の390万台と800万台は当時の発表値として残す。",
+      "corrects": ["supplement:sony-fy25-q2-supplement", "supplement:sony-fy25-q3-supplement"]
+    }
+  ]
+}

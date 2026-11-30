@@ -1,0 +1,33 @@
+{
+  "git_commit": "710dd5b98880b4436bc41befbbecf2db8f0e7375",
+  "working_tree_dirty": true,
+  "as_of": "2025-12-05 23:59:00+09:00",
+  "evidence_sha256": "9ec79823bf01273b18e101c5d48700cd189a2207227ad2c3e01ec673af718389",
+  "case": {
+    "code": "67580",
+    "horizon_end": "2026-06-08",
+    "mode": "entry"
+  },
+  "decision": {
+    "action": "watch",
+    "reason": "センサーと音楽が伸びる一方でゲームは営業減益。年末商戦と原価を評価できるまで購入を見送って監視。",
+    "evidence_ids": [
+      "price:67580:2025-12-05",
+      "tdnet:140120251110594972",
+      "supplement:trendforce-2025-11-memory"
+    ],
+    "outlook": {
+      "direction": "flat",
+      "reason": "増益事業があるがゲームの下振れを相殺できるか不明。",
+      "evidence_ids": [
+        "tdnet:140120251110594972",
+        "supplement:trendforce-2025-11-memory"
+      ]
+    },
+    "downside_risk": "ゲームの販売鈍化とメモリー原価上昇が重なると、全社利益への期待が下がる。",
+    "recheck_condition": "次回決算でPS5の前年同期比とゲームの営業利益を確認し、メモリーの調達費または会社の対策を調べる。",
+    "limit_price_yen": null,
+    "sell_fraction": null
+  },
+  "model": "externally_supplied"
+}
