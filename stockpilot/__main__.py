@@ -98,7 +98,7 @@ def main() -> int:
     if args.command in ("quantify", "backtest-inputs", "backtest"):
         from decimal import InvalidOperation
         from .backtest import replay
-        from .history import attach_qualitative, market_dataset
+        from .history import attach_qualitative, disclosure_dataset, market_dataset
         from .quantitative import dated_inputs
         if not api_key:
             parser.error("JQUANTS_API_KEY must be set")
@@ -111,7 +111,7 @@ def main() -> int:
                 day = args.date.isoformat()
                 config["validation_windows"] = [[day, day]]
                 sessions, series = market_dataset(source, config, args.date)
-                inputs = dated_inputs(sessions, series, config)
+                inputs = dated_inputs(sessions, series, config, disclosure_dataset(source, config))
                 attach_qualitative(inputs, config)
                 return write_result(inputs)
             if args.command == "backtest-inputs":
@@ -119,7 +119,7 @@ def main() -> int:
                 if end >= datetime.now(JAPAN.timezone).date():
                     raise ValueError("入力生成には終了済みの日付を指定してください")
                 sessions, series = market_dataset(source, config, end)
-                inputs = dated_inputs(sessions, series, config)
+                inputs = dated_inputs(sessions, series, config, disclosure_dataset(source, config))
                 attach_qualitative(inputs, config)
                 return write_result(inputs)
             end = date.fromisoformat(config["followup_end"])
@@ -128,7 +128,8 @@ def main() -> int:
             inputs = read_json(args.inputs)
             overlays = read_json(args.ai_decisions) if args.ai_decisions else None
             sessions, series = market_dataset(source, config, end)
-            return write_result(replay(sessions, series, config, inputs, overlays))
+            return write_result(replay(sessions, series, config, inputs, overlays,
+                                       disclosure_dataset(source, config)))
         except (ValueError, TypeError, KeyError, IndexError, InvalidOperation, MarketDataError, OSError) as err:
             message = f"{args.command}: {err}\n"
             {"backtest-inputs": prepare, "backtest": replay_parser, "quantify": quantify

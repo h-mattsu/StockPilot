@@ -1,11 +1,13 @@
 """Point-in-time price features and frozen empirical scenario estimates."""
-from datetime import date
+from datetime import date, datetime
+from decimal import Decimal
 from hashlib import sha256
 import json
 from math import sqrt
 from statistics import fmean, stdev
 
 from .market import JAPAN
+from .valuation import snapshot
 
 HORIZONS = (5, 10, 20, 60, 120)
 RULE_VERSION = "daily-empirical-v1"
@@ -16,7 +18,8 @@ def digest(value):
     return sha256(raw).hexdigest()
 
 
-def forward_return(sessions, bars, signal_index, horizon):
+def forward_return(sessions, bars, signal_index, horizon, dividends=None):
+    """Next-open to horizon-close return. With dividends, a gross total return."""
     entry, end = signal_index + 1, signal_index + horizon
     if end >= len(sessions):
         return None
@@ -26,6 +29,13 @@ def forward_return(sessions, bars, signal_index, horizon):
     basis = window[0].open
     if not basis or basis < 0:
         return None
+    if dividends is not None:
+        # One share bought at the entry open. An entry on the ex-date does not receive it.
+        shares, income = 1, 0
+        for day, bar in zip(sessions[entry + 1:end + 1], window[1:]):
+            shares /= bar.factor
+            income += shares * dividends.get(day, 0)
+        return float((shares * window[-1].close + income) / basis - 1)
     for bar in window[1:]:
         basis *= bar.factor
     return float(window[-1].close / basis - 1)
@@ -76,13 +86,41 @@ def scenarios(sessions, bars, calibration_start, calibration_end):
     return output
 
 
-def dated_inputs(sessions, prices, config):
+def plain(value):
+    """JSON-stable form: floats for numbers and ISO strings for times."""
+    if isinstance(value, dict):
+        return {str(k): plain(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [plain(v) for v in value]
+    if isinstance(value, Decimal):
+        return float(value)
+    if isinstance(value, (date, datetime)):
+        return value.isoformat()
+    return value
+
+
+def fundamentals(disclosures, bars, day):
+    cutoff = JAPAN.available_from(day)
+    bar = bars.get(day)
+    factors = {d: q.factor for d, q in bars.items() if d <= day}
+    result = snapshot(disclosures, cutoff, bar.close if bar else None, day, factors)
+    for key, field in (("earnings", "weekdays_until"), ("dividend", "weekdays_until_ex")):
+        until = result[key].get(field)
+        # Weekday counts ignore exchange holidays, so the flags are approximate.
+        result[key]["within_horizon_approx"] = (
+            None if until is None else {str(h): until <= h for h in HORIZONS})
+    return plain(result)
+
+
+def dated_inputs(sessions, prices, config, disclosures=None):
     start, end = (date.fromisoformat(config[k]) for k in ("calibration_start","calibration_end"))
     windows = [(date.fromisoformat(a), date.fromisoformat(b)) for a,b in config["validation_windows"]]
     if not windows or start >= end or end >= windows[0][0] or any(a > b for a,b in windows):
         raise ValueError("Calibration must end before all validation windows")
     if any(b >= c for (_,b),(c,_) in zip(windows, windows[1:])):
         raise ValueError("Validation windows must be ordered and disjoint")
+    if config.get("fundamentals") and (disclosures is None or set(config["universe"]) - disclosures.keys()):
+        raise ValueError("fundamentals を有効にした場合は全対象銘柄の財務サマリーが必要です")
     calibration = {code: scenarios(sessions, prices[code], start, end) for code in config["universe"]}
     output = {}
     for index, day in enumerate(sessions):
@@ -118,6 +156,8 @@ def dated_inputs(sessions, prices, config):
                 if stress is None:
                     missing.append(f"{horizon}営業日の下振れ推計が不足")
             inputs[code] = dict(metrics=metrics, relative=relative, horizons=estimates, missing=missing)
+            if config.get("fundamentals"):
+                inputs[code]["fundamentals"] = fundamentals(disclosures[code], prices[code], day)
         key = day.isoformat()
         output[key] = dict(as_of=JAPAN.available_from(day).isoformat(),
                            rule_version=RULE_VERSION, calibration_end=end.isoformat(),

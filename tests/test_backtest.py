@@ -71,3 +71,33 @@ class BacktestTests(unittest.TestCase):
             replay(sessions, series, config, partial, {})
         features = price_features(sessions, series["x"], 203)
         self.assertGreater(features["atr14_pct"], 0)
+
+
+class FundamentalsOptionTests(unittest.TestCase):
+    def test_option_adds_point_in_time_fields_and_requires_summaries(self):
+        from stockpilot.fundamentals import Disclosure, Forecast
+        from stockpilot.market import JAPAN
+        from datetime import datetime
+
+        start = date(2024, 1, 1)
+        sessions = [start + timedelta(days=i) for i in range(230)]
+        config = dict(calibration_start=str(start), calibration_end=str(sessions[200]),
+                      as_of_universe=str(start), validation_windows=[[str(sessions[203]), str(sessions[204])]],
+                      universe={"x": {"lot": 1}}, benchmark="market", benchmark_lot=1)
+        series = {"x": {d: quote("100", "100") for d in sessions},
+                  "market": {d: quote("100", "100") for d in sessions}}
+        plain = dated_inputs(sessions, series, config)
+        self.assertNotIn("fundamentals", plain[str(sessions[203])]["symbols"]["x"])
+        config["fundamentals"] = True
+        with self.assertRaises(ValueError):
+            dated_inputs(sessions, series, config)
+        fiscal = (date(2024, 1, 1), date(2024, 12, 31))
+        published = datetime.combine(sessions[204], datetime.min.time().replace(hour=15), JAPAN.timezone)
+        row = Disclosure("1", published, "FYFinancialStatements_Consolidated_JP", None, None,
+                         D(1), D(1), D(1), (Forecast(*fiscal, "consolidated", "eps", D(5)),), "FY", *fiscal)
+        enriched = dated_inputs(sessions, series, config, {"x": [row]})
+        before, after = (enriched[str(d)]["symbols"]["x"]["fundamentals"] for d in sessions[203:205])
+        # The 15:00 disclosure is visible at that day's 17:00 decision, not the day before.
+        self.assertIsNone(before["valuation"]["forward_per"])
+        self.assertEqual(after["valuation"]["forward_per"], 20.0)
+        self.assertEqual(after["earnings"]["next_period_type"], "1Q")

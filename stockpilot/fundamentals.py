@@ -29,6 +29,18 @@ class Disclosure:
     actual_operating_profit: Decimal | None
     actual_net_income: Decimal | None
     forecasts: tuple[Forecast, ...]
+    period_type: str | None = None
+    fiscal_start: date | None = None
+    fiscal_end: date | None = None
+    eps: Decimal | None = None
+    bps: Decimal | None = None
+    owners_equity: Decimal | None = None
+    total_assets: Decimal | None = None
+    equity_ratio: Decimal | None = None
+    shares_issued: Decimal | None = None
+    treasury_shares: Decimal | None = None
+    # Declared per-share dividends by record period: 1Q, 2Q, 3Q, FY.
+    dividends: tuple[tuple[str, Decimal], ...] = ()
 
 
 def recent_disclosures(

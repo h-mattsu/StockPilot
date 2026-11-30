@@ -46,6 +46,13 @@ def market_dataset(source, config, end):
     return sessions, {code: quotes(source, code, start, end) for code in sorted(symbols)}
 
 
+def disclosure_dataset(source, config):
+    """Financial summaries for the universe when the config asks for them."""
+    if not (config.get("fundamentals") or config.get("dividends")):
+        return None
+    return {code: source.disclosures(code) for code in sorted(config["universe"])}
+
+
 def attach_qualitative(inputs, config):
     from datetime import datetime
 

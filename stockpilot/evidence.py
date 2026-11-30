@@ -22,6 +22,7 @@ from .macro import macro_observations
 from .financial_facts import read_summary
 from .market import JAPAN, MarketDataError
 from .supplemental import changes, select_materials
+from .valuation import snapshot
 
 
 def download(url, *, open_request=urlopen):
@@ -95,6 +96,31 @@ def benchmark_prices(source, codes, cutoff, reference):
             items.append(row)
         except (MarketDataError, OSError, ValueError) as err:
             missing.append(f"{benchmark}: {err}")
+    return items, missing
+
+
+def fundamentals(source, code, cutoff, reference):
+    """Valuation, guidance progress and event estimates from summaries published by the cutoff."""
+    if not reference:
+        return [], ["判断時点の株価がないため割安度を計算できません"]
+    trade_date = reference["trade_date"]
+    bars = source.history(code, trade_date - timedelta(days=400), trade_date, timeout=90)
+    factors = {day: bar.adjustment_factor for day, bar in bars.items() if bar.adjustment_factor}
+    snap = snapshot(source.disclosures(code), cutoff, reference["close_yen"], cutoff.date(), factors)
+    basis = dict(source="J-Quants /fins/summary・/equities/bars/daily",
+                 time_basis="判断日時までに公表された財務サマリーから計算")
+    items, missing = [], []
+    for key, identifier in (("valuation", f"valuation:{code}:{trade_date}"),
+                            ("progress", f"progress:{code}:{snap['progress'].get('disclosure')}"),
+                            ("earnings", f"earnings_estimate:{code}:{cutoff.date()}"),
+                            ("dividend", f"dividend_estimate:{code}:{cutoff.date()}")):
+        value = snap[key]
+        missing.extend(f"{key}: {gap}" for gap in value.get("missing", []))
+        if key == "progress" and not value.get("disclosure"):
+            continue
+        if key in ("earnings", "dividend") and not (value.get("estimated_date") or value.get("estimated_ex_date")):
+            continue
+        items.append(dict(id=identifier, kind=key, **basis, **value))
     return items, missing
 
 
@@ -233,6 +259,8 @@ def collect(source, code, cutoff, fetch=download, *, fred_key=None, policy_query
     readers = [
         ("prices", lambda: prices(source, code, cutoff)),
         ("disclosures", lambda: disclosures(source, code, cutoff, fetch)),
+        ("fundamentals", lambda: fundamentals(
+            source, code, cutoff, next(iter(report["sources"]["prices"]["items"]), None))),
         ("social_news", lambda: boj_news(cutoff, fetch)),
         ("timely_disclosures", lambda: with_excerpts(tdnet(cutoff, fetch, code), fetch, cutoff)),
         ("industry_policy", lambda: policy_news(cutoff, policy_query or DEFAULT_QUERIES.get(code), fetch)),
@@ -249,7 +277,7 @@ def collect(source, code, cutoff, fetch=download, *, fred_key=None, policy_query
         readers.append(("supplemental_materials", lambda: supplemental_result))
     for key, read in readers:
         try:
-            if key in ("prices", "disclosures") and source is None:
+            if key in ("prices", "disclosures", "fundamentals") and source is None:
                 raise MarketDataError("JQUANTS_API_KEY is missing")
             items, missing = read()
             status = "partial" if missing else "ok" if items else "no_match"

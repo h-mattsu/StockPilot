@@ -23,6 +23,7 @@ class Account:
     trades: list = field(default_factory=list)
     daily: list = field(default_factory=list)
     missing: list = field(default_factory=list)
+    income: list = field(default_factory=list)
 
     def shares(self, code):
         return sum((row[0] for row in self.inventory.get(code, [])), D(0))
@@ -46,11 +47,19 @@ class Account:
             value += shares * price
         return value
 
-    def execute(self, targets, quotes, trade_date, fee, units, signal):
+    def execute(self, targets, quotes, trade_date, fee, units, signal, dividends=None):
         for code in self.inventory.keys() | targets.keys():
             quote = quotes[code].get(trade_date)
             if quote:
                 self.apply_split(code, quote.factor)
+        for code in sorted(self.inventory):
+            # Shares held before the ex-date open receive the dividend, even if sold at that open.
+            per_share = (dividends or {}).get(code, {}).get(trade_date)
+            shares = self.shares(code)
+            if per_share and shares:
+                self.cash += shares * per_share
+                self.income.append(dict(code=code, ex_date=str(trade_date), shares=shares,
+                                        dividend_per_share_yen=per_share, amount_yen=shares * per_share))
         if not targets:
             return
         proposed = {}
@@ -93,10 +102,12 @@ class Account:
                                     price_yen=price, fee_yen=cost, realized_pnl_yen=realized))
 
 
-def metrics(account, initial):
+def metrics(account, initial, dividends=False):
     values = [initial, *(row["equity_yen"] for row in account.daily)]
     results = dict(sessions=len(account.daily), trades=len(account.trades),
                    trade_cost_yen=sum(t["fee_yen"] for t in account.trades))
+    if dividends:
+        results["dividend_income_yen"] = sum((row["amount_yen"] for row in account.income), D(0))
     realized = [t["realized_pnl_yen"] for t in account.trades if t["realized_pnl_yen"] is not None]
     gains = [v for v in realized if v > 0]
     losses = [-v for v in realized if v < 0]
@@ -172,10 +183,28 @@ def strategy_targets(account, budget, inputs, config, views):
     return targets, reasons
 
 
-def replay(sessions, quotes, config, inputs, overlays):
+def dividend_events(sessions, config, disclosures):
+    """Per-share dividends by ex-date for every traded code, and where each came from."""
+    from .valuation import dividend_schedule
+
+    events, basis = {}, {}
+    overrides = config.get("dividend_overrides", {})
+    for code in sorted({*config["universe"], config["benchmark"]}):
+        if code in overrides:
+            events[code] = {date.fromisoformat(r["ex_date"]): D(str(r["amount_yen"])) for r in overrides[code]}
+            basis[code] = dict(source="config.dividend_overrides")
+        elif disclosures and code in disclosures:
+            events[code], estimated = dividend_schedule(disclosures[code], sessions)
+            basis[code] = dict(source="J-Quants /fins/summary", forecast_used_for_ex_dates=estimated)
+        else:
+            basis[code] = dict(source=None, missing="配当データなし。配当を0円として計算")
+    return events, basis
+
+
+def replay(sessions, quotes, config, inputs, overlays, disclosures=None):
     from .history import attach_qualitative
 
-    current_inputs = dated_inputs(sessions, quotes, config)
+    current_inputs = dated_inputs(sessions, quotes, config, disclosures)
     attach_qualitative(current_inputs, config)
     if digest(current_inputs) != digest(inputs):
         raise ValueError("保存した判断入力を価格データから再現できません")
@@ -190,6 +219,8 @@ def replay(sessions, quotes, config, inputs, overlays):
         raise ValueError("未対応の評価期間です")
     if date.fromisoformat(config["as_of_universe"]) > date.fromisoformat(config["calibration_start"]):
         raise ValueError("銘柄集合の凍結日は調整開始以前が必要です")
+    with_dividends = bool(config.get("dividends"))
+    dividends, dividend_basis = dividend_events(sessions, config, disclosures) if with_dividends else ({}, None)
     units = {c: D(r["lot"]) for c,r in config["universe"].items()}
     units[config["benchmark"]] = D(config["benchmark_lot"])
     if any(lot <= 0 or lot != lot.to_integral_value() for lot in units.values()):
@@ -227,16 +258,31 @@ def replay(sessions, quotes, config, inputs, overlays):
                                 positions=before, target_shares=targets, reasons=reasons, ai=views,
                                 actions={c: ("buy" if targets[c]>n else "sell" if targets[c]<n
                                              else "hold" if n else "cash_wait") for c,n in before.items()}))
-                account.execute(targets, quotes, tomorrow, fee, units, item["as_of"])
+                account.execute(targets, quotes, tomorrow, fee, units, item["as_of"], dividends)
                 account.daily.append(dict(date=str(tomorrow), equity_yen=account.worth(quotes, tomorrow)))
             for code in sorted(config["universe"]):
+                horizons = {}
+                for h in HORIZONS:
+                    r = forward_return(sessions, quotes[code], i, h)
+                    horizons[str(h)] = dict(end_date=str(sessions[i+h]) if i+h < len(sessions) else None,
+                                            return_pct=100*r if r is not None else None)
+                    if with_dividends:
+                        total = forward_return(sessions, quotes[code], i, h, dividends.get(code, {}))
+                        horizons[str(h)]["total_return_pct"] = 100*total if total is not None else None
                 outcomes.append(dict(code=code, signal_date=str(day), entry_date=str(tomorrow),
-                    horizons={str(h): dict(end_date=str(sessions[i+h]) if i+h < len(sessions) else None,
-                                           return_pct=(100*r if (r := forward_return(sessions, quotes[code], i, h))
-                                                       is not None else None)) for h in HORIZONS}))
-        results.append(dict(window=[first,last], signals=log, strategies={
-            name:dict(metrics=metrics(a,initial), trades=a.trades, daily=a.daily, missing=a.missing)
-            for name,a in accounts.items()}))
-    return dict(**version_info(), rule_version=RULE_VERSION, config_sha256=digest(config),
-                input_sha256=digest(inputs), overlays_sha256=digest(overlays) if overlays else None,
-                windows=results, forward_outcomes=outcomes)
+                                     horizons=horizons))
+        strategies = {}
+        for name, a in accounts.items():
+            strategies[name] = dict(metrics=metrics(a, initial, with_dividends), trades=a.trades,
+                                    daily=a.daily, missing=a.missing)
+            if with_dividends:
+                strategies[name]["dividends"] = a.income
+        results.append(dict(window=[first,last], signals=log, strategies=strategies))
+    report = dict(**version_info(), rule_version=RULE_VERSION, config_sha256=digest(config),
+                  input_sha256=digest(inputs), overlays_sha256=digest(overlays) if overlays else None,
+                  windows=results, forward_outcomes=outcomes)
+    if with_dividends:
+        report["dividend_basis"] = dict(
+            note="税引前の配当を権利落ち日に現金計上（実際の入金は2〜3か月後）。return_pct は株価のみ、"
+                 "total_return_pct は配当込み", codes=dividend_basis)
+    return report

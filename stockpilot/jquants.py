@@ -14,6 +14,7 @@ from .fundamentals import Disclosure, Forecast
 from .market import JAPAN, DailyBar, Issue, MarketDataError
 
 BASE_URL = "https://api.jquants.com/v2"
+DIVIDEND_PERIODS = ("1Q", "2Q", "3Q", "FY")
 
 
 def issue_code(value: str) -> str:
@@ -167,9 +168,17 @@ class JQuantsMarketData:
                     if not row.get(start) or not row.get(end):
                         continue
                     fields = (("sales", "FSales", "FNCSales"), ("operating_profit", "FOP", "FNCOP"),
-                              ("net_income", "FNp" if prefix else "FNP", "FNCNP"))
+                              ("net_income", "FNp" if prefix else "FNP", "FNCNP"),
+                              ("eps", "FEPS", "FNCEPS"),
+                              *((f"dividend_{label.lower()}", f"FDiv{label}", None)
+                                for label in (*DIVIDEND_PERIODS, "Ann")))
                     for metric, standard, individual in fields:
-                        for field, scope in ((standard, base_scope), (individual, "nonconsolidated")):
+                        # Dividends are declared by the issuer, not per consolidation scope.
+                        scopes = ((standard, "company" if metric.startswith("dividend_") else base_scope),
+                                  (individual, "nonconsolidated"))
+                        for field, scope in scopes:
+                            if field is None:
+                                continue
                             amount = self._financial_number(row, prefix + field)
                             if amount is not None:
                                 forecasts.append(Forecast(date.fromisoformat(row[start]),
@@ -182,6 +191,13 @@ class JQuantsMarketData:
                     self._financial_number(row, "Sales"),
                     self._financial_number(row, "OP"), self._financial_number(row, "NP"),
                     tuple(forecasts),
+                    row.get("CurPerType") or None,
+                    date.fromisoformat(row["CurFYSt"]) if row.get("CurFYSt") else None,
+                    date.fromisoformat(row["CurFYEn"]) if row.get("CurFYEn") else None,
+                    *(self._financial_number(row, field)
+                      for field in ("EPS", "BPS", "ShEq", "TA", "EqAR", "ShOutFY", "TrShFY")),
+                    tuple((label, amount) for label in DIVIDEND_PERIODS
+                          if (amount := self._financial_number(row, f"Div{label}")) is not None),
                 ))
             except (KeyError, TypeError, InvalidOperation, ValueError) as error:
                 raise MarketDataError("Invalid J-Quants financial summary record") from error
