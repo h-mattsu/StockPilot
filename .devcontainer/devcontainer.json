@@ -4,7 +4,7 @@
   "service": "app",
   "workspaceFolder": "/workspaces/StockPilot",
   "remoteUser": "vscode",
-  "initializeCommand": ["sh", "-c", "umask 077 && mkdir -p \"$HOME/.codex/sessions\" \"$HOME/.codex/archived_sessions\""],
+  "initializeCommand": ["sh", "-c", "umask 077 && mkdir -p \"$HOME/.codex/sessions\" \"$HOME/.codex/archived_sessions\" \"$HOME/.claude/projects/-workspaces-StockPilot\""],
   "shutdownAction": "stopCompose",
   "features": {
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
@@ -16,7 +16,8 @@
       "extensions": [
         "ms-python.python",
         "mhutchie.git-graph",
-        "openai.chatgpt"
+        "openai.chatgpt",
+        "anthropic.claude-code"
       ],
       "settings": {
         "python.defaultInterpreterPath": "/opt/venv/bin/python"

@@ -9,11 +9,15 @@ services:
       - codex-data:/home/vscode/.codex
       - ${HOME}/.codex/sessions:/home/vscode/.codex/sessions
       - ${HOME}/.codex/archived_sessions:/home/vscode/.codex/archived_sessions
+      - claude-data:/home/vscode/.claude
+      - ${HOME}/.claude/projects/-workspaces-StockPilot:/home/vscode/.claude/projects/-workspaces-StockPilot
     working_dir: /workspaces/StockPilot
     env_file:
       - path: ../.env
         required: false
     environment:
+      # Keep ~/.claude.json (login and settings) inside the persisted volume.
+      CLAUDE_CONFIG_DIR: /home/vscode/.claude
       DATABASE_URL: postgresql://stockpilot:stockpilot_dev@db:5432/stockpilot
     depends_on:
       db:
@@ -35,4 +39,5 @@ services:
 
 volumes:
   codex-data:
+  claude-data:
   postgres-data:

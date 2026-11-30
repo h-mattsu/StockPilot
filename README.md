@@ -168,6 +168,28 @@ Mac から Dev Container を起動すると、会話ファイルは Mac の `~/.
 
 コピー後、VS Code で **Dev Containers: Rebuild Container** を実行します。初回は Codex に再ログインを求められる場合があります。
 
+### Claude Code の会話履歴を Mac に残す
+
+Claude Code の拡張機能はコンテナ作成時に入ります。このリポジトリの会話ファイルは Mac の `~/.claude/projects/-workspaces-StockPilot` に保存されます。他のプロジェクトの会話はコンテナから見えません。ログイン情報と設定（`CLAUDE_CONFIG_DIR=/home/vscode/.claude`）は Docker ボリューム `claude-data` に保存し、再構築後も保持します。
+
+Claude Code の設定とスキルは [CLAUDE.md](CLAUDE.md) と `.claude/skills/` にあります。
+
+**この設定を入れる前からコンテナで Claude Code を使っている場合**は、初回の再構築前に会話を Mac へコピーします。Claude の応答が終わったら、Mac 側のターミナルでリポジトリのルートから次を実行してください。
+
+```bash
+(
+  set -euo pipefail
+  umask 077
+  cid=$(docker ps -q --filter "label=devcontainer.local_folder=$(pwd -P)" --filter "label=com.docker.compose.service=app")
+  test -n "$cid" || { echo "StockPilot の Dev Container を起動してください" >&2; exit 1; }
+  folder=.claude/projects/-workspaces-StockPilot
+  mkdir -p "$HOME/$folder"
+  docker cp "$cid:/home/vscode/$folder/." - | tar -xkf - -C "$HOME/$folder"
+)
+```
+
+再構築後は Claude Code に一度ログインし直します。過去の会話は Claude Code の会話履歴（ターミナルでは `claude --resume`）から再開できます。
+
 ## コンテナ内で Docker を使う
 
 Dev Container をリビルドすると、Docker CLI と Compose が利用できます。DooD（Docker-outside-of-Docker）構成なので、コンテナ内の Docker コマンドは OrbStack などホスト側の Docker エンジンに対して実行されます。
