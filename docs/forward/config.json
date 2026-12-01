@@ -1,0 +1,20 @@
+{
+  "calibration_years": 4,
+  "benchmark": "13060",
+  "benchmark_lot": 10,
+  "universe": {
+    "65010": {"peer": "65030", "lot": 100},
+    "80580": {"peer": "80010", "lot": 100},
+    "88010": {"peer": "88020", "lot": 100},
+    "45030": {"peer": "45680", "lot": 100},
+    "54010": {"peer": "54110", "lot": 100},
+    "77510": {"peer": "49010", "lot": 100}
+  },
+  "cash_yen": 3000000,
+  "fee_bps": 10,
+  "max_weight_pct": 30,
+  "max_loss_pct": 12,
+  "sizing_horizon": 20,
+  "fundamentals": true,
+  "dividends": true
+}

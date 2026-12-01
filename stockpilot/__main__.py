@@ -80,9 +80,49 @@ def main() -> int:
     score_parser = steps.add_parser("score")
     score_parser.add_argument("frozen_file")
     score_parser.add_argument("results_file")
+    forward = commands.add_parser("forward", help="Prospective daily ledger: prepare, commit, score")
+    forward.add_argument("forward_step", choices=("prepare", "commit", "score"))
+    forward.add_argument("--root", default="docs/forward", help="Ledger folder with config.json")
+    forward.add_argument("--date", type=date.fromisoformat, help="Decision date (default: today in JST)")
     args = parser.parse_args()
 
     api_key = os.environ.get("JQUANTS_API_KEY", "").strip()
+    if args.command == "forward":
+        from decimal import InvalidOperation
+        from pathlib import Path
+        from . import forward as ledger
+
+        if not api_key:
+            parser.error("JQUANTS_API_KEY must be set")
+        now = datetime.now(JAPAN.timezone)
+        day = args.date or now.date()
+        root = Path(args.root)
+        try:
+            source = JQuantsMarketData(api_key, retry_rate_limits=True)
+            if args.forward_step == "prepare":
+                target = root / "ledger" / str(day) / "input.json"
+                if target.exists():
+                    raise ValueError(f"{target} は作成済みです。固定した入力は上書きしません")
+                materials_path = root / "materials.json"
+                materials = ledger.read(materials_path) if materials_path.exists() else {}
+                report = ledger.prepare(source, ledger.read(root / "config.json"), materials, day, now)
+                ledger.write(target, report)
+                return write_result(dict(written=str(target), input_sha256=report["input_sha256"]))
+            if args.forward_step == "commit":
+                report = ledger.commit(source, root, day, now)
+                target = root / "ledger" / str(day) / "decision.json"
+                ledger.write(target, report)
+                return write_result(dict(written=str(target), execution_date=report["execution_date"],
+                                         ai_missing=report["ai_missing"],
+                                         actions={k: v["actions"] for k, v in report["strategies"].items()}))
+            report = ledger.score(source, root, day)
+            ledger.write(root / "scorecard.json", report)
+            return write_result(dict(scored_through=report["scored_through"], summary=report["summary"],
+                                     portfolio={k: dict(equity_yen=v["equity_yen"], positions=v["positions"],
+                                                        cash_yen=v["cash_yen"])
+                                                for k, v in (report["portfolio"] or {}).get("strategies", {}).items()}))
+        except (OSError, ValueError, TypeError, KeyError, IndexError, InvalidOperation, MarketDataError) as err:
+            forward.exit(1, f"forward: {err}\n")
     if args.command == "backtest-diagnostics":
         from .diagnostics import freeze, score
 

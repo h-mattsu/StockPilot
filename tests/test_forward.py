@@ -1,0 +1,146 @@
+from datetime import date, datetime, timedelta
+from decimal import Decimal as D
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from stockpilot import forward
+from stockpilot.market import JAPAN
+
+START = date(2021, 1, 4)
+LAST = date(2025, 3, 31)
+
+
+class FakeSource:
+    """Weekday calendar; ``x`` rises faster than the market and its peer."""
+
+    def __init__(self):
+        days = [START + timedelta(days=i) for i in range((LAST - START).days + 1)]
+        self.sessions = [d for d in days if d.weekday() < 5]
+        self.paths = []
+
+    def calendar(self, start, end):
+        return {start + timedelta(days=i): (start + timedelta(days=i)).weekday() < 5
+                for i in range((end - start).days + 1)}
+
+    def issues(self, day):
+        return {code: None for code in ("x0000", "peer0", "mkt00")}
+
+    def disclosures(self, code):
+        return []
+
+    def records(self, path, params):
+        self.paths.append(path)
+        code = params["code"]
+        start, end = date.fromisoformat(params["from"]), date.fromisoformat(params["to"])
+        growth = {"x0000": D("1.002"), "peer0": D("1.0005"), "mkt00": D("1.0003")}[code]
+        for i, day in enumerate(self.sessions):
+            if start <= day <= end:
+                close = (D(100) * growth ** i).quantize(D("0.1"))
+                yield dict(Date=str(day), Code=code, AdjFactor=1, O=close, H=close + 1, L=close - 1, C=close)
+
+
+CONFIG = dict(calibration_years=2, benchmark="mkt00", benchmark_lot=1,
+              universe={"x0000": {"peer": "peer0", "lot": 1}}, cash_yen=100000, fee_bps=10,
+              max_weight_pct=50, max_loss_pct=12, sizing_horizon=20)
+
+
+def evening(day):
+    return datetime.combine(day, datetime.min.time(), JAPAN.timezone).replace(hour=20)
+
+
+class ForwardLedgerTests(unittest.TestCase):
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.root = Path(self.folder.name)
+        self.source = FakeSource()
+
+    def tearDown(self):
+        self.folder.cleanup()
+
+    def prepare(self, day):
+        report = forward.prepare(self.source, CONFIG, {}, day, evening(day))
+        forward.write(self.root / "ledger" / str(day) / "input.json", report)
+        return report
+
+    def commit(self, day):
+        report = forward.commit(self.source, self.root, day, evening(day))
+        forward.write(self.root / "ledger" / str(day) / "decision.json", report)
+        return report
+
+    def test_calibration_ends_before_decision_day(self):
+        report = self.prepare(date(2024, 6, 3))
+        self.assertEqual(report["config"]["calibration_end"], "2024-06-02")
+        self.assertEqual(report["config"]["calibration_start"], "2022-06-03")
+        self.assertEqual(report["input_sha256"], forward.digest(report["input"]))
+        with self.assertRaisesRegex(ValueError, "17時"):
+            forward.prepare(self.source, CONFIG, {}, date(2024, 6, 3), evening(date(2024, 6, 3)).replace(hour=16))
+
+    def test_ai_needs_evidence_that_exists_in_the_input(self):
+        report = self.prepare(date(2024, 6, 3))
+        ai = dict(input_sha256=report["input_sha256"], author="test", issues={
+            "x0000": dict(view="allow", reason="上昇基調", evidence_ids=["input:metrics.momentum20_pct"],
+                          forecast_pct={"5": 0.5})})
+        forward.validate_ai(report, ai)
+        ai["issues"]["x0000"]["evidence_ids"] = ["input:metrics.not_a_field"]
+        with self.assertRaisesRegex(ValueError, "根拠ID"):
+            forward.validate_ai(report, ai)
+        ai["issues"]["x0000"]["evidence_ids"] = []
+        with self.assertRaisesRegex(ValueError, "根拠ID"):
+            forward.validate_ai(report, ai)
+        ai["input_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "input_sha256"):
+            forward.validate_ai(report, ai)
+
+    def test_daily_cycle_rebuilds_positions_and_scores_matured_forecasts(self):
+        first, second = date(2024, 6, 3), date(2024, 6, 4)
+        self.prepare(first)
+        report = self.commit(first)
+        self.assertTrue(report["ai_missing"])
+        self.assertEqual(report["execution_date"], "2024-06-04")
+        self.assertEqual(report["strategies"]["buy_and_hold"]["actions"], {"x0000": "buy"})
+        self.assertEqual(report["strategies"]["quantitative"]["actions"], {"x0000": "buy"})
+        self.assertEqual(report["strategies"]["ai_assisted"]["actions"], {"x0000": "cash_wait"})
+        with self.assertRaisesRegex(ValueError, "判断済み"):
+            forward.commit(self.source, self.root, first, evening(first))
+
+        prepared = self.prepare(second)
+        forward.write(self.root / "ledger" / str(second) / "ai.json", dict(
+            input_sha256=prepared["input_sha256"], author="test", issues={"x0000": dict(
+                view="allow", reason="上昇基調", evidence_ids=["input:relative.market20_pp"],
+                forecast_pct={"5": 1.0})}))
+        late = datetime.combine(date(2024, 6, 5), datetime.min.time(), JAPAN.timezone).replace(hour=9)
+        with self.assertRaisesRegex(ValueError, "寄付き"):
+            forward.commit(self.source, self.root, second, late)
+        report = self.commit(second)
+        held = D(report["strategies"]["quantitative"]["positions_before"]["x0000"])
+        self.assertGreater(held, 0)
+        self.assertEqual(report["strategies"]["ai_assisted"]["actions"], {"x0000": "buy"})
+        self.assertEqual(report["strategies"]["buy_and_hold"]["target_shares"], {})
+
+        scorecard = forward.score(self.source, self.root, date(2024, 6, 12))
+        self.assertEqual(scorecard["scored_through"], "2024-06-12")
+        five = scorecard["summary"]["5"]
+        self.assertEqual(five["count"], 2)
+        self.assertEqual(five["ai_count"], 1)
+        self.assertEqual(five["direction_ai"], {"called": 1, "hits": 1})
+        self.assertEqual(scorecard["portfolio"]["issues"], [])
+        strategies = scorecard["portfolio"]["strategies"]
+        self.assertGreater(D(strategies["ai_assisted"]["positions"]["x0000"]), 0)
+        self.assertEqual(len(strategies["buy_and_hold"]["trades"]), 1)
+        json.dumps(scorecard)
+
+    def test_tampered_decision_is_detected(self):
+        first, second = date(2024, 6, 3), date(2024, 6, 4)
+        self.prepare(first)
+        report = self.commit(first)
+        report["strategies"]["quantitative"]["positions_before"] = {"x0000": "5"}
+        forward.write(self.root / "ledger" / str(first) / "decision.json", report)
+        self.prepare(second)
+        with self.assertRaisesRegex(ValueError, "再現できません"):
+            forward.commit(self.source, self.root, second, evening(second))
+
+
+if __name__ == "__main__":
+    unittest.main()

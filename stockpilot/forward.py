@@ -1,0 +1,333 @@
+"""Forward (prospective) daily decision ledger.
+
+Each trading day is frozen in ``<root>/ledger/<date>/``:
+
+- ``input.json``: the quantitative input built after the 17:00 JST data cut, with its config and hash.
+- ``ai.json`` (optional): Claude's qualitative views on that exact input, written before the next open.
+- ``decision.json``: target shares for every strategy, executed at the next session's open.
+
+Positions and cash are never stored as mutable state. They are rebuilt from the frozen decisions and
+market data on every run, so a rerun of the same day gives the same answer.
+"""
+
+from copy import deepcopy
+from datetime import date, datetime, time, timedelta
+from decimal import Decimal
+import json
+from pathlib import Path
+from statistics import fmean
+
+from .backtest import Account, dividend_events, lots, metrics, strategy_targets
+from .history import attach_qualitative, quotes as daily_quotes
+from .market import JAPAN
+from .quantitative import HORIZONS, RULE_VERSION, dated_inputs, digest, forward_return
+from .review import version_info
+
+D = Decimal
+STRATEGIES = ("buy_and_hold", "topix_etf", "quantitative", "ai_assisted")
+VIEWS = ("allow", "watch", "avoid")
+SESSION_OPEN = time(9)
+LEDGER_VERSION = "forward-ledger-v1"
+
+
+def stable(value):
+    """The JSON form that is written to disk, so hashes survive a round trip."""
+    return json.loads(json.dumps(value, default=str, ensure_ascii=False))
+
+
+def write(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, default=str, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def read(path):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def day_config(base, materials, day):
+    """Concrete config for one decision day: rolling calibration that ends before the day."""
+    years = int(base["calibration_years"])
+    start = day.replace(year=day.year - years)
+    config = {k: v for k, v in base.items() if k != "calibration_years"}
+    config.update(calibration_start=str(start), calibration_end=str(day - timedelta(days=1)),
+                  as_of_universe=str(start), validation_windows=[[str(day), str(day)]],
+                  qualitative={code: materials.get(code, {"code": code, "items": []})
+                               for code in base["universe"]})
+    return config
+
+
+def build_input(sessions, prices, config, day, disclosures=None):
+    inputs = dated_inputs(sessions, prices, config, disclosures)
+    attach_qualitative(inputs, config)
+    return stable(inputs[str(day)])
+
+
+def prepare(source, base, materials, day, now):
+    from .history import disclosure_dataset, market_dataset
+
+    if now < JAPAN.available_from(day):
+        raise ValueError("日足の配信目安（17時）以降に実行してください")
+    config = day_config(base, materials, day)
+    calendar = source.calendar(day, day)
+    if not calendar.get(day):
+        raise ValueError(f"{day} は取引日ではありません")
+    sessions, prices = market_dataset(source, config, day)
+    if sessions[-1] != day or any(day not in prices[c] for c in config["universe"]):
+        raise ValueError(f"{day} の日足がまだ揃っていません")
+    item = build_input(sessions, prices, config, day, disclosure_dataset(source, config))
+    return dict(ledger_version=LEDGER_VERSION, date=str(day), prepared_at=now.isoformat(),
+                **version_info(), config=config, config_sha256=digest(config),
+                input=item, input_sha256=digest(item))
+
+
+def evidence_exists(row, ref):
+    """An evidence id is a qualitative material id or a path such as ``input:metrics.momentum20_pct``."""
+    if ref in row.get("qualitative", {}):
+        return True
+    if not ref.startswith("input:"):
+        return False
+    node = row
+    for part in ref[len("input:"):].split("."):
+        if not isinstance(node, dict) or part not in node:
+            return False
+        node = node[part]
+    return True
+
+
+def validate_ai(prepared, ai):
+    if ai["input_sha256"] != prepared["input_sha256"] or not str(ai.get("author", "")).strip():
+        raise ValueError("AI判断の input_sha256 または author が入力と一致しません")
+    symbols = prepared["input"]["symbols"]
+    if set(ai["issues"]) != set(symbols):
+        raise ValueError("AI判断は全対象銘柄分が必要です")
+    for code, row in ai["issues"].items():
+        if row["view"] not in VIEWS or not row["reason"].strip():
+            raise ValueError(f"{code}: view または reason が不正です")
+        refs = row.get("evidence_ids", [])
+        if row["view"] != "watch" and not refs:
+            raise ValueError(f"{code}: allow / avoid には根拠IDが必要です")
+        missing = [ref for ref in refs if not evidence_exists(symbols[code], ref)]
+        if missing:
+            raise ValueError(f"{code}: 入力にない根拠IDです: {missing}")
+        for horizon, value in row.get("forecast_pct", {}).items():
+            if int(horizon) not in HORIZONS or not isinstance(value, (int, float)):
+                raise ValueError(f"{code}: forecast_pct は {HORIZONS} 営業日の数値で指定してください")
+
+
+def ledger_days(root):
+    folder = Path(root) / "ledger"
+    return sorted(date.fromisoformat(p.name) for p in folder.iterdir() if p.is_dir()) if folder.exists() else []
+
+
+def load_day(root, day):
+    folder = Path(root) / "ledger" / str(day)
+    parts = {}
+    for name in ("input", "ai", "decision"):
+        path = folder / f"{name}.json"
+        if path.exists():
+            parts[name] = read(path)
+    return parts
+
+
+def market(source, ledger, end):
+    """Calendar sessions and quotes for every traded code from the first decision day to ``end``."""
+    first = min(date.fromisoformat(p["input"]["date"]) for p in ledger.values())
+    codes = set()
+    for parts in ledger.values():
+        config = parts["input"]["config"]
+        codes |= set(config["universe"]) | {config["benchmark"]}
+    calendar = source.calendar(first, end)
+    sessions = sorted(d for d, trading in calendar.items() if trading and first <= d <= end)
+    return sessions, {code: daily_quotes(source, code, first, end) for code in sorted(codes)}
+
+
+def units_for(config):
+    units = {c: D(r["lot"]) for c, r in config["universe"].items()}
+    units[config["benchmark"]] = D(config["benchmark_lot"])
+    return units
+
+
+def rebuild(ledger, sessions, prices, end, dividends=None):
+    """Replay every committed decision up to and including ``end``'s open and close."""
+    decided = {d: p for d, p in ledger.items() if "decision" in p}
+    if not decided:
+        return None, []
+    first = min(decided)
+    config = decided[first]["input"]["config"]
+    initial = D(str(config["cash_yen"]))
+    accounts = {name: Account(initial) for name in STRATEGIES}
+    orders, units, fees = {}, {}, {}
+    for day, parts in decided.items():
+        later = [s for s in sessions if s > day]
+        if later:
+            orders[later[0]] = parts
+        units.update(units_for(parts["input"]["config"]))
+    issues = []
+    for session in sessions:
+        if session <= first or session > end:
+            continue
+        parts = orders.get(session)
+        for name, account in accounts.items():
+            targets, signal = {}, None
+            if parts:
+                plan = parts["decision"]["strategies"][name]
+                held = {c: str(account.shares(c)) for c in plan["positions_before"]}
+                if held != plan["positions_before"]:
+                    issues.append(dict(date=parts["input"]["date"], strategy=name,
+                                       reason="判断時の保有数と再計算が一致しません", stored=plan["positions_before"],
+                                       rebuilt=held))
+                targets = {c: D(v) for c, v in plan["target_shares"].items()}
+                signal = parts["input"]["input"]["as_of"]
+                fee = D(str(parts["input"]["config"]["fee_bps"])) / 10_000
+                fees[name] = fee
+            account.execute(targets, prices, session, fees.get(name, D(0)), units, signal, dividends)
+            account.daily.append(dict(date=str(session), equity_yen=account.worth(prices, session)))
+    return accounts, issues
+
+
+def initial_targets(codes, budget, prices, day, fee, units):
+    targets = {}
+    for code in codes:
+        bar = prices[code].get(day)
+        if bar and bar.close:
+            targets[code] = lots(budget / len(codes) / (1 + fee) / bar.close, units[code])
+    return targets
+
+
+def commit(source, root, day, now):
+    ledger = {d: load_day(root, d) for d in ledger_days(root) if d <= day}
+    parts = ledger.get(day, {})
+    if "input" not in parts:
+        raise ValueError(f"{day} の input.json がありません。先に prepare を実行してください")
+    if "decision" in parts:
+        raise ValueError(f"{day} は判断済みです。固定した判断は上書きしません")
+    later = [d for d in ledger_days(root) if d > day and "decision" in load_day(root, d)]
+    if later:
+        raise ValueError(f"{later[0]} の判断が既にあります。日付順に固定してください")
+    prepared = parts["input"]
+    ahead = source.calendar(day + timedelta(days=1), day + timedelta(days=14))
+    next_session = min(d for d, trading in ahead.items() if trading)
+    deadline = datetime.combine(next_session, SESSION_OPEN, JAPAN.timezone)
+    if now >= deadline:
+        raise ValueError(f"翌営業日 {next_session} の寄付き後は判断を固定できません")
+    ai = parts.get("ai")
+    if ai is not None:
+        validate_ai(prepared, ai)
+    config = prepared["config"]
+    sessions, prices = market(source, ledger, day)
+    with_dividends = bool(config.get("dividends"))
+    dividends = None
+    if with_dividends:
+        disclosures = {c: source.disclosures(c) for c in sorted(config["universe"])}
+        dividends, _ = dividend_events(sessions, config, disclosures)
+    accounts, issues = rebuild(ledger, sessions, prices, day, dividends)
+    if issues:
+        raise ValueError(f"過去の判断を再現できません: {issues[0]}")
+    first = accounts is None
+    if first:
+        accounts = {name: Account(D(str(config["cash_yen"]))) for name in STRATEGIES}
+    item = prepared["input"]
+    fee = D(str(config["fee_bps"])) / 10_000
+    units = units_for(config)
+    ai_views = ai["issues"] if ai else {c: dict(view="watch", reason="AI判断なし。新規購入を見送り", evidence_ids=[])
+                                         for c in item["symbols"]}
+    strategies = {}
+    for name, account in accounts.items():
+        budget = account.worth(prices, day)
+        if name in ("buy_and_hold", "topix_etf"):
+            codes = list(config["universe"]) if name == "buy_and_hold" else [config["benchmark"]]
+            targets = initial_targets(codes, budget, prices, day, fee, units) if first else {}
+            reasons = {c: "初日に等配分し継続保有" for c in codes}
+        else:
+            views = ai_views if name == "ai_assisted" else None
+            targets, reasons = strategy_targets(account, budget, item, config, views)
+        before = {c: str(account.shares(c)) for c in targets}
+        strategies[name] = dict(
+            positions_before=before, cash_before_yen=str(account.cash),
+            equity_close_yen=str(budget) if budget is not None else None,
+            target_shares={c: str(v) for c, v in targets.items()}, reasons=reasons,
+            actions={c: ("buy" if targets[c] > D(n) else "sell" if targets[c] < D(n) else "hold" if D(n) else "cash_wait")
+                     for c, n in before.items()})
+    return dict(ledger_version=LEDGER_VERSION, date=str(day), committed_at=now.isoformat(),
+                execution_date=str(next_session), rule_version=RULE_VERSION, **version_info(),
+                input_sha256=prepared["input_sha256"], ai_sha256=digest(ai) if ai else None,
+                ai_missing=ai is None, strategies=strategies)
+
+
+def mean(values):
+    values = [v for v in values if v is not None]
+    return fmean(values) if values else None
+
+
+def direction_hits(pairs):
+    called = [(f, a) for f, a in pairs if f is not None and a is not None and f != 0]
+    return dict(called=len(called), hits=sum((f > 0) == (a > 0) for f, a in called)) if called else None
+
+
+def score(source, root, end):
+    days = ledger_days(root)
+    ledger = {d: load_day(root, d) for d in days if d <= end}
+    ledger = {d: p for d, p in ledger.items() if "input" in p}
+    if not ledger:
+        raise ValueError("採点できる判断がありません")
+    sessions, prices = market(source, ledger, end)
+    if not sessions:
+        raise ValueError("採点できる取引日がありません")
+    end = sessions[-1]
+    if any(end not in prices[c] for c in prices):
+        sessions = sessions[:-1]
+        end = sessions[-1]
+    rows = []
+    for day, parts in ledger.items():
+        prepared = parts["input"]
+        index = sessions.index(day)
+        bench = prepared["config"]["benchmark"]
+        ai = parts.get("ai", {}).get("issues", {})
+        for code, row in prepared["input"]["symbols"].items():
+            for horizon in HORIZONS:
+                actual = forward_return(sessions, prices[code], index, horizon)
+                if actual is None:
+                    continue
+                market_move = forward_return(sessions, prices[bench], index, horizon)
+                rows.append(dict(
+                    date=str(day), code=code, horizon=horizon, end_date=str(sessions[index + horizon]),
+                    actual_pct=100 * actual,
+                    excess_pct=100 * (actual - market_move) if market_move is not None else None,
+                    quant_pct=row["horizons"][str(horizon)]["expected_return_pct"],
+                    ai_pct=ai.get(code, {}).get("forecast_pct", {}).get(str(horizon)),
+                    ai_view=ai.get(code, {}).get("view")))
+    summary = {}
+    for horizon in HORIZONS:
+        subset = [r for r in rows if r["horizon"] == horizon]
+        if not subset:
+            continue
+        error = lambda key: mean([abs(r[key] - r["actual_pct"]) if r[key] is not None else None for r in subset])
+        with_ai = [r for r in subset if r["ai_pct"] is not None]
+        summary[str(horizon)] = dict(
+            count=len(subset), mae_quant=error("quant_pct"), mae_zero=mean([abs(r["actual_pct"]) for r in subset]),
+            ai_count=len(with_ai),
+            mae_ai=mean([abs(r["ai_pct"] - r["actual_pct"]) for r in with_ai]) if with_ai else None,
+            mae_quant_on_ai_rows=mean([abs(r["quant_pct"] - r["actual_pct"]) for r in with_ai
+                                       if r["quant_pct"] is not None]) if with_ai else None,
+            direction_quant=direction_hits([(r["quant_pct"], r["actual_pct"]) for r in subset]),
+            direction_ai=direction_hits([(r["ai_pct"], r["actual_pct"]) for r in with_ai]),
+            mean_excess_by_ai_view={v: mean([r["excess_pct"] for r in subset if r["ai_view"] == v])
+                                    for v in VIEWS})
+    portfolio = None
+    decided = {d: p for d, p in ledger.items() if "decision" in p}
+    if decided:
+        config = decided[min(decided)]["input"]["config"]
+        dividends = None
+        if config.get("dividends"):
+            disclosures = {c: source.disclosures(c) for c in sorted(config["universe"])}
+            dividends, _ = dividend_events(sessions, config, disclosures)
+        accounts, issues = rebuild(ledger, sessions, prices, end, dividends)
+        initial = D(str(config["cash_yen"]))
+        portfolio = dict(as_of_close=str(end), issues=issues, strategies={
+            name: dict(metrics=metrics(account, initial, bool(dividends)),
+                       equity_yen=account.daily[-1]["equity_yen"] if account.daily else initial,
+                       positions={c: account.shares(c) for c in account.inventory if account.shares(c)},
+                       cash_yen=account.cash, trades=account.trades)
+            for name, account in accounts.items()})
+    return stable(dict(ledger_version=LEDGER_VERSION, scored_through=str(end), **version_info(),
+                       decision_days=len(ledger), summary=summary, portfolio=portfolio, outcomes=rows))
