@@ -104,8 +104,8 @@ def main() -> int:
     screen_ledger.add_argument("--root", default="docs/screen-ledger", help="Folder for the ranking files (in git)")
     screen_ledger.add_argument("--data", default="data/screen-ledger", help="Folder for raw inputs (not in git)")
     screen_ledger.add_argument("--date", type=date.fromisoformat, help="Decision date (default: today in JST)")
-    forward = commands.add_parser("forward", help="Prospective daily ledger: prepare, commit, score")
-    forward.add_argument("forward_step", choices=("prepare", "commit", "score"))
+    forward = commands.add_parser("forward", help="Prospective daily ledger: prepare, context, commit, score")
+    forward.add_argument("forward_step", choices=("prepare", "context", "commit", "score"))
     forward.add_argument("--root", default="docs/forward", help="Ledger folder with config.json")
     forward.add_argument("--date", type=date.fromisoformat, help="Decision date (default: today in JST)")
     swing_parser = commands.add_parser("swing", help="Replay the swing setups over every TSE common stock")
@@ -229,6 +229,18 @@ def main() -> int:
                 report = ledger.prepare(source, ledger.read(root / "config.json"), materials, day, now)
                 ledger.write(target, report)
                 return write_result(dict(written=str(target), input_sha256=report["input_sha256"]))
+            if args.forward_step == "context":
+                folder = root / "ledger" / str(day)
+                target = folder / "context.json"
+                if target.exists():
+                    raise ValueError(f"{target} は作成済みです。固定した予定は上書きしません")
+                if not (folder / "input.json").exists():
+                    raise ValueError(f"{day} の input.json がありません。先に prepare を実行してください")
+                report = ledger.context(source, ledger.read(folder / "input.json"), day, now)
+                ledger.write(target, report)
+                return write_result(dict(written=str(target), events=[
+                    f"{e['sessions_until']}: {e['name']}" for e in report["calendar"]["events"]],
+                    unchecked=report["calendar"]["unchecked"]))
             if args.forward_step == "commit":
                 report = ledger.commit(source, root, day, now)
                 target = root / "ledger" / str(day) / "decision.json"

@@ -3,7 +3,12 @@
 Each trading day is frozen in ``<root>/ledger/<date>/``:
 
 - ``input.json``: the quantitative input built after the 17:00 JST data cut, with its config and hash.
-- ``ai.json`` (optional): Claude's qualitative views on that exact input, written before the next open.
+- ``context.json``: scheduled market events (BOJ, FOMC, US/Japan CPI, payrolls, SQ) and each issue's estimated
+  results date, counted in Tokyo sessions. Built by the program after ``input.json``.
+- ``news.json`` (optional): market, sector and company news an AI agent gathered after the close, with source,
+  publication and fetch times and its own short summary. Checked and hashed at ``commit``.
+- ``ai.json`` (optional): an AI agent's qualitative views on that exact input, written before the next open.
+  Evidence ids may cite the input, ``news:<id>`` and ``event:<id>``.
 - ``decision.json``: target shares for every strategy, executed at the next session's open.
 
 Positions and cash are never stored as mutable state. They are rebuilt from the frozen decisions and
@@ -15,7 +20,9 @@ from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 import json
 from pathlib import Path
+import re
 from statistics import fmean
+from urllib.parse import urlsplit
 
 from .backtest import Account, dividend_events, lots, metrics, strategy_targets
 from .history import attach_qualitative, quotes as daily_quotes
@@ -80,10 +87,15 @@ def prepare(source, base, materials, day, now):
                 input=item, input_sha256=digest(item))
 
 
-def evidence_exists(row, ref):
-    """An evidence id is a qualitative material id or a path such as ``input:metrics.momentum20_pct``."""
+def evidence_exists(row, ref, context=None, news=None):
+    """An evidence id is a qualitative material id, ``news:<id>``, ``event:<id>`` or an input path such as
+    ``input:metrics.momentum20_pct``."""
     if ref in row.get("qualitative", {}):
         return True
+    if ref.startswith("news:"):
+        return any(item["id"] == ref[5:] for item in (news or {}).get("items", []))
+    if ref.startswith("event:"):
+        return any(event["id"] == ref[6:] for event in (context or {}).get("calendar", {}).get("events", []))
     if not ref.startswith("input:"):
         return False
     node = row
@@ -94,7 +106,7 @@ def evidence_exists(row, ref):
     return True
 
 
-def validate_ai(prepared, ai):
+def validate_ai(prepared, ai, context=None, news=None):
     if ai["input_sha256"] != prepared["input_sha256"] or not str(ai.get("author", "")).strip():
         raise ValueError("AI判断の input_sha256 または author が入力と一致しません")
     symbols = prepared["input"]["symbols"]
@@ -106,12 +118,75 @@ def validate_ai(prepared, ai):
         refs = row.get("evidence_ids", [])
         if row["view"] != "watch" and not refs:
             raise ValueError(f"{code}: allow / avoid には根拠IDが必要です")
-        missing = [ref for ref in refs if not evidence_exists(symbols[code], ref)]
+        missing = [ref for ref in refs if not evidence_exists(symbols[code], ref, context, news)]
         if missing:
             raise ValueError(f"{code}: 入力にない根拠IDです: {missing}")
         for horizon, value in row.get("forecast_pct", {}).items():
             if int(horizon) not in HORIZONS or not isinstance(value, (int, float)):
                 raise ValueError(f"{code}: forecast_pct は {HORIZONS} 営業日の数値で指定してください")
+
+
+NEWS_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
+TEXT_LIMIT = 400  # summaries are the agent's own words; article text is not copied into the ledger
+
+
+def stamp(value, label):
+    when = datetime.fromisoformat(value) if "T" in value else datetime.combine(
+        date.fromisoformat(value), time.min, JAPAN.timezone)
+    if when.utcoffset() is None:
+        raise ValueError(f"{label} にはタイムゾーンが必要です")
+    return when
+
+
+def context(source, prepared, day, now, events_path=None):
+    """The program-built event calendar for one decision day."""
+    from . import market_calendar
+
+    data = market_calendar.load(events_path or market_calendar.DEFAULT_EVENTS)
+    ahead = source.calendar(day, day + timedelta(days=60))
+    sessions = sorted(d for d, trading in ahead.items() if trading)
+    return dict(ledger_version=LEDGER_VERSION, date=str(day), prepared_at=now.isoformat(), **version_info(),
+                input_sha256=prepared["input_sha256"], events_checked_at=data.get("checked_at"),
+                events_sha256=digest(data), calendar=market_calendar.upcoming(day, sessions, data),
+                earnings=market_calendar.earnings(prepared["input"], sessions))
+
+
+def validate_news(news, prepared, deadline, now):
+    """News an agent gathered between the close and the next open: dated, sourced and summarised."""
+    day = prepared["date"]
+    close = datetime.combine(date.fromisoformat(day), time(15, 30), JAPAN.timezone)
+    if news.get("date") != day or not str(news.get("author", "")).strip():
+        raise ValueError("news.json の date または author が不正です")
+    searches = news.get("searches")
+    if not isinstance(searches, list) or not searches:
+        raise ValueError("news.json には調べた範囲（searches）が必要です。見つからなかった場合も記録します")
+    universe = set(prepared["input"]["symbols"])
+    for row in searches:
+        fetched = stamp(row["fetched_at"], "searches.fetched_at")
+        if not (close <= fetched <= min(now, deadline)) or not str(row.get("query", "")).strip():
+            raise ValueError(f"searches の時刻または検索内容が不正です: {row}")
+    seen = set()
+    for item in news.get("items", []):
+        ident, scope = item["id"], item["scope"]
+        if not NEWS_ID.fullmatch(ident) or ident in seen:
+            raise ValueError(f"ニュースIDが不正か重複しています: {ident}")
+        seen.add(ident)
+        if not (scope == "market" or (scope.startswith("sector:") and scope[7:].strip())
+                or (scope.startswith("code:") and scope[5:] in universe)):
+            raise ValueError(f"{ident}: scope は market・sector:<業種>・code:<対象銘柄> のいずれかです")
+        url = urlsplit(item["url"])
+        if url.scheme != "https" or not url.hostname:
+            raise ValueError(f"{ident}: 出典URLが不正です")
+        for key in ("title", "source", "summary", "relevance"):
+            if not str(item.get(key, "")).strip():
+                raise ValueError(f"{ident}: {key} が必要です")
+        if max(len(item["summary"]), len(item["relevance"])) > TEXT_LIMIT:
+            raise ValueError(f"{ident}: 要約と関連は自分の言葉で {TEXT_LIMIT} 字以内にします（本文を写さない）")
+        fetched = stamp(item["fetched_at"], f"{ident}.fetched_at")
+        if not (close <= fetched <= min(now, deadline)):
+            raise ValueError(f"{ident}: 取得時刻は判断日の大引けから翌営業日の寄付きまでです")
+        if stamp(item["published"], f"{ident}.published") > fetched:
+            raise ValueError(f"{ident}: 公表時刻が取得時刻より後です")
 
 
 def ledger_days(root):
@@ -122,7 +197,7 @@ def ledger_days(root):
 def load_day(root, day):
     folder = Path(root) / "ledger" / str(day)
     parts = {}
-    for name in ("input", "ai", "decision"):
+    for name in ("input", "context", "news", "ai", "decision"):
         path = folder / f"{name}.json"
         if path.exists():
             parts[name] = read(path)
@@ -231,9 +306,13 @@ def commit(source, root, day, now):
     deadline = datetime.combine(next_session, SESSION_OPEN, JAPAN.timezone)
     if now >= deadline:
         raise ValueError(f"翌営業日 {next_session} の寄付き後は判断を固定できません")
-    ai = parts.get("ai")
+    ai, context_file, news = parts.get("ai"), parts.get("context"), parts.get("news")
+    if context_file is not None and context_file["input_sha256"] != prepared["input_sha256"]:
+        raise ValueError("context.json が input.json と対応していません")
+    if news is not None:
+        validate_news(news, prepared, deadline, now)
     if ai is not None:
-        validate_ai(prepared, ai)
+        validate_ai(prepared, ai, context_file, news)
     config = prepared["config"]
     sessions, prices = market(source, ledger, day)
     dividends, _ = payouts(source, root, ledger, sessions)
@@ -268,7 +347,9 @@ def commit(source, root, day, now):
     return dict(ledger_version=LEDGER_VERSION, date=str(day), committed_at=now.isoformat(),
                 execution_date=str(next_session), rule_version=RULE_VERSION, **version_info(),
                 input_sha256=prepared["input_sha256"], ai_sha256=digest(ai) if ai else None,
-                ai_missing=ai is None, strategies=strategies)
+                ai_missing=ai is None, context_sha256=digest(context_file) if context_file else None,
+                news_sha256=digest(news) if news else None,
+                news_items=len(news["items"]) if news else None, strategies=strategies)
 
 
 def mean(values):

@@ -1,0 +1,459 @@
+{
+ "checked_at": "2026-12-02",
+ "note": "公式ページで確認した予定。日付は公表元の現地日付。全国 CPI は 2027-03 公表分まで、FOMC は 2027-11 までしか公式ページに載っていない。掲載が増えたら追記する。",
+ "coverage": {
+  "boj": "2027-12",
+  "fomc": "2027-11",
+  "us_cpi": "2027-12",
+  "us_jobs": "2027-12",
+  "jp_cpi": "2027-03"
+ },
+ "events": [
+  {
+   "id": "us-jobs-2026-12-04",
+   "name": "米国 雇用統計（2026-11分）",
+   "kind": "us_jobs",
+   "date": "2026-12-04",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "fomc-2026-12-09",
+   "name": "FOMC（経済見通しあり）",
+   "kind": "fomc",
+   "date": "2026-12-09",
+   "timezone": "America/New_York",
+   "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "start_date": "2026-12-08",
+   "note": "日付は会合2日目。各会合は直前の会合で確定するまで暫定"
+  },
+  {
+   "id": "us-cpi-2026-12-10",
+   "name": "米国 CPI（2026-11分）",
+   "kind": "us_cpi",
+   "date": "2026-12-10",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "boj-2026-12-18",
+   "name": "日銀 金融政策決定会合",
+   "kind": "boj",
+   "date": "2026-12-18",
+   "timezone": "Asia/Tokyo",
+   "source": "https://www.boj.or.jp/mopo/mpmsche_minu/index.htm",
+   "start_date": "2026-12-17",
+   "note": "決定は2日目の会合終了後に公表（時刻は会合により異なる）"
+  },
+  {
+   "id": "jp-cpi-2026-12-18",
+   "name": "全国 CPI（2026-11分）",
+   "kind": "jp_cpi",
+   "date": "2026-12-18",
+   "timezone": "Asia/Tokyo",
+   "source": "https://www.stat.go.jp/english/data/cpi/1582.html"
+  },
+  {
+   "id": "us-jobs-2027-01-08",
+   "name": "米国 雇用統計（2026-12分）",
+   "kind": "us_jobs",
+   "date": "2027-01-08",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "us-cpi-2027-01-13",
+   "name": "米国 CPI（2026-12分）",
+   "kind": "us_cpi",
+   "date": "2027-01-13",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "boj-2027-01-22",
+   "name": "日銀 金融政策決定会合（展望レポート）",
+   "kind": "boj",
+   "date": "2027-01-22",
+   "timezone": "Asia/Tokyo",
+   "source": "https://www.boj.or.jp/mopo/mpmsche_minu/index.htm",
+   "start_date": "2027-01-21",
+   "note": "決定は2日目の会合終了後に公表（時刻は会合により異なる）"
+  },
+  {
+   "id": "jp-cpi-2027-01-22",
+   "name": "全国 CPI（2026-12分）",
+   "kind": "jp_cpi",
+   "date": "2027-01-22",
+   "timezone": "Asia/Tokyo",
+   "source": "https://www.stat.go.jp/english/data/cpi/1582.html"
+  },
+  {
+   "id": "fomc-2027-01-27",
+   "name": "FOMC",
+   "kind": "fomc",
+   "date": "2027-01-27",
+   "timezone": "America/New_York",
+   "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "start_date": "2027-01-26",
+   "note": "日付は会合2日目。各会合は直前の会合で確定するまで暫定"
+  },
+  {
+   "id": "us-jobs-2027-02-05",
+   "name": "米国 雇用統計（2027-01分）",
+   "kind": "us_jobs",
+   "date": "2027-02-05",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "us-cpi-2027-02-11",
+   "name": "米国 CPI（2027-01分）",
+   "kind": "us_cpi",
+   "date": "2027-02-11",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "jp-cpi-2027-02-19",
+   "name": "全国 CPI（2027-01分）",
+   "kind": "jp_cpi",
+   "date": "2027-02-19",
+   "timezone": "Asia/Tokyo",
+   "source": "https://www.stat.go.jp/english/data/cpi/1582.html"
+  },
+  {
+   "id": "us-jobs-2027-03-05",
+   "name": "米国 雇用統計（2027-02分）",
+   "kind": "us_jobs",
+   "date": "2027-03-05",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "us-cpi-2027-03-10",
+   "name": "米国 CPI（2027-02分）",
+   "kind": "us_cpi",
+   "date": "2027-03-10",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "fomc-2027-03-17",
+   "name": "FOMC",
+   "kind": "fomc",
+   "date": "2027-03-17",
+   "timezone": "America/New_York",
+   "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "start_date": "2027-03-16",
+   "note": "日付は会合2日目。各会合は直前の会合で確定するまで暫定"
+  },
+  {
+   "id": "boj-2027-03-18",
+   "name": "日銀 金融政策決定会合",
+   "kind": "boj",
+   "date": "2027-03-18",
+   "timezone": "Asia/Tokyo",
+   "source": "https://www.boj.or.jp/mopo/mpmsche_minu/index.htm",
+   "start_date": "2027-03-17",
+   "note": "決定は2日目の会合終了後に公表（時刻は会合により異なる）"
+  },
+  {
+   "id": "jp-cpi-2027-03-19",
+   "name": "全国 CPI（2027-02分）",
+   "kind": "jp_cpi",
+   "date": "2027-03-19",
+   "timezone": "Asia/Tokyo",
+   "source": "https://www.stat.go.jp/english/data/cpi/1582.html"
+  },
+  {
+   "id": "us-jobs-2027-04-02",
+   "name": "米国 雇用統計（2027-03分）",
+   "kind": "us_jobs",
+   "date": "2027-04-02",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "us-cpi-2027-04-13",
+   "name": "米国 CPI（2027-03分）",
+   "kind": "us_cpi",
+   "date": "2027-04-13",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "boj-2027-04-28",
+   "name": "日銀 金融政策決定会合（展望レポート）",
+   "kind": "boj",
+   "date": "2027-04-28",
+   "timezone": "Asia/Tokyo",
+   "source": "https://www.boj.or.jp/mopo/mpmsche_minu/index.htm",
+   "start_date": "2027-04-27",
+   "note": "決定は2日目の会合終了後に公表（時刻は会合により異なる）"
+  },
+  {
+   "id": "fomc-2027-04-28",
+   "name": "FOMC",
+   "kind": "fomc",
+   "date": "2027-04-28",
+   "timezone": "America/New_York",
+   "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "start_date": "2027-04-27",
+   "note": "日付は会合2日目。各会合は直前の会合で確定するまで暫定"
+  },
+  {
+   "id": "us-jobs-2027-05-07",
+   "name": "米国 雇用統計（2027-04分）",
+   "kind": "us_jobs",
+   "date": "2027-05-07",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "us-cpi-2027-05-12",
+   "name": "米国 CPI（2027-04分）",
+   "kind": "us_cpi",
+   "date": "2027-05-12",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "us-jobs-2027-06-04",
+   "name": "米国 雇用統計（2027-05分）",
+   "kind": "us_jobs",
+   "date": "2027-06-04",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "fomc-2027-06-09",
+   "name": "FOMC",
+   "kind": "fomc",
+   "date": "2027-06-09",
+   "timezone": "America/New_York",
+   "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "start_date": "2027-06-08",
+   "note": "日付は会合2日目。各会合は直前の会合で確定するまで暫定"
+  },
+  {
+   "id": "us-cpi-2027-06-10",
+   "name": "米国 CPI（2027-05分）",
+   "kind": "us_cpi",
+   "date": "2027-06-10",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "boj-2027-06-11",
+   "name": "日銀 金融政策決定会合",
+   "kind": "boj",
+   "date": "2027-06-11",
+   "timezone": "Asia/Tokyo",
+   "source": "https://www.boj.or.jp/mopo/mpmsche_minu/index.htm",
+   "start_date": "2027-06-10",
+   "note": "決定は2日目の会合終了後に公表（時刻は会合により異なる）"
+  },
+  {
+   "id": "us-jobs-2027-07-02",
+   "name": "米国 雇用統計（2027-06分）",
+   "kind": "us_jobs",
+   "date": "2027-07-02",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "us-cpi-2027-07-14",
+   "name": "米国 CPI（2027-06分）",
+   "kind": "us_cpi",
+   "date": "2027-07-14",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "boj-2027-07-22",
+   "name": "日銀 金融政策決定会合（展望レポート）",
+   "kind": "boj",
+   "date": "2027-07-22",
+   "timezone": "Asia/Tokyo",
+   "source": "https://www.boj.or.jp/mopo/mpmsche_minu/index.htm",
+   "start_date": "2027-07-21",
+   "note": "決定は2日目の会合終了後に公表（時刻は会合により異なる）"
+  },
+  {
+   "id": "fomc-2027-07-28",
+   "name": "FOMC",
+   "kind": "fomc",
+   "date": "2027-07-28",
+   "timezone": "America/New_York",
+   "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "start_date": "2027-07-27",
+   "note": "日付は会合2日目。各会合は直前の会合で確定するまで暫定"
+  },
+  {
+   "id": "us-jobs-2027-08-06",
+   "name": "米国 雇用統計（2027-07分）",
+   "kind": "us_jobs",
+   "date": "2027-08-06",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "us-cpi-2027-08-11",
+   "name": "米国 CPI（2027-07分）",
+   "kind": "us_cpi",
+   "date": "2027-08-11",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "us-jobs-2027-09-03",
+   "name": "米国 雇用統計（2027-08分）",
+   "kind": "us_jobs",
+   "date": "2027-09-03",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "us-cpi-2027-09-14",
+   "name": "米国 CPI（2027-08分）",
+   "kind": "us_cpi",
+   "date": "2027-09-14",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "fomc-2027-09-15",
+   "name": "FOMC",
+   "kind": "fomc",
+   "date": "2027-09-15",
+   "timezone": "America/New_York",
+   "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "start_date": "2027-09-14",
+   "note": "日付は会合2日目。各会合は直前の会合で確定するまで暫定"
+  },
+  {
+   "id": "boj-2027-09-22",
+   "name": "日銀 金融政策決定会合",
+   "kind": "boj",
+   "date": "2027-09-22",
+   "timezone": "Asia/Tokyo",
+   "source": "https://www.boj.or.jp/mopo/mpmsche_minu/index.htm",
+   "start_date": "2027-09-21",
+   "note": "決定は2日目の会合終了後に公表（時刻は会合により異なる）"
+  },
+  {
+   "id": "us-jobs-2027-10-08",
+   "name": "米国 雇用統計（2027-09分）",
+   "kind": "us_jobs",
+   "date": "2027-10-08",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "us-cpi-2027-10-14",
+   "name": "米国 CPI（2027-09分）",
+   "kind": "us_cpi",
+   "date": "2027-10-14",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "fomc-2027-10-27",
+   "name": "FOMC",
+   "kind": "fomc",
+   "date": "2027-10-27",
+   "timezone": "America/New_York",
+   "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "start_date": "2027-10-26",
+   "note": "日付は会合2日目。各会合は直前の会合で確定するまで暫定"
+  },
+  {
+   "id": "boj-2027-10-29",
+   "name": "日銀 金融政策決定会合（展望レポート）",
+   "kind": "boj",
+   "date": "2027-10-29",
+   "timezone": "Asia/Tokyo",
+   "source": "https://www.boj.or.jp/mopo/mpmsche_minu/index.htm",
+   "start_date": "2027-10-28",
+   "note": "決定は2日目の会合終了後に公表（時刻は会合により異なる）"
+  },
+  {
+   "id": "us-jobs-2027-11-05",
+   "name": "米国 雇用統計（2027-10分）",
+   "kind": "us_jobs",
+   "date": "2027-11-05",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "us-cpi-2027-11-10",
+   "name": "米国 CPI（2027-10分）",
+   "kind": "us_cpi",
+   "date": "2027-11-10",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "fomc-2027-11-17",
+   "name": "FOMC",
+   "kind": "fomc",
+   "date": "2027-11-17",
+   "timezone": "America/New_York",
+   "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "start_date": "2027-11-16",
+   "note": "日付は会合2日目。各会合は直前の会合で確定するまで暫定"
+  },
+  {
+   "id": "us-jobs-2027-12-03",
+   "name": "米国 雇用統計（2027-11分）",
+   "kind": "us_jobs",
+   "date": "2027-12-03",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "us-cpi-2027-12-10",
+   "name": "米国 CPI（2027-11分）",
+   "kind": "us_cpi",
+   "date": "2027-12-10",
+   "timezone": "America/New_York",
+   "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "time": "08:30"
+  },
+  {
+   "id": "boj-2027-12-17",
+   "name": "日銀 金融政策決定会合",
+   "kind": "boj",
+   "date": "2027-12-17",
+   "timezone": "Asia/Tokyo",
+   "source": "https://www.boj.or.jp/mopo/mpmsche_minu/index.htm",
+   "start_date": "2027-12-16",
+   "note": "決定は2日目の会合終了後に公表（時刻は会合により異なる）"
+  }
+ ]
+}

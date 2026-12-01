@@ -1,7 +1,7 @@
 """Daily unattended recording, run inside the dev container (see scripts/launchd/README.md).
 
 1. Skip when no session's 17:00 JST data cut has passed since the last run.
-2. ``forward prepare`` for the latest ready session.
+2. ``forward prepare`` and ``forward context`` (scheduled market events) for the latest ready session.
 3. ``screen-ledger record`` + ``verify`` for every ready session not recorded yet (latest 5).
 4. ``swing-ledger record`` for every ready session from 2026-12-01 not recorded yet (latest 5, oldest first).
 5. Commit only the files this script wrote. Never pushes, never writes ai.json or decision.json.
@@ -66,14 +66,23 @@ def main():
     ready = [d for d in sessions if now >= JAPAN.available_from(d)]
     latest = max(ready) if ready else None
     forward_due = latest and not (FORWARD / "ledger" / str(latest) / "input.json").exists()
+    folder = FORWARD / "ledger" / str(latest) if latest else None
+    # The calendar is only useful before the day's decision is committed.
+    context_due = latest and not (folder / "context.json").exists() and not (folder / "decision.json").exists()
     swing_due = [d for d in sorted(ready) if d >= SWING_START and not (SWING / f"{d}.json").exists()][-5:]
-    if not pending and not forward_due and not swing_due:
+    if not pending and not forward_due and not context_due and not swing_due:
         log("記録済み。することはありません")
         return 0
     ok, written, days = True, [], set()
     if forward_due:
         if cli("forward", "prepare", "--date", str(latest)):
             written.append(FORWARD / "ledger" / str(latest) / "input.json")
+            days.add(str(latest))
+        else:
+            ok = False
+    if latest and (forward_due or context_due) and (FORWARD / "ledger" / str(latest) / "input.json").exists():
+        if cli("forward", "context", "--date", str(latest)):
+            written.append(FORWARD / "ledger" / str(latest) / "context.json")
             days.add(str(latest))
         else:
             ok = False

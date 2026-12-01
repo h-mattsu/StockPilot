@@ -16,8 +16,10 @@ StockPilot は、国内株式（東証）のスイングと中期投資の判断
 | --- | --- | --- | --- |
 | 17:30（21:00 に再試行） | `forward prepare`：判断の入力を固定 | Mac の launchd（自動） | `docs/forward/ledger/<日付>/input.json` |
 | 同上 | `screen-ledger record` → `verify`：全銘柄のスクリーニング順位を固定 | 同上 | `docs/screen-ledger/<日付>.json` |
+| 同上 | `forward context`：近く予定された市場全体の出来事と推定決算日を固定 | 同上 | `docs/forward/ledger/<日付>/context.json` |
 | 同上 | `swing-ledger record`：スイングの型のシグナルを固定 | 同上 | `docs/swing-ledger/<日付>.json` |
-| 同日夜〜翌 9:00 前 | 入力だけを読み、銘柄ごとの判断・理由・根拠ID・予想騰落率を書く | AI（手動） | `docs/forward/ledger/<日付>/ai.json` |
+| 同日夜〜翌 9:00 前 | 社会・業種・銘柄のニュースを集め、出典と時刻付きで固定する | AI エージェント | `docs/forward/ledger/<日付>/news.json` |
+| 同日夜〜翌 9:00 前 | 入力・予定・ニュースだけを読み、銘柄ごとの判断・理由・根拠ID・予想騰落率を書く | AI エージェント | `docs/forward/ledger/<日付>/ai.json` |
 | 翌 9:00 前 | `forward commit`：4戦略の目標株数を固定 | 手動 | `docs/forward/ledger/<日付>/decision.json` |
 | 随時（週1回程度） | `forward score`・`screen-ledger score`・`swing-ledger score`・`python -m stockpilot.picks score` | 手動 | 各フォルダの `scorecard.json` |
 
@@ -182,7 +184,7 @@ python -m stockpilot swing run     # results.json と trades.csv を出力
 
 - [ ] PostgreSQL に分析入力・日報・監視リストの変更を保存する。DB コンテナは用意済みです。
 - [ ] 独立報道と国内の業種別情報を `evidence` に追加する。[中期分析の材料と課題](docs/analysis/company-research.md)
-- [ ] ニュースを定期収集するか判断する。[ニュース収集の設計案](docs/design/news-collection.md)
+- [ ] 判断時に集めたニュース（`news.json`）が数週間たまったら、判断が変わったか・取りこぼしがあったかを見て、巡回による自動収集が要るかを決める。[ニュース収集の設計](docs/design/news-collection.md)
 - [ ] スクリーニング台帳を、60営業日で120日分たまった時点（2027年夏ごろ）に事前の基準で評価する。
 
 アプリから直接モデルを呼ぶ経路（`analyze` と、`--assessment` なしの `review`・`decision`）は、課題ではなく必要時に足すものとして扱います。アプリから呼びたい提供元が出てきたときに、その提供元のアダプター（`structured(...)` を持つクラス）を1つ追加し、実キーで応答を確認します。判断・検証の側は変えません。現在あるのは OpenAI 用だけで、実キーでは未確認です。
