@@ -3,7 +3,8 @@
 1. Skip when no session's 17:00 JST data cut has passed since the last run.
 2. ``forward prepare`` for the latest ready session.
 3. ``screen-ledger record`` + ``verify`` for every ready session not recorded yet (latest 5).
-4. Commit only the files this script wrote. Never pushes, never writes ai.json or decision.json.
+4. ``swing-ledger record`` for every ready session from 2026-12-01 not recorded yet (latest 5, oldest first).
+5. Commit only the files this script wrote. Never pushes, never writes ai.json or decision.json.
 
 Exit code 0 when there was nothing to do or everything succeeded, 1 when a step failed (retried by the next run).
 """
@@ -20,9 +21,11 @@ sys.path.insert(0, str(REPO))
 from stockpilot.jquants import JQuantsMarketData  # noqa: E402
 from stockpilot.market import JAPAN  # noqa: E402
 from stockpilot.screen_ledger import due_days  # noqa: E402
+from stockpilot.swing_ledger import START as SWING_START  # noqa: E402
 
 FORWARD = REPO / "docs/forward"
 SCREEN = REPO / "docs/screen-ledger"
+SWING = REPO / "docs/swing-ledger"
 
 
 def log(message):
@@ -63,7 +66,8 @@ def main():
     ready = [d for d in sessions if now >= JAPAN.available_from(d)]
     latest = max(ready) if ready else None
     forward_due = latest and not (FORWARD / "ledger" / str(latest) / "input.json").exists()
-    if not pending and not forward_due:
+    swing_due = [d for d in sorted(ready) if d >= SWING_START and not (SWING / f"{d}.json").exists()][-5:]
+    if not pending and not forward_due and not swing_due:
         log("記録済み。することはありません")
         return 0
     ok, written, days = True, [], set()
@@ -76,6 +80,12 @@ def main():
     for day in pending:
         if cli("screen-ledger", "record", "--date", str(day)) and cli("screen-ledger", "verify", "--date", str(day)):
             written.append(SCREEN / f"{day}.json")
+            days.add(str(day))
+        else:
+            ok = False
+    for day in swing_due:
+        if cli("swing-ledger", "record", "--date", str(day)):
+            written.append(SWING / f"{day}.json")
             days.add(str(day))
         else:
             ok = False

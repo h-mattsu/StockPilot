@@ -38,9 +38,17 @@ def _write(path, value):
 
 
 def fetch(source, root, start, end, log=print):
+    """Add the sessions from ``start`` to ``end`` to the cache.
+
+    When a cache exists, only the days after its last session are requested: the plan's history window moves
+    forward every day, so the original start date eventually becomes unavailable. Earlier files are kept.
+    """
     root = Path(root)
+    known = (json.loads((root / "sessions.json").read_text()) if (root / "sessions.json").exists() else [])
+    if known:
+        start = max(start, date.fromisoformat(known[-1]))
     sessions = sorted(d for d, trading in _retry(lambda: source.calendar(start, end)).items() if trading)
-    _write(root / "sessions.json", [str(d) for d in sessions])
+    _write(root / "sessions.json", sorted({*known, *(str(d) for d in sessions)}))
     months = {}
     for day in sessions:
         months.setdefault((day.year, day.month), day)
@@ -56,19 +64,26 @@ def fetch(source, root, start, end, log=print):
         if path.exists():
             continue
         rows = _retry(lambda: list(source.records("/equities/bars/daily", {"date": str(day)})))
+        if not rows:
+            raise MarketDataError(f"{day}: 日足が未配信です")
         _write(path, {r["Code"]: [*(_number(r.get(k)) for k in BAR_FIELDS),
                                   int(r.get("UL") == "1"), int(r.get("LL") == "1")] for r in rows})
         if n % 50 == 0:
             log(f"{day} ({n + 1}/{len(sessions)})")
     topix = _retry(lambda: list(source.records("/indices/bars/daily/topix", {"from": str(start), "to": str(end)})))
-    _write(root / "topix.json", {r["Date"]: [_number(r["O"]), _number(r["C"])] for r in topix})
+    saved = json.loads((root / "topix.json").read_text()) if (root / "topix.json").exists() else {}
+    _write(root / "topix.json", {**saved, **{r["Date"]: [_number(r["O"]), _number(r["C"])] for r in topix}})
     return len(sessions)
 
 
-def load(root):
-    """Sessions, per-session bars ``{code: [o, h, l, c, vol, turnover, raw_close, ul, ll]}``, masters, TOPIX."""
+def load(root, first=None, last=None):
+    """Sessions, per-session bars ``{code: [o, h, l, c, vol, turnover, raw_close, ul, ll]}``, masters, TOPIX.
+
+    ``first``/``last`` limit the sessions (inclusive) so a daily run reads only the window it needs.
+    """
     root = Path(root)
     sessions = [date.fromisoformat(d) for d in json.loads((root / "sessions.json").read_text())]
+    sessions = [d for d in sessions if (first is None or d >= first) and (last is None or d <= last)]
     masters = {p.stem: json.loads(p.read_text()) for p in (root / "master").glob("*.json")}
     topix = {date.fromisoformat(d): v for d, v in json.loads((root / "topix.json").read_text()).items()}
 

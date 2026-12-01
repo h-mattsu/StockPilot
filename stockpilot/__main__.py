@@ -110,9 +110,36 @@ def main() -> int:
     swing_parser.add_argument("--out", default="docs/analysis/swing-setups")
     swing_parser.add_argument("--start", type=date.fromisoformat, default=date(2021, 12, 1))
     swing_parser.add_argument("--end", type=date.fromisoformat, default=date(2026, 11, 30))
+    swing_ledger = commands.add_parser("swing-ledger", help="Freeze or score the daily swing-setup signals")
+    swing_ledger.add_argument("ledger_step", choices=("record", "score"))
+    swing_ledger.add_argument("--root", default="docs/swing-ledger", help="Folder for the signal files (in git)")
+    swing_ledger.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
+    swing_ledger.add_argument("--date", type=date.fromisoformat, help="Decision date (default: today in JST)")
     args = parser.parse_args()
 
     api_key = os.environ.get("JQUANTS_API_KEY", "").strip()
+    if args.command == "swing-ledger":
+        from . import swing_ledger as signals
+
+        try:
+            if args.ledger_step == "score":
+                report = signals.score(args.data, args.root)
+                Path(args.root).mkdir(parents=True, exist_ok=True)
+                Path(args.root, "scorecard.json").write_text(
+                    json.dumps(report, ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8")
+                return write_result({k: v for k, v in report.items() if k != "setups"} | {
+                    "setups": {s: dict(closed=v["closed"], open=v["open"], mean_pct=v["return"]["mean_pct"])
+                               for s, v in report.get("setups", {}).items()}})
+            if not api_key:
+                parser.error("JQUANTS_API_KEY must be set")
+            now = datetime.now(JAPAN.timezone)
+            ledger = signals.record(JQuantsMarketData(api_key, retry_rate_limits=True), args.data, args.root,
+                                    args.date or now.date(), now)
+            return write_result(dict(date=ledger["date"], late=ledger["late"], eligible=ledger["eligible"],
+                                     topix_above_sma200=ledger["topix_above_sma200"],
+                                     signals={s: len(v) for s, v in ledger["signals"].items()}))
+        except (OSError, ValueError, KeyError, MarketDataError) as err:
+            swing_ledger.exit(1, f"swing-ledger: {err}\n")
     if args.command == "swing":
         from . import swing, swing_data
 

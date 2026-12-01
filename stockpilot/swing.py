@@ -26,7 +26,12 @@ SETUPS = {
     "A": dict(name="ブレイクアウト", stop_atr=2.0, max_days=40, exit="low10"),
     "B": dict(name="上昇トレンドの押し目", stop_atr=3.0, max_days=10, exit="sma5"),
     "C": dict(name="ギャップアップの継続", stop_atr=None, max_days=30, exit="low10"),
+    # v2 (docs/analysis/swing-setups/protocol-v2.md): forward data from 2026-12-01 only
+    "A2": dict(name="ブレイクアウト（TOPIX が SMA200 より上）", stop_atr=2.0, max_days=40, exit="low10",
+               entry="A", regime=True),
+    "C2": dict(name="ギャップアップの継続（損切り 2×ATR20）", stop_atr=2.0, max_days=30, exit="low10", entry="C"),
 }
+V1 = ("A", "B", "C")
 NAN = float("nan")
 
 
@@ -117,6 +122,7 @@ def liquid(sr, i):
 def signal(setup, sr, i):
     """Whether the close of bar ``i`` meets the setup's entry conditions (liquidity is checked separately)."""
     c = sr.c[i]
+    setup = SETUPS[setup].get("entry", setup)
     if setup == "A":
         return (c > sr.high20[i] and c > sr.sma50[i] > sr.sma200[i]
                 and sr.v[i] >= 1.5 * sr.volume20[i] and location(sr, i) >= 0.5)
@@ -223,16 +229,31 @@ def build(sessions, bars, masters):
     return series, pool
 
 
-def replay(sessions, series, pool, topix, last_signal=None):
+def regime(sessions, topix):
+    """Per session index: TOPIX close above its 200-session mean (that close included)."""
+    closes, out = [], {}
+    for g, day in enumerate(sessions):
+        bar = topix.get(day)
+        closes.append(bar[1] if bar else None)
+        window = closes[-200:]
+        if len(window) == 200 and None not in window:
+            out[g] = closes[-1] > fmean(window)
+    return out
+
+
+def replay(sessions, series, pool, topix, last_signal=None, setups=V1):
     """All signals and trades of every setup, each with its TOPIX and random-stock comparison."""
     rng = random.Random(SEED)
     last_session = len(sessions) - 1
     last_signal = len(sessions) - 2 if last_signal is None else last_signal
-    trades = {setup: [] for setup in SETUPS}
-    unfilled = {setup: {} for setup in SETUPS}
+    trades = {setup: [] for setup in setups}
+    unfilled = {setup: {} for setup in setups}
     busy = {}
-    for setup in SETUPS:
+    above = regime(sessions, topix) if any(SETUPS[s].get("regime") for s in setups) else {}
+    for setup in setups:
         for g in range(WARMUP - 1, last_signal + 1):
+            if SETUPS[setup].get("regime") and not above.get(g):
+                continue
             for sr, i in sorted(pool.get(g, []), key=lambda item: item[0].code):
                 if not signal(setup, sr, i):
                     continue
@@ -261,8 +282,8 @@ def placebo(setup, trade, candidates, last_session, rng):
     return None
 
 
-def lower_bound(groups, rng):
-    """Month-clustered bootstrap: the LOWER_PCT percentile of the pooled mean."""
+def lower_bound(groups, rng, pct=LOWER_PCT):
+    """Month-clustered bootstrap: the ``pct`` percentile of the pooled mean."""
     sums = [(sum(v), len(v)) for v in groups.values() if v]
     if not sums:
         return None
@@ -274,7 +295,7 @@ def lower_bound(groups, rng):
             total, count = total + s, count + n
         draws.append(total / count)
     draws.sort()
-    return draws[int(len(draws) * LOWER_PCT / 100)]
+    return draws[int(len(draws) * pct / 100)]
 
 
 def summarize(setup, trades, unfilled, sessions):
@@ -360,7 +381,7 @@ def run(data_root, out_root):
                             first_signal=str(sessions[WARMUP - 1]), last_signal=str(sessions[-2]),
                             sessions=len(sessions), issues=len(series)),
                   costs=dict(commission=COMMISSION, slip_open=SLIP_OPEN, slip_stop=SLIP_STOP),
-                  setups={s: summarize(s, trades[s], unfilled[s], sessions) for s in SETUPS})
+                  setups={s: summarize(s, trades[s], unfilled[s], sessions) for s in V1})
     out = Path(out_root)
     out.mkdir(parents=True, exist_ok=True)
     (out / "results.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -369,7 +390,7 @@ def run(data_root, out_root):
         writer.writerow(["setup", "code", "signal_date", "entry_date", "exit_date", "entry", "stop", "exit",
                          "exit_reason", "held", "return_pct", "r_multiple", "topix_pct", "placebo_code",
                          "placebo_pct", "mae_pct", "mfe_pct"])
-        for setup in SETUPS:
+        for setup in V1:
             for t in trades[setup]:
                 ret, r = net(t)
                 writer.writerow([setup, t["code"], sessions[t["signal_session"]], sessions[t["entry_session"]],
