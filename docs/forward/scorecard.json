@@ -1,0 +1,116 @@
+{
+  "ledger_version": "forward-ledger-v1",
+  "scored_through": "2026-12-01",
+  "git_commit": "938d33a4a892ef3dd74ff9646d693161e9127698",
+  "working_tree_dirty": true,
+  "decision_days": 1,
+  "dividend_basis": {
+    "13060": {
+      "source": "config.dividend_overrides"
+    },
+    "45030": {
+      "source": "J-Quants /fins/summary",
+      "forecast_used_for_ex_dates": []
+    },
+    "54010": {
+      "source": "J-Quants /fins/summary",
+      "forecast_used_for_ex_dates": []
+    },
+    "65010": {
+      "source": "J-Quants /fins/summary",
+      "forecast_used_for_ex_dates": []
+    },
+    "77510": {
+      "source": "J-Quants /fins/summary",
+      "forecast_used_for_ex_dates": []
+    },
+    "80580": {
+      "source": "J-Quants /fins/summary",
+      "forecast_used_for_ex_dates": []
+    },
+    "88010": {
+      "source": "J-Quants /fins/summary",
+      "forecast_used_for_ex_dates": []
+    }
+  },
+  "summary": {},
+  "portfolio": {
+    "as_of_close": "2026-12-01",
+    "issues": [],
+    "strategies": {
+      "buy_and_hold": {
+        "metrics": {
+          "sessions": 0,
+          "trades": 0,
+          "trade_cost_yen": 0,
+          "dividend_income_yen": "0",
+          "closed_sales": 0,
+          "win_rate_pct": null,
+          "payoff_ratio": null,
+          "cumulative_return_pct": "0",
+          "max_drawdown_pct": "0",
+          "sharpe": null
+        },
+        "equity_yen": "3000000",
+        "positions": {},
+        "cash_yen": "3000000",
+        "trades": []
+      },
+      "topix_etf": {
+        "metrics": {
+          "sessions": 0,
+          "trades": 0,
+          "trade_cost_yen": 0,
+          "dividend_income_yen": "0",
+          "closed_sales": 0,
+          "win_rate_pct": null,
+          "payoff_ratio": null,
+          "cumulative_return_pct": "0",
+          "max_drawdown_pct": "0",
+          "sharpe": null
+        },
+        "equity_yen": "3000000",
+        "positions": {},
+        "cash_yen": "3000000",
+        "trades": []
+      },
+      "quantitative": {
+        "metrics": {
+          "sessions": 0,
+          "trades": 0,
+          "trade_cost_yen": 0,
+          "dividend_income_yen": "0",
+          "closed_sales": 0,
+          "win_rate_pct": null,
+          "payoff_ratio": null,
+          "cumulative_return_pct": "0",
+          "max_drawdown_pct": "0",
+          "sharpe": null
+        },
+        "equity_yen": "3000000",
+        "positions": {},
+        "cash_yen": "3000000",
+        "trades": []
+      },
+      "ai_assisted": {
+        "metrics": {
+          "sessions": 0,
+          "trades": 0,
+          "trade_cost_yen": 0,
+          "dividend_income_yen": "0",
+          "closed_sales": 0,
+          "win_rate_pct": null,
+          "payoff_ratio": null,
+          "cumulative_return_pct": "0",
+          "max_drawdown_pct": "0",
+          "sharpe": null
+        },
+        "equity_yen": "3000000",
+        "positions": {},
+        "cash_yen": "3000000",
+        "trades": []
+      }
+    }
+  },
+  "outcomes": []
+}

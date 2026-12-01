@@ -131,6 +131,27 @@ class ForwardLedgerTests(unittest.TestCase):
         self.assertEqual(len(strategies["buy_and_hold"]["trades"]), 1)
         json.dumps(scorecard)
 
+    def test_etf_distributions_from_dividends_file_enter_scores_and_portfolio(self):
+        config = dict(CONFIG, dividends=True)
+        first = date(2024, 6, 3)
+        report = forward.prepare(self.source, config, {}, first, evening(first))
+        forward.write(self.root / "ledger" / str(first) / "input.json", report)
+        self.commit(first)
+        forward.write(self.root / "dividends.json",
+                      {"mkt00": [{"ex_date": "2024-06-06", "amount_yen": 5, "source": "test"}]})
+
+        scorecard = forward.score(self.source, self.root, date(2024, 6, 12))
+        self.assertEqual(scorecard["dividend_basis"]["mkt00"]["source"], "config.dividend_overrides")
+        row = next(r for r in scorecard["outcomes"] if r["horizon"] == 5)
+        self.assertAlmostEqual(row["total_pct"], row["actual_pct"])
+        entry = next(b for b in self.source.records("/equities/bars/daily", dict(
+            code="mkt00", **{"from": "2024-06-04", "to": "2024-06-04"})))["O"]
+        self.assertAlmostEqual(row["excess_pct"] - row["excess_total_pct"], float(500 / entry), places=6)
+        self.assertIsNotNone(scorecard["summary"]["5"]["mean_total_pct"])
+        etf = scorecard["portfolio"]["strategies"]["topix_etf"]
+        held = etf["positions"]["mkt00"]
+        self.assertEqual(D(etf["metrics"]["dividend_income_yen"]), D(held) * 5)
+
     def test_tampered_decision_is_detected(self):
         first, second = date(2024, 6, 3), date(2024, 6, 4)
         self.prepare(first)

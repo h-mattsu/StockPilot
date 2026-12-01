@@ -141,6 +141,27 @@ def market(source, ledger, end):
     return sessions, {code: daily_quotes(source, code, first, end) for code in sorted(codes)}
 
 
+def payouts(source, root, ledger, sessions):
+    """Dividends by ex-date for every code in the ledger, and where each came from.
+
+    ``<root>/dividends.json`` adds confirmed payouts that J-Quants does not carry, such as ETF
+    distributions: ``{"13060": [{"ex_date": "2027-01-07", "amount_yen": 40, "source": "..."}]}``.
+    These are cash flows, not judgments, so adding one later never changes a frozen decision.
+    """
+    configs = [parts["input"]["config"] for _, parts in sorted(ledger.items())]
+    if not any(config.get("dividends") for config in configs):
+        return None, None
+    universe = {}
+    for config in configs:
+        universe.update(config["universe"])
+    path = Path(root) / "dividends.json"
+    extra = read(path) if path.exists() else {}
+    merged = dict(configs[-1], universe=universe,
+                  dividend_overrides={**configs[-1].get("dividend_overrides", {}), **extra})
+    disclosures = {code: source.disclosures(code) for code in sorted(universe)}
+    return dividend_events(sessions, merged, disclosures)
+
+
 def units_for(config):
     units = {c: D(r["lot"]) for c, r in config["universe"].items()}
     units[config["benchmark"]] = D(config["benchmark_lot"])
@@ -215,11 +236,7 @@ def commit(source, root, day, now):
         validate_ai(prepared, ai)
     config = prepared["config"]
     sessions, prices = market(source, ledger, day)
-    with_dividends = bool(config.get("dividends"))
-    dividends = None
-    if with_dividends:
-        disclosures = {c: source.disclosures(c) for c in sorted(config["universe"])}
-        dividends, _ = dividend_events(sessions, config, disclosures)
+    dividends, _ = payouts(source, root, ledger, sessions)
     accounts, issues = rebuild(ledger, sessions, prices, day, dividends)
     if issues:
         raise ValueError(f"過去の判断を再現できません: {issues[0]}")
@@ -277,6 +294,7 @@ def score(source, root, end):
     if any(end not in prices[c] for c in prices):
         sessions = sessions[:-1]
         end = sessions[-1]
+    dividends, dividend_basis = payouts(source, root, ledger, sessions)
     rows = []
     for day, parts in ledger.items():
         prepared = parts["input"]
@@ -289,10 +307,17 @@ def score(source, root, end):
                 if actual is None:
                     continue
                 market_move = forward_return(sessions, prices[bench], index, horizon)
+                total = market_total = None
+                if dividends is not None:
+                    total = forward_return(sessions, prices[code], index, horizon, dividends.get(code, {}))
+                    market_total = forward_return(sessions, prices[bench], index, horizon, dividends.get(bench, {}))
                 rows.append(dict(
                     date=str(day), code=code, horizon=horizon, end_date=str(sessions[index + horizon]),
                     actual_pct=100 * actual,
                     excess_pct=100 * (actual - market_move) if market_move is not None else None,
+                    total_pct=100 * total if total is not None else None,
+                    excess_total_pct=(100 * (total - market_total)
+                                      if total is not None and market_total is not None else None),
                     quant_pct=row["horizons"][str(horizon)]["expected_return_pct"],
                     ai_pct=ai.get(code, {}).get("forecast_pct", {}).get(str(horizon)),
                     ai_view=ai.get(code, {}).get("view")))
@@ -311,23 +336,23 @@ def score(source, root, end):
                                        if r["quant_pct"] is not None]) if with_ai else None,
             direction_quant=direction_hits([(r["quant_pct"], r["actual_pct"]) for r in subset]),
             direction_ai=direction_hits([(r["ai_pct"], r["actual_pct"]) for r in with_ai]),
+            mean_actual_pct=mean([r["actual_pct"] for r in subset]),
+            mean_total_pct=mean([r["total_pct"] for r in subset]),
             mean_excess_by_ai_view={v: mean([r["excess_pct"] for r in subset if r["ai_view"] == v])
-                                    for v in VIEWS})
+                                    for v in VIEWS},
+            mean_excess_total_by_ai_view={v: mean([r["excess_total_pct"] for r in subset if r["ai_view"] == v])
+                                          for v in VIEWS})
     portfolio = None
     decided = {d: p for d, p in ledger.items() if "decision" in p}
     if decided:
         config = decided[min(decided)]["input"]["config"]
-        dividends = None
-        if config.get("dividends"):
-            disclosures = {c: source.disclosures(c) for c in sorted(config["universe"])}
-            dividends, _ = dividend_events(sessions, config, disclosures)
         accounts, issues = rebuild(ledger, sessions, prices, end, dividends)
         initial = D(str(config["cash_yen"]))
         portfolio = dict(as_of_close=str(end), issues=issues, strategies={
-            name: dict(metrics=metrics(account, initial, bool(dividends)),
+            name: dict(metrics=metrics(account, initial, dividends is not None),
                        equity_yen=account.daily[-1]["equity_yen"] if account.daily else initial,
                        positions={c: account.shares(c) for c in account.inventory if account.shares(c)},
                        cash_yen=account.cash, trades=account.trades)
             for name, account in accounts.items()})
     return stable(dict(ledger_version=LEDGER_VERSION, scored_through=str(end), **version_info(),
-                       decision_days=len(ledger), summary=summary, portfolio=portfolio, outcomes=rows))
+                       decision_days=len(ledger), dividend_basis=dividend_basis, summary=summary, portfolio=portfolio, outcomes=rows))

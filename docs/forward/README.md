@@ -16,6 +16,12 @@
 - 比較する戦略：単純保有（初日に等配分）、TOPIX連動（1306）、定量のみ、AI併用。費用・制約・約定条件は同じ。
 - `ai.json` が無い日は、AI併用の新規購入を見送る（`ai_missing: true`）。
 
+## 配当・分配金
+
+- 個別株の配当は J-Quants の財務サマリーから、権利落ち日に税引前の金額で現金に計上する。
+- J-Quants にない ETF の分配金（1306 は1月・7月の10日決算）は、金額が公表されたら [dividends.json](dividends.json) に `{"ex_date": "YYYY-MM-DD", "amount_yen": 金額, "source": "出典"}` を追記する。実際の受取額なので、追記しても固定済みの判断は変わらない。
+- `scorecard.json` の `outcomes` は、株価のみの `actual_pct`・`excess_pct` と、配当込みの `total_pct`・`excess_total_pct` を並べる。予想（`forecast_pct`・`quant_pct`）は株価の騰落率として照合する。
+
 ## 改善の進め方
 
 1. 採点結果から、ずれの傾向を [journal.md](journal.md) に記録する。
