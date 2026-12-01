@@ -1,0 +1,109 @@
+{
+  "calibration_start": "2024-12-02",
+  "calibration_end": "2025-09-30",
+  "validation_windows": [
+    [
+      "2026-08-03",
+      "2026-08-31"
+    ],
+    [
+      "2026-09-01",
+      "2026-09-30"
+    ],
+    [
+      "2026-10-01",
+      "2026-10-30"
+    ],
+    [
+      "2026-11-02",
+      "2026-11-27"
+    ]
+  ],
+  "as_of_universe": "2024-12-02",
+  "benchmark": "13060",
+  "universe": {
+    "65010": {
+      "peer": "65030",
+      "lot": 100
+    },
+    "80580": {
+      "peer": "80010",
+      "lot": 100
+    },
+    "88010": {
+      "peer": "88020",
+      "lot": 100
+    }
+  },
+  "cash_yen": 3000000,
+  "fee_bps": 10,
+  "max_weight_pct": 45,
+  "max_loss_pct": 12,
+  "sizing_horizon": 20,
+  "followup_end": "2026-11-30",
+  "benchmark_lot": 10,
+  "qualitative": {
+    "65010": {
+      "code": "65010",
+      "items": [
+        {
+          "id": "hitachi-q1",
+          "published": "2025-07-31",
+          "title": "日立 FY2025 第1四半期決算説明資料",
+          "url": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/07/0731/2025_1Qpre.pdf",
+          "note": "送電網と鉄道が寄与し調整後EBITAが増加。関税や顧客投資抑制が下振れ要因。"
+        },
+        {
+          "id": "hitachi-q2",
+          "published": "2025-10-30",
+          "title": "日立 FY2025 第2四半期決算説明資料",
+          "url": "https://www.hitachi.com/content/dam/hitachi/global/en/press/articles/2025/10/1030/2025_2Qpre.pdf",
+          "note": "第2四半期の調整後営業利益は前年同期2071億円から2970億円へ増加。通期調整後営業利益予想を引き上げ。"
+        }
+      ]
+    },
+    "80580": {
+      "code": "80580",
+      "items": [
+        {
+          "id": "mc-q1",
+          "published": "2025-08-07",
+          "title": "三菱商事 第1四半期決算短信 レビュー付",
+          "url": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202508e.pdf?250807=",
+          "note": "四半期短信を参照。資源価格などの前提と市場の期待の差は未確認。"
+        },
+        {
+          "id": "mc-q2",
+          "published": "2025-11-04",
+          "title": "三菱商事 中間期決算短信",
+          "url": "https://www.mitsubishicorp.com/jp/en/ir/library/earnings/pdf/202511e.pdf",
+          "note": "中間期は収益と利益が前年同期から減少。5月に示した通期予想は据え置き。市場の期待との差は未確認。"
+        }
+      ]
+    },
+    "88010": {
+      "code": "88010",
+      "items": [
+        {
+          "id": "mitsui-q1",
+          "published": "2025-08-05",
+          "title": "三井不動産 第1四半期決算説明要旨",
+          "url": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2508E.pdf",
+          "note": "賃貸も伸びたが分譲の寄与が大きい。売却時期により四半期利益が振れる。"
+        },
+        {
+          "id": "mitsui-q2",
+          "published": "2025-11-07",
+          "title": "三井不動産 第2四半期決算説明要旨",
+          "url": "https://www.mitsuifudosan.co.jp/english/corporate/ir/presentation/pdf/summary_online_conference2511E.pdf",
+          "note": "マネジメント事業や純支払利息の改善を反映し通期の事業利益と配当予想を引き上げ。"
+        }
+      ]
+    }
+  },
+  "overseas": true,
+  "overnight_guard": {
+    "sp500_drop_pct": 2,
+    "vix_above": 30
+  }
+}
