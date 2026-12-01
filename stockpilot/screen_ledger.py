@@ -22,6 +22,7 @@ from .quantitative import HORIZONS, digest
 from .review import version_info
 
 LEDGER_VERSION = "screen-ledger-v1"
+LEDGER_START = date(2026, 12, 1)  # declared start; earlier days are never back-filled
 COLUMNS = ("score", *(f"{f}_rank" for f in FACTORS), *(f"{f}_raw" for f in FACTORS), "sector", "close")
 PRICE_FIELDS = ("close", "adjusted_close", "turnover", "adjusted_open")
 VALUE_FIELDS = ("eps", "forward_eps", "per", "forward_per", "pbr", "roe", "forward_roe", "market_cap")
@@ -106,6 +107,15 @@ def record(source, day, now, rules=ScreenRules()):
         top=[c["code"] for c in result.get("candidates", [])], columns=list(COLUMNS),
         rows=ledger_rows(result) if result.get("scored") else {})
     return ledger, raw
+
+
+def due_days(sessions, recorded, now, limit=5, start=LEDGER_START):
+    """Sessions whose 17:00 data cut has passed but that are not recorded yet, the latest ``limit`` only.
+
+    Catching up a missed day is still point-in-time (every input is fetched by date) and is marked ``late``.
+    """
+    ready = [d for d in sorted(sessions) if d >= start and now >= JAPAN.available_from(d)]
+    return [d for d in ready[-limit:] if d not in recorded]
 
 
 def write_day(root, data, ledger, raw):

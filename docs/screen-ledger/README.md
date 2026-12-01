@@ -4,6 +4,8 @@
 
 ## 毎営業日（17:00 JST 以降）
 
+Mac の launchd で自動実行している（[設定](../../scripts/launchd/README.md)）。手動で実行する場合は次のとおり。
+
 ```bash
 python -m stockpilot screen-ledger record     # <日付>.json（git）と data/screen-ledger/<日付>.json.gz（git外）
 python -m stockpilot screen-ledger verify     # 元データのハッシュ照合と、順位の再計算が一致するか

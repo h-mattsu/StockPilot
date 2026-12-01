@@ -1,0 +1,86 @@
+"""Daily unattended recording, run inside the dev container (see scripts/launchd/README.md).
+
+1. Skip when no session's 17:00 JST data cut has passed since the last run.
+2. ``forward prepare`` for the latest ready session.
+3. ``screen-ledger record`` + ``verify`` for every ready session not recorded yet (latest 5).
+4. Commit only the files this script wrote. Never pushes, never writes ai.json or decision.json.
+
+Exit code 0 when there was nothing to do or everything succeeded, 1 when a step failed (retried by the next run).
+"""
+
+from datetime import datetime, timedelta
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO))
+
+from stockpilot.jquants import JQuantsMarketData  # noqa: E402
+from stockpilot.market import JAPAN  # noqa: E402
+from stockpilot.screen_ledger import due_days  # noqa: E402
+
+FORWARD = REPO / "docs/forward"
+SCREEN = REPO / "docs/screen-ledger"
+
+
+def log(message):
+    print(f"{datetime.now(JAPAN.timezone):%Y-%m-%d %H:%M:%S} {message}", flush=True)
+
+
+def cli(*args):
+    run = subprocess.run([sys.executable, "-m", "stockpilot", *args], cwd=REPO, capture_output=True, text=True)
+    log(f"$ stockpilot {' '.join(args)} -> {run.returncode}\n{(run.stdout + run.stderr).strip()[:2000]}")
+    return run.returncode == 0
+
+
+def commit(paths, days):
+    paths = [str(p.relative_to(REPO)) for p in paths if p.exists()]
+    if not paths:
+        return True
+    git = lambda *a: subprocess.run(["git", *a], cwd=REPO, capture_output=True, text=True)
+    if git("symbolic-ref", "-q", "HEAD").returncode:
+        log("detached HEAD: コミットせずにファイルだけ残します")
+        return False
+    git("add", "--", *paths)
+    # --only keeps whatever else is staged out of this commit.
+    done = git("commit", "--only", "-m", f"日次記録 {', '.join(days)}（自動）", "--", *paths)
+    log(f"git commit -> {done.returncode} {(done.stdout + done.stderr).strip()[:500]}")
+    return done.returncode == 0
+
+
+def main():
+    key = os.environ.get("JQUANTS_API_KEY", "").strip()
+    if not key:
+        log("JQUANTS_API_KEY がありません")
+        return 1
+    now = datetime.now(JAPAN.timezone)
+    calendar = JQuantsMarketData(key, retry_rate_limits=True).calendar(now.date() - timedelta(days=14), now.date())
+    sessions = [d for d, trading in calendar.items() if trading]
+    recorded = {p.stem for p in SCREEN.glob("????-??-??.json")}
+    pending = due_days(sessions, {d for d in sessions if str(d) in recorded}, now)
+    ready = [d for d in sessions if now >= JAPAN.available_from(d)]
+    latest = max(ready) if ready else None
+    forward_due = latest and not (FORWARD / "ledger" / str(latest) / "input.json").exists()
+    if not pending and not forward_due:
+        log("記録済み。することはありません")
+        return 0
+    ok, written, days = True, [], set()
+    if forward_due:
+        if cli("forward", "prepare", "--date", str(latest)):
+            written.append(FORWARD / "ledger" / str(latest) / "input.json")
+            days.add(str(latest))
+        else:
+            ok = False
+    for day in pending:
+        if cli("screen-ledger", "record", "--date", str(day)) and cli("screen-ledger", "verify", "--date", str(day)):
+            written.append(SCREEN / f"{day}.json")
+            days.add(str(day))
+        else:
+            ok = False
+    return int(not (commit(written, sorted(days)) and ok)) if written else int(not ok)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

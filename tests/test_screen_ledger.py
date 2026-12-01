@@ -85,3 +85,11 @@ class ScreenLedgerTest(TestCase):
         self.assertGreater(five["top_pct"], five["eligible_pct"])
         self.assertEqual(five["topix_pct"], 0.0)
         self.assertEqual(sorted(report["summary"]["candidate-screen-v1"]), ["5"])  # 10 sessions not matured
+
+    def test_due_days_catch_up_recent_unrecorded_sessions_after_the_data_cut(self):
+        days = [date(2026, 12, d) for d in (1, 2, 3, 4)]
+        self.assertEqual(ranking.LEDGER_START, days[0])
+        now = datetime.combine(days[3], time(16), JAPAN.timezone)   # 12/4 data not out yet
+        self.assertEqual(ranking.due_days(days, {days[0]}, now), days[1:3])
+        self.assertEqual(ranking.due_days(days, set(), now, limit=1), [days[2]])
+        self.assertEqual(ranking.due_days(days, set(), now, start=days[2]), [days[2]])
