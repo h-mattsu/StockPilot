@@ -181,13 +181,13 @@ python -m stockpilot swing run     # results.json と trades.csv を出力
 初期設計では、日報を PostgreSQL に保存し、Web API やスマホから照会する構成を想定していました（[シーケンス](docs/design/sequence.md)・[全体構成図](docs/design/architecture.drawio)）。実際の記録は git の JSON 台帳で行っており、次の項目は未着手です。
 
 - [ ] PostgreSQL に分析入力・日報・監視リストの変更を保存する。DB コンテナは用意済みです。
-- [ ] Web API に銘柄分析の受付と結果照会を実装する（案：`POST /analyses` と `GET /analyses/{id}`）。
-- [ ] スマホの Remote から保存済みの判断を照会する。
 - [ ] 独立報道と国内の業種別情報を `evidence` に追加する。[中期分析の材料と課題](docs/analysis/company-research.md)
 - [ ] ニュースを定期収集するか判断する。[ニュース収集の設計案](docs/design/news-collection.md)
 - [ ] スクリーニング台帳を、60営業日で120日分たまった時点（2027年夏ごろ）に事前の基準で評価する。
 
 アプリから直接モデルを呼ぶ経路（`analyze` と、`--assessment` なしの `review`・`decision`）は、課題ではなく必要時に足すものとして扱います。アプリから呼びたい提供元が出てきたときに、その提供元のアダプター（`structured(...)` を持つクラス）を1つ追加し、実キーで応答を確認します。判断・検証の側は変えません。現在あるのは OpenAI 用だけで、実キーでは未確認です。
+
+Web API とスマホからの照会も後回しにします。外出先からは Claude Code の Remote Control で作業中のセッションにつなぎ、台帳の JSON をそのまま読めば足ります。Web API（案：`POST /analyses` と `GET /analyses/{id}`）は、ほかの仕組みから呼ぶ必要が出たときに作ります。
 
 予測精度を上げるための検証案は [今後の課題](docs/analysis/future-work.md) と [中期予測の検証順](docs/analysis/medium-term-backlog.md) にまとめています。
 
