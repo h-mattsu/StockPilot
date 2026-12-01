@@ -47,8 +47,10 @@ JAPAN = Market(
 @dataclass(frozen=True)
 class Issue:
     name: str
-    in_scope: bool
+    in_scope: bool  # TSE Prime common stock: the default screen and scan universe
     sector: str | None = None
+    market: str | None = None  # J-Quants market code (0111 Prime, 0112 Standard, 0113 Growth)
+    common_stock: bool = False
 
 
 @dataclass(frozen=True)

@@ -1,4 +1,4 @@
-"""Medium-term candidate screen over TSE Prime.
+"""Medium-term candidate screen over TSE Prime (Standard and Growth on request).
 
 The fast ``scan`` finds one-day movers. This screen ranks every Prime common stock that a small account can
 actually buy, on four factors fixed before any result was seen (equal weights, cross-sectional percentile ranks):
@@ -21,6 +21,7 @@ from .market import Issue, PriceSnapshot, Valuation
 
 D = Decimal
 RULE_VERSION = "candidate-screen-v1"
+MARKETS = {"prime": "0111", "standard": "0112", "growth": "0113"}
 FACTORS = ("momentum", "revision", "value", "quality")
 LOT = 100  # TSE trading unit for every listed common stock since 2018
 
@@ -34,6 +35,7 @@ class ScreenRules:
     revision_lookback: int = 60
     max_per_sector: int = 2
     top: int = 20
+    markets: tuple | None = None  # J-Quants market codes; None keeps the v1 universe (TSE Prime)
     weights: dict = field(default_factory=lambda: dict.fromkeys(FACTORS, 1))
 
     @property
@@ -42,7 +44,17 @@ class ScreenRules:
         return sorted({self.momentum_skip, 20, 60, self.momentum_from})
 
     def to_json(self):
-        return {k: (str(v) if isinstance(v, D) else v) for k, v in asdict(self).items()}
+        saved = {k: (str(v) if isinstance(v, D) else v) for k, v in asdict(self).items()}
+        if self.markets is None:
+            del saved["markets"]  # v1 ledgers predate the option; keep their rules unchanged
+        else:
+            saved["markets"] = list(self.markets)
+        return saved
+
+    def covers(self, issue):
+        if self.markets is None:
+            return issue.in_scope
+        return issue.common_stock and issue.market in self.markets
 
 
 def ratio(now, before):
@@ -77,34 +89,35 @@ def screen_candidates(day, issues, snapshots, valuations, rules=ScreenRules()):
     if not today or not values:
         return dict(status="insufficient_data", as_of=str(day), rule_version=RULE_VERSION,
                     reason="当日の日足またはバリュエーションが空です")
-    excluded, rows = {}, {}
+    excluded, dropped, rows = {}, {}, {}
 
-    def drop(reason):
+    def drop(code, reason):
         excluded[reason] = excluded.get(reason, 0) + 1
+        dropped[code] = reason
 
     for code, issue in issues.items():
-        if not issue.in_scope:
+        if not rules.covers(issue):
             continue
         bar = today.get(code)
         if bar is None or not bar.close or not bar.adjusted_close:
-            drop("当日の株価なし")
+            drop(code, "当日の株価なし")
             continue
         past = {k: snapshots[k].get(code) for k in rules.lookbacks}
         if any(s is None or not s.adjusted_close for s in past.values()):
-            drop("価格履歴不足")
+            drop(code, "価格履歴不足")
             continue
         turnovers = [s.turnover for s in (snapshots.get(k, {}).get(code) for k in (0, 5, 20, 60))
                      if s is not None and s.turnover is not None]
         if len(turnovers) < 3 or median(turnovers) < rules.min_turnover_yen:
-            drop("売買代金不足")
+            drop(code, "売買代金不足")
             continue
         lot_cost = bar.close * LOT
         if rules.max_lot_cost_yen is not None and lot_cost > rules.max_lot_cost_yen:
-            drop("1単元が予算超過")
+            drop(code, "1単元が予算超過")
             continue
         value = values.get(code)
         if value is None or value.forward_per is None or value.forward_per <= 0:
-            drop("会社予想ベースの利益なし")
+            drop(code, "会社予想ベースの利益なし")
             continue
         old = valuations.get(rules.revision_lookback, {}).get(code)
         rows[code] = dict(
@@ -130,6 +143,8 @@ def screen_candidates(day, issues, snapshots, valuations, rules=ScreenRules()):
         row["missing"] = [f for f in FACTORS if row["raw"][f] is None]
         row["score"] = round(sum(rules.weights[f] * row["ranks"][f] for f in FACTORS) / total, 4)
     ordered = sorted(rows.values(), key=lambda r: (-r["score"], r["code"]))
+    for place, row in enumerate(ordered, 1):
+        row["place"] = place
     picked, per_sector = [], {}
     for row in ordered:
         if len(picked) >= rules.top:
@@ -140,7 +155,19 @@ def screen_candidates(day, issues, snapshots, valuations, rules=ScreenRules()):
         picked.append(row)
     return dict(status="completed", as_of=str(day), rule_version=RULE_VERSION, rules=rules.to_json(),
                 eligible=len(rows), excluded=excluded, candidates=picked,
-                eligible_codes=sorted(rows), scored=rows)
+                eligible_codes=sorted(rows), scored=rows, dropped=dropped)
+
+
+def lookup(result, codes):
+    """Where each requested code landed: its row in the full ranking, or why it was left out."""
+    scored, dropped, found = result.get("scored", {}), result.get("dropped", {}), {}
+    for code in codes:
+        key = code if code in scored or code in dropped else f"{code}0"
+        if key in scored:
+            found[code] = dict(scored[key], of=result["eligible"])
+        else:
+            found[code] = dict(code=key, excluded=dropped.get(key, "対象市場の普通株にない（J-Quants 未収録を含む）"))
+    return found
 
 
 def sessions_between(source, start, end):

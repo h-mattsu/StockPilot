@@ -2,7 +2,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from unittest import TestCase
 
-from stockpilot.candidates import ScreenRules, backtest, percentile_ranks, screen_candidates
+from stockpilot.candidates import ScreenRules, backtest, lookup, percentile_ranks, screen_candidates
 from stockpilot.market import Issue, PriceSnapshot, Valuation
 
 D = Decimal
@@ -105,3 +105,31 @@ class CandidateScreenTest(TestCase):
         row = report["rows"][0]
         self.assertEqual(row["picks"], ["A"])
         self.assertEqual(row["5"], dict(picks_pct=100.0, eligible_pct=50.0, topix_pct=0.0, missing_exit=0))
+
+
+class MarketScopeTest(TestCase):
+    def test_standard_market_joins_only_when_requested(self):
+        issues = {"P": Issue("P", True, "S1", "0111", True), "S": Issue("S", False, "S2", "0112", True),
+                  "G": Issue("G", False, "S3", "0113", True), "F": Issue("F", False, "S4", "0112", False)}
+        today = {c: snap(1000) for c in issues}
+        snapshots, values = universe(today, {c: 900 for c in issues},
+                                     {c: valuation(100, 10) for c in issues}, {c: valuation(90, 10) for c in issues})
+        prime = screen_candidates(DAY, issues, snapshots, values, RULES)
+        self.assertEqual(prime["eligible_codes"], ["P"])
+        self.assertNotIn("markets", RULES.to_json())  # v1 ledgers keep their saved rules
+        wide = ScreenRules(min_turnover_yen=D(100), max_lot_cost_yen=D(200_000), markets=("0111", "0112"))
+        both = screen_candidates(DAY, issues, snapshots, values, wide)
+        self.assertEqual(both["eligible_codes"], ["P", "S"])
+        self.assertEqual(wide.to_json()["markets"], ["0111", "0112"])
+
+    def test_lookup_reports_place_or_reason(self):
+        issues = {"10": Issue("A", True, "S1"), "20": Issue("B", True, "S2"), "30": Issue("C", True, "S3")}
+        today = {"10": snap(1000), "20": snap(1000), "30": snap(3000)}
+        snapshots, values = universe(today, {c: 900 for c in issues},
+                                     {"10": valuation(100, 10), "20": valuation(100, 5), "30": valuation(100, 10)},
+                                     {c: valuation(90, 10) for c in issues})
+        result = screen_candidates(DAY, issues, snapshots, values, RULES)
+        found = lookup(result, ["2", "3", "9"])
+        self.assertEqual((found["2"]["place"], found["2"]["of"]), (1, 2))
+        self.assertEqual(found["3"]["excluded"], "1単元が予算超過")
+        self.assertIn("対象市場", found["9"]["excluded"])

@@ -89,6 +89,10 @@ def main() -> int:
     screen_parser.add_argument("--min-turnover-yen", type=Decimal, default=Decimal("500000000"))
     screen_parser.add_argument("--top", type=int, default=20)
     screen_parser.add_argument("--max-per-sector", type=int, default=2)
+    screen_parser.add_argument("--market", action="append", choices=("prime", "standard", "growth"),
+                               help="Rank these TSE markets together (repeatable; default: prime, as in the ledger)")
+    screen_parser.add_argument("--code", action="append", default=[],
+                               help="Also report this code's place in the full ranking or why it was excluded")
     screen_check = commands.add_parser("screen-backtest", help="Replay the candidate screen on past dates")
     screen_check.add_argument("--start", required=True, type=date.fromisoformat)
     screen_check.add_argument("--end", required=True, type=date.fromisoformat)
@@ -188,12 +192,15 @@ def main() -> int:
         try:
             source = JQuantsMarketData(api_key, retry_rate_limits=True)
             if args.command == "screen":
+                markets = tuple(dict.fromkeys(candidates.MARKETS[m] for m in args.market)) if args.market else None
                 rules = candidates.ScreenRules(min_turnover_yen=args.min_turnover_yen, max_lot_cost_yen=limit,
-                                               top=args.top, max_per_sector=args.max_per_sector)
+                                               top=args.top, max_per_sector=args.max_per_sector, markets=markets)
                 day = args.date or datetime.now(JAPAN.timezone).date()
                 report = candidates.run_screen(source, day, rules)
-                report.pop("eligible_codes", None)
-                report.pop("scored", None)
+                if args.code and report.get("status") == "completed":
+                    report["requested"] = candidates.lookup(report, args.code)
+                for key in ("eligible_codes", "scored", "dropped"):
+                    report.pop(key, None)
                 write_result(report)
                 return int(report["status"] not in ("completed", "no_candidates"))
             rules = candidates.ScreenRules(max_lot_cost_yen=limit, top=args.top)

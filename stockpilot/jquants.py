@@ -119,8 +119,8 @@ class JQuantsMarketData:
                     raise ValueError("Invalid issue master fields")
             except (KeyError, ValueError) as error:
                 raise MarketDataError("Invalid J-Quants issue master record") from error
-            in_scope = market == "0111" and product == "011" and code.endswith("0")
-            issues[code] = Issue(name, in_scope, row.get("S33") or None)
+            common = product == "011" and code.endswith("0")
+            issues[code] = Issue(name, common and market == "0111", row.get("S33") or None, market, common)
         return issues
 
     def daily_bars(self, trade_date: date) -> dict[str, DailyBar]:

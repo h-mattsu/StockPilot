@@ -5,7 +5,11 @@
 ```bash
 python -m stockpilot screen --date 2026-12-01            # 当日の上位20銘柄（JSON）
 python -m stockpilot screen-backtest --start 2022-07-01 --end 2026-08-31
+# スタンダードも含めて順位をつけ、指定銘柄の順位か除外理由を requested に出す
+python -m stockpilot screen --date 2026-12-01 --market prime --market standard --min-turnover-yen 0 --code 1662 --code 1873
 ```
+
+`--market` を付けない場合の対象は v1 と同じ東証プライムで、前向き台帳もこの対象で記録する。スタンダードを含めた順位は、銘柄を比べる参考にとどめる。予測力の検証はプライムの v1 だけで行っており、スタンダードを含めた順位は検証していない。
 
 1回の判断で使う API は、日足（全銘柄）6時点とバリュエーション（全銘柄）2時点、銘柄一覧1回だけ。銘柄ごとの呼び出しはしない。
 
