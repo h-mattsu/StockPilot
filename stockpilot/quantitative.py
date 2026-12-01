@@ -7,6 +7,8 @@ from math import sqrt
 from statistics import fmean, stdev
 
 from .market import JAPAN
+from .overseas import context
+from .supply import evaluate
 from .valuation import snapshot
 
 HORIZONS = (5, 10, 20, 60, 120)
@@ -112,13 +114,17 @@ def fundamentals(disclosures, bars, day):
     return plain(result)
 
 
-def dated_inputs(sessions, prices, config, disclosures=None):
+def dated_inputs(sessions, prices, config, disclosures=None, supply=None, overseas=None):
     start, end = (date.fromisoformat(config[k]) for k in ("calibration_start","calibration_end"))
     windows = [(date.fromisoformat(a), date.fromisoformat(b)) for a,b in config["validation_windows"]]
     if not windows or start >= end or end >= windows[0][0] or any(a > b for a,b in windows):
         raise ValueError("Calibration must end before all validation windows")
     if any(b >= c for (_,b),(c,_) in zip(windows, windows[1:])):
         raise ValueError("Validation windows must be ordered and disjoint")
+    if config.get("overseas") and overseas is None:
+        raise ValueError("overseas を有効にした場合は米国市場のデータが必要です")
+    if config.get("supply_demand") and supply is None:
+        raise ValueError("supply_demand を有効にした場合は需給データが必要です")
     if config.get("fundamentals") and (disclosures is None or set(config["universe"]) - disclosures.keys()):
         raise ValueError("fundamentals を有効にした場合は全対象銘柄の財務サマリーが必要です")
     calibration = {code: scenarios(sessions, prices[code], start, end) for code in config["universe"]}
@@ -158,10 +164,17 @@ def dated_inputs(sessions, prices, config, disclosures=None):
             inputs[code] = dict(metrics=metrics, relative=relative, horizons=estimates, missing=missing)
             if config.get("fundamentals"):
                 inputs[code]["fundamentals"] = fundamentals(disclosures[code], prices[code], day)
+            if config.get("supply_demand"):
+                rows, unavailable = supply[code]
+                summary, gaps = evaluate(rows, JAPAN.available_from(day))
+                inputs[code]["supply_demand"] = plain(dict(summary, missing=unavailable + gaps))
         key = day.isoformat()
         output[key] = dict(as_of=JAPAN.available_from(day).isoformat(),
                            rule_version=RULE_VERSION, calibration_end=end.isoformat(),
                            benchmark=config["benchmark"], symbols=inputs)
+        if config.get("overseas"):
+            items, gaps = context(overseas, JAPAN.available_from(day))
+            output[key]["market_context"] = plain(dict(us_markets=items, missing=gaps))
     if any(not any(a <= date.fromisoformat(d) <= b for d in output) for a,b in windows):
         raise ValueError("One or more validation windows have no trading sessions")
     return output

@@ -22,6 +22,7 @@ from .macro import macro_observations
 from .financial_facts import read_summary
 from .market import JAPAN, MarketDataError
 from .supplemental import changes, select_materials
+from .supply import ENDPOINTS
 from .valuation import snapshot
 
 
@@ -53,6 +54,12 @@ def prices(source, code, cutoff):
                 time_basis="estimated daily availability", close_yen=bar.close,
                 volume=bar.volume, turnover_yen=bar.turnover)
     missing = [name for name in ("volume", "turnover_yen") if item[name] is None]
+    recent = sessions[-20:]
+    volumes = [bars[d].volume for d in recent if d in bars and bars[d].volume is not None]
+    # Unadjusted shares: withheld if a split falls inside the window.
+    unsplit = all(bars[d].adjustment_factor == 1 for d in recent[1:] if d in bars)
+    item["average_volume_20_sessions"] = (
+        (sum(volumes) / len(volumes)).quantize(Decimal(1)) if len(volumes) == 20 and unsplit else None)
     for n in (20, 60):
         window = sessions[-(n+1):]
         base = bars.get(window[0])
@@ -122,6 +129,29 @@ def fundamentals(source, code, cutoff, reference):
             continue
         items.append(dict(id=identifier, kind=key, **basis, **value))
     return items, missing
+
+
+def supply_demand(source, code, cutoff, reference):
+    from .supply import evaluate, fetch_all
+
+    day = reference["trade_date"] if reference else cutoff.date()
+    issue = source.issues(day).get(code)
+    rows, unavailable = fetch_all(source, code, issue.sector if issue else None,
+                                  cutoff.date() - timedelta(days=120), cutoff.date())
+    summary, gaps = evaluate(rows, cutoff, reference.get("average_volume_20_sessions") if reference else None)
+    items = [dict(id=f"supply:{code}:{cutoff.date()}:{kind}", kind=kind, source=f"J-Quants {ENDPOINTS[kind]}",
+                  time_basis="J-Quantsの更新時刻に余裕を加えた時刻以降に使用", **value)
+             for kind, value in summary.items()]
+    return items, unavailable + gaps
+
+
+def overseas(cutoff, fetch):
+    from .overseas import FRED_CSV, context, dataset
+
+    items, missing = context(dataset(fetch, cutoff.date() - timedelta(days=30), cutoff.date()), cutoff)
+    return [dict(id=f"us_market:{series}:{value['date']}", series=series, source=f"{FRED_CSV}id={series}",
+                 time_basis="市場の時刻（FREDの公表はこれより後。当時の気配値の代わりに使用）", **value)
+            for series, value in items.items()], missing
 
 
 def disclosures(source, code, cutoff, fetch):
@@ -261,6 +291,9 @@ def collect(source, code, cutoff, fetch=download, *, fred_key=None, policy_query
         ("disclosures", lambda: disclosures(source, code, cutoff, fetch)),
         ("fundamentals", lambda: fundamentals(
             source, code, cutoff, next(iter(report["sources"]["prices"]["items"]), None))),
+        ("supply_demand", lambda: supply_demand(
+            source, code, cutoff, next(iter(report["sources"]["prices"]["items"]), None))),
+        ("us_markets", lambda: overseas(cutoff, fetch)),
         ("social_news", lambda: boj_news(cutoff, fetch)),
         ("timely_disclosures", lambda: with_excerpts(tdnet(cutoff, fetch, code), fetch, cutoff)),
         ("industry_policy", lambda: policy_news(cutoff, policy_query or DEFAULT_QUERIES.get(code), fetch)),
@@ -277,7 +310,7 @@ def collect(source, code, cutoff, fetch=download, *, fred_key=None, policy_query
         readers.append(("supplemental_materials", lambda: supplemental_result))
     for key, read in readers:
         try:
-            if key in ("prices", "disclosures", "fundamentals") and source is None:
+            if key in ("prices", "disclosures", "fundamentals", "supply_demand") and source is None:
                 raise MarketDataError("JQUANTS_API_KEY is missing")
             items, missing = read()
             status = "partial" if missing else "ok" if items else "no_match"

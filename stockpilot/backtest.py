@@ -201,10 +201,14 @@ def dividend_events(sessions, config, disclosures):
     return events, basis
 
 
-def replay(sessions, quotes, config, inputs, overlays, disclosures=None):
-    from .history import attach_qualitative
+def replay(sessions, quotes, config, inputs, overlays, disclosures=None, supply=None, overseas=None):
+    from datetime import datetime
 
-    current_inputs = dated_inputs(sessions, quotes, config, disclosures)
+    from .history import attach_qualitative
+    from .overseas import guard, overnight
+    from .quantitative import plain
+
+    current_inputs = dated_inputs(sessions, quotes, config, disclosures, supply, overseas)
     attach_qualitative(current_inputs, config)
     if digest(current_inputs) != digest(inputs):
         raise ValueError("保存した判断入力を価格データから再現できません")
@@ -219,6 +223,9 @@ def replay(sessions, quotes, config, inputs, overlays, disclosures=None):
         raise ValueError("未対応の評価期間です")
     if date.fromisoformat(config["as_of_universe"]) > date.fromisoformat(config["calibration_start"]):
         raise ValueError("銘柄集合の凍結日は調整開始以前が必要です")
+    guard_rule = config.get("overnight_guard")
+    if guard_rule is not None and (overseas is None or not set(guard_rule) & {"sp500_drop_pct", "vix_above"}):
+        raise ValueError("overnight_guard には sp500_drop_pct か vix_above と米国市場のデータが必要です")
     with_dividends = bool(config.get("dividends"))
     dividends, dividend_basis = dividend_events(sessions, config, disclosures) if with_dividends else ({}, None)
     units = {c: D(r["lot"]) for c,r in config["universe"].items()}
@@ -252,12 +259,24 @@ def replay(sessions, quotes, config, inputs, overlays, disclosures=None):
                                 account.missing.append(dict(date=str(day), code=c, reason="配分時の終値欠損"))
                 else:
                     targets, reasons = strategy_targets(account, account.worth(quotes, day), item, config, views)
+                checked = None
+                if guard_rule is not None and name in ("quantitative", "ai_assisted"):
+                    moves = overnight(overseas, datetime.fromisoformat(item["as_of"]), tomorrow)
+                    cancelled = guard(moves, guard_rule)
+                    checked = dict(plain(moves), cancelled_purchases=cancelled)
+                    if cancelled:
+                        # Sales still execute; purchases are withdrawn before the open.
+                        targets = {c: min(t, account.shares(c)) for c, t in targets.items()}
+                        reasons = {c: f"{r}。寄付前確認で新規購入を取消（{'、'.join(cancelled)}）"
+                                   for c, r in reasons.items()}
                 before = {c: account.shares(c) for c in targets}
                 log.append(dict(strategy=name, as_of=item["as_of"], execution_date=str(tomorrow),
                                 rule_version=RULE_VERSION, input_sha256=digest(item),
                                 positions=before, target_shares=targets, reasons=reasons, ai=views,
                                 actions={c: ("buy" if targets[c]>n else "sell" if targets[c]<n
                                              else "hold" if n else "cash_wait") for c,n in before.items()}))
+                if checked is not None:
+                    log[-1]["preopen_check"] = checked
                 account.execute(targets, quotes, tomorrow, fee, units, item["as_of"], dividends)
                 account.daily.append(dict(date=str(tomorrow), equity_yen=account.worth(quotes, tomorrow)))
             for code in sorted(config["universe"]):

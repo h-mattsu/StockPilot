@@ -88,6 +88,10 @@ class JQuantsMarketData:
             seen_keys.add(key)
             params = {**params, "pagination_key": key}
 
+    def records(self, path: str, params: dict[str, str]) -> Iterator[dict]:
+        """Raw rows of an endpoint that has no typed reader."""
+        return self._rows(path, params)
+
     def calendar(
         self, start: date, end: date, *, timeout: float | None = None
     ) -> dict[date, bool]:

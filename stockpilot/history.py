@@ -19,7 +19,7 @@ class Quote:
 
 def quotes(source, code, start, end):
     records = {}
-    for row in source._rows("/equities/bars/daily", {"code": code, "from": str(start), "to": str(end)}):
+    for row in source.records("/equities/bars/daily", {"code": code, "from": str(start), "to": str(end)}):
         day = date.fromisoformat(row["Date"])
         factor = read_number(row["AdjFactor"])
         if row["Code"] != code or day in records or not start <= day <= end or not factor or factor <= 0:
@@ -51,6 +51,28 @@ def disclosure_dataset(source, config):
     if not (config.get("fundamentals") or config.get("dividends")):
         return None
     return {code: source.disclosures(code) for code in sorted(config["universe"])}
+
+
+def supply_dataset(source, config, end):
+    """Supply and demand rows per issue when the config asks for them."""
+    if not config.get("supply_demand"):
+        return None
+    from .supply import fetch_all
+
+    start = date.fromisoformat(config["calibration_start"])
+    master = source.issues(date.fromisoformat(config["as_of_universe"]))
+    return {code: fetch_all(source, code, master[code].sector, start, end)
+            for code in sorted(config["universe"])}
+
+
+def overseas_dataset(config, end, fetch=None):
+    """US closing values when market context or the overnight guard is configured."""
+    if not (config.get("overseas") or config.get("overnight_guard")):
+        return None
+    from .evidence import download
+    from .overseas import dataset
+
+    return dataset(fetch or download, date.fromisoformat(config["calibration_start"]), end)
 
 
 def attach_qualitative(inputs, config):

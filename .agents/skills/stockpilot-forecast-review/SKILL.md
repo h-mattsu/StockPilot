@@ -37,9 +37,9 @@ StockPilotの目的は、リスクと取引コストを考慮した投資判断�
 | 現行の入口 | 利用できる範囲 |
 | --- | --- |
 | `scan`・`research`・`events` | 監視候補の探索、候補の比較指標・財務サマリー、対象日のTDnet見出し。`research` はスキャン候補に限り、対象日までの開示を使う。 |
-| `evidence` | 指定時点の日足・開示、割安度・決算進捗率・次の決算日と権利落ち日の推定（`fundamentals`）、取得元ごとの対象範囲と欠損、`--benchmark` のETF・関連銘柄比較。確認済みの外部資料は `--materials`、前回との差は `--previous` で扱う。[取得範囲・制限](../../../docs/analysis/company-research.md) |
+| `evidence` | 指定時点の日足・開示、割安度・決算進捗率・次の決算日と権利落ち日の推定（`fundamentals`）、信用残・空売り・投資部門別（`supply_demand`、J-Quants Standard 以上）、判断時点までの米国市場（`us_markets`）、取得元ごとの対象範囲と欠損、`--benchmark` のETF・関連銘柄比較。確認済みの外部資料は `--materials`、前回との差は `--previous` で扱う。[取得範囲・制限](../../../docs/analysis/company-research.md) |
 | `decision`・`portfolio --quant-inputs` | 新規・保有を別々に評価し、指定した配分案を定量入力と制約で比較する。手入力の感度分析には `--hypothetical` を使う。[評価例](../../../docs/analysis/position-decisions/README.md) |
-| `quantify`・`backtest-inputs`・`backtest` | 定量値の計算（設定 `fundamentals` で予想PER・PBR・配当利回り・決算進捗率・次の決算日と権利落ち日の推定を追加）、保存入力と定性判断による日次再生、対応する5・10・20・60・120営業日の実績照合。現行の再生は窓ごとに現金で開始し、外部の実保有・取得原価・売買履歴を引き継いで開始する機能は未実装。設定 `dividends` で配当込みの実績も照合する。[実行条件と制限](../../../docs/analysis/daily-backtest/README.md) |
+| `quantify`・`backtest-inputs`・`backtest` | 定量値の計算（設定 `fundamentals` で予想PER・PBR・配当利回り・決算進捗率・次の決算日と権利落ち日の推定を追加）、保存入力と定性判断による日次再生、対応する5・10・20・60・120営業日の実績照合。現行の再生は窓ごとに現金で開始し、外部の実保有・取得原価・売買履歴を引き継いで開始する機能は未実装。設定 `dividends` で配当込みの実績も照合する。`supply_demand`・`overseas` で需給と米国市場を入力に加え、`overnight_guard` で前夜の米国市場が急落した日の新規購入を寄付前に取り消す。[実行条件と制限](../../../docs/analysis/daily-backtest/README.md) |
 | `backtest-diagnostics` | 5営業日の推計誤差と、同じ投資額での選択比較を固定・採点する。[比較条件と実績](../../../docs/analysis/daily-followup/README.md) |
 
 日次再生は仮想約定。寄付の板の厚さ・約定順位、配当・税・現金利息、上場廃止時の清算は現行モデルの制約として扱う。定期実行・日報保存の実装状況は [READMEの実装TODO](../../../README.md#実装-todo) を確認する。
