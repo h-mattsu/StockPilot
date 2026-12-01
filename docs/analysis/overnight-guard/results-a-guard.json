@@ -1,0 +1,4972 @@
+{
+  "git_commit": "8ffcdcd2b94bd8182a41e52a586ff3745eedb05a",
+  "working_tree_dirty": true,
+  "rule_version": "daily-empirical-v1",
+  "config_sha256": "5e7db24b6bd0c6f5ee7f029e6cb7d1025a3695d6d4c73728dc7cfbd4dbf31328",
+  "input_sha256": "9987431b5ca1b59c2d70ec3869b923f00f095cb25e438741e079070f050f9afa",
+  "overlays_sha256": null,
+  "windows": [
+    {
+      "window": [
+        "2026-08-03",
+        "2026-08-31"
+      ],
+      "signals": [
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-03T17:00:00+09:00",
+          "execution_date": "2026-08-04",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "bad885146f42462184ee387f68a7242a5633d8fff711e3eaa96a7ced746ccc70",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "200",
+            "88010": "600"
+          },
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "buy",
+            "80580": "buy",
+            "88010": "buy"
+          }
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-03T17:00:00+09:00",
+          "execution_date": "2026-08-04",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "bad885146f42462184ee387f68a7242a5633d8fff711e3eaa96a7ced746ccc70",
+          "positions": {
+            "13060": "0"
+          },
+          "target_shares": {
+            "13060": "7270"
+          },
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {
+            "13060": "buy"
+          }
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-03T17:00:00+09:00",
+          "execution_date": "2026-08-04",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "bad885146f42462184ee387f68a7242a5633d8fff711e3eaa96a7ced746ccc70",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "200"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "cash_wait",
+            "80580": "cash_wait",
+            "88010": "buy"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-04T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-07-31",
+                "to_date": "2026-08-03",
+                "value": 7600.5,
+                "change_pct": 1.48
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-07-31",
+                "to_date": "2026-08-03",
+                "value": 25913.9,
+                "change_pct": 2.13
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-07-31",
+                "to_date": "2026-08-03",
+                "value": 15.86,
+                "change_pct": -0.81
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-07-31",
+                "to_date": "2026-08-03",
+                "value": 156.96,
+                "change_pct": -1.38
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-04T17:00:00+09:00",
+          "execution_date": "2026-08-05",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "507c7d41821466f2a2cfbcb290760de535d360ad42c35e3b5c1a87689da7419a",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-04T17:00:00+09:00",
+          "execution_date": "2026-08-05",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "507c7d41821466f2a2cfbcb290760de535d360ad42c35e3b5c1a87689da7419a",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-04T17:00:00+09:00",
+          "execution_date": "2026-08-05",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "507c7d41821466f2a2cfbcb290760de535d360ad42c35e3b5c1a87689da7419a",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "200"
+          },
+          "target_shares": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "200"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "cash_wait",
+            "80580": "cash_wait",
+            "88010": "hold"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-05T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-03",
+                "to_date": "2026-08-04",
+                "value": 7736.52,
+                "change_pct": 1.79
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-03",
+                "to_date": "2026-08-04",
+                "value": 26584.99,
+                "change_pct": 2.59
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-03",
+                "to_date": "2026-08-04",
+                "value": 16.5,
+                "change_pct": 4.04
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-03",
+                "to_date": "2026-08-04",
+                "value": 157.44,
+                "change_pct": 0.31
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-05T17:00:00+09:00",
+          "execution_date": "2026-08-06",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "a4b64245ba0aa52a980ed2207e707e866682c2821cda1f3d0434ceef15fa9774",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-05T17:00:00+09:00",
+          "execution_date": "2026-08-06",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "a4b64245ba0aa52a980ed2207e707e866682c2821cda1f3d0434ceef15fa9774",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-05T17:00:00+09:00",
+          "execution_date": "2026-08-06",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "a4b64245ba0aa52a980ed2207e707e866682c2821cda1f3d0434ceef15fa9774",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "200"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "buy",
+            "80580": "buy",
+            "88010": "sell"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-06T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-04",
+                "to_date": "2026-08-05",
+                "value": 7723.55,
+                "change_pct": -0.17
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-04",
+                "to_date": "2026-08-05",
+                "value": 26363.44,
+                "change_pct": -0.83
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-04",
+                "to_date": "2026-08-05",
+                "value": 15.81,
+                "change_pct": -4.18
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-04",
+                "to_date": "2026-08-05",
+                "value": 157.63,
+                "change_pct": 0.12
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-06T17:00:00+09:00",
+          "execution_date": "2026-08-07",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "9679a32396165b3a4d35548710a65f576be7334c7888a852928b2a6da8ff5302",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-06T17:00:00+09:00",
+          "execution_date": "2026-08-07",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "9679a32396165b3a4d35548710a65f576be7334c7888a852928b2a6da8ff5302",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-06T17:00:00+09:00",
+          "execution_date": "2026-08-07",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "9679a32396165b3a4d35548710a65f576be7334c7888a852928b2a6da8ff5302",
+          "positions": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "hold",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-07T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-05",
+                "to_date": "2026-08-06",
+                "value": 7709.96,
+                "change_pct": -0.18
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-05",
+                "to_date": "2026-08-06",
+                "value": 26348.35,
+                "change_pct": -0.06
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-05",
+                "to_date": "2026-08-06",
+                "value": 15.15,
+                "change_pct": -4.17
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-05",
+                "to_date": "2026-08-06",
+                "value": 158.45,
+                "change_pct": 0.52
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-07T17:00:00+09:00",
+          "execution_date": "2026-08-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "471105f0b52f717103693eb826c9a2ca0667d130ffedae90e87a8f24df1633f2",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-07T17:00:00+09:00",
+          "execution_date": "2026-08-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "471105f0b52f717103693eb826c9a2ca0667d130ffedae90e87a8f24df1633f2",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-07T17:00:00+09:00",
+          "execution_date": "2026-08-10",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "471105f0b52f717103693eb826c9a2ca0667d130ffedae90e87a8f24df1633f2",
+          "positions": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "hold",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-10T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-06",
+                "to_date": "2026-08-07",
+                "value": 7757.64,
+                "change_pct": 0.62
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-06",
+                "to_date": "2026-08-07",
+                "value": 26690.62,
+                "change_pct": 1.3
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-06",
+                "to_date": "2026-08-07",
+                "value": 14.9,
+                "change_pct": -1.65
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-06",
+                "to_date": "2026-08-07",
+                "value": 157.54,
+                "change_pct": -0.57
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-10T17:00:00+09:00",
+          "execution_date": "2026-08-12",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "04c4573d0c4d0332a5699c3fe4cdbd559f6d530aa5d10f44c076d715c296cb08",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-10T17:00:00+09:00",
+          "execution_date": "2026-08-12",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "04c4573d0c4d0332a5699c3fe4cdbd559f6d530aa5d10f44c076d715c296cb08",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-10T17:00:00+09:00",
+          "execution_date": "2026-08-12",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "04c4573d0c4d0332a5699c3fe4cdbd559f6d530aa5d10f44c076d715c296cb08",
+          "positions": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "hold",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-12T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 2,
+                "from_date": "2026-08-07",
+                "to_date": "2026-08-11",
+                "value": 7728.2,
+                "change_pct": -0.38
+              },
+              "NASDAQCOM": {
+                "observations": 2,
+                "from_date": "2026-08-07",
+                "to_date": "2026-08-11",
+                "value": 26445.45,
+                "change_pct": -0.92
+              },
+              "VIXCLS": {
+                "observations": 2,
+                "from_date": "2026-08-07",
+                "to_date": "2026-08-11",
+                "value": 15.28,
+                "change_pct": 2.55
+              },
+              "DEXJPUS": {
+                "observations": 2,
+                "from_date": "2026-08-07",
+                "to_date": "2026-08-11",
+                "value": 159.25,
+                "change_pct": 1.09
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-12T17:00:00+09:00",
+          "execution_date": "2026-08-13",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "63da8232a787ab41553f80986327928970a197e43e18e6df5a53a7acbb1c13ff",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-12T17:00:00+09:00",
+          "execution_date": "2026-08-13",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "63da8232a787ab41553f80986327928970a197e43e18e6df5a53a7acbb1c13ff",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-12T17:00:00+09:00",
+          "execution_date": "2026-08-13",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "63da8232a787ab41553f80986327928970a197e43e18e6df5a53a7acbb1c13ff",
+          "positions": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "hold",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-13T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-11",
+                "to_date": "2026-08-12",
+                "value": 7748.5,
+                "change_pct": 0.26
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-11",
+                "to_date": "2026-08-12",
+                "value": 26588.49,
+                "change_pct": 0.54
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-11",
+                "to_date": "2026-08-12",
+                "value": 14.55,
+                "change_pct": -4.78
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-11",
+                "to_date": "2026-08-12",
+                "value": 159.23,
+                "change_pct": -0.01
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-13T17:00:00+09:00",
+          "execution_date": "2026-08-14",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "17710d192c7430b52782704dc4ccb753dbf9c6242f8aa814e3511830b7544180",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-13T17:00:00+09:00",
+          "execution_date": "2026-08-14",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "17710d192c7430b52782704dc4ccb753dbf9c6242f8aa814e3511830b7544180",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-13T17:00:00+09:00",
+          "execution_date": "2026-08-14",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "17710d192c7430b52782704dc4ccb753dbf9c6242f8aa814e3511830b7544180",
+          "positions": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "hold",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-14T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-12",
+                "to_date": "2026-08-13",
+                "value": 7798.99,
+                "change_pct": 0.65
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-12",
+                "to_date": "2026-08-13",
+                "value": 26803.03,
+                "change_pct": 0.81
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-12",
+                "to_date": "2026-08-13",
+                "value": 14.63,
+                "change_pct": 0.55
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-12",
+                "to_date": "2026-08-13",
+                "value": 159.35,
+                "change_pct": 0.08
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-14T17:00:00+09:00",
+          "execution_date": "2026-08-17",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "85ffb5c707e8a1577c3a2a9a9e260d854d4a4bb54c8f18ce7bcc01b2003d4f1f",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-14T17:00:00+09:00",
+          "execution_date": "2026-08-17",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "85ffb5c707e8a1577c3a2a9a9e260d854d4a4bb54c8f18ce7bcc01b2003d4f1f",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-14T17:00:00+09:00",
+          "execution_date": "2026-08-17",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "85ffb5c707e8a1577c3a2a9a9e260d854d4a4bb54c8f18ce7bcc01b2003d4f1f",
+          "positions": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "hold",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-17T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-13",
+                "to_date": "2026-08-14",
+                "value": 7785.76,
+                "change_pct": -0.17
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-13",
+                "to_date": "2026-08-14",
+                "value": 26729.16,
+                "change_pct": -0.28
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-13",
+                "to_date": "2026-08-14",
+                "value": 14.25,
+                "change_pct": -2.6
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-13",
+                "to_date": "2026-08-14",
+                "value": 159.21,
+                "change_pct": -0.09
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-17T17:00:00+09:00",
+          "execution_date": "2026-08-18",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "5804e925cf57a0c2a80b6489302282a796278b3059b6e94acedcef0a787a7312",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-17T17:00:00+09:00",
+          "execution_date": "2026-08-18",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "5804e925cf57a0c2a80b6489302282a796278b3059b6e94acedcef0a787a7312",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-17T17:00:00+09:00",
+          "execution_date": "2026-08-18",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "5804e925cf57a0c2a80b6489302282a796278b3059b6e94acedcef0a787a7312",
+          "positions": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "hold",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-18T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-14",
+                "to_date": "2026-08-17",
+                "value": 7745.06,
+                "change_pct": -0.52
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-14",
+                "to_date": "2026-08-17",
+                "value": 26644.91,
+                "change_pct": -0.32
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-14",
+                "to_date": "2026-08-17",
+                "value": 15.19,
+                "change_pct": 6.6
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-14",
+                "to_date": "2026-08-17",
+                "value": 159.34,
+                "change_pct": 0.08
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-18T17:00:00+09:00",
+          "execution_date": "2026-08-19",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "c3f4e49d8827f3e876222cd16ea5a7e452ddcbe3af8b2e6bebf5fd519333bb64",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-18T17:00:00+09:00",
+          "execution_date": "2026-08-19",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "c3f4e49d8827f3e876222cd16ea5a7e452ddcbe3af8b2e6bebf5fd519333bb64",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-18T17:00:00+09:00",
+          "execution_date": "2026-08-19",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "c3f4e49d8827f3e876222cd16ea5a7e452ddcbe3af8b2e6bebf5fd519333bb64",
+          "positions": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "hold",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-19T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-17",
+                "to_date": "2026-08-18",
+                "value": 7691.76,
+                "change_pct": -0.69
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-17",
+                "to_date": "2026-08-18",
+                "value": 26289.71,
+                "change_pct": -1.33
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-17",
+                "to_date": "2026-08-18",
+                "value": 15.84,
+                "change_pct": 4.28
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-17",
+                "to_date": "2026-08-18",
+                "value": 159.58,
+                "change_pct": 0.15
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-19T17:00:00+09:00",
+          "execution_date": "2026-08-20",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "dd8200745dc0b492309bd23f3f75a56aa74d44d6e20184580b724515511bcbd1",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-19T17:00:00+09:00",
+          "execution_date": "2026-08-20",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "dd8200745dc0b492309bd23f3f75a56aa74d44d6e20184580b724515511bcbd1",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-19T17:00:00+09:00",
+          "execution_date": "2026-08-20",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "dd8200745dc0b492309bd23f3f75a56aa74d44d6e20184580b724515511bcbd1",
+          "positions": {
+            "65010": "100",
+            "80580": "100",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "buy",
+            "80580": "sell",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-20T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-18",
+                "to_date": "2026-08-19",
+                "value": 7707.98,
+                "change_pct": 0.21
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-18",
+                "to_date": "2026-08-19",
+                "value": 26331.09,
+                "change_pct": 0.16
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-18",
+                "to_date": "2026-08-19",
+                "value": 14.89,
+                "change_pct": -6.0
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-18",
+                "to_date": "2026-08-19",
+                "value": 158.45,
+                "change_pct": -0.71
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-20T17:00:00+09:00",
+          "execution_date": "2026-08-21",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "349d6fba293926be9025dcf15e36123e2eef7ec0d7418425bfcb3881f67e337a",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-20T17:00:00+09:00",
+          "execution_date": "2026-08-21",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "349d6fba293926be9025dcf15e36123e2eef7ec0d7418425bfcb3881f67e337a",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-20T17:00:00+09:00",
+          "execution_date": "2026-08-21",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "349d6fba293926be9025dcf15e36123e2eef7ec0d7418425bfcb3881f67e337a",
+          "positions": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-21T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-19",
+                "to_date": "2026-08-20",
+                "value": 7641.16,
+                "change_pct": -0.87
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-19",
+                "to_date": "2026-08-20",
+                "value": 26067.17,
+                "change_pct": -1.0
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-19",
+                "to_date": "2026-08-20",
+                "value": 16.01,
+                "change_pct": 7.52
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-19",
+                "to_date": "2026-08-20",
+                "value": 158.85,
+                "change_pct": 0.25
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-21T17:00:00+09:00",
+          "execution_date": "2026-08-24",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "d41315e514444a5aea56c1d351eef2cb6967ee6e13c1794c59c9de8a9670cc01",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-21T17:00:00+09:00",
+          "execution_date": "2026-08-24",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "d41315e514444a5aea56c1d351eef2cb6967ee6e13c1794c59c9de8a9670cc01",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-21T17:00:00+09:00",
+          "execution_date": "2026-08-24",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "d41315e514444a5aea56c1d351eef2cb6967ee6e13c1794c59c9de8a9670cc01",
+          "positions": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-24T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-20",
+                "to_date": "2026-08-21",
+                "value": 7674.37,
+                "change_pct": 0.43
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-20",
+                "to_date": "2026-08-21",
+                "value": 26180.45,
+                "change_pct": 0.43
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-20",
+                "to_date": "2026-08-21",
+                "value": 15.13,
+                "change_pct": -5.5
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-20",
+                "to_date": "2026-08-21",
+                "value": 158.91,
+                "change_pct": 0.04
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-24T17:00:00+09:00",
+          "execution_date": "2026-08-25",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "0b20093762905a124ed5fdbccf22b47e1ff4a2199f75c2b0ba6aff5d2778b8a5",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-24T17:00:00+09:00",
+          "execution_date": "2026-08-25",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "0b20093762905a124ed5fdbccf22b47e1ff4a2199f75c2b0ba6aff5d2778b8a5",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-24T17:00:00+09:00",
+          "execution_date": "2026-08-25",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "0b20093762905a124ed5fdbccf22b47e1ff4a2199f75c2b0ba6aff5d2778b8a5",
+          "positions": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-25T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-21",
+                "to_date": "2026-08-24",
+                "value": 7652.86,
+                "change_pct": -0.28
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-21",
+                "to_date": "2026-08-24",
+                "value": 25980.19,
+                "change_pct": -0.76
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-21",
+                "to_date": "2026-08-24",
+                "value": 15.85,
+                "change_pct": 4.76
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-21",
+                "to_date": "2026-08-24",
+                "value": 159.17,
+                "change_pct": 0.16
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-25T17:00:00+09:00",
+          "execution_date": "2026-08-26",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "21da8a1ff3e2909bbbb18066dd111555278c68d9c7353a0e715638c4656b66a3",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-25T17:00:00+09:00",
+          "execution_date": "2026-08-26",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "21da8a1ff3e2909bbbb18066dd111555278c68d9c7353a0e715638c4656b66a3",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-25T17:00:00+09:00",
+          "execution_date": "2026-08-26",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "21da8a1ff3e2909bbbb18066dd111555278c68d9c7353a0e715638c4656b66a3",
+          "positions": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-26T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-24",
+                "to_date": "2026-08-25",
+                "value": 7677.28,
+                "change_pct": 0.32
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-24",
+                "to_date": "2026-08-25",
+                "value": 26151.3,
+                "change_pct": 0.66
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-24",
+                "to_date": "2026-08-25",
+                "value": 15.45,
+                "change_pct": -2.52
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-24",
+                "to_date": "2026-08-25",
+                "value": 159.21,
+                "change_pct": 0.03
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-26T17:00:00+09:00",
+          "execution_date": "2026-08-27",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "78f8366df020548274c271177f1fdec7dfa007beb423f51c41d7776a8e65137a",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-26T17:00:00+09:00",
+          "execution_date": "2026-08-27",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "78f8366df020548274c271177f1fdec7dfa007beb423f51c41d7776a8e65137a",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-26T17:00:00+09:00",
+          "execution_date": "2026-08-27",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "78f8366df020548274c271177f1fdec7dfa007beb423f51c41d7776a8e65137a",
+          "positions": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-27T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-25",
+                "to_date": "2026-08-26",
+                "value": 7675.7,
+                "change_pct": -0.02
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-25",
+                "to_date": "2026-08-26",
+                "value": 26130.2,
+                "change_pct": -0.08
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-25",
+                "to_date": "2026-08-26",
+                "value": 15.21,
+                "change_pct": -1.55
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-25",
+                "to_date": "2026-08-26",
+                "value": 159.36,
+                "change_pct": 0.09
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-27T17:00:00+09:00",
+          "execution_date": "2026-08-28",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "c0a631639ef3b4a65cca2a1651988f4271a39ef1ae01f823d08746ce04aeebd4",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-27T17:00:00+09:00",
+          "execution_date": "2026-08-28",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "c0a631639ef3b4a65cca2a1651988f4271a39ef1ae01f823d08746ce04aeebd4",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-27T17:00:00+09:00",
+          "execution_date": "2026-08-28",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "c0a631639ef3b4a65cca2a1651988f4271a39ef1ae01f823d08746ce04aeebd4",
+          "positions": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-28T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-26",
+                "to_date": "2026-08-27",
+                "value": 7730.99,
+                "change_pct": 0.72
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-26",
+                "to_date": "2026-08-27",
+                "value": 26541.35,
+                "change_pct": 1.57
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-26",
+                "to_date": "2026-08-27",
+                "value": 14.51,
+                "change_pct": -4.6
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-26",
+                "to_date": "2026-08-27",
+                "value": 159.26,
+                "change_pct": -0.06
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-28T17:00:00+09:00",
+          "execution_date": "2026-08-31",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "621dec2635cf7dbf926356a472d6ceaaddfa1b5dd5e7e7b0e9cd8760af5434f8",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-28T17:00:00+09:00",
+          "execution_date": "2026-08-31",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "621dec2635cf7dbf926356a472d6ceaaddfa1b5dd5e7e7b0e9cd8760af5434f8",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-28T17:00:00+09:00",
+          "execution_date": "2026-08-31",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "621dec2635cf7dbf926356a472d6ceaaddfa1b5dd5e7e7b0e9cd8760af5434f8",
+          "positions": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "費用超過の期待値と対市場相対騰落を確認",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "hold",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-08-31T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-27",
+                "to_date": "2026-08-28",
+                "value": 7711.76,
+                "change_pct": -0.25
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-27",
+                "to_date": "2026-08-28",
+                "value": 26402.42,
+                "change_pct": -0.52
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-27",
+                "to_date": "2026-08-28",
+                "value": 14.43,
+                "change_pct": -0.55
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-27",
+                "to_date": "2026-08-28",
+                "value": 159.97,
+                "change_pct": 0.45
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-08-31T17:00:00+09:00",
+          "execution_date": "2026-09-01",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "96e692fb93177d16677d716e509460d6a907319496ebd6d614c81c5276139464",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-08-31T17:00:00+09:00",
+          "execution_date": "2026-09-01",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "96e692fb93177d16677d716e509460d6a907319496ebd6d614c81c5276139464",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-08-31T17:00:00+09:00",
+          "execution_date": "2026-09-01",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "96e692fb93177d16677d716e509460d6a907319496ebd6d614c81c5276139464",
+          "positions": {
+            "65010": "200",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "定量条件または新規の定性条件を満たさない",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "sell",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-09-01T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-28",
+                "to_date": "2026-08-31",
+                "value": 7686.14,
+                "change_pct": -0.33
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-28",
+                "to_date": "2026-08-31",
+                "value": 26370.89,
+                "change_pct": -0.12
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-28",
+                "to_date": "2026-08-31",
+                "value": 14.92,
+                "change_pct": 3.4
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-28",
+                "to_date": "2026-08-31",
+                "value": 159.74,
+                "change_pct": -0.14
+              }
+            },
+            "cancelled_purchases": []
+          }
+        }
+      ],
+      "strategies": {
+        "buy_and_hold": {
+          "metrics": {
+            "sessions": 20,
+            "trades": 3,
+            "trade_cost_yen": "2366.4000",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "3.6511200",
+            "max_drawdown_pct": "-4.228002446335843700321782460",
+            "sharpe": 2.9560023533380484
+          },
+          "trades": [
+            {
+              "code": "65010",
+              "date": "2026-08-04",
+              "signal_at": "2026-08-03T17:00:00+09:00",
+              "shares": "100",
+              "price_yen": "5390.0",
+              "fee_yen": "539.0000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "80580",
+              "date": "2026-08-04",
+              "signal_at": "2026-08-03T17:00:00+09:00",
+              "shares": "200",
+              "price_yen": "4616.0",
+              "fee_yen": "923.2000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "88010",
+              "date": "2026-08-04",
+              "signal_at": "2026-08-03T17:00:00+09:00",
+              "shares": "600",
+              "price_yen": "1507.0",
+              "fee_yen": "904.2000",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-08-04",
+              "equity_yen": "3004433.6000"
+            },
+            {
+              "date": "2026-08-05",
+              "equity_yen": "2995933.6000"
+            },
+            {
+              "date": "2026-08-06",
+              "equity_yen": "3023633.6000"
+            },
+            {
+              "date": "2026-08-07",
+              "equity_yen": "3081833.6000"
+            },
+            {
+              "date": "2026-08-10",
+              "equity_yen": "3041733.6000"
+            },
+            {
+              "date": "2026-08-12",
+              "equity_yen": "3040233.6000"
+            },
+            {
+              "date": "2026-08-13",
+              "equity_yen": "3042333.6000"
+            },
+            {
+              "date": "2026-08-14",
+              "equity_yen": "3035933.6000"
+            },
+            {
+              "date": "2026-08-17",
+              "equity_yen": "2999533.6000"
+            },
+            {
+              "date": "2026-08-18",
+              "equity_yen": "3004933.6000"
+            },
+            {
+              "date": "2026-08-19",
+              "equity_yen": "2951533.6000"
+            },
+            {
+              "date": "2026-08-20",
+              "equity_yen": "2990733.6000"
+            },
+            {
+              "date": "2026-08-21",
+              "equity_yen": "3008433.6000"
+            },
+            {
+              "date": "2026-08-24",
+              "equity_yen": "3024233.6000"
+            },
+            {
+              "date": "2026-08-25",
+              "equity_yen": "3022333.6000"
+            },
+            {
+              "date": "2026-08-26",
+              "equity_yen": "3017533.6000"
+            },
+            {
+              "date": "2026-08-27",
+              "equity_yen": "3033033.6000"
+            },
+            {
+              "date": "2026-08-28",
+              "equity_yen": "3067433.6000"
+            },
+            {
+              "date": "2026-08-31",
+              "equity_yen": "3049333.6000"
+            },
+            {
+              "date": "2026-09-01",
+              "equity_yen": "3109533.6000"
+            }
+          ],
+          "missing": []
+        },
+        "topix_etf": {
+          "metrics": {
+            "sessions": 20,
+            "trades": 1,
+            "trade_cost_yen": "2990.8780",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "5.789004066666666666666666700",
+            "max_drawdown_pct": "-4.650703175576755696219713670",
+            "sharpe": 4.4311534597836
+          },
+          "trades": [
+            {
+              "code": "13060",
+              "date": "2026-08-04",
+              "signal_at": "2026-08-03T17:00:00+09:00",
+              "shares": "7270",
+              "price_yen": "411.4",
+              "fee_yen": "2990.8780",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-08-04",
+              "equity_yen": "3004279.1220"
+            },
+            {
+              "date": "2026-08-05",
+              "equity_yen": "3068982.1220"
+            },
+            {
+              "date": "2026-08-06",
+              "equity_yen": "3086430.1220"
+            },
+            {
+              "date": "2026-08-07",
+              "equity_yen": "3096608.1220"
+            },
+            {
+              "date": "2026-08-10",
+              "equity_yen": "3114783.1220"
+            },
+            {
+              "date": "2026-08-12",
+              "equity_yen": "3146044.1220"
+            },
+            {
+              "date": "2026-08-13",
+              "equity_yen": "3171489.1220"
+            },
+            {
+              "date": "2026-08-14",
+              "equity_yen": "3188937.1220"
+            },
+            {
+              "date": "2026-08-17",
+              "equity_yen": "3175124.1220"
+            },
+            {
+              "date": "2026-08-18",
+              "equity_yen": "3139501.1220"
+            },
+            {
+              "date": "2026-08-19",
+              "equity_yen": "3040629.1220"
+            },
+            {
+              "date": "2026-08-20",
+              "equity_yen": "3079887.1220"
+            },
+            {
+              "date": "2026-08-21",
+              "equity_yen": "3089338.1220"
+            },
+            {
+              "date": "2026-08-24",
+              "equity_yen": "3093700.1220"
+            },
+            {
+              "date": "2026-08-25",
+              "equity_yen": "3108240.1220"
+            },
+            {
+              "date": "2026-08-26",
+              "equity_yen": "3119145.1220"
+            },
+            {
+              "date": "2026-08-27",
+              "equity_yen": "3127869.1220"
+            },
+            {
+              "date": "2026-08-28",
+              "equity_yen": "3146771.1220"
+            },
+            {
+              "date": "2026-08-31",
+              "equity_yen": "3157676.1220"
+            },
+            {
+              "date": "2026-09-01",
+              "equity_yen": "3173670.1220"
+            }
+          ],
+          "missing": []
+        },
+        "quantitative": {
+          "metrics": {
+            "sessions": 20,
+            "trades": 7,
+            "trade_cost_yen": "3681.7000",
+            "closed_sales": 3,
+            "win_rate_pct": 66.66666666666667,
+            "payoff_ratio": "1.479574903387133439418049557",
+            "cumulative_return_pct": "0.287276666666666666666666700",
+            "max_drawdown_pct": "-2.540688548893151162236477280",
+            "sharpe": 0.4439594429944558
+          },
+          "trades": [
+            {
+              "code": "88010",
+              "date": "2026-08-04",
+              "signal_at": "2026-08-03T17:00:00+09:00",
+              "shares": "200",
+              "price_yen": "1507.0",
+              "fee_yen": "301.4000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "88010",
+              "date": "2026-08-06",
+              "signal_at": "2026-08-05T17:00:00+09:00",
+              "shares": "-200",
+              "price_yen": "1488.0",
+              "fee_yen": "297.6000",
+              "realized_pnl_yen": "-4399.0000"
+            },
+            {
+              "code": "65010",
+              "date": "2026-08-06",
+              "signal_at": "2026-08-05T17:00:00+09:00",
+              "shares": "100",
+              "price_yen": "5425.0",
+              "fee_yen": "542.5000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "80580",
+              "date": "2026-08-06",
+              "signal_at": "2026-08-05T17:00:00+09:00",
+              "shares": "100",
+              "price_yen": "4635.0",
+              "fee_yen": "463.5000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "80580",
+              "date": "2026-08-20",
+              "signal_at": "2026-08-19T17:00:00+09:00",
+              "shares": "-100",
+              "price_yen": "4654.0",
+              "fee_yen": "465.4000",
+              "realized_pnl_yen": "971.1000"
+            },
+            {
+              "code": "65010",
+              "date": "2026-08-20",
+              "signal_at": "2026-08-19T17:00:00+09:00",
+              "shares": "100",
+              "price_yen": "5273.0",
+              "fee_yen": "527.3000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "65010",
+              "date": "2026-09-01",
+              "signal_at": "2026-08-31T17:00:00+09:00",
+              "shares": "-200",
+              "price_yen": "5420.0",
+              "fee_yen": "1084.0000",
+              "realized_pnl_yen": "12046.2000"
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-08-04",
+              "equity_yen": "2993098.6000"
+            },
+            {
+              "date": "2026-08-05",
+              "equity_yen": "2994598.6000"
+            },
+            {
+              "date": "2026-08-06",
+              "equity_yen": "3013395.0000"
+            },
+            {
+              "date": "2026-08-07",
+              "equity_yen": "3037395.0000"
+            },
+            {
+              "date": "2026-08-10",
+              "equity_yen": "3035495.0000"
+            },
+            {
+              "date": "2026-08-12",
+              "equity_yen": "3041095.0000"
+            },
+            {
+              "date": "2026-08-13",
+              "equity_yen": "3041995.0000"
+            },
+            {
+              "date": "2026-08-14",
+              "equity_yen": "3042195.0000"
+            },
+            {
+              "date": "2026-08-17",
+              "equity_yen": "3016595.0000"
+            },
+            {
+              "date": "2026-08-18",
+              "equity_yen": "3017795.0000"
+            },
+            {
+              "date": "2026-08-19",
+              "equity_yen": "2975895.0000"
+            },
+            {
+              "date": "2026-08-20",
+              "equity_yen": "2978302.3000"
+            },
+            {
+              "date": "2026-08-21",
+              "equity_yen": "2964902.3000"
+            },
+            {
+              "date": "2026-08-24",
+              "equity_yen": "2978902.3000"
+            },
+            {
+              "date": "2026-08-25",
+              "equity_yen": "2985702.3000"
+            },
+            {
+              "date": "2026-08-26",
+              "equity_yen": "2987102.3000"
+            },
+            {
+              "date": "2026-08-27",
+              "equity_yen": "3012302.3000"
+            },
+            {
+              "date": "2026-08-28",
+              "equity_yen": "3035702.3000"
+            },
+            {
+              "date": "2026-08-31",
+              "equity_yen": "3013302.3000"
+            },
+            {
+              "date": "2026-09-01",
+              "equity_yen": "3008618.3000"
+            }
+          ],
+          "missing": []
+        }
+      }
+    },
+    {
+      "window": [
+        "2026-09-01",
+        "2026-09-07"
+      ],
+      "signals": [
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-09-01T17:00:00+09:00",
+          "execution_date": "2026-09-02",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "cc0ace4dba031809c5ffb90f9b11c9fb90b4870d0776e47a7987812c524959de",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "100",
+            "80580": "200",
+            "88010": "600"
+          },
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "buy",
+            "80580": "buy",
+            "88010": "buy"
+          }
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-09-01T17:00:00+09:00",
+          "execution_date": "2026-09-02",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "cc0ace4dba031809c5ffb90f9b11c9fb90b4870d0776e47a7987812c524959de",
+          "positions": {
+            "13060": "0"
+          },
+          "target_shares": {
+            "13060": "6870"
+          },
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {
+            "13060": "buy"
+          }
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-09-01T17:00:00+09:00",
+          "execution_date": "2026-09-02",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "cc0ace4dba031809c5ffb90f9b11c9fb90b4870d0776e47a7987812c524959de",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "定量条件または新規の定性条件を満たさない",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "cash_wait",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-09-02T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-08-31",
+                "to_date": "2026-09-01",
+                "value": 7631.47,
+                "change_pct": -0.71
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-08-31",
+                "to_date": "2026-09-01",
+                "value": 26099.77,
+                "change_pct": -1.03
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-08-31",
+                "to_date": "2026-09-01",
+                "value": 16.34,
+                "change_pct": 9.52
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-08-31",
+                "to_date": "2026-09-01",
+                "value": 160.03,
+                "change_pct": 0.18
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-09-02T17:00:00+09:00",
+          "execution_date": "2026-09-03",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "47aeae600b0c5ba06c9ad65af2403aebc94b6612b2696ea8eebc9fbcb9fa37af",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-09-02T17:00:00+09:00",
+          "execution_date": "2026-09-03",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "47aeae600b0c5ba06c9ad65af2403aebc94b6612b2696ea8eebc9fbcb9fa37af",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-09-02T17:00:00+09:00",
+          "execution_date": "2026-09-03",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "47aeae600b0c5ba06c9ad65af2403aebc94b6612b2696ea8eebc9fbcb9fa37af",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "定量条件または新規の定性条件を満たさない",
+            "80580": "定量条件または新規の定性条件を満たさない",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "cash_wait",
+            "80580": "cash_wait",
+            "88010": "cash_wait"
+          },
+          "preopen_check": {
+            "checked_at": "2026-09-03T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-09-01",
+                "to_date": "2026-09-02",
+                "value": 7666.6,
+                "change_pct": 0.46
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-09-01",
+                "to_date": "2026-09-02",
+                "value": 26217.83,
+                "change_pct": 0.45
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-09-01",
+                "to_date": "2026-09-02",
+                "value": 15.2,
+                "change_pct": -6.98
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-09-01",
+                "to_date": "2026-09-02",
+                "value": 158.79,
+                "change_pct": -0.77
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-09-03T17:00:00+09:00",
+          "execution_date": "2026-09-04",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "b42d513dbe12e12c96a3ef8798895a4168b22c8dbdf3c0a1a93e4a80ddefa8e3",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-09-03T17:00:00+09:00",
+          "execution_date": "2026-09-04",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "b42d513dbe12e12c96a3ef8798895a4168b22c8dbdf3c0a1a93e4a80ddefa8e3",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-09-03T17:00:00+09:00",
+          "execution_date": "2026-09-04",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "b42d513dbe12e12c96a3ef8798895a4168b22c8dbdf3c0a1a93e4a80ddefa8e3",
+          "positions": {
+            "65010": "0",
+            "80580": "0",
+            "88010": "0"
+          },
+          "target_shares": {
+            "65010": "0",
+            "80580": "100",
+            "88010": "400"
+          },
+          "reasons": {
+            "65010": "定量条件または新規の定性条件を満たさない",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "cash_wait",
+            "80580": "buy",
+            "88010": "buy"
+          },
+          "preopen_check": {
+            "checked_at": "2026-09-04T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-09-02",
+                "to_date": "2026-09-03",
+                "value": 7747.71,
+                "change_pct": 1.06
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-09-02",
+                "to_date": "2026-09-03",
+                "value": 26584.06,
+                "change_pct": 1.4
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-09-02",
+                "to_date": "2026-09-03",
+                "value": 14.32,
+                "change_pct": -5.79
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-09-02",
+                "to_date": "2026-09-03",
+                "value": 155.39,
+                "change_pct": -2.14
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-09-04T17:00:00+09:00",
+          "execution_date": "2026-09-07",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "c1d98279e686d1f811569d43349066bc808d3489c9092aacdebc78ceb3ce4a33",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-09-04T17:00:00+09:00",
+          "execution_date": "2026-09-07",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "c1d98279e686d1f811569d43349066bc808d3489c9092aacdebc78ceb3ce4a33",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-09-04T17:00:00+09:00",
+          "execution_date": "2026-09-07",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "c1d98279e686d1f811569d43349066bc808d3489c9092aacdebc78ceb3ce4a33",
+          "positions": {
+            "65010": "0",
+            "80580": "100",
+            "88010": "400"
+          },
+          "target_shares": {
+            "65010": "0",
+            "80580": "100",
+            "88010": "400"
+          },
+          "reasons": {
+            "65010": "定量条件または新規の定性条件を満たさない",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "費用超過の期待値と対市場相対騰落を確認"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "cash_wait",
+            "80580": "hold",
+            "88010": "hold"
+          },
+          "preopen_check": {
+            "checked_at": "2026-09-07T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 1,
+                "from_date": "2026-09-03",
+                "to_date": "2026-09-04",
+                "value": 7718.6,
+                "change_pct": -0.38
+              },
+              "NASDAQCOM": {
+                "observations": 1,
+                "from_date": "2026-09-03",
+                "to_date": "2026-09-04",
+                "value": 26506.99,
+                "change_pct": -0.29
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-09-03",
+                "to_date": "2026-09-04",
+                "value": 14.53,
+                "change_pct": 1.47
+              },
+              "DEXJPUS": {
+                "observations": 1,
+                "from_date": "2026-09-03",
+                "to_date": "2026-09-04",
+                "value": 156.11,
+                "change_pct": 0.46
+              }
+            },
+            "cancelled_purchases": []
+          }
+        },
+        {
+          "strategy": "buy_and_hold",
+          "as_of": "2026-09-07T17:00:00+09:00",
+          "execution_date": "2026-09-08",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "5cfdb6a8ad711e09ec5334d12cec80df344bc82449c934265f51664437cc80a6",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "65010": "期初に等配分し継続保有",
+            "80580": "期初に等配分し継続保有",
+            "88010": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "topix_etf",
+          "as_of": "2026-09-07T17:00:00+09:00",
+          "execution_date": "2026-09-08",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "5cfdb6a8ad711e09ec5334d12cec80df344bc82449c934265f51664437cc80a6",
+          "positions": {},
+          "target_shares": {},
+          "reasons": {
+            "13060": "期初に等配分し継続保有"
+          },
+          "ai": null,
+          "actions": {}
+        },
+        {
+          "strategy": "quantitative",
+          "as_of": "2026-09-07T17:00:00+09:00",
+          "execution_date": "2026-09-08",
+          "rule_version": "daily-empirical-v1",
+          "input_sha256": "5cfdb6a8ad711e09ec5334d12cec80df344bc82449c934265f51664437cc80a6",
+          "positions": {
+            "65010": "0",
+            "80580": "100",
+            "88010": "400"
+          },
+          "target_shares": {
+            "65010": "0",
+            "80580": "200",
+            "88010": "0"
+          },
+          "reasons": {
+            "65010": "定量条件または新規の定性条件を満たさない",
+            "80580": "費用超過の期待値と対市場相対騰落を確認",
+            "88010": "定量条件または新規の定性条件を満たさない"
+          },
+          "ai": null,
+          "actions": {
+            "65010": "cash_wait",
+            "80580": "buy",
+            "88010": "sell"
+          },
+          "preopen_check": {
+            "checked_at": "2026-09-08T08:00:00+09:00",
+            "moves": {
+              "SP500": {
+                "observations": 0,
+                "from_date": "2026-09-04",
+                "to_date": "2026-09-04",
+                "value": 7718.6,
+                "change_pct": 0.0
+              },
+              "NASDAQCOM": {
+                "observations": 0,
+                "from_date": "2026-09-04",
+                "to_date": "2026-09-04",
+                "value": 26506.99,
+                "change_pct": 0.0
+              },
+              "VIXCLS": {
+                "observations": 1,
+                "from_date": "2026-09-04",
+                "to_date": "2026-09-07",
+                "value": 15.3,
+                "change_pct": 5.3
+              },
+              "DEXJPUS": {
+                "observations": 0,
+                "from_date": "2026-09-04",
+                "to_date": "2026-09-04",
+                "value": 156.11,
+                "change_pct": 0.0
+              }
+            },
+            "cancelled_purchases": []
+          }
+        }
+      ],
+      "strategies": {
+        "buy_and_hold": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 3,
+            "trade_cost_yen": "2436.7000",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-1.0578900",
+            "max_drawdown_pct": "-1.610944718642041222086529410",
+            "sharpe": -3.265104970903337
+          },
+          "trades": [
+            {
+              "code": "65010",
+              "date": "2026-09-02",
+              "signal_at": "2026-09-01T17:00:00+09:00",
+              "shares": "100",
+              "price_yen": "5453.0",
+              "fee_yen": "545.3000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "80580",
+              "date": "2026-09-02",
+              "signal_at": "2026-09-01T17:00:00+09:00",
+              "shares": "200",
+              "price_yen": "4876.0",
+              "fee_yen": "975.2000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "88010",
+              "date": "2026-09-02",
+              "signal_at": "2026-09-01T17:00:00+09:00",
+              "shares": "600",
+              "price_yen": "1527.0",
+              "fee_yen": "916.2000",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-09-02",
+              "equity_yen": "2975363.3000"
+            },
+            {
+              "date": "2026-09-03",
+              "equity_yen": "3016863.3000"
+            },
+            {
+              "date": "2026-09-04",
+              "equity_yen": "2984963.3000"
+            },
+            {
+              "date": "2026-09-07",
+              "equity_yen": "2990463.3000"
+            },
+            {
+              "date": "2026-09-08",
+              "equity_yen": "2968263.3000"
+            }
+          ],
+          "missing": []
+        },
+        "topix_etf": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 1,
+            "trade_cost_yen": "2951.3520",
+            "closed_sales": 0,
+            "win_rate_pct": null,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-1.792978400",
+            "max_drawdown_pct": "-1.808808391146412939891482450",
+            "sharpe": -5.0588237982107245
+          },
+          "trades": [
+            {
+              "code": "13060",
+              "date": "2026-09-02",
+              "signal_at": "2026-09-01T17:00:00+09:00",
+              "shares": "6870",
+              "price_yen": "429.6",
+              "fee_yen": "2951.3520",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-09-02",
+              "equity_yen": "2962011.6480"
+            },
+            {
+              "date": "2026-09-03",
+              "equity_yen": "2980560.6480"
+            },
+            {
+              "date": "2026-09-04",
+              "equity_yen": "2982621.6480"
+            },
+            {
+              "date": "2026-09-07",
+              "equity_yen": "3000483.6480"
+            },
+            {
+              "date": "2026-09-08",
+              "equity_yen": "2946210.6480"
+            }
+          ],
+          "missing": []
+        },
+        "quantitative": {
+          "metrics": {
+            "sessions": 5,
+            "trades": 4,
+            "trade_cost_yen": "2198.9000",
+            "closed_sales": 1,
+            "win_rate_pct": 0.0,
+            "payoff_ratio": null,
+            "cumulative_return_pct": "-1.003296666666666666666666670",
+            "max_drawdown_pct": "-1.003296666666666666666666670",
+            "sharpe": -10.068271657288724
+          },
+          "trades": [
+            {
+              "code": "80580",
+              "date": "2026-09-04",
+              "signal_at": "2026-09-03T17:00:00+09:00",
+              "shares": "100",
+              "price_yen": "5059.0",
+              "fee_yen": "505.9000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "88010",
+              "date": "2026-09-04",
+              "signal_at": "2026-09-03T17:00:00+09:00",
+              "shares": "400",
+              "price_yen": "1516.5",
+              "fee_yen": "606.6000",
+              "realized_pnl_yen": null
+            },
+            {
+              "code": "88010",
+              "date": "2026-09-08",
+              "signal_at": "2026-09-07T17:00:00+09:00",
+              "shares": "-400",
+              "price_yen": "1482.0",
+              "fee_yen": "592.8000",
+              "realized_pnl_yen": "-14999.4000"
+            },
+            {
+              "code": "80580",
+              "date": "2026-09-08",
+              "signal_at": "2026-09-07T17:00:00+09:00",
+              "shares": "100",
+              "price_yen": "4936.0",
+              "fee_yen": "493.6000",
+              "realized_pnl_yen": null
+            }
+          ],
+          "daily": [
+            {
+              "date": "2026-09-02",
+              "equity_yen": "3000000"
+            },
+            {
+              "date": "2026-09-03",
+              "equity_yen": "3000000"
+            },
+            {
+              "date": "2026-09-04",
+              "equity_yen": "2980587.5000"
+            },
+            {
+              "date": "2026-09-07",
+              "equity_yen": "2982587.5000"
+            },
+            {
+              "date": "2026-09-08",
+              "equity_yen": "2969901.1000"
+            }
+          ],
+          "missing": []
+        }
+      }
+    }
+  ],
+  "forward_outcomes": [
+    {
+      "code": "65010",
+      "signal_date": "2026-08-03",
+      "entry_date": "2026-08-04",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-10",
+          "return_pct": 4.267161410018553
+        },
+        "10": {
+          "end_date": "2026-08-18",
+          "return_pct": 2.300556586270872
+        },
+        "20": {
+          "end_date": "2026-09-01",
+          "return_pct": 2.8014842300556584
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-03",
+      "entry_date": "2026-08-04",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-10",
+          "return_pct": 5.047660311958405
+        },
+        "10": {
+          "end_date": "2026-08-18",
+          "return_pct": 3.5095320623916813
+        },
+        "20": {
+          "end_date": "2026-09-01",
+          "return_pct": 7.365684575389948
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-03",
+      "entry_date": "2026-08-04",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-10",
+          "return_pct": -2.8201725282017254
+        },
+        "10": {
+          "end_date": "2026-08-18",
+          "return_pct": -4.147312541473125
+        },
+        "20": {
+          "end_date": "2026-09-01",
+          "return_pct": 3.1851360318513606
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-04",
+      "entry_date": "2026-08-05",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-12",
+          "return_pct": 4.497695852534562
+        },
+        "10": {
+          "end_date": "2026-08-19",
+          "return_pct": -3.686635944700461
+        },
+        "20": {
+          "end_date": "2026-09-02",
+          "return_pct": -1.6589861751152075
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-04",
+      "entry_date": "2026-08-05",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-12",
+          "return_pct": 3.4512143161482745
+        },
+        "10": {
+          "end_date": "2026-08-19",
+          "return_pct": -0.9799744354495101
+        },
+        "20": {
+          "end_date": "2026-09-02",
+          "return_pct": 3.5364294844482314
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-04",
+      "entry_date": "2026-08-05",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-12",
+          "return_pct": -1.8925312605610003
+        },
+        "10": {
+          "end_date": "2026-08-19",
+          "return_pct": -2.196688070294018
+        },
+        "20": {
+          "end_date": "2026-09-02",
+          "return_pct": 2.3994592767826965
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-05",
+      "entry_date": "2026-08-06",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-13",
+          "return_pct": 5.105990783410138
+        },
+        "10": {
+          "end_date": "2026-08-20",
+          "return_pct": -2.9861751152073737
+        },
+        "20": {
+          "end_date": "2026-09-03",
+          "return_pct": -1.3456221198156684
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-05",
+      "entry_date": "2026-08-06",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-13",
+          "return_pct": 4.25026968716289
+        },
+        "10": {
+          "end_date": "2026-08-20",
+          "return_pct": 1.3160733549083063
+        },
+        "20": {
+          "end_date": "2026-09-03",
+          "return_pct": 9.147788565264294
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-05",
+      "entry_date": "2026-08-06",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-13",
+          "return_pct": -2.049731182795699
+        },
+        "10": {
+          "end_date": "2026-08-20",
+          "return_pct": 0.13440860215053765
+        },
+        "20": {
+          "end_date": "2026-09-03",
+          "return_pct": 1.8145161290322582
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-06",
+      "entry_date": "2026-08-07",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-14",
+          "return_pct": 4.797383245502453
+        },
+        "10": {
+          "end_date": "2026-08-21",
+          "return_pct": -5.578775213519898
+        },
+        "20": {
+          "end_date": "2026-09-04",
+          "return_pct": -2.2896601853534437
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-06",
+      "entry_date": "2026-08-07",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-14",
+          "return_pct": -0.5422314911366006
+        },
+        "10": {
+          "end_date": "2026-08-21",
+          "return_pct": -0.020855057351407715
+        },
+        "20": {
+          "end_date": "2026-09-04",
+          "return_pct": 2.2314911366006256
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-06",
+      "entry_date": "2026-08-07",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-14",
+          "return_pct": -2.3785594639866
+        },
+        "10": {
+          "end_date": "2026-08-21",
+          "return_pct": 0.3685092127303182
+        },
+        "20": {
+          "end_date": "2026-09-04",
+          "return_pct": 1.1725293132328307
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-07",
+      "entry_date": "2026-08-10",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-17",
+          "return_pct": -0.33989266547406083
+        },
+        "10": {
+          "end_date": "2026-08-24",
+          "return_pct": -5.796064400715563
+        },
+        "20": {
+          "end_date": "2026-09-07",
+          "return_pct": -4.1502683363148485
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-07",
+      "entry_date": "2026-08-10",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-17",
+          "return_pct": -2.1404821280133
+        },
+        "10": {
+          "end_date": "2026-08-24",
+          "return_pct": -0.39484621778886114
+        },
+        "20": {
+          "end_date": "2026-09-07",
+          "return_pct": 3.6990856192851203
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-07",
+      "entry_date": "2026-08-10",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-17",
+          "return_pct": -1.6293279022403258
+        },
+        "10": {
+          "end_date": "2026-08-24",
+          "return_pct": 2.7155465037338766
+        },
+        "20": {
+          "end_date": "2026-09-07",
+          "return_pct": 1.3577732518669383
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-10",
+      "entry_date": "2026-08-12",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-18",
+          "return_pct": -1.3419216317767042
+        },
+        "10": {
+          "end_date": "2026-08-25",
+          "return_pct": -5.170871354446234
+        },
+        "20": {
+          "end_date": "2026-09-08",
+          "return_pct": -7.192699946323135
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-10",
+      "entry_date": "2026-08-12",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-18",
+          "return_pct": -2.984771573604061
+        },
+        "10": {
+          "end_date": "2026-08-25",
+          "return_pct": -3.248730964467005
+        },
+        "20": {
+          "end_date": "2026-09-08",
+          "return_pct": 0.04060913705583756
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-10",
+      "entry_date": "2026-08-12",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-18",
+          "return_pct": -1.0616438356164384
+        },
+        "10": {
+          "end_date": "2026-08-25",
+          "return_pct": 3.664383561643836
+        },
+        "20": {
+          "end_date": "2026-09-08",
+          "return_pct": 3.116438356164384
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-12",
+      "entry_date": "2026-08-13",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-19",
+          "return_pct": -7.961951735071341
+        },
+        "10": {
+          "end_date": "2026-08-26",
+          "return_pct": -6.517526862779636
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-12",
+      "entry_date": "2026-08-13",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-19",
+          "return_pct": -4.204451772464963
+        },
+        "10": {
+          "end_date": "2026-08-26",
+          "return_pct": -2.761747732893652
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-12",
+      "entry_date": "2026-08-13",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-19",
+          "return_pct": -1.296043656207367
+        },
+        "10": {
+          "end_date": "2026-08-26",
+          "return_pct": 3.6834924965893587
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-13",
+      "entry_date": "2026-08-14",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-20",
+          "return_pct": -7.178130511463844
+        },
+        "10": {
+          "end_date": "2026-08-27",
+          "return_pct": -4.17989417989418
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-13",
+      "entry_date": "2026-08-14",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-20",
+          "return_pct": -2.2277743077243386
+        },
+        "10": {
+          "end_date": "2026-08-27",
+          "return_pct": -1.3741411617738912
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-13",
+      "entry_date": "2026-08-14",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-20",
+          "return_pct": 1.7412086036189827
+        },
+        "10": {
+          "end_date": "2026-08-27",
+          "return_pct": 3.6872652782519633
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-14",
+      "entry_date": "2026-08-17",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-21",
+          "return_pct": -8.327452364149613
+        },
+        "10": {
+          "end_date": "2026-08-28",
+          "return_pct": -2.081863091037403
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-14",
+      "entry_date": "2026-08-17",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-21",
+          "return_pct": -0.041701417848206836
+        },
+        "10": {
+          "end_date": "2026-08-28",
+          "return_pct": -0.2085070892410342
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-14",
+      "entry_date": "2026-08-17",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-21",
+          "return_pct": 2.6027397260273974
+        },
+        "10": {
+          "end_date": "2026-08-28",
+          "return_pct": 5.47945205479452
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-17",
+      "entry_date": "2026-08-18",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-24",
+          "return_pct": -4.254545454545455
+        },
+        "10": {
+          "end_date": "2026-08-31",
+          "return_pct": -1.1272727272727272
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-17",
+      "entry_date": "2026-08-18",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-24",
+          "return_pct": 1.6542948038176033
+        },
+        "10": {
+          "end_date": "2026-08-31",
+          "return_pct": 1.887592788971368
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-17",
+      "entry_date": "2026-08-18",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-24",
+          "return_pct": 5.472289996514465
+        },
+        "10": {
+          "end_date": "2026-08-31",
+          "return_pct": 6.134541652143604
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-18",
+      "entry_date": "2026-08-19",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-25",
+          "return_pct": -0.41337842916196915
+        },
+        "10": {
+          "end_date": "2026-09-01",
+          "return_pct": 4.114994363021421
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-18",
+      "entry_date": "2026-08-19",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-25",
+          "return_pct": -0.5219206680584552
+        },
+        "10": {
+          "end_date": "2026-09-01",
+          "return_pct": 3.465553235908142
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-18",
+      "entry_date": "2026-08-19",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-25",
+          "return_pct": 4.020618556701031
+        },
+        "10": {
+          "end_date": "2026-09-01",
+          "return_pct": 6.872852233676976
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-19",
+      "entry_date": "2026-08-20",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-26",
+          "return_pct": 0.6447942347809597
+        },
+        "10": {
+          "end_date": "2026-09-02",
+          "return_pct": 1.175801251659397
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-19",
+      "entry_date": "2026-08-20",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-26",
+          "return_pct": 1.3751611516974647
+        },
+        "10": {
+          "end_date": "2026-09-02",
+          "return_pct": 4.426299957026214
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-19",
+      "entry_date": "2026-08-20",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-26",
+          "return_pct": 1.5364061456245823
+        },
+        "10": {
+          "end_date": "2026-09-02",
+          "return_pct": 1.2024048096192386
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-20",
+      "entry_date": "2026-08-21",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-27",
+          "return_pct": 3.230096902907087
+        },
+        "10": {
+          "end_date": "2026-09-03",
+          "return_pct": 1.6910507315219456
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-20",
+      "entry_date": "2026-08-21",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-27",
+          "return_pct": 0.8516074089844582
+        },
+        "10": {
+          "end_date": "2026-09-03",
+          "return_pct": 7.707047051309345
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-20",
+      "entry_date": "2026-08-21",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-27",
+          "return_pct": 2.3592854735422986
+        },
+        "10": {
+          "end_date": "2026-09-03",
+          "return_pct": 2.1233569261880687
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-21",
+      "entry_date": "2026-08-24",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-28",
+          "return_pct": 5.15346722243274
+        },
+        "10": {
+          "end_date": "2026-09-04",
+          "return_pct": 1.8757104964001514
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-21",
+      "entry_date": "2026-08-24",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-28",
+          "return_pct": 0.7578947368421052
+        },
+        "10": {
+          "end_date": "2026-09-04",
+          "return_pct": 3.2
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-21",
+      "entry_date": "2026-08-24",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-28",
+          "return_pct": 2.4617431803060548
+        },
+        "10": {
+          "end_date": "2026-09-04",
+          "return_pct": 0.4657351962741184
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-24",
+      "entry_date": "2026-08-25",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-31",
+          "return_pct": 3.719244707228686
+        },
+        "10": {
+          "end_date": "2026-09-07",
+          "return_pct": 2.1934007247758918
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-24",
+      "entry_date": "2026-08-25",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-31",
+          "return_pct": 0.20859407592824364
+        },
+        "10": {
+          "end_date": "2026-09-07",
+          "return_pct": 4.088443888193575
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-24",
+      "entry_date": "2026-08-25",
+      "horizons": {
+        "5": {
+          "end_date": "2026-08-31",
+          "return_pct": 0.1644736842105263
+        },
+        "10": {
+          "end_date": "2026-09-07",
+          "return_pct": -1.776315789473684
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-25",
+      "entry_date": "2026-08-26",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-01",
+          "return_pct": 4.154135338345865
+        },
+        "10": {
+          "end_date": "2026-09-08",
+          "return_pct": -2.5
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-25",
+      "entry_date": "2026-08-26",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-01",
+          "return_pct": 4.336842105263158
+        },
+        "10": {
+          "end_date": "2026-09-08",
+          "return_pct": 3.7263157894736847
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-25",
+      "entry_date": "2026-08-26",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-01",
+          "return_pct": 2.471169686985173
+        },
+        "10": {
+          "end_date": "2026-09-08",
+          "return_pct": -0.7907742998352554
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-26",
+      "entry_date": "2026-08-27",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-02",
+          "return_pct": -0.48498414474911394
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-26",
+      "entry_date": "2026-08-27",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-02",
+          "return_pct": 3.228547153780799
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-26",
+      "entry_date": "2026-08-27",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-02",
+          "return_pct": 0.4641909814323607
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-27",
+      "entry_date": "2026-08-28",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-03",
+          "return_pct": -2.9027576197387517
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-27",
+      "entry_date": "2026-08-28",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-03",
+          "return_pct": 7.295864262990456
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-27",
+      "entry_date": "2026-08-28",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-03",
+          "return_pct": 0.4308916141862778
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-28",
+      "entry_date": "2026-08-31",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-04",
+          "return_pct": -1.3756419662509172
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-28",
+      "entry_date": "2026-08-31",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-04",
+          "return_pct": 3.286978508217446
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-28",
+      "entry_date": "2026-08-31",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-04",
+          "return_pct": -1.8843404808317088
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-08-31",
+      "entry_date": "2026-09-01",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-07",
+          "return_pct": -1.1439114391143912
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-08-31",
+      "entry_date": "2026-09-01",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-07",
+          "return_pct": 4.284221525600835
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-08-31",
+      "entry_date": "2026-09-01",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-07",
+          "return_pct": -1.6469038208168645
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-09-01",
+      "entry_date": "2026-09-02",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-08",
+          "return_pct": -4.878048780487805
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-09-01",
+      "entry_date": "2026-09-02",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-08",
+          "return_pct": 1.0459392945036914
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-09-01",
+      "entry_date": "2026-09-02",
+      "horizons": {
+        "5": {
+          "end_date": "2026-09-08",
+          "return_pct": -1.4079895219384413
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-09-02",
+      "entry_date": "2026-09-03",
+      "horizons": {
+        "5": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-09-02",
+      "entry_date": "2026-09-03",
+      "horizons": {
+        "5": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-09-02",
+      "entry_date": "2026-09-03",
+      "horizons": {
+        "5": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-09-03",
+      "entry_date": "2026-09-04",
+      "horizons": {
+        "5": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-09-03",
+      "entry_date": "2026-09-04",
+      "horizons": {
+        "5": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-09-03",
+      "entry_date": "2026-09-04",
+      "horizons": {
+        "5": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-09-04",
+      "entry_date": "2026-09-07",
+      "horizons": {
+        "5": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-09-04",
+      "entry_date": "2026-09-07",
+      "horizons": {
+        "5": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-09-04",
+      "entry_date": "2026-09-07",
+      "horizons": {
+        "5": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "65010",
+      "signal_date": "2026-09-07",
+      "entry_date": "2026-09-08",
+      "horizons": {
+        "5": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "80580",
+      "signal_date": "2026-09-07",
+      "entry_date": "2026-09-08",
+      "horizons": {
+        "5": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    },
+    {
+      "code": "88010",
+      "signal_date": "2026-09-07",
+      "entry_date": "2026-09-08",
+      "horizons": {
+        "5": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "10": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "20": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "60": {
+          "end_date": null,
+          "return_pct": null
+        },
+        "120": {
+          "end_date": null,
+          "return_pct": null
+        }
+      }
+    }
+  ]
+}
