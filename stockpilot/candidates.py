@@ -1,0 +1,258 @@
+"""Medium-term candidate screen over TSE Prime.
+
+The fast ``scan`` finds one-day movers. This screen ranks every Prime common stock that a small account can
+actually buy, on four factors fixed before any result was seen (equal weights, cross-sectional percentile ranks):
+
+- momentum: split-adjusted return from 120 to 5 sessions ago (the last week is skipped to avoid short reversals)
+- revision: change of the company-forecast EPS over the last 60 sessions
+- value: forward earnings yield (1 / forward PER)
+- quality: forward ROE
+
+It only uses two bulk endpoints per date (daily bars and daily valuation), so a full screen costs a handful of
+API calls and the same code can be replayed on past dates.
+"""
+
+from dataclasses import asdict, dataclass, field
+from datetime import date, timedelta
+from decimal import Decimal
+from statistics import fmean, median
+
+from .market import Issue, PriceSnapshot, Valuation
+
+D = Decimal
+RULE_VERSION = "candidate-screen-v1"
+FACTORS = ("momentum", "revision", "value", "quality")
+LOT = 100  # TSE trading unit for every listed common stock since 2018
+
+
+@dataclass(frozen=True)
+class ScreenRules:
+    min_turnover_yen: Decimal = D("500000000")
+    max_lot_cost_yen: Decimal | None = D("900000")
+    momentum_from: int = 120
+    momentum_skip: int = 5
+    revision_lookback: int = 60
+    max_per_sector: int = 2
+    top: int = 20
+    weights: dict = field(default_factory=lambda: dict.fromkeys(FACTORS, 1))
+
+    @property
+    def lookbacks(self):
+        """Sessions before the screen date that need a price snapshot."""
+        return sorted({self.momentum_skip, 20, 60, self.momentum_from})
+
+    def to_json(self):
+        return {k: (str(v) if isinstance(v, D) else v) for k, v in asdict(self).items()}
+
+
+def ratio(now, before):
+    if now is None or before is None or now <= 0 or before <= 0:
+        return None
+    return float(now / before - 1)
+
+
+def percentile_ranks(values):
+    """Rank in [0, 1] with ties averaged; missing values are left out."""
+    present = sorted((v, c) for c, v in values.items() if v is not None)
+    if len(present) < 2:
+        return {c: 0.5 for _, c in present}
+    ranks, i = {}, 0
+    while i < len(present):
+        j = i
+        while j + 1 < len(present) and present[j + 1][0] == present[i][0]:
+            j += 1
+        for k in range(i, j + 1):
+            ranks[present[k][1]] = ((i + j) / 2) / (len(present) - 1)
+        i = j + 1
+    return ranks
+
+
+def screen_candidates(day, issues, snapshots, valuations, rules=ScreenRules()):
+    """Rank buyable Prime stocks on ``day``.
+
+    ``snapshots`` maps a lookback (0 = ``day``) to that session's ``{code: PriceSnapshot}``.
+    ``valuations`` maps 0 and ``rules.revision_lookback`` to ``{code: Valuation}``.
+    """
+    today, values = snapshots[0], valuations[0]
+    if not today or not values:
+        return dict(status="insufficient_data", as_of=str(day), rule_version=RULE_VERSION,
+                    reason="当日の日足またはバリュエーションが空です")
+    excluded, rows = {}, {}
+
+    def drop(reason):
+        excluded[reason] = excluded.get(reason, 0) + 1
+
+    for code, issue in issues.items():
+        if not issue.in_scope:
+            continue
+        bar = today.get(code)
+        if bar is None or not bar.close or not bar.adjusted_close:
+            drop("当日の株価なし")
+            continue
+        past = {k: snapshots[k].get(code) for k in rules.lookbacks}
+        if any(s is None or not s.adjusted_close for s in past.values()):
+            drop("価格履歴不足")
+            continue
+        turnovers = [s.turnover for s in (snapshots.get(k, {}).get(code) for k in (0, 5, 20, 60))
+                     if s is not None and s.turnover is not None]
+        if len(turnovers) < 3 or median(turnovers) < rules.min_turnover_yen:
+            drop("売買代金不足")
+            continue
+        lot_cost = bar.close * LOT
+        if rules.max_lot_cost_yen is not None and lot_cost > rules.max_lot_cost_yen:
+            drop("1単元が予算超過")
+            continue
+        value = values.get(code)
+        if value is None or value.forward_per is None or value.forward_per <= 0:
+            drop("会社予想ベースの利益なし")
+            continue
+        old = valuations.get(rules.revision_lookback, {}).get(code)
+        rows[code] = dict(
+            code=code, name=issue.name, sector=issue.sector, close=float(bar.close), lot_cost_yen=float(lot_cost),
+            turnover_median_yen=float(median(turnovers)),
+            market_cap_million_yen=float(value.market_cap) if value.market_cap is not None else None,
+            forward_per=float(value.forward_per), pbr=float(value.pbr) if value.pbr is not None else None,
+            forward_roe=float(value.forward_roe) if value.forward_roe is not None else None,
+            returns_pct={str(k): round(100 * ratio(bar.adjusted_close, s.adjusted_close), 2)
+                         for k, s in past.items()},
+            raw=dict(
+                momentum=ratio(past[rules.momentum_skip].adjusted_close, past[rules.momentum_from].adjusted_close),
+                revision=ratio(value.forward_eps, old.forward_eps if old else None),
+                value=float(1 / value.forward_per),
+                quality=float(value.forward_roe) if value.forward_roe is not None else None))
+    if not rows:
+        return dict(status="no_candidates", as_of=str(day), rule_version=RULE_VERSION, rules=rules.to_json(),
+                    eligible=0, excluded=excluded, candidates=[])
+    ranks = {f: percentile_ranks({c: r["raw"][f] for c, r in rows.items()}) for f in FACTORS}
+    total = sum(rules.weights.values())
+    for code, row in rows.items():
+        row["ranks"] = {f: round(ranks[f].get(code, 0.5), 4) for f in FACTORS}
+        row["missing"] = [f for f in FACTORS if row["raw"][f] is None]
+        row["score"] = round(sum(rules.weights[f] * row["ranks"][f] for f in FACTORS) / total, 4)
+    ordered = sorted(rows.values(), key=lambda r: (-r["score"], r["code"]))
+    picked, per_sector = [], {}
+    for row in ordered:
+        if len(picked) >= rules.top:
+            break
+        if per_sector.get(row["sector"], 0) >= rules.max_per_sector:
+            continue
+        per_sector[row["sector"]] = per_sector.get(row["sector"], 0) + 1
+        picked.append(row)
+    return dict(status="completed", as_of=str(day), rule_version=RULE_VERSION, rules=rules.to_json(),
+                eligible=len(rows), excluded=excluded, candidates=picked,
+                eligible_codes=sorted(rows))
+
+
+def sessions_between(source, start, end):
+    calendar = source.calendar(start, end)
+    return sorted(d for d, trading in calendar.items() if trading)
+
+
+class Snapshots:
+    """Per-date cache so overlapping lookbacks are fetched once."""
+
+    def __init__(self, source):
+        self.source, self.prices, self.values, self.masters = source, {}, {}, {}
+
+    def price(self, day):
+        if day not in self.prices:
+            self.prices[day] = self.source.price_snapshot(day)
+        return self.prices[day]
+
+    def valuation(self, day):
+        if day not in self.values:
+            self.values[day] = self.source.valuations(day)
+        return self.values[day]
+
+    def master(self, day):
+        if day not in self.masters:
+            self.masters[day] = self.source.issues(day)
+        return self.masters[day]
+
+
+def screen_on(cache, sessions, index, rules):
+    day = sessions[index]
+    need = max(rules.momentum_from, rules.revision_lookback)
+    if index < need:
+        raise ValueError(f"{day} の {need} 営業日前のデータが範囲外です")
+    snapshots = {0: cache.price(day)}
+    for k in {*rules.lookbacks, 5, 20, 60}:
+        snapshots[k] = cache.price(sessions[index - k])
+    valuations = {0: cache.valuation(day), rules.revision_lookback: cache.valuation(sessions[index - rules.revision_lookback])}
+    return screen_candidates(day, cache.master(day), snapshots, valuations, rules)
+
+
+def run_screen(source, day, rules=ScreenRules()):
+    sessions = sessions_between(source, day - timedelta(days=260), day)
+    if not sessions or sessions[-1] != day:
+        return dict(status="market_closed", as_of=str(day), rule_version=RULE_VERSION)
+    return screen_on(Snapshots(source), sessions, len(sessions) - 1, rules)
+
+
+def open_to_close(cache, sessions, index, horizon, code):
+    """Next-open to horizon-close return, same convention as ``quantitative.forward_return``."""
+    if index + horizon >= len(sessions):
+        return None
+    entry = cache.price(sessions[index + 1]).get(code)
+    exit_ = cache.price(sessions[index + horizon]).get(code)
+    if entry is None or exit_ is None:
+        return None
+    return ratio(exit_.adjusted_close, entry.adjusted_open)
+
+
+def backtest(source, start, end, rules=ScreenRules(), step=20, horizons=(20, 60), benchmark="13060",
+             fee_bps=10):
+    """Screen every ``step`` sessions and compare the picks with the eligible universe and TOPIX.
+
+    Each portfolio is equal-weight, bought at the next open and valued at the horizon close, with a round-trip
+    fee. A stock without an exit price (delisted, suspended) is counted and left out of both averages.
+    """
+    need = max(rules.momentum_from, rules.revision_lookback)
+    sessions = sessions_between(source, start - timedelta(days=int(need * 1.6) + 20),
+                                end + timedelta(days=int(max(horizons) * 1.6) + 20))
+    first = next(i for i, d in enumerate(sessions) if d >= start)
+    if first < need:
+        raise ValueError(f"開始日 {start} の {need} 営業日前のデータが取得範囲外です")
+    cache, rows = Snapshots(source), []
+    fee = 2 * fee_bps / 10_000
+    index = first
+    while index < len(sessions) and sessions[index] <= end:
+        if index + max(horizons) >= len(sessions):
+            break
+        result = screen_on(cache, sessions, index, rules)
+        if result["status"] == "completed":
+            picks = [c["code"] for c in result["candidates"]]
+            row = dict(date=str(sessions[index]), eligible=result["eligible"], picks=picks)
+            for h in horizons:
+                pick_r = [r for c in picks if (r := open_to_close(cache, sessions, index, h, c)) is not None]
+                all_r = [r for c in result["eligible_codes"]
+                         if (r := open_to_close(cache, sessions, index, h, c)) is not None]
+                bench = open_to_close(cache, sessions, index, h, benchmark)
+                row[str(h)] = dict(
+                    picks_pct=round(100 * (fmean(pick_r) - fee), 3) if pick_r else None,
+                    eligible_pct=round(100 * (fmean(all_r) - fee), 3) if all_r else None,
+                    topix_pct=round(100 * (bench - fee), 3) if bench is not None else None,
+                    missing_exit=len(picks) - len(pick_r))
+            rows.append(row)
+        index += step
+    return dict(rule_version=RULE_VERSION, rules=rules.to_json(), step_sessions=step, fee_bps=fee_bps,
+                benchmark=benchmark, dates=len(rows), summary=summarize(rows, horizons), rows=rows)
+
+
+def summarize(rows, horizons):
+    summary = {}
+    for h in horizons:
+        cells = [r[str(h)] for r in rows if r[str(h)]["picks_pct"] is not None]
+        if not cells:
+            continue
+        def avg(key):
+            vals = [c[key] for c in cells if c[key] is not None]
+            return round(fmean(vals), 3) if vals else None
+        vs = lambda key: [c["picks_pct"] - c[key] for c in cells if c[key] is not None]
+        summary[str(h)] = dict(
+            count=len(cells), picks_mean_pct=avg("picks_pct"), eligible_mean_pct=avg("eligible_pct"),
+            topix_mean_pct=avg("topix_pct"),
+            beat_eligible=f"{sum(d > 0 for d in vs('eligible_pct'))}/{len(vs('eligible_pct'))}",
+            beat_topix=f"{sum(d > 0 for d in vs('topix_pct'))}/{len(vs('topix_pct'))}",
+            note="窓が重なる（step < horizon）場合、回数は独立な試行数ではない")
+    return summary

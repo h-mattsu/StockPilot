@@ -1,0 +1,668 @@
+{
+  "status": "completed",
+  "as_of": "2026-12-01",
+  "rule_version": "candidate-screen-v1",
+  "rules": {
+    "min_turnover_yen": "500000000",
+    "max_lot_cost_yen": "900000",
+    "momentum_from": 120,
+    "momentum_skip": 5,
+    "revision_lookback": 60,
+    "max_per_sector": 2,
+    "top": 20,
+    "weights": {
+      "momentum": 1,
+      "revision": 1,
+      "value": 1,
+      "quality": 1
+    }
+  },
+  "eligible": 679,
+  "excluded": {
+    "売買代金不足": 794,
+    "1単元が予算超過": 33,
+    "会社予想ベースの利益なし": 39
+  },
+  "candidates": [
+    {
+      "code": "21810",
+      "name": "パーソルホールディングス",
+      "sector": "9050",
+      "close": 274.5,
+      "lot_cost_yen": 27450.0,
+      "turnover_median_yen": 2220376805.0,
+      "market_cap_million_yen": 616391.0,
+      "forward_per": 6.7,
+      "pbr": 2.66,
+      "forward_roe": 0.3975,
+      "returns_pct": {
+        "5": -2.24,
+        "20": -5.73,
+        "60": -8.86,
+        "120": 16.41
+      },
+      "raw": {
+        "momentum": 0.19083969465648856,
+        "revision": 1.0536340852130326,
+        "value": 0.14925373134328357,
+        "quality": 0.3975
+      },
+      "ranks": {
+        "momentum": 0.7935,
+        "revision": 0.9955,
+        "value": 0.9735,
+        "quality": 0.9912
+      },
+      "missing": [],
+      "score": 0.9384
+    },
+    {
+      "code": "34980",
+      "name": "霞ヶ関キャピタル",
+      "sector": "8050",
+      "close": 6100.0,
+      "lot_cost_yen": 610000.0,
+      "turnover_median_yen": 2173342000.0,
+      "market_cap_million_yen": 149868.0,
+      "forward_per": 6.24,
+      "pbr": 1.73,
+      "forward_roe": 0.2766,
+      "returns_pct": {
+        "5": -1.61,
+        "20": -16.78,
+        "60": -20.78,
+        "120": 9.91
+      },
+      "raw": {
+        "momentum": 0.11711711711711711,
+        "revision": 0.454569820423479,
+        "value": 0.16025641025641027,
+        "quality": 0.2766
+      },
+      "ranks": {
+        "momentum": 0.6917,
+        "revision": 0.9762,
+        "value": 0.9794,
+        "quality": 0.9572
+      },
+      "missing": [],
+      "score": 0.9011
+    },
+    {
+      "code": "45060",
+      "name": "住友ファーマ",
+      "sector": "3250",
+      "close": 2013.0,
+      "lot_cost_yen": 201300.0,
+      "turnover_median_yen": 5898356000.0,
+      "market_cap_million_yen": 903018.0,
+      "forward_per": 9.61,
+      "pbr": 2.09,
+      "forward_roe": 0.218,
+      "returns_pct": {
+        "5": 10.0,
+        "20": 6.82,
+        "60": 29.54,
+        "120": 42.31
+      },
+      "raw": {
+        "momentum": 0.29374337221633084,
+        "revision": 0.22073987765802505,
+        "value": 0.1040582726326743,
+        "quality": 0.218
+      },
+      "ranks": {
+        "momentum": 0.8909,
+        "revision": 0.8871,
+        "value": 0.8687,
+        "quality": 0.9027
+      },
+      "missing": [],
+      "score": 0.8873
+    },
+    {
+      "code": "61960",
+      "name": "ストライクグループ",
+      "sector": "9050",
+      "close": 1781.0,
+      "lot_cost_yen": 178100.0,
+      "turnover_median_yen": 990119900.0,
+      "market_cap_million_yen": 102600.0,
+      "forward_per": 13.05,
+      "pbr": 4.08,
+      "forward_roe": 0.3124,
+      "returns_pct": {
+        "5": 5.76,
+        "20": 26.04,
+        "60": 22.15,
+        "120": 46.22
+      },
+      "raw": {
+        "momentum": 0.3825944170771757,
+        "revision": 0.3795229431978977,
+        "value": 0.07662835249042145,
+        "quality": 0.3124
+      },
+      "ranks": {
+        "momentum": 0.9292,
+        "revision": 0.9495,
+        "value": 0.5752,
+        "quality": 0.9749
+      },
+      "missing": [],
+      "score": 0.8572
+    },
+    {
+      "code": "25010",
+      "name": "サッポロビール",
+      "sector": "3050",
+      "close": 2148.5,
+      "lot_cost_yen": 214850.0,
+      "turnover_median_yen": 2369438325.0,
+      "market_cap_million_yen": 837856.0,
+      "forward_per": 2.83,
+      "pbr": 1.64,
+      "forward_roe": 0.5803,
+      "returns_pct": {
+        "5": -1.15,
+        "20": 9.14,
+        "60": 13.8,
+        "120": 35.77
+      },
+      "raw": {
+        "momentum": 0.37345971563981045,
+        "revision": 0.0,
+        "value": 0.35335689045936397,
+        "quality": 0.5803
+      },
+      "ranks": {
+        "momentum": 0.9233,
+        "revision": 0.37,
+        "value": 0.9985,
+        "quality": 0.9985
+      },
+      "missing": [],
+      "score": 0.8226
+    },
+    {
+      "code": "83580",
+      "name": "スルガ銀行",
+      "sector": "7050",
+      "close": 2568.0,
+      "lot_cost_yen": 256800.0,
+      "turnover_median_yen": 2477474400.0,
+      "market_cap_million_yen": 431089.0,
+      "forward_per": 9.8,
+      "pbr": 1.27,
+      "forward_roe": 0.13,
+      "returns_pct": {
+        "5": -0.12,
+        "20": -8.77,
+        "60": -13.88,
+        "120": 13.68
+      },
+      "raw": {
+        "momentum": 0.13811420982735723,
+        "revision": 0.39309061918681903,
+        "value": 0.10204081632653061,
+        "quality": 0.13
+      },
+      "ranks": {
+        "momentum": 0.7345,
+        "revision": 0.951,
+        "value": 0.8577,
+        "quality": 0.6999
+      },
+      "missing": [],
+      "score": 0.8108
+    },
+    {
+      "code": "58570",
+      "name": "ＡＲＥホールディングス",
+      "sector": "3500",
+      "close": 3475.0,
+      "lot_cost_yen": 347500.0,
+      "turnover_median_yen": 1525827500.0,
+      "market_cap_million_yen": 298826.0,
+      "forward_per": 8.3,
+      "pbr": 1.5,
+      "forward_roe": 0.1809,
+      "returns_pct": {
+        "5": 6.43,
+        "20": 11.2,
+        "60": -12.03,
+        "120": 9.97
+      },
+      "raw": {
+        "momentum": 0.03322784810126582,
+        "revision": 0.24067213940669177,
+        "value": 0.12048192771084337,
+        "quality": 0.1809
+      },
+      "ranks": {
+        "momentum": 0.5546,
+        "revision": 0.9094,
+        "value": 0.9211,
+        "quality": 0.8569
+      },
+      "missing": [],
+      "score": 0.8105
+    },
+    {
+      "code": "90690",
+      "name": "センコーグループホールディングス",
+      "sector": "5050",
+      "close": 2284.5,
+      "lot_cost_yen": 228450.0,
+      "turnover_median_yen": 907164775.0,
+      "market_cap_million_yen": 384025.0,
+      "forward_per": 11.53,
+      "pbr": 1.56,
+      "forward_roe": 0.1352,
+      "returns_pct": {
+        "5": -1.25,
+        "20": -5.91,
+        "60": 1.99,
+        "120": 20.08
+      },
+      "raw": {
+        "momentum": 0.21603153745072273,
+        "revision": 0.42007168458781363,
+        "value": 0.08673026886383348,
+        "quality": 0.1352
+      },
+      "ranks": {
+        "momentum": 0.8171,
+        "revision": 0.9599,
+        "value": 0.7139,
+        "quality": 0.7227
+      },
+      "missing": [],
+      "score": 0.8034
+    },
+    {
+      "code": "90090",
+      "name": "京成電鉄",
+      "sector": "5050",
+      "close": 1614.5,
+      "lot_cost_yen": 161450.0,
+      "turnover_median_yen": 2335019525.0,
+      "market_cap_million_yen": 778575.0,
+      "forward_per": 12.13,
+      "pbr": 1.36,
+      "forward_roe": 0.1122,
+      "returns_pct": {
+        "5": 6.15,
+        "20": 13.94,
+        "60": 18.37,
+        "120": 54.87
+      },
+      "raw": {
+        "momentum": 0.4589928057553957,
+        "revision": 0.6336973861823537,
+        "value": 0.08244023083264633,
+        "quality": 0.1122
+      },
+      "ranks": {
+        "momentum": 0.9587,
+        "revision": 0.9911,
+        "value": 0.6667,
+        "quality": 0.5959
+      },
+      "missing": [],
+      "score": 0.8031
+    },
+    {
+      "code": "91010",
+      "name": "日本郵船",
+      "sector": "5100",
+      "close": 6866.0,
+      "lot_cost_yen": 686600.0,
+      "turnover_median_yen": 20970516250.0,
+      "market_cap_million_yen": 2771198.0,
+      "forward_per": 8.4,
+      "pbr": 0.87,
+      "forward_roe": 0.1032,
+      "returns_pct": {
+        "5": 2.83,
+        "20": -9.04,
+        "60": -2.47,
+        "120": 26.26
+      },
+      "raw": {
+        "momentum": 0.2278411180581096,
+        "revision": 0.3748213414941736,
+        "value": 0.11904761904761904,
+        "quality": 0.1032
+      },
+      "ranks": {
+        "momentum": 0.8333,
+        "revision": 0.948,
+        "value": 0.9115,
+        "quality": 0.5177
+      },
+      "missing": [],
+      "score": 0.8026
+    },
+    {
+      "code": "81540",
+      "name": "加賀電子",
+      "sector": "6050",
+      "close": 4875.0,
+      "lot_cost_yen": 487500.0,
+      "turnover_median_yen": 683147000.0,
+      "market_cap_million_yen": 232416.0,
+      "forward_per": 7.26,
+      "pbr": 1.15,
+      "forward_roe": 0.1584,
+      "returns_pct": {
+        "5": -0.1,
+        "20": -7.32,
+        "60": -3.85,
+        "120": -2.11
+      },
+      "raw": {
+        "momentum": -0.020080321285140562,
+        "revision": 0.4540629535755291,
+        "value": 0.13774104683195593,
+        "quality": 0.1584
+      },
+      "ranks": {
+        "momentum": 0.4602,
+        "revision": 0.9747,
+        "value": 0.9661,
+        "quality": 0.7891
+      },
+      "missing": [],
+      "score": 0.7975
+    },
+    {
+      "code": "91070",
+      "name": "川崎汽船",
+      "sector": "5100",
+      "close": 3237.0,
+      "lot_cost_yen": 323700.0,
+      "turnover_median_yen": 11449190250.0,
+      "market_cap_million_yen": 1901562.0,
+      "forward_per": 10.01,
+      "pbr": 1.09,
+      "forward_roe": 0.1088,
+      "returns_pct": {
+        "5": 6.1,
+        "20": -8.04,
+        "60": -2.79,
+        "120": 25.17
+      },
+      "raw": {
+        "momentum": 0.17981438515081208,
+        "revision": 0.45016365511366185,
+        "value": 0.0999000999000999,
+        "quality": 0.1088
+      },
+      "ranks": {
+        "momentum": 0.7832,
+        "revision": 0.9733,
+        "value": 0.8378,
+        "quality": 0.5767
+      },
+      "missing": [],
+      "score": 0.7928
+    },
+    {
+      "code": "42020",
+      "name": "ダイセル",
+      "sector": "3200",
+      "close": 1574.0,
+      "lot_cost_yen": 157400.0,
+      "turnover_median_yen": 1548182300.0,
+      "market_cap_million_yen": 402456.0,
+      "forward_per": 9.82,
+      "pbr": 1.09,
+      "forward_roe": 0.1109,
+      "returns_pct": {
+        "5": 5.82,
+        "20": 8.29,
+        "60": 5.99,
+        "120": 23.16
+      },
+      "raw": {
+        "momentum": 0.16392801251956182,
+        "revision": 0.2797286512370311,
+        "value": 0.10183299389002037,
+        "quality": 0.1109
+      },
+      "ranks": {
+        "momentum": 0.7684,
+        "revision": 0.9331,
+        "value": 0.854,
+        "quality": 0.587
+      },
+      "missing": [],
+      "score": 0.7856
+    },
+    {
+      "code": "82530",
+      "name": "クレディセゾン",
+      "sector": "7200",
+      "close": 4727.0,
+      "lot_cost_yen": 472700.0,
+      "turnover_median_yen": 4600423800.0,
+      "market_cap_million_yen": 679475.0,
+      "forward_per": 7.55,
+      "pbr": 0.86,
+      "forward_roe": 0.1135,
+      "returns_pct": {
+        "5": 3.62,
+        "20": 14.21,
+        "60": 1.2,
+        "120": 16.86
+      },
+      "raw": {
+        "momentum": 0.12781211372064277,
+        "revision": 0.1917696099891505,
+        "value": 0.13245033112582782,
+        "quality": 0.1135
+      },
+      "ranks": {
+        "momentum": 0.7168,
+        "revision": 0.8544,
+        "value": 0.9543,
+        "quality": 0.6062
+      },
+      "missing": [],
+      "score": 0.7829
+    },
+    {
+      "code": "19610",
+      "name": "三機工業",
+      "sector": "2050",
+      "close": 2661.0,
+      "lot_cost_yen": 266100.0,
+      "turnover_median_yen": 1153736050.0,
+      "market_cap_million_yen": 406412.0,
+      "forward_per": 12.58,
+      "pbr": 3.25,
+      "forward_roe": 0.2585,
+      "returns_pct": {
+        "5": 10.37,
+        "20": 6.23,
+        "60": 9.6,
+        "120": 18.11
+      },
+      "raw": {
+        "momentum": 0.07012871726586774,
+        "revision": 0.2284502788104089,
+        "value": 0.0794912559618442,
+        "quality": 0.2585
+      },
+      "ranks": {
+        "momentum": 0.6342,
+        "revision": 0.896,
+        "value": 0.6232,
+        "quality": 0.9506
+      },
+      "missing": [],
+      "score": 0.776
+    },
+    {
+      "code": "51050",
+      "name": "ＴＯＹＯ　ＴＩＲＥ",
+      "sector": "3350",
+      "close": 4015.0,
+      "lot_cost_yen": 401500.0,
+      "turnover_median_yen": 3705589050.0,
+      "market_cap_million_yen": 494606.0,
+      "forward_per": 8.38,
+      "pbr": 1.13,
+      "forward_roe": 0.1345,
+      "returns_pct": {
+        "5": 4.67,
+        "20": -0.35,
+        "60": 6.58,
+        "120": 10.55
+      },
+      "raw": {
+        "momentum": 0.05616740088105727,
+        "revision": 0.18970613806294556,
+        "value": 0.11933174224343675,
+        "quality": 0.1345
+      },
+      "ranks": {
+        "momentum": 0.6062,
+        "revision": 0.8514,
+        "value": 0.9137,
+        "quality": 0.7183
+      },
+      "missing": [],
+      "score": 0.7724
+    },
+    {
+      "code": "31070",
+      "name": "ダイワボウホールディングス",
+      "sector": "6050",
+      "close": 3630.0,
+      "lot_cost_yen": 363000.0,
+      "turnover_median_yen": 1031550400.0,
+      "market_cap_million_yen": 309859.0,
+      "forward_per": 10.16,
+      "pbr": 1.77,
+      "forward_roe": 0.174,
+      "returns_pct": {
+        "5": 0.95,
+        "20": -4.5,
+        "60": -4.6,
+        "120": 3.8
+      },
+      "raw": {
+        "momentum": 0.028309979982842435,
+        "revision": 0.2191551794731814,
+        "value": 0.0984251968503937,
+        "quality": 0.174
+      },
+      "ranks": {
+        "momentum": 0.5457,
+        "revision": 0.8811,
+        "value": 0.826,
+        "quality": 0.8348
+      },
+      "missing": [],
+      "score": 0.7719
+    },
+    {
+      "code": "50200",
+      "name": "ＥＮＥＯＳホールディングス",
+      "sector": "3300",
+      "close": 1251.0,
+      "lot_cost_yen": 125100.0,
+      "turnover_median_yen": 11312199675.0,
+      "market_cap_million_yen": 3316209.0,
+      "forward_per": 5.39,
+      "pbr": 0.87,
+      "forward_roe": 0.162,
+      "returns_pct": {
+        "5": 9.35,
+        "20": -12.3,
+        "60": -6.57,
+        "120": -2.8
+      },
+      "raw": {
+        "momentum": -0.1111111111111111,
+        "revision": 0.4898535833547393,
+        "value": 0.18552875695732837,
+        "quality": 0.162
+      },
+      "ranks": {
+        "momentum": 0.3038,
+        "revision": 0.9807,
+        "value": 0.9882,
+        "quality": 0.8038
+      },
+      "missing": [],
+      "score": 0.7691
+    },
+    {
+      "code": "50190",
+      "name": "出光興産",
+      "sector": "3300",
+      "close": 1251.0,
+      "lot_cost_yen": 125100.0,
+      "turnover_median_yen": 8291997075.0,
+      "market_cap_million_yen": 1498064.0,
+      "forward_per": 5.08,
+      "pbr": 0.87,
+      "forward_roe": 0.1713,
+      "returns_pct": {
+        "5": 7.66,
+        "20": -17.45,
+        "60": -11.9,
+        "120": -10.45
+      },
+      "raw": {
+        "momentum": -0.16821760916249104,
+        "revision": 2.937190346811571,
+        "value": 0.1968503937007874,
+        "quality": 0.1713
+      },
+      "ranks": {
+        "momentum": 0.2389,
+        "revision": 0.9985,
+        "value": 0.9926,
+        "quality": 0.8252
+      },
+      "missing": [],
+      "score": 0.7638
+    },
+    {
+      "code": "84250",
+      "name": "みずほリース",
+      "sector": "7200",
+      "close": 1402.0,
+      "lot_cost_yen": 140200.0,
+      "turnover_median_yen": 767707200.0,
+      "market_cap_million_yen": 381125.0,
+      "forward_per": 6.69,
+      "pbr": 0.75,
+      "forward_roe": 0.1128,
+      "returns_pct": {
+        "5": 1.59,
+        "20": 10.22,
+        "60": 2.04,
+        "120": 14.08
+      },
+      "raw": {
+        "momentum": 0.12286411716842961,
+        "revision": 0.12961965305462772,
+        "value": 0.14947683109118087,
+        "quality": 0.1128
+      },
+      "ranks": {
+        "momentum": 0.7035,
+        "revision": 0.7637,
+        "value": 0.9749,
+        "quality": 0.6003
+      },
+      "missing": [],
+      "score": 0.7606
+    }
+  ]
+}

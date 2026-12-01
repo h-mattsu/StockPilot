@@ -63,6 +63,30 @@ class DailyBar:
 
 
 @dataclass(frozen=True)
+class PriceSnapshot:
+    """One session's close, split-adjusted open/close (comparable across dates) and turnover in yen."""
+
+    close: Decimal | None
+    adjusted_close: Decimal | None
+    turnover: Decimal | None
+    adjusted_open: Decimal | None = None
+
+
+@dataclass(frozen=True)
+class Valuation:
+    """J-Quants daily valuation. ``forward_*`` use the company forecast; market cap is in million yen."""
+
+    eps: Decimal | None
+    forward_eps: Decimal | None
+    per: Decimal | None
+    forward_per: Decimal | None
+    pbr: Decimal | None
+    roe: Decimal | None
+    forward_roe: Decimal | None
+    market_cap: Decimal | None
+
+
+@dataclass(frozen=True)
 class Metrics:
     change_percent: Decimal
     turnover: Decimal

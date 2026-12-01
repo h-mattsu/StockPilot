@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
 from .fundamentals import Disclosure, Forecast
-from .market import JAPAN, DailyBar, Issue, MarketDataError
+from .market import JAPAN, DailyBar, Issue, MarketDataError, PriceSnapshot, Valuation
 
 BASE_URL = "https://api.jquants.com/v2"
 DIVIDEND_PERIODS = ("1Q", "2Q", "3Q", "FY")
@@ -129,6 +129,31 @@ class JQuantsMarketData:
             code = self._read_code(row, trade_date, bars)
             bars[code] = self._read_bar(row)
         return bars
+
+    def price_snapshot(self, trade_date: date) -> dict[str, PriceSnapshot]:
+        """All issues' unadjusted close, split-adjusted close and turnover on one session."""
+        snapshot = {}
+        for row in self._rows("/equities/bars/daily", {"date": str(trade_date)}):
+            code = self._read_code(row, trade_date, snapshot)
+            try:
+                snapshot[code] = PriceSnapshot(read_number(row["C"]), read_number(row["AdjC"]),
+                                               read_number(row["Va"]), read_number(row.get("AdjO")))
+            except (KeyError, InvalidOperation, ValueError) as error:
+                raise MarketDataError("Invalid J-Quants daily price record") from error
+        return snapshot
+
+    def valuations(self, trade_date: date) -> dict[str, Valuation]:
+        """All issues' daily valuation (company-forecast EPS, PER, PBR, ROE, market cap in million yen)."""
+        values = {}
+        for row in self._rows("/equities/valuation", {"date": str(trade_date)}):
+            code = self._read_code(row, trade_date, values)
+            try:
+                values[code] = Valuation(*(self._financial_number(row, field) for field in
+                                           ("EPS", "FwdEPS", "PER", "FwdPER", "PBR", "ROE", "FwdROE",
+                                            "MktCap")))
+            except (InvalidOperation, ValueError, TypeError) as error:
+                raise MarketDataError("Invalid J-Quants valuation record") from error
+        return values
 
     def history(
         self, code: str, start: date, end: date, *, timeout: float

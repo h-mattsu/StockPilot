@@ -3,6 +3,7 @@
 import argparse
 from dataclasses import asdict
 from datetime import date, datetime
+from decimal import Decimal
 import json
 import os
 import sys
@@ -80,6 +81,19 @@ def main() -> int:
     score_parser = steps.add_parser("score")
     score_parser.add_argument("frozen_file")
     score_parser.add_argument("results_file")
+    screen_parser = commands.add_parser("screen", help="Rank buyable TSE Prime stocks for medium-term research")
+    screen_parser.add_argument("--date", type=date.fromisoformat, help="Trading date (default: today in JST)")
+    screen_parser.add_argument("--max-lot-yen", type=Decimal, default=Decimal("900000"),
+                               help="Exclude stocks whose 100-share lot costs more (0 = no limit)")
+    screen_parser.add_argument("--min-turnover-yen", type=Decimal, default=Decimal("500000000"))
+    screen_parser.add_argument("--top", type=int, default=20)
+    screen_parser.add_argument("--max-per-sector", type=int, default=2)
+    screen_check = commands.add_parser("screen-backtest", help="Replay the candidate screen on past dates")
+    screen_check.add_argument("--start", required=True, type=date.fromisoformat)
+    screen_check.add_argument("--end", required=True, type=date.fromisoformat)
+    screen_check.add_argument("--step", type=int, default=20, help="Sessions between screen dates")
+    screen_check.add_argument("--max-lot-yen", type=Decimal, default=Decimal("900000"))
+    screen_check.add_argument("--top", type=int, default=20)
     forward = commands.add_parser("forward", help="Prospective daily ledger: prepare, commit, score")
     forward.add_argument("forward_step", choices=("prepare", "commit", "score"))
     forward.add_argument("--root", default="docs/forward", help="Ledger folder with config.json")
@@ -87,6 +101,28 @@ def main() -> int:
     args = parser.parse_args()
 
     api_key = os.environ.get("JQUANTS_API_KEY", "").strip()
+    if args.command in ("screen", "screen-backtest"):
+        from . import candidates
+
+        if not api_key:
+            parser.error("JQUANTS_API_KEY must be set")
+        limit = args.max_lot_yen or None
+        try:
+            source = JQuantsMarketData(api_key, retry_rate_limits=True)
+            if args.command == "screen":
+                rules = candidates.ScreenRules(min_turnover_yen=args.min_turnover_yen, max_lot_cost_yen=limit,
+                                               top=args.top, max_per_sector=args.max_per_sector)
+                day = args.date or datetime.now(JAPAN.timezone).date()
+                report = candidates.run_screen(source, day, rules)
+                report.pop("eligible_codes", None)
+                write_result(report)
+                return int(report["status"] not in ("completed", "no_candidates"))
+            rules = candidates.ScreenRules(max_lot_cost_yen=limit, top=args.top)
+            return write_result(candidates.backtest(source, args.start, args.end, rules, step=args.step))
+        except (ValueError, StopIteration, MarketDataError) as err:
+            json.dump({"status": "data_error", "reason": str(err)}, sys.stdout, ensure_ascii=False)
+            print()
+            return 1
     if args.command == "forward":
         from decimal import InvalidOperation
         from pathlib import Path
