@@ -1,0 +1,87 @@
+from datetime import date, datetime, time, timedelta
+from decimal import Decimal
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+
+from stockpilot import screen_ledger as ranking
+from stockpilot.candidates import ScreenRules
+from stockpilot.market import JAPAN, Issue, PriceSnapshot, Valuation
+
+D = Decimal
+SESSIONS = [date(2026, 1, 1) + timedelta(days=i) for i in range(200)]
+DAY = SESSIONS[130]
+CODES = ("A", "B", "C", "D", "E")
+RULES = ScreenRules(min_turnover_yen=D(1), max_lot_cost_yen=None, top=2)
+
+
+class Source:
+    """Five stocks. Higher letters have stronger momentum and, after ``DAY``, rise more."""
+
+    def __init__(self):
+        self.calls = 0
+
+    def calendar(self, start, end):
+        return {d: True for d in SESSIONS if start <= d <= end}
+
+    def issues(self, day):
+        return {c: Issue(c, True, f"S{c}") for c in CODES} | {"ETF": Issue("ETF", False)}
+
+    def valuations(self, day):
+        return {c: Valuation(None, D(100), None, D(10), D(1), None, D("0.1"), D(1000)) for c in CODES}
+
+    def price_snapshot(self, day):
+        self.calls += 1
+        i = SESSIONS.index(day)
+        rows = {}
+        for n, code in enumerate(CODES, start=1):
+            before = D(100) + n * min(i, 130) / D(10)  # momentum rises with n up to DAY
+            after = before * (1 + D(n) / 100 * max(0, i - 131))
+            price = before if i <= 131 else after
+            rows[code] = PriceSnapshot(price, price, D(1000), price if i != 131 else before)
+        rows["13060"] = PriceSnapshot(D(100), D(100), D(1000), D(100))
+        return rows
+
+
+def evening(day):
+    return datetime.combine(day, time(18), JAPAN.timezone)
+
+
+class ScreenLedgerTest(TestCase):
+    def test_record_rejects_before_the_data_cut(self):
+        with self.assertRaisesRegex(ValueError, "17時"):
+            ranking.record(Source(), DAY, datetime.combine(DAY, time(16), JAPAN.timezone), RULES)
+
+    def test_frozen_ranking_replays_from_raw_and_is_not_overwritten(self):
+        ledger, raw = ranking.record(Source(), DAY, evening(DAY), RULES)
+        self.assertEqual(set(ledger["rows"]), set(CODES))      # every eligible stock, not only the top
+        self.assertEqual(ledger["top"], ["E", "D"])
+        self.assertFalse(ledger["late"])
+        self.assertNotIn("ETF", raw["issues"])
+        with TemporaryDirectory() as folder:
+            root, data = Path(folder, "ledger"), Path(folder, "data")
+            ranking.write_day(root, data, ledger, raw)
+            self.assertTrue(ranking.verify(root, data, DAY))
+            with self.assertRaisesRegex(ValueError, "上書き"):
+                ranking.write_day(root, data, ledger, raw)
+            saved = json.loads((root / f"{DAY}.json").read_text())
+            saved["rows"]["A"][0] = 0.99                     # tampered score
+            (root / f"{DAY}.json").write_text(json.dumps(saved))
+            self.assertFalse(ranking.verify(root, data, DAY))
+
+    def test_recording_after_the_next_open_is_flagged_late(self):
+        ledger, _ = ranking.record(Source(), DAY, evening(SESSIONS[131]), RULES)
+        self.assertTrue(ledger["late"])
+
+    def test_score_measures_rank_ic_quantiles_and_top_versus_benchmarks(self):
+        ledger, raw = ranking.record(Source(), DAY, evening(DAY), RULES)
+        with TemporaryDirectory() as folder:
+            ranking.write_day(folder, Path(folder, "data"), ledger, raw)
+            report = ranking.score(Source(), folder, SESSIONS[139], fee_bps=0)
+        five = next(r for r in report["outcomes"] if r["horizon"] == 5)
+        self.assertEqual(five["rank_ic"], 1.0)
+        self.assertEqual(five["quantile_mean_pct"], sorted(five["quantile_mean_pct"]))
+        self.assertGreater(five["top_pct"], five["eligible_pct"])
+        self.assertEqual(five["topix_pct"], 0.0)
+        self.assertEqual(sorted(report["summary"]["candidate-screen-v1"]), ["5"])  # 10 sessions not matured

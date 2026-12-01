@@ -140,7 +140,7 @@ def screen_candidates(day, issues, snapshots, valuations, rules=ScreenRules()):
         picked.append(row)
     return dict(status="completed", as_of=str(day), rule_version=RULE_VERSION, rules=rules.to_json(),
                 eligible=len(rows), excluded=excluded, candidates=picked,
-                eligible_codes=sorted(rows))
+                eligible_codes=sorted(rows), scored=rows)
 
 
 def sessions_between(source, start, end):
@@ -170,7 +170,8 @@ class Snapshots:
         return self.masters[day]
 
 
-def screen_on(cache, sessions, index, rules):
+def gather(cache, sessions, index, rules):
+    """Every input the screen reads on ``sessions[index]``: issues, price snapshots and valuations."""
     day = sessions[index]
     need = max(rules.momentum_from, rules.revision_lookback)
     if index < need:
@@ -178,12 +179,23 @@ def screen_on(cache, sessions, index, rules):
     snapshots = {0: cache.price(day)}
     for k in {*rules.lookbacks, 5, 20, 60}:
         snapshots[k] = cache.price(sessions[index - k])
-    valuations = {0: cache.valuation(day), rules.revision_lookback: cache.valuation(sessions[index - rules.revision_lookback])}
-    return screen_candidates(day, cache.master(day), snapshots, valuations, rules)
+    valuations = {0: cache.valuation(day),
+                  rules.revision_lookback: cache.valuation(sessions[index - rules.revision_lookback])}
+    dates = {k: str(sessions[index - k]) for k in snapshots}
+    return cache.master(day), snapshots, valuations, dates
+
+
+def screen_on(cache, sessions, index, rules):
+    issues, snapshots, valuations, _ = gather(cache, sessions, index, rules)
+    return screen_candidates(sessions[index], issues, snapshots, valuations, rules)
+
+
+def recent_sessions(source, day):
+    return sessions_between(source, day - timedelta(days=260), day)
 
 
 def run_screen(source, day, rules=ScreenRules()):
-    sessions = sessions_between(source, day - timedelta(days=260), day)
+    sessions = recent_sessions(source, day)
     if not sessions or sessions[-1] != day:
         return dict(status="market_closed", as_of=str(day), rule_version=RULE_VERSION)
     return screen_on(Snapshots(source), sessions, len(sessions) - 1, rules)

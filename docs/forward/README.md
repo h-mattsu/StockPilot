@@ -7,6 +7,7 @@
 | 時刻（JST） | 手順 | 出力 |
 | --- | --- | --- |
 | 17:00 以降 | `python -m stockpilot forward prepare` | `ledger/<日付>/input.json`（設定と入力のハッシュ付き） |
+| 17:00 以降 | `python -m stockpilot screen-ledger record` → `verify` | [全銘柄の順位](../screen-ledger/README.md)（`docs/screen-ledger/<日付>.json`） |
 | 同日夜〜翌日 9:00 前 | Claude が入力だけを読み、銘柄ごとの `view`・理由・根拠ID・5〜120営業日の予想騰落率を書く | `ledger/<日付>/ai.json` |
 | 翌日 9:00 前 | `python -m stockpilot forward commit` | `ledger/<日付>/decision.json`（4戦略の目標株数。翌営業日の始値で約定） |
 | 随時 | `python -m stockpilot forward score` | `scorecard.json`（満期の予測誤差・方向的中・戦略別の資産推移） |

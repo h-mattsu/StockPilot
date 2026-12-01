@@ -4,6 +4,7 @@ import argparse
 from dataclasses import asdict
 from datetime import date, datetime
 from decimal import Decimal
+from pathlib import Path
 import json
 import os
 import sys
@@ -94,6 +95,11 @@ def main() -> int:
     screen_check.add_argument("--step", type=int, default=20, help="Sessions between screen dates")
     screen_check.add_argument("--max-lot-yen", type=Decimal, default=Decimal("900000"))
     screen_check.add_argument("--top", type=int, default=20)
+    screen_ledger = commands.add_parser("screen-ledger", help="Freeze or score the daily full screen ranking")
+    screen_ledger.add_argument("ledger_step", choices=("record", "score", "verify"))
+    screen_ledger.add_argument("--root", default="docs/screen-ledger", help="Folder for the ranking files (in git)")
+    screen_ledger.add_argument("--data", default="data/screen-ledger", help="Folder for raw inputs (not in git)")
+    screen_ledger.add_argument("--date", type=date.fromisoformat, help="Decision date (default: today in JST)")
     forward = commands.add_parser("forward", help="Prospective daily ledger: prepare, commit, score")
     forward.add_argument("forward_step", choices=("prepare", "commit", "score"))
     forward.add_argument("--root", default="docs/forward", help="Ledger folder with config.json")
@@ -101,6 +107,33 @@ def main() -> int:
     args = parser.parse_args()
 
     api_key = os.environ.get("JQUANTS_API_KEY", "").strip()
+    if args.command == "screen-ledger":
+        from . import screen_ledger as ranking
+
+        if not api_key:
+            parser.error("JQUANTS_API_KEY must be set")
+        now = datetime.now(JAPAN.timezone)
+        day = args.date or now.date()
+        try:
+            if args.ledger_step == "verify":
+                ok = ranking.verify(args.root, args.data, day)
+                write_result(dict(date=str(day), replay_matches=ok))
+                return int(not ok)
+            source = JQuantsMarketData(api_key, retry_rate_limits=True)
+            if args.ledger_step == "record":
+                if (Path(args.root) / f"{day}.json").exists():
+                    raise ValueError(f"{day} は記録済みです。固定した順位は上書きしません")
+                ledger, raw = ranking.record(source, day, now)
+                target, raw_path = ranking.write_day(args.root, args.data, ledger, raw)
+                return write_result(dict(written=str(target), raw=str(raw_path), raw_sha256=ledger["raw_sha256"],
+                                         eligible=ledger["eligible"], late=ledger["late"], top=ledger["top"]))
+            report = ranking.score(source, args.root, day)
+            Path(args.root, "scorecard.json").write_text(
+                json.dumps(report, ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8")
+            return write_result(dict(scored_through=report["scored_through"], days=report["days"],
+                                     summary=report["summary"]))
+        except (OSError, ValueError, KeyError, MarketDataError) as err:
+            screen_ledger.exit(1, f"screen-ledger: {err}\n")
     if args.command in ("screen", "screen-backtest"):
         from . import candidates
 
@@ -115,6 +148,7 @@ def main() -> int:
                 day = args.date or datetime.now(JAPAN.timezone).date()
                 report = candidates.run_screen(source, day, rules)
                 report.pop("eligible_codes", None)
+                report.pop("scored", None)
                 write_result(report)
                 return int(report["status"] not in ("completed", "no_candidates"))
             rules = candidates.ScreenRules(max_lot_cost_yen=limit, top=args.top)
@@ -125,7 +159,6 @@ def main() -> int:
             return 1
     if args.command == "forward":
         from decimal import InvalidOperation
-        from pathlib import Path
         from . import forward as ledger
 
         if not api_key:

@@ -55,6 +55,8 @@ CLI は追加候補と既存銘柄の更新案を JSON で返します。候補�
 python -m stockpilot screen --date 2026-12-01 --max-lot-yen 900000
 ```
 
+2026-12-01 からは、全銘柄の順位を毎営業日 `screen-ledger record` で固定し、`screen-ledger score` で実績と照合しています。手順と判定基準は [スクリーニング順位の前向き台帳](docs/screen-ledger/README.md) を参照してください。
+
 ## 候補銘柄の材料を取得
 
 `research` は取引日のスキャン結果から候補を選び、次の材料を JSON で返します。OpenAI のキーは不要です。
