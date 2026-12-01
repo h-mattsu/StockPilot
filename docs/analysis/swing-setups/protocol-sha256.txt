@@ -1,0 +1,3 @@
+4301335eb95f7fb73a44dfa2815bdaf41dec8102d0e887ef60427318531013da  docs/analysis/swing-setups/protocol.md
+e433a4b9ff661a4d48bfa74a68e5c96978feaa134428d186e29234b89d59fc59  docs/analysis/swing-setups/results.json
+1464c34ebb3634742a91f5c50cbf6a0647f6ab65fc109a7d5023286c303d0499  docs/analysis/swing-setups/trades.csv

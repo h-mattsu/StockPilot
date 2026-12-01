@@ -1,0 +1,253 @@
+{
+ "git_commit": "ad1e7ca4c9ea2c13bfb271aee78258d9b130fb6c",
+ "working_tree_dirty": true,
+ "rule_version": "swing-setups-v1",
+ "protocol_sha256": "4301335eb95f7fb73a44dfa2815bdaf41dec8102d0e887ef60427318531013da",
+ "data": {
+  "first_session": "2021-12-01",
+  "last_session": "2026-11-30",
+  "first_signal": "2022-09-26",
+  "last_signal": "2026-11-27",
+  "sessions": 1220,
+  "issues": 5029
+ },
+ "costs": {
+  "commission": 0.0005,
+  "slip_open": 0.001,
+  "slip_stop": 0.002
+ },
+ "setups": {
+  "A": {
+   "setup": "A",
+   "name": "ブレイクアウト",
+   "trades": 7072,
+   "unfilled": {
+    "ストップ高で約定せず": 15,
+    "翌営業日の日足なし": 1
+   },
+   "win_rate_pct": 31.207579185520363,
+   "average_win_pct": 14.154808353517131,
+   "average_loss_pct": -5.6644959446908345,
+   "profit_factor": 1.1336061987265003,
+   "mean_r": 0.1342260525543349,
+   "mean_held_sessions": 16.583993212669682,
+   "mean_mae_pct": -4.609757638050233,
+   "mean_mfe_pct": 11.029806233152089,
+   "mean_return_double_cost_pct": 0.17273510580508544,
+   "exits": {
+    "引け基準": 2667,
+    "損切り": 2628,
+    "保有上限": 820,
+    "損切り（ギャップ）": 607,
+    "損切り（仕掛け日）": 293,
+    "未決済": 57
+   },
+   "by_year": {
+    "2022": {
+     "trades": 303,
+     "mean_pct": -1.8640899029918852
+    },
+    "2023": {
+     "trades": 1720,
+     "mean_pct": 0.3969337488613718
+    },
+    "2024": {
+     "trades": 1495,
+     "mean_pct": -0.2418570364774606
+    },
+    "2025": {
+     "trades": 1726,
+     "mean_pct": 2.024867852289098
+    },
+    "2026": {
+     "trades": 1828,
+     "mean_pct": 0.23557812600612554
+    }
+   },
+   "after_cutoff": {
+    "trades": 651,
+    "mean_pct": -2.825685450774446,
+    "mean_excess_topix_pct": -1.7170653032070837
+   },
+   "return": {
+    "trades": 7072,
+    "mean_pct": 0.5206291381916566,
+    "lower_pct": -0.720664445336081
+   },
+   "excess_topix": {
+    "trades": 7072,
+    "mean_pct": -0.18981045531194415,
+    "lower_pct": -0.9943093368391186
+   },
+   "excess_placebo": {
+    "trades": 7072,
+    "mean_pct": 0.2754926134266635,
+    "lower_pct": -0.44962155672611154
+   },
+   "criteria": {
+    "1_trades_300": true,
+    "2_return_positive": false,
+    "3_beats_topix": false,
+    "4_beats_random": false,
+    "5_four_of_five_years": false,
+    "6_double_cost_positive": true
+   },
+   "adopted": false
+  },
+  "B": {
+   "setup": "B",
+   "name": "上昇トレンドの押し目",
+   "trades": 24229,
+   "unfilled": {
+    "ストップ高で約定せず": 15,
+    "翌営業日の日足なし": 2
+   },
+   "win_rate_pct": 57.90994263073177,
+   "average_win_pct": 2.8273806767162024,
+   "average_loss_pct": -4.052945232623609,
+   "profit_factor": 0.9598141923936275,
+   "mean_r": -0.016815512539775725,
+   "mean_held_sessions": 4.702794172272896,
+   "mean_mae_pct": -3.5913511625691736,
+   "mean_mfe_pct": 2.9869099826499546,
+   "mean_return_double_cost_pct": -0.3755026687663199,
+   "exits": {
+    "引け基準": 21725,
+    "損切り": 1438,
+    "損切り（ギャップ）": 522,
+    "保有上限": 437,
+    "損切り（仕掛け日）": 72,
+    "日足の途絶": 8,
+    "未決済": 27
+   },
+   "by_year": {
+    "2022": {
+     "trades": 1489,
+     "mean_pct": -0.4534347240352312
+    },
+    "2023": {
+     "trades": 5729,
+     "mean_pct": 0.10846728710835524
+    },
+    "2024": {
+     "trades": 5061,
+     "mean_pct": 0.10289747379009012
+    },
+    "2025": {
+     "trades": 5333,
+     "mean_pct": -0.13517335640488892
+    },
+    "2026": {
+     "trades": 6617,
+     "mean_pct": -0.21264721115161148
+    }
+   },
+   "after_cutoff": {
+    "trades": 2805,
+    "mean_pct": -0.31890519576905485,
+    "mean_excess_topix_pct": -0.40330640184639527
+   },
+   "return": {
+    "trades": 24229,
+    "mean_pct": -0.06855244571755054,
+    "lower_pct": -0.41947081954830223
+   },
+   "excess_topix": {
+    "trades": 24229,
+    "mean_pct": -0.3905321564317774,
+    "lower_pct": -0.5936460521432456
+   },
+   "excess_placebo": {
+    "trades": 24229,
+    "mean_pct": 0.1238749410917463,
+    "lower_pct": -0.04668506266783839
+   },
+   "criteria": {
+    "1_trades_300": true,
+    "2_return_positive": false,
+    "3_beats_topix": false,
+    "4_beats_random": false,
+    "5_four_of_five_years": false,
+    "6_double_cost_positive": false
+   },
+   "adopted": false
+  },
+  "C": {
+   "setup": "C",
+   "name": "ギャップアップの継続",
+   "trades": 1435,
+   "unfilled": {
+    "損切り値が仕掛け値以上": 22,
+    "ストップ高で約定せず": 5
+   },
+   "win_rate_pct": 28.850174216027874,
+   "average_win_pct": 14.978528703226818,
+   "average_loss_pct": -6.407829527579484,
+   "profit_factor": 0.9478351399727486,
+   "mean_r": 0.03672055640967107,
+   "mean_held_sessions": 12.924738675958189,
+   "mean_mae_pct": -5.363455026049631,
+   "mean_mfe_pct": 11.591740201170424,
+   "mean_return_double_cost_pct": -0.5907463316719248,
+   "exits": {
+    "引け基準": 368,
+    "損切り": 509,
+    "損切り（仕掛け日）": 216,
+    "保有上限": 227,
+    "損切り（ギャップ）": 105,
+    "未決済": 10
+   },
+   "by_year": {
+    "2022": {
+     "trades": 67,
+     "mean_pct": -0.06327973526827595
+    },
+    "2023": {
+     "trades": 320,
+     "mean_pct": 1.2697837559748908
+    },
+    "2024": {
+     "trades": 320,
+     "mean_pct": 0.8394682494204924
+    },
+    "2025": {
+     "trades": 400,
+     "mean_pct": -0.17211357924202816
+    },
+    "2026": {
+     "trades": 328,
+     "mean_pct": -2.8754833301508738
+    }
+   },
+   "after_cutoff": {
+    "trades": 112,
+    "mean_pct": -4.0702325868368785,
+    "mean_excess_topix_pct": -3.435208868061057
+   },
+   "return": {
+    "trades": 1435,
+    "mean_pct": -0.23782791952804877,
+    "lower_pct": -1.6415383581262548
+   },
+   "excess_topix": {
+    "trades": 1435,
+    "mean_pct": -0.9832675656869903,
+    "lower_pct": -2.2346314990141973
+   },
+   "excess_placebo": {
+    "trades": 1435,
+    "mean_pct": -0.5644083309414837,
+    "lower_pct": -1.7163006413799131
+   },
+   "criteria": {
+    "1_trades_300": true,
+    "2_return_positive": false,
+    "3_beats_topix": false,
+    "4_beats_random": false,
+    "5_four_of_five_years": false,
+    "6_double_cost_positive": false
+   },
+   "adopted": false
+  }
+ }
+}

@@ -104,9 +104,27 @@ def main() -> int:
     forward.add_argument("forward_step", choices=("prepare", "commit", "score"))
     forward.add_argument("--root", default="docs/forward", help="Ledger folder with config.json")
     forward.add_argument("--date", type=date.fromisoformat, help="Decision date (default: today in JST)")
+    swing_parser = commands.add_parser("swing", help="Replay the swing setups over every TSE common stock")
+    swing_parser.add_argument("swing_step", choices=("fetch", "run"))
+    swing_parser.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
+    swing_parser.add_argument("--out", default="docs/analysis/swing-setups")
+    swing_parser.add_argument("--start", type=date.fromisoformat, default=date(2021, 12, 1))
+    swing_parser.add_argument("--end", type=date.fromisoformat, default=date(2026, 11, 30))
     args = parser.parse_args()
 
     api_key = os.environ.get("JQUANTS_API_KEY", "").strip()
+    if args.command == "swing":
+        from . import swing, swing_data
+
+        if args.swing_step == "fetch":
+            if not api_key:
+                parser.error("JQUANTS_API_KEY must be set")
+            source = JQuantsMarketData(api_key, retry_rate_limits=True)
+            return write_result(dict(sessions=swing_data.fetch(source, args.data, args.start, args.end,
+                                                               log=lambda m: print(m, file=sys.stderr))))
+        report = swing.run(args.data, args.out)
+        return write_result({s: dict(trades=v["trades"], mean_pct=v["return"]["mean_pct"], adopted=v["adopted"])
+                             for s, v in report["setups"].items()})
     if args.command == "screen-ledger":
         from . import screen_ledger as ranking
 
