@@ -3,7 +3,7 @@
 StockPilot は、国内株式（東証）のスイングと中期投資の判断を作り、その判断が実際に役立つかを検証するための環境です。1営業日に1回、判断した時点までのデータだけを使います。
 
 - **Python** が J-Quants API V2 から時点付きのデータを取得し、指標・金額・順位を計算します。定量値はプログラムで再現できる形で保存します。
-- **AI**（現在は主に Claude Code、Codex でも可）が、保存した入力だけを読んで定性材料を解釈し、判断と予想騰落率を JSON に書きます。
+- **AI エージェント**（Claude Code や Codex など、種類は問いません）が、台帳に保存した入力だけを読んで定性材料を解釈し、判断と予想騰落率を JSON に書きます。材料の整理や台帳の手入れもエージェントの役割です。アプリはその JSON を検証して固定し、採点します。アプリの中でモデルを呼ぶことは前提にしていません。
 - 判断は git の台帳に固定し、あとから書き換えません。翌営業日の始値で約定したとみなし、5・10・20・60・120営業日後に実績と照合します。比較相手は、同じ費用・条件での単純保有と TOPIX 連動 ETF（1306）です。
 
 利用者が売買するための案を出すところまでが範囲で、発注はしません。全体の流れは [シーケンス](docs/design/sequence.md)、作業方針は [AGENTS.md](AGENTS.md) を参照してください。
@@ -47,7 +47,7 @@ launchd は書いたファイルだけをコミットし、プッシュはしま
 
 ## コマンド一覧
 
-すべて `python -m stockpilot <コマンド>` で実行し、結果は JSON で返します。OpenAI API キーが必要なのは `analyze` と、`review`・`decision` を `--assessment` なしで使う場合だけです。
+すべて `python -m stockpilot <コマンド>` で実行し、結果は JSON で返します。AI の判断は、エージェントが書いた JSON を `--assessment` などで検証して使います。アプリからモデル API を直接呼ぶ経路（`analyze` と、`--assessment` なしの `review`・`decision`）は任意で、現在の実装は OpenAI 用だけです。
 
 | 目的 | コマンド | 説明 |
 | --- | --- | --- |
@@ -63,8 +63,8 @@ launchd は書いたファイルだけをコミットし、プッシュはしま
 | | `quantify` | 判断日の定量入力を作る |
 | 判断する | `decision` | 新規購入と保有の継続を評価する。`--assessment` で AI の判断 JSON を検証する |
 | | `portfolio` | 現金・費用・集中・下振れを含めて配分案を比べる |
-| | `review` | 保存した材料 JSON を評価する |
-| | `analyze` | OpenAI で1銘柄を分析する（実キーでは未確認） |
+| | `review` | 保存した材料 JSON を評価する。`--assessment` で AI の評価 JSON を検証する |
+| | `analyze` | アプリからモデル API を呼んで1銘柄を分析する（任意。現在は OpenAI 用、実キーでは未確認） |
 | 過去で検証する | `backtest-inputs`・`backtest` | 固定した入力と AI 判断で日次売買を再生する |
 | | `backtest-diagnostics freeze｜score` | 5営業日の比較を固定・採点する |
 | | `screen-backtest` | 候補スクリーニングを過去の日付で再生する |
@@ -74,7 +74,7 @@ launchd は書いたファイルだけをコミットし、プッシュはしま
 
 ## 国内株分析の準備
 
-1. リポジトリ直下に `.env` がない場合は `cp -n .env.example .env` で作成し、`JQUANTS_API_KEY` を設定します。`analyze` などで OpenAI を使う場合は `OPENAI_API_KEY`、判断時点のドル円・米国金利を取得する場合は `FRED_API_KEY` も設定します。
+1. リポジトリ直下に `.env` がない場合は `cp -n .env.example .env` で作成し、`JQUANTS_API_KEY` を設定します。アプリからモデル API を直接呼ぶ場合はその提供元のキー（現在の実装では `OPENAI_API_KEY`）、判断時点のドル円・米国金利を取得する場合は `FRED_API_KEY` も設定します。
 2. Dev Container の作成時に、Compose が `.env` を `app` の環境変数に読み込みます（Docker Compose 2.24 以降）。既存のコンテナで試す場合や起動中にキーを変更した場合は、リポジトリ直下の Bash で次を実行すると、そのターミナルで使えます。 [Docker Compose の環境変数設定](https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables/#use-the-env_file-attribute)
 
 ```bash
@@ -142,11 +142,11 @@ python -m stockpilot research --date 2026-08-03 --code 3176
 python -m stockpilot evidence --code 8306 --as-of 2025-05-01T23:59:00+09:00 > evidence.json
 ```
 
-## 個別銘柄の分析（OpenAI、未確認）
+## アプリから直接モデルを呼ぶ分析（任意、未確認）
 
-実キーでの応答はまだ確認していません。日々の判断は、AI が保存済みの入力を読んで JSON に書く方法で行っています。
+日々の分析は、AI エージェントが保存済みの入力を読んで JSON に書く方法で行っており、この経路は使っていません。実キーでの応答も確認していません。モデルの呼び出しは `structured(content, instructions, schema, name, token_limit, timeout)` を持つアダプターで差し替える構成で、現在あるのは OpenAI 用（[openai_analyzer.py](stockpilot/openai_analyzer.py)）だけです。
 
-分析コマンドは J-Quants の日足と OpenAI の Responses API を使います。OpenAI API キーを発行し、ルートの `.env` に `OPENAI_API_KEY` として保存します。既定モデルは `gpt-5-mini` で、`STOCKPILOT_OPENAI_MODEL` で Structured Outputs 対応モデルに変更できます。 [OpenAI API のクイックスタート](https://developers.openai.com/api/docs/quickstart) · [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+現在のアダプターは J-Quants の日足と OpenAI の Responses API を使います。OpenAI API キーを発行し、ルートの `.env` に `OPENAI_API_KEY` として保存します。既定モデルは `gpt-5-mini` で、`STOCKPILOT_OPENAI_MODEL` で Structured Outputs 対応モデルに変更できます。 [OpenAI API のクイックスタート](https://developers.openai.com/api/docs/quickstart) · [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
 
 ```bash
 python -m stockpilot analyze 7203 --date 2026-08-03 --question '値動きと売買代金から、どこに注目すべき？'
@@ -180,7 +180,7 @@ python -m stockpilot swing run     # results.json と trades.csv を出力
 
 初期設計では、日報を PostgreSQL に保存し、Web API やスマホから照会する構成を想定していました（[シーケンス](docs/design/sequence.md)・[全体構成図](docs/design/architecture.drawio)）。実際の記録は git の JSON 台帳で行っており、次の項目は未着手です。
 
-- [ ] OpenAI の実キーで `analyze`・`review`・`decision` の応答を確認する。
+- [ ] アプリから直接モデルを呼ぶ経路（`analyze` など）を残すか決める。残す場合は提供元のアダプターを選び、実キーで応答を確認する。
 - [ ] PostgreSQL に分析入力・日報・監視リストの変更を保存する。DB コンテナは用意済みです。
 - [ ] Web API に銘柄分析の受付と結果照会を実装する（案：`POST /analyses` と `GET /analyses/{id}`）。
 - [ ] スマホの Remote から保存済みの判断を照会する。
