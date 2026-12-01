@@ -1,0 +1,32 @@
+{
+  "ledger_version": "picks-ledger-v1",
+  "scored_through": "2026-12-01",
+  "dividend_basis": {
+    "13060": {
+      "source": "config.dividend_overrides"
+    },
+    "58570": {
+      "source": "J-Quants /fins/summary",
+      "forecast_used_for_ex_dates": []
+    },
+    "61960": {
+      "source": "J-Quants /fins/summary",
+      "forecast_used_for_ex_dates": []
+    },
+    "90690": {
+      "source": "J-Quants /fins/summary",
+      "forecast_used_for_ex_dates": []
+    }
+  },
+  "summary": {},
+  "records": {
+    "2026-12-01-chatgpt": {
+      "date": "2026-12-01",
+      "entry_date": null,
+      "recorded_late": null,
+      "record_sha256": "4bd60dd9f4ea024ffbc0c950e88492031b2f7ef1ffb8fdc37b4df70c021f2a5a",
+      "horizons": {},
+      "latest": null
+    }
+  }
+}
