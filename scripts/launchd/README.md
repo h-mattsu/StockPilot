@@ -15,11 +15,13 @@ AI判断（`ai.json`）と `forward commit` は自動化しない。翌営業日
 ## 登録（Mac のターミナルで1回）
 
 ```bash
-cd /Users/h.matsui/Documents/study/StockPilot   # リポジトリの場所
+cd ~/Documents/study/StockPilot   # リポジトリの場所
 sh scripts/launchd/install.sh
 launchctl kickstart -p gui/$(id -u)/com.stockpilot.daily   # すぐに1回試す
-tail -f data/logs/daily-$(date +%Y-%m-%d).log
+sleep 5; cat ~/Library/Logs/StockPilot/launchd.log ~/Library/Logs/StockPilot/daily-$(date +%F).log
 ```
+
+`run-daily.sh` を変えたら、`install.sh` を再実行してコピーを更新する。
 
 解除するときは `sh scripts/launchd/install.sh --uninstall` を実行する。
 
@@ -28,5 +30,6 @@ tail -f data/logs/daily-$(date +%Y-%m-%d).log
 - **dev container を一度作成しておくこと。** コンテナが止まっていれば一時的に起動し、終わったら止める。コンテナが削除されていると失敗する。
 - **Mac の時刻が JST であること。** launchd は Mac のローカル時刻で動く。
 - **スリープ中は実行されない。** スリープ中に予定時刻を過ぎた実行は、復帰時に1回行われる。電源が切れていた日は、次の実行で遡って記録する（`late: true`）。
-- **ログ**は `data/logs/`（git 外）に残る。
+- **ログ**は Mac の `~/Library/Logs/StockPilot/` に残る。launchd 自体のエラーは `launchd.log`、日次の実行は `daily-<日付>.log`。
+- **実行するスクリプトはリポジトリの外にコピーする。** macOS のプライバシー保護（TCC）により、launchd のジョブは `~/Documents` などのファイルを読めない（`Operation not permitted`）。`install.sh` が `run-daily.sh` を `~/Library/Application Support/StockPilot/` にコピーし、そこから実行する。リポジトリへの書き込みはコンテナ内で行う。
 - **J-Quants のキー**はコンテナ作成時に `.env` から読み込まれる。キーを変えたらコンテナを作り直す。
