@@ -4,7 +4,10 @@
 2. ``forward prepare`` and ``forward context`` (scheduled market events) for the latest ready session.
 3. ``screen-ledger record`` + ``verify`` for every ready session not recorded yet (latest 5).
 4. ``swing-ledger record`` for every ready session from 2026-12-01 not recorded yet (latest 5, oldest first).
-5. Commit only the files this script wrote. Never pushes, never writes ai.json or decision.json.
+5. For the latest session without a decision, run Claude Code headless (``claude -p``) to gather news and write
+   ``news.json`` and ``ai.json``, then ``forward commit``. A rejected attempt gets one fix; files that still fail move
+   to ``data/agent-rejected/`` so the next run starts clean. See ``agent_judgment``.
+6. Commit only the files this script wrote. Never pushes.
 
 Exit code 0 when there was nothing to do or everything succeeded, 1 when a step failed (retried by the next run).
 """
@@ -18,6 +21,7 @@ import sys
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
+from stockpilot.agent_run import agent_judgment  # noqa: E402
 from stockpilot.jquants import JQuantsMarketData  # noqa: E402
 from stockpilot.market import JAPAN  # noqa: E402
 from stockpilot.screen_ledger import due_days  # noqa: E402
@@ -70,7 +74,8 @@ def main():
     # The calendar is only useful before the day's decision is committed.
     context_due = latest and not (folder / "context.json").exists() and not (folder / "decision.json").exists()
     swing_due = [d for d in sorted(ready) if d >= SWING_START and not (SWING / f"{d}.json").exists()][-5:]
-    if not pending and not forward_due and not context_due and not swing_due:
+    decision_due = latest and not (folder / "decision.json").exists()
+    if not pending and not forward_due and not context_due and not swing_due and not decision_due:
         log("記録済み。することはありません")
         return 0
     ok, written, days = True, [], set()
@@ -98,6 +103,13 @@ def main():
             days.add(str(day))
         else:
             ok = False
+    ready_for_agent = decision_due and (folder / "input.json").exists() and (folder / "context.json").exists()
+    if ready_for_agent:
+        done, files = agent_judgment(REPO, latest, key, log)
+        written += files
+        if files:
+            days.add(str(latest))
+        ok = ok and done
     return int(not (commit(written, sorted(days)) and ok)) if written else int(not ok)
 
 

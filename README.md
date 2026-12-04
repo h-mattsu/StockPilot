@@ -20,9 +20,9 @@ StockPilot は、国内株式（東証）のスイングと中期投資の判断
 | 同上 | `screen-ledger record` → `verify`：全銘柄のスクリーニング順位を固定 | 同上 | `docs/screen-ledger/<日付>.json` |
 | 同上 | `forward context`：近く予定された市場全体の出来事と推定決算日を固定 | 同上 | `docs/forward/ledger/<日付>/context.json` |
 | 同上 | `swing-ledger record`：スイングの型のシグナルを固定 | 同上 | `docs/swing-ledger/<日付>.json` |
-| 同日夜〜翌 9:00 前 | 社会・業種・銘柄のニュースを集め、出典と時刻付きで固定する | AI エージェント | `docs/forward/ledger/<日付>/news.json` |
-| 同日夜〜翌 9:00 前 | 入力・予定・ニュースだけを読み、銘柄ごとの判断・理由・根拠ID・予想騰落率を書く | AI エージェント | `docs/forward/ledger/<日付>/ai.json` |
-| 翌 9:00 前 | `forward commit`：4戦略の目標株数を固定 | 手動 | `docs/forward/ledger/<日付>/decision.json` |
+| 記録に続けて | 社会・業種・銘柄のニュースを集め、出典と時刻付きで固定する | Claude Code（自動、ヘッドレス） | `docs/forward/ledger/<日付>/news.json` |
+| 同上 | 入力・予定・ニュースだけを読み、銘柄ごとの判断・理由・根拠ID・予想騰落率を書く | 同上 | `docs/forward/ledger/<日付>/ai.json` |
+| 同上 | `forward commit`：検査して4戦略の目標株数を固定 | 自動（失敗時は 21:00 に再試行か手動） | `docs/forward/ledger/<日付>/decision.json` |
 | 随時（週1回程度） | `forward score`・`screen-ledger score`・`swing-ledger score`・`python -m stockpilot.picks score` | 手動 | 各フォルダの `scorecard.json` |
 
 launchd は書いたファイルだけをコミットし、プッシュはしません。登録方法は [日次記録の定期実行](scripts/launchd/README.md) を参照してください。

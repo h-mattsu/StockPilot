@@ -9,9 +9,9 @@
 | 17:00 以降 | `python -m stockpilot forward prepare` | `ledger/<日付>/input.json`（設定と入力のハッシュ付き） |
 | 17:00 以降 | `python -m stockpilot forward context` | `ledger/<日付>/context.json`（日銀・FOMC・米国と日本の CPI・雇用統計・SQ と、各銘柄の推定決算日を、何営業日後かで示す。予定の出典は [market-events](../market-events/events.json)） |
 | 17:00 以降 | `python -m stockpilot screen-ledger record` → `verify` | [全銘柄の順位](../screen-ledger/README.md)（`docs/screen-ledger/<日付>.json`） |
-| 同日夜〜翌日 9:00 前 | AI エージェントが社会・業種・銘柄のニュースを集める（調べた範囲と記事の出典・公表時刻・取得時刻・自分の言葉の要約） | `ledger/<日付>/news.json` |
-| 同日夜〜翌日 9:00 前 | AI エージェントが入力と context・news だけを読み、銘柄ごとの `view`・理由・根拠ID・5〜120営業日の予想騰落率を書く | `ledger/<日付>/ai.json` |
-| 翌日 9:00 前 | `python -m stockpilot forward commit` | `ledger/<日付>/decision.json`（4戦略の目標株数。翌営業日の始値で約定） |
+| 17:30 の記録に続けて（自動） | AI エージェントが社会・業種・銘柄のニュースを集める（調べた範囲と記事の出典・公表時刻・取得時刻・自分の言葉の要約） | `ledger/<日付>/news.json` |
+| 同上 | AI エージェントが入力と context・news だけを読み、銘柄ごとの `view`・理由・根拠ID・5〜120営業日の予想騰落率を書く | `ledger/<日付>/ai.json` |
+| 同上（翌日 9:00 前まで） | `python -m stockpilot forward commit` | `ledger/<日付>/decision.json`（4戦略の目標株数。翌営業日の始値で約定） |
 | 随時 | `python -m stockpilot forward score` | `scorecard.json`（満期の予測誤差・方向的中・戦略別の資産推移） |
 
 - 保存した `input.json`・`context.json`・`ai.json`・`decision.json` は上書きしない。CLIも上書きを拒否する。
@@ -19,6 +19,7 @@
 - 保有株数と現金は保存しない。毎回、固定した判断と価格からの再計算で求める。
 - 比較する戦略：単純保有（初日に等配分）、TOPIX連動（1306）、定量のみ、AI併用。費用・制約・約定条件は同じ。
 - `ai.json` が無い日は、AI併用の新規購入を見送る（`ai_missing: true`）。
+- ニュース収集から `forward commit` までは、日次記録（[launchd](../../scripts/launchd/README.md)）が Claude Code をヘッドレスで起動して行う。検査に通らなければエラーを渡して1回だけ直させ、それでも通らなければ `data/agent-rejected/` に移す。21:00 の再試行か手動で、同じ手順をやり直せる。
 
 ## 配当・分配金
 
