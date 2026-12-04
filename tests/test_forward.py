@@ -50,6 +50,20 @@ def evening(day):
     return datetime.combine(day, datetime.min.time(), JAPAN.timezone).replace(hour=20)
 
 
+class UniverseDateTests(unittest.TestCase):
+    def test_weekend_universe_date_uses_the_previous_session(self):
+        """2025-03-04 calibrates from 2023-03-04, a Saturday. J-Quants answers a holiday with the next session's
+        list, so the master must be read for Friday 2023-03-03 instead."""
+        from stockpilot.history import market_dataset
+
+        source, asked = FakeSource(), []
+        source.issues = lambda day: asked.append(day) or {code: None for code in ("x0000", "peer0", "mkt00")}
+        config = forward.day_config(CONFIG, {}, date(2025, 3, 4))
+        self.assertEqual(config["as_of_universe"], "2023-03-04")
+        market_dataset(source, config, date(2025, 3, 4))
+        self.assertEqual(asked, [date(2023, 3, 3)])
+
+
 class ForwardLedgerTests(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()

@@ -1,7 +1,7 @@
 """Historical daily market data for research simulations."""
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 from .jquants import read_number
@@ -33,6 +33,13 @@ def market_dataset(source, config, end):
     universe_date = date.fromisoformat(config["as_of_universe"])
     if universe_date > start:
         raise ValueError("Freeze the universe no later than the first calibration day")
+    # The issue master only exists for sessions; J-Quants answers a holiday with the next session's list, which
+    # would look ahead. Use the last session on or before the requested day instead.
+    before = source.calendar(universe_date - timedelta(days=14), universe_date)
+    sessions_before = [day for day, trading in before.items() if trading and day <= universe_date]
+    if not sessions_before:
+        raise MarketDataError(f"No trading session in the two weeks up to {universe_date}")
+    universe_date = max(sessions_before)
     master = source.issues(universe_date)
     absent = set(config["universe"]) - master.keys()
     if absent:
