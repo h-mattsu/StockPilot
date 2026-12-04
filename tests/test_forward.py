@@ -177,5 +177,21 @@ class ForwardLedgerTests(unittest.TestCase):
             forward.commit(self.source, self.root, second, evening(second))
 
 
+class RankTests(unittest.TestCase):
+    def row(self, day, code, ai, excess, quant=0.0):
+        return dict(date=day, code=code, horizon=5, ai_pct=ai, quant_pct=quant, excess_total_pct=excess)
+
+    def test_ties_share_the_mean_rank(self):
+        self.assertEqual(forward.ranks([3, 1, 3, 2]), [3.5, 1, 3.5, 2])
+
+    def test_rank_ic_is_per_day_and_ignores_constant_forecasts(self):
+        rows = [self.row("2026-12-04", c, ai, ex) for c, ai, ex in (("a", 1, 5), ("b", 0, 1), ("c", -1, -2))]
+        rows += [self.row("2026-12-07", c, ai, ex) for c, ai, ex in (("a", 1, -3), ("b", 0, 0), ("c", -1, 4))]
+        ic = forward.rank_ic(rows, "ai_pct")
+        self.assertEqual((ic["days"], ic["positive_days"]), (2, 1))
+        self.assertAlmostEqual(ic["mean"], 0.0)
+        self.assertIsNone(forward.rank_ic(rows, "quant_pct"))  # the same forecast for every issue says nothing
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -12,7 +12,7 @@
 | 17:30 の記録に続けて（自動） | AI エージェントが社会・業種・銘柄のニュースを集める（調べた範囲と記事の出典・公表時刻・取得時刻・自分の言葉の要約） | `ledger/<日付>/news.json` |
 | 同上 | AI エージェントが入力と context・news だけを読み、銘柄ごとの `view`・理由・根拠ID・5〜120営業日の予想騰落率を書く | `ledger/<日付>/ai.json` |
 | 同上（翌日 9:00 前まで） | `python -m stockpilot forward commit` | `ledger/<日付>/decision.json`（4戦略の目標株数。翌営業日の始値で約定） |
-| 随時 | `python -m stockpilot forward score` | `scorecard.json`（満期の予測誤差・方向的中・戦略別の資産推移） |
+| 随時 | `python -m stockpilot forward score` | `scorecard.json`（満期の予測誤差・方向的中・銘柄の順位相関・戦略別の資産推移。12/4 以降の自動判断だけの集計は `summary_automated`） |
 
 - 保存した `input.json`・`context.json`・`ai.json`・`decision.json` は上書きしない。CLIも上書きを拒否する。
 - `news.json` と `ai.json` の書き方は [予測・判断の検証スキル](../../.claude/skills/stockpilot-forecast-review/SKILL.md) の「前向きの判断でニュースを集める」。`forward commit` がニュースの時刻・出典・要約の長さと根拠IDを検査し、`news.json`・`context.json` のハッシュを `decision.json` に残す。

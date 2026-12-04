@@ -33,6 +33,8 @@ from .review import version_info
 D = Decimal
 STRATEGIES = ("buy_and_hold", "topix_etf", "quantitative", "ai_assisted")
 VIEWS = ("allow", "watch", "avoid")
+# From this decision day on, news.json and ai.json are written only by the unattended daily run (journal 2026-12-04).
+AUTOMATED_FROM = date(2026, 12, 4)
 SESSION_OPEN = time(9)
 LEDGER_VERSION = "forward-ledger-v1"
 
@@ -367,6 +369,76 @@ def direction_hits(pairs):
     return dict(called=len(called), hits=sum((f > 0) == (a > 0) for f, a in called)) if called else None
 
 
+def ranks(values):
+    """Average ranks (1 = smallest), ties sharing the mean rank."""
+    order = sorted(range(len(values)), key=lambda i: values[i])
+    out = [0.0]*len(values)
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and values[order[j + 1]] == values[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            out[order[k]] = (i + j)/2 + 1
+        i = j + 1
+    return out
+
+
+def spearman(xs, ys):
+    if len(xs) < 3:
+        return None
+    rx, ry = ranks(xs), ranks(ys)
+    mx, my = fmean(rx), fmean(ry)
+    sx = sum((a - mx)**2 for a in rx)
+    sy = sum((b - my)**2 for b in ry)
+    if not sx or not sy:
+        return None
+    return sum((a - mx)*(b - my) for a, b in zip(rx, ry))/(sx*sy)**0.5
+
+
+def rank_ic(rows, key, target="excess_total_pct"):
+    """Per decision day, the rank correlation between a forecast and the outcome across issues.
+
+    It asks whether the forecast ordered the issues correctly, which the market's common move cannot help.
+    """
+    days = {}
+    for r in rows:
+        if r[key] is not None and r[target] is not None:
+            days.setdefault(r["date"], []).append((r[key], r[target]))
+    values = [v for v in (spearman([a for a, _ in pairs], [b for _, b in pairs]) for pairs in days.values())
+              if v is not None]
+    if not values:
+        return None
+    return dict(days=len(values), mean=fmean(values), positive_days=sum(v > 0 for v in values))
+
+
+def summarize(rows):
+    summary = {}
+    for horizon in HORIZONS:
+        subset = [r for r in rows if r["horizon"] == horizon]
+        if not subset:
+            continue
+        error = lambda key: mean([abs(r[key] - r["actual_pct"]) if r[key] is not None else None for r in subset])
+        with_ai = [r for r in subset if r["ai_pct"] is not None]
+        summary[str(horizon)] = dict(
+            count=len(subset), mae_quant=error("quant_pct"), mae_zero=mean([abs(r["actual_pct"]) for r in subset]),
+            ai_count=len(with_ai),
+            mae_ai=mean([abs(r["ai_pct"] - r["actual_pct"]) for r in with_ai]) if with_ai else None,
+            mae_quant_on_ai_rows=mean([abs(r["quant_pct"] - r["actual_pct"]) for r in with_ai
+                                       if r["quant_pct"] is not None]) if with_ai else None,
+            direction_quant=direction_hits([(r["quant_pct"], r["actual_pct"]) for r in subset]),
+            direction_ai=direction_hits([(r["ai_pct"], r["actual_pct"]) for r in with_ai]),
+            rank_ic_ai=rank_ic(with_ai, "ai_pct"),
+            rank_ic_quant=rank_ic(with_ai, "quant_pct"),
+            mean_actual_pct=mean([r["actual_pct"] for r in subset]),
+            mean_total_pct=mean([r["total_pct"] for r in subset]),
+            mean_excess_by_ai_view={v: mean([r["excess_pct"] for r in subset if r["ai_view"] == v])
+                                    for v in VIEWS},
+            mean_excess_total_by_ai_view={v: mean([r["excess_total_pct"] for r in subset if r["ai_view"] == v])
+                                          for v in VIEWS})
+    return summary
+
+
 def score(source, root, end):
     days = ledger_days(root)
     ledger = {d: load_day(root, d) for d in days if d <= end}
@@ -407,27 +479,8 @@ def score(source, root, end):
                     quant_pct=row["horizons"][str(horizon)]["expected_return_pct"],
                     ai_pct=ai.get(code, {}).get("forecast_pct", {}).get(str(horizon)),
                     ai_view=ai.get(code, {}).get("view")))
-    summary = {}
-    for horizon in HORIZONS:
-        subset = [r for r in rows if r["horizon"] == horizon]
-        if not subset:
-            continue
-        error = lambda key: mean([abs(r[key] - r["actual_pct"]) if r[key] is not None else None for r in subset])
-        with_ai = [r for r in subset if r["ai_pct"] is not None]
-        summary[str(horizon)] = dict(
-            count=len(subset), mae_quant=error("quant_pct"), mae_zero=mean([abs(r["actual_pct"]) for r in subset]),
-            ai_count=len(with_ai),
-            mae_ai=mean([abs(r["ai_pct"] - r["actual_pct"]) for r in with_ai]) if with_ai else None,
-            mae_quant_on_ai_rows=mean([abs(r["quant_pct"] - r["actual_pct"]) for r in with_ai
-                                       if r["quant_pct"] is not None]) if with_ai else None,
-            direction_quant=direction_hits([(r["quant_pct"], r["actual_pct"]) for r in subset]),
-            direction_ai=direction_hits([(r["ai_pct"], r["actual_pct"]) for r in with_ai]),
-            mean_actual_pct=mean([r["actual_pct"] for r in subset]),
-            mean_total_pct=mean([r["total_pct"] for r in subset]),
-            mean_excess_by_ai_view={v: mean([r["excess_pct"] for r in subset if r["ai_view"] == v])
-                                    for v in VIEWS},
-            mean_excess_total_by_ai_view={v: mean([r["excess_total_pct"] for r in subset if r["ai_view"] == v])
-                                          for v in VIEWS})
+    summary = summarize(rows)
+    automated = summarize([r for r in rows if r["date"] >= str(AUTOMATED_FROM)])
     portfolio = None
     decided = {d: p for d, p in ledger.items() if "decision" in p}
     if decided:
@@ -442,4 +495,5 @@ def score(source, root, end):
             for name, account in accounts.items()})
     first = ledger[min(ledger)]["input"]["config"] if ledger else None
     return stable(dict(ledger_version=ledger_version(first), scored_through=str(end), **version_info(),
-                       decision_days=len(ledger), dividend_basis=dividend_basis, summary=summary, portfolio=portfolio, outcomes=rows))
+                       decision_days=len(ledger), dividend_basis=dividend_basis, summary=summary,
+                       automated_from=str(AUTOMATED_FROM), summary_automated=automated, portfolio=portfolio, outcomes=rows))
