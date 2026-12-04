@@ -1,0 +1,121 @@
+{
+  "ledger_version": "forward-ledger-v1",
+  "date": "2026-12-04",
+  "prepared_at": "2026-12-04T17:30:17.521663+09:00",
+  "git_commit": "93333fd025e127d89779f91e728b32f796441645",
+  "working_tree_dirty": true,
+  "input_sha256": "e662d601b14d08585c41c8e2b59cfec3b723255a217010bb7194c416a6180870",
+  "events_checked_at": "2026-12-02",
+  "events_sha256": "6abeaffa886a57d71b0a76271a27dfd4942dcd67a77e183631a3985feb461429",
+  "calendar": {
+    "horizon_sessions": 20,
+    "through": "2027-01-05",
+    "events": [
+      {
+        "id": "us-jobs-2026-12-04",
+        "name": "米国 雇用統計（2026-11分）",
+        "kind": "us_jobs",
+        "date": "2026-12-04",
+        "timezone": "America/New_York",
+        "source": "https://www.bls.gov/schedule/news_release/empsit.htm",
+        "time": "08:30",
+        "first_session": "2026-12-07",
+        "sessions_until": 1
+      },
+      {
+        "id": "fomc-2026-12-09",
+        "name": "FOMC（経済見通しあり）",
+        "kind": "fomc",
+        "date": "2026-12-09",
+        "timezone": "America/New_York",
+        "source": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+        "start_date": "2026-12-08",
+        "note": "日付は会合2日目。各会合は直前の会合で確定するまで暫定",
+        "first_session": "2026-12-10",
+        "sessions_until": 4
+      },
+      {
+        "id": "sq-2026-12-11",
+        "name": "メジャーSQ",
+        "kind": "major_sq",
+        "date": "2026-12-11",
+        "timezone": "Asia/Tokyo",
+        "source": "取引所カレンダーから算出（第2金曜日）",
+        "first_session": "2026-12-11",
+        "sessions_until": 5
+      },
+      {
+        "id": "us-cpi-2026-12-10",
+        "name": "米国 CPI（2026-11分）",
+        "kind": "us_cpi",
+        "date": "2026-12-10",
+        "timezone": "America/New_York",
+        "source": "https://www.bls.gov/schedule/news_release/cpi.htm",
+        "time": "08:30",
+        "first_session": "2026-12-11",
+        "sessions_until": 5
+      },
+      {
+        "id": "boj-2026-12-18",
+        "name": "日銀 金融政策決定会合",
+        "kind": "boj",
+        "date": "2026-12-18",
+        "timezone": "Asia/Tokyo",
+        "source": "https://www.boj.or.jp/mopo/mpmsche_minu/index.htm",
+        "start_date": "2026-12-17",
+        "note": "決定は2日目の会合終了後に公表（時刻は会合により異なる）",
+        "first_session": "2026-12-18",
+        "sessions_until": 10
+      },
+      {
+        "id": "jp-cpi-2026-12-18",
+        "name": "全国 CPI（2026-11分）",
+        "kind": "jp_cpi",
+        "date": "2026-12-18",
+        "timezone": "Asia/Tokyo",
+        "source": "https://www.stat.go.jp/english/data/cpi/1582.html",
+        "first_session": "2026-12-18",
+        "sessions_until": 10
+      }
+    ],
+    "unchecked": []
+  },
+  "earnings": {
+    "65010": {
+      "estimated_date": "2027-01-29",
+      "basis": "same_quarter_previous_year",
+      "sessions_until": null,
+      "within_horizon": false
+    },
+    "80580": {
+      "estimated_date": "2027-02-10",
+      "basis": "same_quarter_previous_year",
+      "sessions_until": null,
+      "within_horizon": false
+    },
+    "88010": {
+      "estimated_date": "2027-02-05",
+      "basis": "same_quarter_previous_year",
+      "sessions_until": null,
+      "within_horizon": false
+    },
+    "45030": {
+      "estimated_date": "2027-02-04",
+      "basis": "same_quarter_previous_year",
+      "sessions_until": null,
+      "within_horizon": false
+    },
+    "54010": {
+      "estimated_date": "2027-02-24",
+      "basis": "same_quarter_previous_year",
+      "sessions_until": null,
+      "within_horizon": false
+    },
+    "77510": {
+      "estimated_date": "2027-01-29",
+      "basis": "same_quarter_previous_year",
+      "sessions_until": null,
+      "within_horizon": false
+    }
+  }
+}
