@@ -34,4 +34,4 @@
 3. 未使用の期間、または今後の前向きデータで、変更前のルールと並べて採点する。
 4. 基準を満たしたものだけをコード（`RULE_VERSION` を更新）またはSKILLに反映する。少数例からルールを作らない。
 
-設定は [config.json](config.json)。
+設定は [config.json](config.json)。2026-12-04 からは、売買単位だけを1株にした [v2](../forward-v2/README.md) を並べて記録している。判断（`news.json`・`ai.json`）は自動実行だけが書き、人や会話中のエージェントは書かない（[journal.md](journal.md) の「2026-12-04 宣言」）。

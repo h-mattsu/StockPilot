@@ -37,6 +37,11 @@ SESSION_OPEN = time(9)
 LEDGER_VERSION = "forward-ledger-v1"
 
 
+def ledger_version(config):
+    """A ledger root may declare its own version in config.json (forward-ledger-v2 runs beside v1)."""
+    return (config or {}).get("ledger_version", LEDGER_VERSION)
+
+
 def stable(value):
     """The JSON form that is written to disk, so hashes survive a round trip."""
     return json.loads(json.dumps(value, default=str, ensure_ascii=False))
@@ -82,7 +87,7 @@ def prepare(source, base, materials, day, now):
     if sessions[-1] != day or any(day not in prices[c] for c in config["universe"]):
         raise ValueError(f"{day} の日足がまだ揃っていません")
     item = build_input(sessions, prices, config, day, disclosure_dataset(source, config))
-    return dict(ledger_version=LEDGER_VERSION, date=str(day), prepared_at=now.isoformat(),
+    return dict(ledger_version=ledger_version(config), date=str(day), prepared_at=now.isoformat(),
                 **version_info(), config=config, config_sha256=digest(config),
                 input=item, input_sha256=digest(item))
 
@@ -145,8 +150,8 @@ def context(source, prepared, day, now, events_path=None):
     data = market_calendar.load(events_path or market_calendar.DEFAULT_EVENTS)
     ahead = source.calendar(day, day + timedelta(days=60))
     sessions = sorted(d for d, trading in ahead.items() if trading)
-    return dict(ledger_version=LEDGER_VERSION, date=str(day), prepared_at=now.isoformat(), **version_info(),
-                input_sha256=prepared["input_sha256"], events_checked_at=data.get("checked_at"),
+    return dict(ledger_version=ledger_version(prepared["config"]), date=str(day), prepared_at=now.isoformat(),
+                **version_info(), input_sha256=prepared["input_sha256"], events_checked_at=data.get("checked_at"),
                 events_sha256=digest(data), calendar=market_calendar.upcoming(day, sessions, data),
                 earnings=market_calendar.earnings(prepared["input"], sessions))
 
@@ -344,7 +349,7 @@ def commit(source, root, day, now):
             target_shares={c: str(v) for c, v in targets.items()}, reasons=reasons,
             actions={c: ("buy" if targets[c] > D(n) else "sell" if targets[c] < D(n) else "hold" if D(n) else "cash_wait")
                      for c, n in before.items()})
-    return dict(ledger_version=LEDGER_VERSION, date=str(day), committed_at=now.isoformat(),
+    return dict(ledger_version=ledger_version(config), date=str(day), committed_at=now.isoformat(),
                 execution_date=str(next_session), rule_version=RULE_VERSION, **version_info(),
                 input_sha256=prepared["input_sha256"], ai_sha256=digest(ai) if ai else None,
                 ai_missing=ai is None, context_sha256=digest(context_file) if context_file else None,
@@ -435,5 +440,6 @@ def score(source, root, end):
                        positions={c: account.shares(c) for c in account.inventory if account.shares(c)},
                        cash_yen=account.cash, trades=account.trades)
             for name, account in accounts.items()})
-    return stable(dict(ledger_version=LEDGER_VERSION, scored_through=str(end), **version_info(),
+    first = ledger[min(ledger)]["input"]["config"] if ledger else None
+    return stable(dict(ledger_version=ledger_version(first), scored_through=str(end), **version_info(),
                        decision_days=len(ledger), dividend_basis=dividend_basis, summary=summary, portfolio=portfolio, outcomes=rows))
