@@ -4,7 +4,12 @@ Claude Code runs headless (``claude -p``) with a narrow tool set: read files in 
 web search and fetch, and write only inside the day's ledger folder. It has no shell, so it cannot run git, read
 secrets through commands or touch other files. The script gathers TDnet headlines itself, then checks the result
 with ``forward commit``. A rejected attempt gets one fix with the error; files that still fail move to
-``data/agent-rejected/`` so the next run starts clean.
+``data/agent-rejected/`` so the next run starts clean. From 21:00 JST on the decision day (the last scheduled try
+before the morning check) a day the agent could not finish is committed without AI views (``ai_missing``), so
+the quantitative strategies still trade; nobody writes ai.json by hand.
+
+Other ledger roots whose input has the same hash (forward-ledger-v2 differs only in lot sizes) reuse the same
+news.json and ai.json through ``share_judgment``.
 """
 
 from datetime import datetime, time, timedelta
@@ -20,6 +25,7 @@ from .market import JAPAN
 
 AGENT_TIMEOUT = 40 * 60
 ATTEMPTS = 2
+LAST_TRY = time(21, 0)  # from this time on the decision day, a failed agent run falls back to ai_missing
 EXTENSION_GLOB = ".vscode-server/extensions/anthropic.claude-code-*/resources/native-binary/claude"
 
 
@@ -61,6 +67,9 @@ def prompt(day, folder_rel, started, deadline, tdnet, previous, error=None):
         f"   - このセッションには時計がないので、searches と items の fetched_at はすべて開始時刻 {started.isoformat()} にする。",
         "     そのため、開始時刻より後に公表された記事は入れない。",
         "   - summary と relevance は自分の言葉で各400字以内。本文は写さない。url は https。",
+        "   - 出典は、会社の開示・公式発表（日銀・政府・取引所・FRB など）・通信社・大手報道に限る。個人ブログ・まとめサイト・"
+        "SNS・掲示板は items に入れない（見つけた場合は searches の結果としてだけ書く）。",
+        "   - 検索結果の要約だけでなく、判断を変えうる記事は WebFetch で本文を確かめる。確かめられなかった場合は relevance にそう書く。",
         "   - scope は market・sector:<業種>・code:<input.json の symbols のコード> のいずれか。",
         f"2. {folder_rel}/ai.json：input.json・context.json・news.json だけを根拠に、全銘柄の view（allow / watch / avoid）・"
         "reason・evidence_ids・forecast_pct（5/10/20/60/120 営業日の株価騰落率%）を書く。",
@@ -96,12 +105,20 @@ def next_session_open(source, day):
     return datetime.combine(min(d for d, trading in ahead.items() if trading), time(9, 0), JAPAN.timezone)
 
 
-def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=None):
+def forward_commit(repo, root, day, runner, log):
+    check = runner([sys.executable, "-m", "stockpilot", "forward", "commit", "--root", root, "--date", str(day)],
+                   cwd=repo, capture_output=True, text=True)
+    log(f"$ stockpilot forward commit --root {root} --date {day} -> {check.returncode}\n"
+        f"{(check.stdout + check.stderr).strip()[:2000]}")
+    return check
+
+
+def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=None, root="docs/forward"):
     """Returns (ok, files written). Files are news.json, ai.json and decision.json of the day."""
     from .jquants import JQuantsMarketData
 
     repo = Path(repo)
-    folder = repo / "docs/forward/ledger" / str(day)
+    folder = repo / root / "ledger" / str(day)
     folder_rel = folder.relative_to(repo).as_posix()
     started = (now or datetime.now(JAPAN.timezone)).replace(microsecond=0)
     deadline = next_session_open(source or JQuantsMarketData(key, retry_rate_limits=True), day)
@@ -132,10 +149,7 @@ def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=
                 log(f"claude -p -> {run.returncode}\n{(run.stdout + run.stderr).strip()[-2000:]}")
             except subprocess.TimeoutExpired:
                 log(f"claude -p が {AGENT_TIMEOUT // 60} 分で終わりませんでした")
-        check = runner([sys.executable, "-m", "stockpilot", "forward", "commit", "--date", str(day)],
-                       cwd=repo, capture_output=True, text=True)
-        log(f"$ stockpilot forward commit --date {day} -> {check.returncode}\n"
-            f"{(check.stdout + check.stderr).strip()[:2000]}")
+        check = forward_commit(repo, root, day, runner, log)
         if check.returncode == 0:
             return True, [p for p in files if p.exists()] + [folder / "decision.json"]
         error = (check.stdout + check.stderr).strip()[:2000]
@@ -144,5 +158,36 @@ def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=
     for path in files:
         if path.exists():
             shutil.move(str(path), target / path.name)
-    log(f"検査に通らなかったため {target.relative_to(repo)} に移しました。次の実行でやり直します")
+    if started < datetime.combine(day, LAST_TRY, JAPAN.timezone):
+        log(f"検査に通らなかったため {target.relative_to(repo)} に移しました。次の実行でやり直します")
+        return False, []
+    log(f"検査に通らなかったため {target.relative_to(repo)} に移し、AI 判断なし（ai_missing）で固定します")
+    if forward_commit(repo, root, day, runner, log).returncode == 0:
+        return False, [folder / "decision.json"]
+    return False, []
+
+
+def share_judgment(repo, day, source_root, target_root, log, runner=subprocess.run):
+    """Commit another ledger root's day with the news and AI views already fixed for ``source_root``.
+
+    Only when both inputs have the same hash, so the views were written for exactly this input.
+    Returns (ok, files written)."""
+    repo = Path(repo)
+    origin, folder = (repo / r / "ledger" / str(day) for r in (source_root, target_root))
+    if not (origin / "decision.json").exists():
+        log(f"{source_root} の {day} が未確定のため {target_root} は待ちます")
+        return False, []
+    read = lambda p: json.loads(p.read_text(encoding="utf-8"))
+    if read(origin / "input.json")["input_sha256"] != read(folder / "input.json")["input_sha256"]:
+        log(f"{target_root} の {day} は入力が {source_root} と違うため、判断を共有できません")
+        return False, []
+    copied = []
+    for name in ("news.json", "ai.json"):
+        if (origin / name).exists() and not (folder / name).exists():
+            shutil.copyfile(origin / name, folder / name)
+            copied.append(folder / name)
+    if forward_commit(repo, target_root, day, runner, log).returncode == 0:
+        return True, copied + [folder / "decision.json"]
+    for path in copied:
+        path.unlink()
     return False, []

@@ -16,7 +16,7 @@ StockPilot は、国内株式（東証）のスイングと中期投資の判断
 
 | 時刻（JST） | 処理 | 実行 | 出力 |
 | --- | --- | --- | --- |
-| 17:30（21:00 に再試行） | `forward prepare`：判断の入力を固定 | Mac の launchd（自動） | `docs/forward/ledger/<日付>/input.json` |
+| 17:30（21:00・翌 8:00 に再試行） | `forward prepare`：判断の入力を固定 | Mac の launchd（自動） | `docs/forward/ledger/<日付>/input.json` |
 | 同上 | `screen-ledger record` → `verify`：全銘柄のスクリーニング順位を固定 | 同上 | `docs/screen-ledger/<日付>.json` |
 | 同上 | `forward context`：近く予定された市場全体の出来事と推定決算日を固定 | 同上 | `docs/forward/ledger/<日付>/context.json` |
 | 同上 | `swing-ledger record`：スイングの型のシグナルを固定 | 同上 | `docs/swing-ledger/<日付>.json` |
@@ -31,12 +31,12 @@ launchd は書いたファイルだけをコミットし、プッシュはしま
 
 | 台帳 | 記録する内容 | 比較相手 |
 | --- | --- | --- |
-| [日次の判断](docs/forward/README.md) | 入力・AI の判断・4戦略の目標株数 | 単純保有・TOPIX 連動・定量のみ・AI 併用 |
+| [日次の判断](docs/forward/README.md)（v1：100株単位、[v2](docs/forward-v2/README.md)：1株単位、12/4 から） | 入力・AI の判断・4戦略の目標株数 | 単純保有・TOPIX 連動・定量のみ・AI 併用 |
 | [スクリーニング順位](docs/screen-ledger/README.md) | 除外条件を通過した全銘柄（約700）の点数と順位 | 順位IC・5分位・上位20銘柄と全銘柄・TOPIX |
 | [スイングの型](docs/swing-ledger/README.md) | 5つの型（v1 の A・B・C と v2 の A2・C2）のシグナル | TOPIX・無作為の対照 |
 | [外部推奨](docs/picks/README.md) | 他の AI・記事などの推奨を少額で買ったと仮定した記録 | 同額の TOPIX 連動 |
 
-ルールを変えるときは、採用基準を結果を見る前に [journal.md](docs/forward/journal.md) に書き、変更前のルールと並べて採点します。
+ルールを変えるときは、採用基準を結果を見る前に [journal.md](docs/forward/journal.md) に書き、変更前のルールと並べて採点します。v2 の採否の基準（2027年6月ごろに判定）も journal に固定しています。台帳の判断は自動実行だけが書き、記録は毎回 GitHub にプッシュして固定した時刻の証拠にします。
 
 ## これまでの検証結果
 

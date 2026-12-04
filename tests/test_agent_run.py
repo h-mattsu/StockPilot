@@ -28,9 +28,10 @@ class FakeRunner:
     """Plays the agent (writes news/ai) and forward commit (accepts after ``accept_after`` checks)."""
 
     def __init__(self, folder, accept_after):
-        self.folder, self.accept_after, self.checks, self.agent_calls = folder, accept_after, 0, []
+        self.folder, self.accept_after, self.checks, self.agent_calls, self.calls = folder, accept_after, 0, [], []
 
     def __call__(self, args, **kwargs):
+        self.calls.append(args)
         if "-p" in args:
             self.agent_calls.append(args)
             (self.folder / "news.json").write_text("{}")
@@ -84,6 +85,43 @@ class AgentRunTest(unittest.TestCase):
             self.assertEqual((ok, files), (False, []))
             self.assertFalse((folder / "ai.json").exists())
             self.assertTrue(Path(root, "data/agent-rejected/2026-12-02-1735/ai.json").exists())
+
+    def test_last_try_of_the_day_commits_without_ai(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = repo_with_day(root)
+            runner = FakeRunner(folder, accept_after=3)  # both agent tries rejected, the ai_missing commit passes
+            ok, files = self.run_agent(root, runner, now=datetime(2026, 12, 2, 21, 0, tzinfo=JAPAN.timezone))
+            self.assertFalse(ok)
+            self.assertEqual([p.name for p in files], ["decision.json"])
+            self.assertFalse((folder / "ai.json").exists())
+
+    def test_share_copies_views_when_inputs_match(self):
+        with tempfile.TemporaryDirectory() as root:
+            origin = repo_with_day(root)
+            for name, text in (("input.json", '{"input_sha256": "a"}'), ("news.json", "{}"), ("ai.json", "{}"),
+                               ("decision.json", "{}")):
+                (origin / name).write_text(text)
+            target = Path(root, "docs/forward-v2/ledger/2026-12-02")
+            target.mkdir(parents=True)
+            (target / "input.json").write_text('{"input_sha256": "a"}')
+            runner = FakeRunner(target, accept_after=1)
+            ok, files = agent_run.share_judgment(root, date(2026, 12, 2), "docs/forward", "docs/forward-v2",
+                                                 lambda m: None, runner=runner)
+            self.assertTrue(ok)
+            self.assertEqual([p.name for p in files], ["news.json", "ai.json", "decision.json"])
+            self.assertIn("--root", runner.calls[-1])
+
+    def test_share_refuses_a_different_input(self):
+        with tempfile.TemporaryDirectory() as root:
+            origin = repo_with_day(root)
+            (origin / "input.json").write_text('{"input_sha256": "a"}')
+            (origin / "decision.json").write_text("{}")
+            target = Path(root, "docs/forward-v2/ledger/2026-12-02")
+            target.mkdir(parents=True)
+            (target / "input.json").write_text('{"input_sha256": "b"}')
+            ok, files = agent_run.share_judgment(root, date(2026, 12, 2), "docs/forward", "docs/forward-v2",
+                                                 lambda m: None, runner=FakeRunner(target, accept_after=1))
+            self.assertEqual((ok, files), (False, []))
 
     def test_no_agent_after_the_next_open(self):
         with tempfile.TemporaryDirectory() as root:

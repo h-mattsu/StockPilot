@@ -1,18 +1,21 @@
 """Daily unattended recording, run inside the dev container (see scripts/launchd/README.md).
 
 1. Skip when no session's 17:00 JST data cut has passed since the last run.
-2. ``forward prepare`` and ``forward context`` (scheduled market events) for the latest ready session.
+2. ``forward prepare`` and ``forward context`` (scheduled market events) for the latest ready session, in every
+   forward ledger root (v1 and v2).
 3. ``screen-ledger record`` + ``verify`` for every ready session not recorded yet (latest 5).
 4. ``swing-ledger record`` for every ready session from 2026-12-01 not recorded yet (latest 5, oldest first).
 5. For the latest session without a decision, run Claude Code headless (``claude -p``) to gather news and write
-   ``news.json`` and ``ai.json``, then ``forward commit``. A rejected attempt gets one fix; files that still fail move
-   to ``data/agent-rejected/`` so the next run starts clean. See ``agent_judgment``.
-6. Commit only the files this script wrote. Never pushes.
+   ``news.json`` and ``ai.json``, then ``forward commit`` (see ``stockpilot/agent_run.py``). Other roots with the
+   same input reuse those two files. From 21:00 a day the agent could not finish is fixed without AI views.
+6. Commit only the files this script wrote, then push the branch (``STOCKPILOT_GITHUB_TOKEN`` in ``.env`` when
+   VS Code's credential bridge is not attached). A failed push is retried by the next run.
 
 Exit code 0 when there was nothing to do or everything succeeded, 1 when a step failed (retried by the next run).
 """
 
-from datetime import datetime, timedelta
+import base64
+from datetime import datetime, time, timedelta
 import os
 from pathlib import Path
 import subprocess
@@ -21,13 +24,14 @@ import sys
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from stockpilot.agent_run import agent_judgment  # noqa: E402
+from stockpilot.agent_run import agent_judgment, share_judgment  # noqa: E402
 from stockpilot.jquants import JQuantsMarketData  # noqa: E402
 from stockpilot.market import JAPAN  # noqa: E402
 from stockpilot.screen_ledger import due_days  # noqa: E402
 from stockpilot.swing_ledger import START as SWING_START  # noqa: E402
 
-FORWARD = REPO / "docs/forward"
+SESSION_OPEN = time(9, 0)
+FORWARD_ROOTS = ["docs/forward", "docs/forward-v2"]  # the first one's agent run is shared with the rest
 SCREEN = REPO / "docs/screen-ledger"
 SWING = REPO / "docs/swing-ledger"
 
@@ -57,7 +61,44 @@ def commit(paths, days):
     return done.returncode == 0
 
 
+def load_env_file():
+    """Keys added to .env after the container was created (docker exec does not reread it)."""
+    path = REPO / ".env"
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8").splitlines():
+        name, sep, value = line.strip().partition("=")
+        if sep and not name.startswith("#") and value and not os.environ.get(name):
+            os.environ[name] = value.strip().strip('"').strip("'")
+
+
+def push():
+    """Push the current branch so the fixed ledger has a third-party timestamp."""
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    token = os.environ.get("STOCKPILOT_GITHUB_TOKEN", "").strip()
+    if token:  # passed in the environment, not on the command line
+        header = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+        env.update(GIT_CONFIG_COUNT="2", GIT_CONFIG_KEY_0="http.https://github.com/.extraheader",
+                   GIT_CONFIG_VALUE_0=f"AUTHORIZATION: basic {header}",
+                   GIT_CONFIG_KEY_1="credential.helper", GIT_CONFIG_VALUE_1="")
+    try:
+        done = subprocess.run(["git", "push", "origin", "HEAD"], cwd=REPO, env=env, capture_output=True,
+                              text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        log("git push が120秒で終わりませんでした")
+        return False
+    log(f"git push -> {done.returncode} {(done.stdout + done.stderr).strip()[-500:]}")
+    return done.returncode == 0
+
+
+def unpushed():
+    ahead = subprocess.run(["git", "rev-list", "--count", "@{upstream}..HEAD"], cwd=REPO, capture_output=True,
+                           text=True)
+    return ahead.returncode == 0 and ahead.stdout.strip() not in ("", "0")
+
+
 def main():
+    load_env_file()
     key = os.environ.get("JQUANTS_API_KEY", "").strip()
     if not key:
         log("JQUANTS_API_KEY がありません")
@@ -69,28 +110,35 @@ def main():
     pending = due_days(sessions, {d for d in sessions if str(d) in recorded}, now)
     ready = [d for d in sessions if now >= JAPAN.available_from(d)]
     latest = max(ready) if ready else None
-    forward_due = latest and not (FORWARD / "ledger" / str(latest) / "input.json").exists()
-    folder = FORWARD / "ledger" / str(latest) if latest else None
+    # After the next session's open the day can no longer be decided, so its forward files are left alone.
+    expired = latest and any(s > latest and now >= datetime.combine(s, SESSION_OPEN, JAPAN.timezone)
+                             for s in sessions)
+    if expired:
+        log(f"{latest} は翌営業日の寄付きを過ぎたため、前向き台帳は記録しません")
+    folders = {root: REPO / root / "ledger" / str(latest) for root in FORWARD_ROOTS} if latest and not expired else {}
     # The calendar is only useful before the day's decision is committed.
-    context_due = latest and not (folder / "context.json").exists() and not (folder / "decision.json").exists()
+    forward_due = [r for r, f in folders.items() if not (f / "input.json").exists()]
+    context_due = [r for r, f in folders.items() if not (f / "context.json").exists()
+                   and not (f / "decision.json").exists()]
+    decision_due = [r for r, f in folders.items() if not (f / "decision.json").exists()]
     swing_due = [d for d in sorted(ready) if d >= SWING_START and not (SWING / f"{d}.json").exists()][-5:]
-    decision_due = latest and not (folder / "decision.json").exists()
-    if not pending and not forward_due and not context_due and not swing_due and not decision_due:
+    if not (pending or forward_due or context_due or swing_due or decision_due):
         log("記録済み。することはありません")
-        return 0
+        return 0 if not unpushed() or push() else 1
     ok, written, days = True, [], set()
-    if forward_due:
-        if cli("forward", "prepare", "--date", str(latest)):
-            written.append(FORWARD / "ledger" / str(latest) / "input.json")
-            days.add(str(latest))
-        else:
-            ok = False
-    if latest and (forward_due or context_due) and (FORWARD / "ledger" / str(latest) / "input.json").exists():
-        if cli("forward", "context", "--date", str(latest)):
-            written.append(FORWARD / "ledger" / str(latest) / "context.json")
-            days.add(str(latest))
-        else:
-            ok = False
+    for root, folder in folders.items():
+        if root in forward_due:
+            if cli("forward", "prepare", "--root", root, "--date", str(latest)):
+                written.append(folder / "input.json")
+                days.add(str(latest))
+            else:
+                ok = False
+        if root in context_due and (folder / "input.json").exists():
+            if cli("forward", "context", "--root", root, "--date", str(latest)):
+                written.append(folder / "context.json")
+                days.add(str(latest))
+            else:
+                ok = False
     for day in pending:
         if cli("screen-ledger", "record", "--date", str(day)) and cli("screen-ledger", "verify", "--date", str(day)):
             written.append(SCREEN / f"{day}.json")
@@ -103,14 +151,22 @@ def main():
             days.add(str(day))
         else:
             ok = False
-    ready_for_agent = decision_due and (folder / "input.json").exists() and (folder / "context.json").exists()
-    if ready_for_agent:
-        done, files = agent_judgment(REPO, latest, key, log)
+    primary = FORWARD_ROOTS[0]
+    for root in decision_due:
+        folder = folders[root]
+        if not ((folder / "input.json").exists() and (folder / "context.json").exists()):
+            continue
+        if root == primary:
+            done, files = agent_judgment(REPO, latest, key, log, root=root)
+        else:
+            done, files = share_judgment(REPO, latest, primary, root, log)
         written += files
         if files:
             days.add(str(latest))
         ok = ok and done
-    return int(not (commit(written, sorted(days)) and ok)) if written else int(not ok)
+    committed = commit(written, sorted(days)) if written else True
+    pushed = push() if committed and unpushed() else True
+    return int(not (committed and ok and pushed))
 
 
 if __name__ == "__main__":

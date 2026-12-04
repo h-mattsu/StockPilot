@@ -11,17 +11,22 @@ LOG="$LOG_DIR/daily-$(date +%Y-%m-%d).log"
 exec >>"$LOG" 2>&1
 echo "=== $(date '+%Y-%m-%d %H:%M:%S') run-daily"
 
+notify() {  # macOS notification; the log has the details
+  osascript -e "display notification \"$1\" with title \"StockPilot\" sound name \"Basso\"" || true
+}
+
 CONTAINER="$(docker ps -a -q \
   --filter "label=com.docker.compose.service=app" \
   --filter "label=devcontainer.local_folder=$REPO" | head -n 1)"
 if [ -z "$CONTAINER" ]; then
   echo "dev container が見つかりません。VS Code で一度 Reopen in Container してください"
+  notify "dev container が見つかりません"
   exit 1
 fi
 
 WAS_RUNNING="$(docker inspect -f '{{.State.Running}}' "$CONTAINER")"
 if [ "$WAS_RUNNING" != "true" ]; then
-  docker start "$CONTAINER" >/dev/null || exit 1
+  docker start "$CONTAINER" >/dev/null || { notify "dev container を起動できません"; exit 1; }
 fi
 
 docker exec -u vscode -w /workspaces/StockPilot "$CONTAINER" /opt/venv/bin/python scripts/daily_record.py
@@ -31,4 +36,7 @@ if [ "$WAS_RUNNING" != "true" ]; then
   docker stop "$CONTAINER" >/dev/null
 fi
 echo "=== exit $STATUS"
+if [ "$STATUS" -ne 0 ]; then
+  notify "日次記録が失敗しました（ログ: ~/Library/Logs/StockPilot/daily-$(date +%Y-%m-%d).log）"
+fi
 exit $STATUS
