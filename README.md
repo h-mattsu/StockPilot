@@ -4,7 +4,7 @@ StockPilot は、国内株式（東証）のスイングと中期投資の判断
 
 - **Python** が J-Quants API V2 から時点付きのデータを取得し、指標・金額・順位を計算します。定量値はプログラムで再現できる形で保存します。
 - **AI エージェント**（Claude Code や Codex など、種類は問いません）が、台帳に保存した入力だけを読んで定性材料を解釈し、判断と予想騰落率を JSON に書きます。材料の整理や台帳の手入れもエージェントの役割です。アプリはその JSON を検証して固定し、採点します。アプリの中でモデルを呼ぶことは前提にしていません。
-- 判断は git の台帳に固定し、あとから書き換えません。翌営業日の始値で約定したとみなし、5・10・20・60・120営業日後に実績と照合します。比較相手は、同じ費用・条件での単純保有と TOPIX 連動 ETF（1306）です。
+- 判断はコードとは別の記録用リポジトリ（`records/`）の台帳に固定し、あとから書き換えません。翌営業日の始値で約定したとみなし、5・10・20・60・120営業日後に実績と照合します。比較相手は、同じ費用・条件での単純保有と TOPIX 連動 ETF（1306）です。
 
 > **はじめての方へ**：株の知識がなくても読めるように、何の情報を集めて、どう判断し、どう確かめているかを [StockPilot のしくみ](docs/guide.md) にまとめています。まずはこちらを読んでください。
 
@@ -17,15 +17,15 @@ StockPilot は、国内株式（東証）のスイングと中期投資の判断
 | 時刻（JST） | 処理 | 実行 | 出力 |
 | --- | --- | --- | --- |
 | 17:30（21:00・翌 8:00 に再試行） | `forward prepare`：判断の入力を固定 | Mac の launchd（自動） | `docs/forward/ledger/<日付>/input.json` |
-| 同上 | `screen-ledger record` → `verify`：全銘柄のスクリーニング順位を固定 | 同上 | `docs/screen-ledger/<日付>.json` |
+| 同上 | `screen-ledger record` → `verify`：全銘柄のスクリーニング順位を固定 | 同上 | `records/screen-ledger/<日付>.json` |
 | 同上 | `forward context`：近く予定された市場全体の出来事と推定決算日を固定 | 同上 | `docs/forward/ledger/<日付>/context.json` |
-| 同上 | `swing-ledger record`：スイングの型のシグナルを固定 | 同上 | `docs/swing-ledger/<日付>.json` |
+| 同上 | `swing-ledger record`：スイングの型のシグナルを固定 | 同上 | `records/swing-ledger/<日付>.json` |
 | 記録に続けて | 社会・業種・銘柄のニュースを集め、出典と時刻付きで固定する | Claude Code（自動、ヘッドレス） | `docs/forward/ledger/<日付>/news.json` |
 | 同上 | 入力・予定・ニュースだけを読み、銘柄ごとの判断・理由・根拠ID・予想騰落率を書く | 同上 | `docs/forward/ledger/<日付>/ai.json` |
 | 同上 | `forward commit`：検査して4戦略の目標株数を固定 | 自動（失敗時は 21:00 に再試行か手動） | `docs/forward/ledger/<日付>/decision.json` |
 | 随時（週1回程度） | `forward score`・`screen-ledger score`・`swing-ledger score`・`python -m stockpilot.picks score` | 手動 | 各フォルダの `scorecard.json` |
 
-launchd は書いたファイルだけをコミットし、プッシュはしません。登録方法は [日次記録の定期実行](scripts/launchd/README.md) を参照してください。
+台帳と採点は、コードのリポジトリではなく記録用のリポジトリ `records/`（コードの側では無視）に保存します。`docs/forward/ledger` などはそこへのシンボリックリンクです。launchd は書いたファイルだけを `records/` にコミットし、リモートがあればプッシュします。コードのリポジトリには日次のコミットを作りません。登録方法は [日次記録の定期実行](scripts/launchd/README.md) を参照してください。
 
 前向き検証の台帳は4つあります。
 
@@ -36,7 +36,7 @@ launchd は書いたファイルだけをコミットし、プッシュはしま
 | [スイングの型](docs/swing-ledger/README.md) | 5つの型（v1 の A・B・C と v2 の A2・C2）のシグナル | TOPIX・無作為の対照 |
 | [外部推奨](docs/picks/README.md) | 他の AI・記事などの推奨を少額で買ったと仮定した記録 | 同額の TOPIX 連動 |
 
-ルールを変えるときは、採用基準を結果を見る前に [journal.md](docs/forward/journal.md) に書き、変更前のルールと並べて採点します。v2 の採否の基準（2027年6月ごろに判定）も journal に固定しています。台帳の判断は自動実行だけが書き、記録は毎回 GitHub にプッシュして固定した時刻の証拠にします。
+ルールを変えるときは、採用基準を結果を見る前に [journal.md](docs/forward/journal.md) に書き、変更前のルールと並べて採点します。v2 の採否の基準（2027年6月ごろに判定）も journal に固定しています。台帳の判断は自動実行だけが書きます。
 
 ## これまでの検証結果
 
@@ -182,7 +182,7 @@ python -m stockpilot swing run     # results.json と trades.csv を出力
 
 ## 未実装・今後の課題
 
-初期設計では、日報を PostgreSQL に保存し、Web API やスマホから照会する構成を想定していました（[シーケンス](docs/design/sequence.md)・[全体構成図](docs/design/architecture.drawio)）。実際の記録は git の JSON 台帳で行っており、次の項目は未着手です。
+初期設計では、日報を PostgreSQL に保存し、Web API やスマホから照会する構成を想定していました（[シーケンス](docs/design/sequence.md)・[全体構成図](docs/design/architecture.drawio)）。実際の記録は記録用リポジトリ（`records/`）の JSON 台帳で行っており、次の項目は未着手です。
 
 - [ ] PostgreSQL に分析入力・日報・監視リストの変更を保存する。DB コンテナは用意済みです。
 - [ ] 独立報道と国内の業種別情報を `evidence` に追加する。[中期分析の材料と課題](docs/analysis/company-research.md)

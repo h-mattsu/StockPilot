@@ -8,7 +8,7 @@
 | `forward prepare`・`context` | 17:00 を過ぎた最新の取引日の入力と予定を、v1（`docs/forward`）と v2（`docs/forward-v2`）の両方に固定する。翌営業日の寄付きを過ぎた日は記録しない |
 | `screen-ledger record` → `verify` | 未記録の取引日（直近5営業日まで。2026-12-01 より前は遡らない）を記録して照合する |
 | `swing-ledger record` | 未記録の取引日（同上）のスイングの型のシグナルを記録する |
-| コミット・プッシュ | このスクリプトが書いたファイルだけを `git commit --only` でコミットし、今のブランチを `origin` にプッシュする。プッシュに失敗したら次の実行で再び試す |
+| コミット・プッシュ | このスクリプトが書いたファイルだけを、記録用リポジトリ `records/` に `git commit --only` でコミットし、`records` に `origin` があればプッシュする。コードのリポジトリにはコミットしない。プッシュに失敗したら次の実行で再び試す |
 
 続けて、その日の判断がまだなければ AI 判断を作る（[agent_run.py](../../stockpilot/agent_run.py)）。
 
@@ -42,6 +42,6 @@ sleep 5; cat ~/Library/Logs/StockPilot/launchd.log ~/Library/Logs/StockPilot/dai
 - **ログ**は Mac の `~/Library/Logs/StockPilot/` に残る。launchd 自体のエラーは `launchd.log`、日次の実行は `daily-<日付>.log`。
 - **実行するスクリプトはリポジトリの外にコピーする。** macOS のプライバシー保護（TCC）により、launchd のジョブは `~/Documents` などのファイルを読めない（`Operation not permitted`）。`install.sh` が `run-daily.sh` を `~/Library/Application Support/StockPilot/` にコピーし、そこから実行する。リポジトリへの書き込みはコンテナ内で行う。
 - **J-Quants のキー**はコンテナ作成時に `.env` から読み込まれる。キーを変えたらコンテナを作り直す。`daily_record.py` は、環境変数にないキーを `.env` からも読む。
-- **プッシュの認証**：VS Code がコンテナに接続している間は、VS Code の認証情報でプッシュできる。閉じている間もプッシュするには、`.env` に `STOCKPILOT_GITHUB_TOKEN`（このリポジトリの Contents: Read and write だけを許可した fine-grained token）を入れる。トークンはコマンドラインではなく環境変数で git に渡す。
+- **プッシュの認証**：VS Code がコンテナに接続している間は、VS Code の認証情報でプッシュできる。閉じている間もプッシュするには、`.env` に `STOCKPILOT_GITHUB_TOKEN`（記録用リポジトリの Contents: Read and write だけを許可した fine-grained token）を入れる。トークンはコマンドラインではなく環境変数で git に渡す。
 - **失敗の通知**：終了コードが0以外なら macOS の通知を出す。AI 判断なしで固定した日（`ai_missing`）も失敗として通知する。
 - **`run-daily.sh` や plist を変えたら** `sh scripts/launchd/install.sh` を再実行する。

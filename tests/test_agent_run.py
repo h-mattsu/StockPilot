@@ -140,6 +140,14 @@ class AgentRunTest(unittest.TestCase):
             self.assertTrue(ok)
             self.assertEqual(runner.agent_calls, [])
 
+    def test_symlinked_ledger_allows_both_the_link_and_the_real_folder(self):
+        args = agent_run.tool_args("docs/forward/ledger/2026-12-02", "records/forward/ledger/2026-12-02")
+        allowed = args[args.index("--allowedTools") + 1:args.index("--disallowedTools")]
+        self.assertIn("Edit(./docs/forward/ledger/2026-12-02/**)", allowed)
+        self.assertIn("Edit(./records/forward/ledger/2026-12-02/**)", allowed)
+        same = agent_run.tool_args("docs/forward/ledger/2026-12-02", "docs/forward/ledger/2026-12-02")
+        self.assertEqual(sum(a.startswith("Edit(") for a in same), 1)
+
     def test_tools_have_no_shell_and_write_only_the_day_folder(self):
         args = agent_run.tool_args("docs/forward/ledger/2026-12-02")
         allowed = args[args.index("--allowedTools") + 1:args.index("--disallowedTools")]

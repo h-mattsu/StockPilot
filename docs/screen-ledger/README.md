@@ -7,7 +7,7 @@
 Mac の launchd で自動実行している（[設定](../../scripts/launchd/README.md)）。手動で実行する場合は次のとおり。
 
 ```bash
-python -m stockpilot screen-ledger record     # <日付>.json（git）と data/screen-ledger/<日付>.json.gz（git外）
+python -m stockpilot screen-ledger record     # records/screen-ledger/<日付>.json（記録用リポジトリ）と data/screen-ledger/<日付>.json.gz（git外）
 python -m stockpilot screen-ledger verify     # 元データのハッシュ照合と、順位の再計算が一致するか
 ```
 

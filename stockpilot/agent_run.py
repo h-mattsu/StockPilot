@@ -39,9 +39,13 @@ def claude_binary(home=None):
     return str(max(found, key=version)) if found else None
 
 
-def tool_args(folder_rel):
-    """Permission flags: everything outside this list is refused without asking."""
-    return ["--allowedTools", "Read(./**)", f"Edit(./{folder_rel}/**)", "WebSearch", "WebFetch",
+def tool_args(folder_rel, real_rel=None):
+    """Permission flags: everything outside this list is refused without asking.
+
+    ``real_rel`` is the same folder with symlinks resolved (the ledger lives in ``records/``), allowed too because
+    a permission check may compare either form."""
+    edits = [f"Edit(./{p}/**)" for p in dict.fromkeys(filter(None, (folder_rel, real_rel)))]
+    return ["--allowedTools", "Read(./**)", *edits, "WebSearch", "WebFetch",
             "--disallowedTools", "Bash", "Read(**/.env)", "Read(//home/**)", "Glob", "Grep",
             "--permission-mode", "dontAsk", "--strict-mcp-config", "--no-session-persistence",
             "--max-turns", "80", "--output-format", "text"]
@@ -120,6 +124,10 @@ def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=
     repo = Path(repo)
     folder = repo / root / "ledger" / str(day)
     folder_rel = folder.relative_to(repo).as_posix()
+    try:  # the ledger folders are symlinks into records/
+        real_rel = folder.resolve().relative_to(repo.resolve()).as_posix()
+    except ValueError:
+        real_rel = None
     started = (now or datetime.now(JAPAN.timezone)).replace(microsecond=0)
     deadline = next_session_open(source or JQuantsMarketData(key, retry_rate_limits=True), day)
     if started >= deadline:
@@ -144,7 +152,7 @@ def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=
             env.setdefault("CLAUDE_CONFIG_DIR", str(Path.home() / ".claude"))
             log(f"claude -p 開始（{attempt}回目）")
             try:
-                run = runner([binary, "-p", text, *tool_args(folder_rel)], cwd=repo, env=env,
+                run = runner([binary, "-p", text, *tool_args(folder_rel, real_rel)], cwd=repo, env=env,
                              capture_output=True, text=True, timeout=AGENT_TIMEOUT)
                 log(f"claude -p -> {run.returncode}\n{(run.stdout + run.stderr).strip()[-2000:]}")
             except subprocess.TimeoutExpired:

@@ -8,8 +8,10 @@
 5. For the latest session without a decision, run Claude Code headless (``claude -p``) to gather news and write
    ``news.json`` and ``ai.json``, then ``forward commit`` (see ``stockpilot/agent_run.py``). Other roots with the
    same input reuse those two files. From 21:00 a day the agent could not finish is fixed without AI views.
-6. Commit only the files this script wrote, then push the branch (``STOCKPILOT_GITHUB_TOKEN`` in ``.env`` when
-   VS Code's credential bridge is not attached). A failed push is retried by the next run.
+6. Commit only the files this script wrote to the separate records repository (``records/``; the forward ledgers
+   under ``docs/`` are symlinks into it), then push it when it has an ``origin`` (``STOCKPILOT_GITHUB_TOKEN`` in
+   ``.env`` when VS Code's credential bridge is not attached). A failed push is retried by the next run. The code
+   repository gets no daily commits.
 
 Exit code 0 when there was nothing to do or everything succeeded, 1 when a step failed (retried by the next run).
 """
@@ -32,8 +34,9 @@ from stockpilot.swing_ledger import START as SWING_START  # noqa: E402
 
 SESSION_OPEN = time(9, 0)
 FORWARD_ROOTS = ["docs/forward", "docs/forward-v2"]  # the first one's agent run is shared with the rest
-SCREEN = REPO / "docs/screen-ledger"
-SWING = REPO / "docs/swing-ledger"
+RECORDS = REPO / "records"
+SCREEN = RECORDS / "screen-ledger"
+SWING = RECORDS / "swing-ledger"
 
 
 def log(message):
@@ -46,11 +49,15 @@ def cli(*args):
     return run.returncode == 0
 
 
+def git(*args):
+    return subprocess.run(["git", *args], cwd=RECORDS, capture_output=True, text=True)
+
+
 def commit(paths, days):
-    paths = [str(p.relative_to(REPO)) for p in paths if p.exists()]
+    # Symlinked ledger paths resolve into the records repository.
+    paths = [str(p.resolve().relative_to(RECORDS.resolve())) for p in paths if p.exists()]
     if not paths:
         return True
-    git = lambda *a: subprocess.run(["git", *a], cwd=REPO, capture_output=True, text=True)
     if git("symbolic-ref", "-q", "HEAD").returncode:
         log("detached HEAD: コミットせずにファイルだけ残します")
         return False
@@ -73,7 +80,10 @@ def load_env_file():
 
 
 def push():
-    """Push the current branch so the fixed ledger has a third-party timestamp."""
+    """Push the records branch so the fixed ledger has a third-party timestamp."""
+    if git("remote", "get-url", "origin").returncode:
+        log("records にリモートがないため、プッシュしません")
+        return True
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
     token = os.environ.get("STOCKPILOT_GITHUB_TOKEN", "").strip()
     if token:  # passed in the environment, not on the command line
@@ -82,7 +92,7 @@ def push():
                    GIT_CONFIG_VALUE_0=f"AUTHORIZATION: basic {header}",
                    GIT_CONFIG_KEY_1="credential.helper", GIT_CONFIG_VALUE_1="")
     try:
-        done = subprocess.run(["git", "push", "origin", "HEAD"], cwd=REPO, env=env, capture_output=True,
+        done = subprocess.run(["git", "push", "-u", "origin", "HEAD"], cwd=RECORDS, env=env, capture_output=True,
                               text=True, timeout=120)
     except subprocess.TimeoutExpired:
         log("git push が120秒で終わりませんでした")
@@ -92,13 +102,19 @@ def push():
 
 
 def unpushed():
-    ahead = subprocess.run(["git", "rev-list", "--count", "@{upstream}..HEAD"], cwd=REPO, capture_output=True,
-                           text=True)
-    return ahead.returncode == 0 and ahead.stdout.strip() not in ("", "0")
+    if git("remote", "get-url", "origin").returncode:
+        return False
+    ahead = git("rev-list", "--count", "@{upstream}..HEAD")
+    if ahead.returncode:  # no upstream yet: the first push sets it
+        return True
+    return ahead.stdout.strip() not in ("", "0")
 
 
 def main():
     load_env_file()
+    if not (RECORDS / ".git").exists():
+        log(f"{RECORDS} が git リポジトリではありません（records/README.md を参照）")
+        return 1
     key = os.environ.get("JQUANTS_API_KEY", "").strip()
     if not key:
         log("JQUANTS_API_KEY がありません")

@@ -9,7 +9,7 @@
    - Claude の見立て（`view`・理由）と、各銘柄と 1306 の 5〜120営業日の株価騰落率の予想
    - 予算と片道の費用
    - 採用基準
-2. `python -m stockpilot.picks check` で形式を確かめ、git にコミットする。記録はあとから書き換えない。
+2. `python -m stockpilot.picks check` で形式を確かめ、記録用リポジトリ（`records/`、`docs/picks/records` はそこへのリンク）にコミットする。記録はあとから書き換えない。
 3. 随時 `python -m stockpilot.picks score` を実行する。結果は `scorecard.json` に書き出す。
 
 ## 採点の決まり
