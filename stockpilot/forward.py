@@ -70,10 +70,25 @@ def day_config(base, materials, day):
     return config
 
 
-def build_input(sessions, prices, config, day, disclosures=None):
-    inputs = dated_inputs(sessions, prices, config, disclosures)
+def build_input(sessions, prices, config, day, disclosures=None, supply=None):
+    inputs = dated_inputs(sessions, prices, config, disclosures, supply)
     attach_qualitative(inputs, config)
     return stable(inputs[str(day)])
+
+
+def supply_rows(source, config, day):
+    """Margin balances, short selling and investor flows per issue when the config asks for them (Standard plan).
+
+    The sector for the sector short-selling ratio comes from the issue list of the decision day itself, a session,
+    so the lookup never reads a later list. The rows are summarised at the 17:00 cut in ``dated_inputs``."""
+    if not config.get("supply_demand"):
+        return None
+    from .supply import fetch_all
+
+    master = source.issues(day)
+    start = date.fromisoformat(config["calibration_start"])
+    return {code: fetch_all(source, code, getattr(master.get(code), "sector", None), start, day)
+            for code in sorted(config["universe"])}
 
 
 def prepare(source, base, materials, day, now):
@@ -88,7 +103,8 @@ def prepare(source, base, materials, day, now):
     sessions, prices = market_dataset(source, config, day)
     if sessions[-1] != day or any(day not in prices[c] for c in config["universe"]):
         raise ValueError(f"{day} の日足がまだ揃っていません")
-    item = build_input(sessions, prices, config, day, disclosure_dataset(source, config))
+    item = build_input(sessions, prices, config, day, disclosure_dataset(source, config),
+                       supply_rows(source, config, day))
     return dict(ledger_version=ledger_version(config), date=str(day), prepared_at=now.isoformat(),
                 **version_info(), config=config, config_sha256=digest(config),
                 input=item, input_sha256=digest(item))

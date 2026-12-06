@@ -64,6 +64,41 @@ class UniverseDateTests(unittest.TestCase):
         self.assertEqual(asked, [date(2023, 3, 3)])
 
 
+class SupplySource(FakeSource):
+    """Adds margin balances and a short report; the other supply datasets answer like an unpaid plan."""
+
+    def issues(self, day):
+        from stockpilot.market import Issue
+        self.issue_days = getattr(self, "issue_days", []) + [day]
+        return {"x0000": Issue(name="x", in_scope=True, sector="3650", market="0111"), "peer0": None, "mkt00": None}
+
+    def records(self, path, params):
+        from stockpilot.market import MarketDataError
+        if path == "/markets/margin-interest":
+            return iter([dict(Date="2024-05-31", PubDate="2024-06-03", Code="x0000", IssType="2",
+                              LongVol="9000", ShrtVol="3000")])
+        if path == "/markets/short-sale-report":
+            return iter([dict(DiscDate="2024-05-30", CalcDate="2024-05-29", Code="x0000", SSName="A",
+                              DICName="-", FundName="-", ShrtPosToSO="0.0123")])
+        if path.startswith("/markets/") or path.startswith("/equities/investor"):
+            raise MarketDataError(f"J-Quants {path} returned HTTP 403")
+        return super().records(path, params)
+
+
+class SupplyInputTests(unittest.TestCase):
+    def test_supply_summary_is_added_when_configured(self):
+        source = SupplySource()
+        day = date(2024, 6, 3)
+        report = forward.prepare(source, dict(CONFIG, supply_demand=True), {}, day, evening(day))
+        supply = report["input"]["symbols"]["x0000"]["supply_demand"]
+        self.assertEqual(supply["margin"]["long_short_ratio"], 3.0)
+        self.assertEqual(supply["short_positions"]["reported_short_pct_of_shares"], 1.23)
+        self.assertTrue(any("Standard" in m for m in supply["missing"]))
+        self.assertEqual(source.issue_days[-1], day)
+        plain = forward.prepare(FakeSource(), CONFIG, {}, day, evening(day))
+        self.assertNotIn("supply_demand", plain["input"]["symbols"]["x0000"])
+
+
 class ForwardLedgerTests(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()

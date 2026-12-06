@@ -35,5 +35,6 @@
   "max_loss_pct": 12,
   "sizing_horizon": 20,
   "fundamentals": true,
-  "dividends": true
+  "dividends": true,
+  "supply_demand": true
 }
