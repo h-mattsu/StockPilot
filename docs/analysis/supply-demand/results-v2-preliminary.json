@@ -1,0 +1,56 @@
+{
+ "rule_version": "supply-demand-v2",
+ "git_commit": "9cbe5cf8a44ef99d15e654b687e149e0df527259",
+ "working_tree_dirty": true,
+ "first": "2026-09-25",
+ "last": "2026-11-06",
+ "horizon": 20,
+ "weeks": 6,
+ "decision_days_without_outcome": 1,
+ "shorted_minus_all_pct": -3.874,
+ "negative_share": 1.0,
+ "neutral_ic": 0.199,
+ "criteria": {
+  "gap_below_cost": true,
+  "negative_share": true,
+  "neutral_ic_positive": true
+ },
+ "detail": [
+  {
+   "day": "2026-09-25",
+   "issues": 1622,
+   "shorted_minus_all_pct": -2.858399211859111,
+   "neutral_ic": 0.19681449034594495
+  },
+  {
+   "day": "2026-10-02",
+   "issues": 1621,
+   "shorted_minus_all_pct": -4.010720441465968,
+   "neutral_ic": 0.20604734113638837
+  },
+  {
+   "day": "2026-10-09",
+   "issues": 1621,
+   "shorted_minus_all_pct": -3.431912866747464,
+   "neutral_ic": 0.18492515582865524
+  },
+  {
+   "day": "2026-10-16",
+   "issues": 1645,
+   "shorted_minus_all_pct": -4.27645152356194,
+   "neutral_ic": 0.19196636938852665
+  },
+  {
+   "day": "2026-10-23",
+   "issues": 1646,
+   "shorted_minus_all_pct": -4.530960735833799,
+   "neutral_ic": 0.2087831245191273
+  },
+  {
+   "day": "2026-10-30",
+   "issues": 1665,
+   "shorted_minus_all_pct": -4.134210135740913,
+   "neutral_ic": 0.20519828885376726
+  }
+ ]
+}
