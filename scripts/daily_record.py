@@ -17,6 +17,7 @@ Exit code 0 when there was nothing to do or everything succeeded, 1 when a step 
 """
 
 import base64
+import json
 from datetime import datetime, time, timedelta
 import os
 from pathlib import Path
@@ -37,6 +38,8 @@ FORWARD_ROOTS = ["docs/forward", "docs/forward-v2"]  # the first one's agent run
 RECORDS = REPO / "records"
 SCREEN = RECORDS / "screen-ledger"
 SWING = RECORDS / "swing-ledger"
+SUPPLY_LAG = 2  # sessions: short reports come out at 18:00 on the day, margin balances at 16:30 the next session
+SUPPLY_SPAN = 10  # sessions looked back, so a missed run is filled in
 
 
 def log(message):
@@ -47,6 +50,25 @@ def cli(*args):
     run = subprocess.run([sys.executable, "-m", "stockpilot", *args], cwd=REPO, capture_output=True, text=True)
     log(f"$ stockpilot {' '.join(args)} -> {run.returncode}\n{(run.stdout + run.stderr).strip()[:2000]}")
     return run.returncode == 0
+
+
+def supply_window(sessions, lag=SUPPLY_LAG, span=SUPPLY_SPAN):
+    """Sessions whose supply rows are surely published: never the last ``lag`` sessions, whose files would be saved
+    empty and never fetched again."""
+    settled = sorted(sessions)[:-lag] if lag else sorted(sessions)
+    return (settled[-span], settled[-1]) if len(settled) >= span else (settled[0], settled[-1]) if settled else None
+
+
+def update_supply_cache():
+    """Margin, short-selling and earnings rows of every issue for later replays (data/supply, outside git).
+
+    Not part of any ledger, so a failure (for example after leaving the Standard plan) is logged and ignored."""
+    path = REPO / "data/swing/sessions.json"
+    if not path.exists():
+        return
+    window = supply_window([datetime.fromisoformat(d).date() for d in json.loads(path.read_text())])
+    if window:
+        cli("supply-data", "--start", str(window[0]), "--end", str(window[1]))
 
 
 def git(*args):
@@ -173,6 +195,8 @@ def main():
             days.add(str(day))
         else:
             ok = False
+    if swing_due:
+        update_supply_cache()
     primary = FORWARD_ROOTS[0]
     for root in decision_due:
         folder = folders[root]

@@ -376,3 +376,110 @@ def run(bar_root="data/swing", supply_root="data/supply", out_dir="docs/analysis
     (out / "results.json").write_text(json.dumps(report, ensure_ascii=False, indent=1, default=str) + "\n",
                                       encoding="utf-8")
     return report
+
+
+# ---------------------------------------------------------------- v2: reported short positions as an "avoid" rule
+# docs/analysis/supply-demand/protocol-v2.md
+
+V2_VERSION = "supply-demand-v2"
+
+
+def week_ends(sessions, first, last):
+    """The last session of each calendar week between ``first`` and ``last``."""
+    out = {}
+    for day in sessions:
+        if first <= day <= last:
+            out[day.isocalendar()[:2]] = day
+    return sorted(out.values())
+
+
+def avoid_measures(bar_root, supply_root, days):
+    """Per decision day: S3 (reported short positions), 20-session turnover and sector for the v2 universe."""
+    sessions, bars, masters, topix = swing_data.load(bar_root, None, max(days))
+    wanted = set(days)
+    window = deque(maxlen=HISTORY)
+    shorts = ShortReports()
+    out = {}
+    for day, raw in bars():
+        window.append((day, slim(raw)))
+        shorts.add(supply_data.read(supply_root, "short_positions", day))
+        if day not in wanted or len(window) < HISTORY:
+            continue
+        now, oldest = window[-1][1], window[0][1]
+        market = masters.get(f"{day:%Y-%m}", {})
+        sectors = read_sectors(supply_root, day)
+        last20 = [w[1] for w in list(window)[-20:]]
+        reported = shorts.totals(day)
+        rows = {}
+        for code in now:
+            if code not in market or code not in oldest:
+                continue
+            turnover = [b[code][3] for b in last20 if code in b and b[code][3] is not None]
+            if len(turnover) < 15 or fmean(turnover) < LIQUIDITY_YEN:
+                continue
+            rows[code] = dict(S3=reported.get(code, 0.0), size=fmean(turnover), sector=sectors.get(code))
+        out[day] = dict(rows=rows)
+    all_sessions = [date.fromisoformat(d) for d in json.loads((Path(bar_root) / "sessions.json").read_text())]
+    return all_sessions, out, topix
+
+
+def read_sectors(supply_root, day):
+    import gzip
+
+    path = Path(supply_root) / "sector33" / f"{day:%Y-%m}.json.gz"
+    if not path.exists():
+        return {}
+    with gzip.open(path, "rt", encoding="utf-8") as src:
+        return json.load(src)
+
+
+def residual(ys, xs):
+    mx, my = fmean(xs), fmean(ys)
+    vx = sum((x - mx) ** 2 for x in xs)
+    slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / vx if vx else 0.0
+    return [y - my - slope * (x - mx) for x, y in zip(xs, ys)]
+
+
+def neutral_ic(rows, returns, codes):
+    """Rank IC of −S3 with the return after removing sector means and then size (20-session turnover)."""
+    s = percentiles([-rows[c]["S3"] for c in codes])
+    y = percentiles([returns[c] for c in codes])
+    z = percentiles([rows[c]["size"] for c in codes])
+    groups = {}
+    for i, code in enumerate(codes):
+        groups.setdefault(rows[code]["sector"], []).append(i)
+    for values in (s, y, z):
+        for members in groups.values():
+            mean = fmean(values[i] for i in members)
+            for i in members:
+                values[i] -= mean
+    return pearson(residual(s, z), residual(y, z))
+
+
+def avoid_test(bar_root="data/swing", supply_root="data/supply", first=None, last=None, h=MAIN_HORIZON):
+    """Most-shorted fifth against the whole universe, per weekly decision day."""
+    sessions = [date.fromisoformat(d) for d in json.loads((Path(bar_root) / "sessions.json").read_text())]
+    days = week_ends(sessions, first, last)
+    sessions, decided, topix = avoid_measures(bar_root, supply_root, days)
+    returns = outcomes(bar_root, sessions, decided, topix) if decided else {}
+    weeks = []
+    for day in sorted(returns):
+        rows, rets = decided[day]["rows"], returns[day][h]
+        codes = [c for c in rows if c in rets]
+        if len(codes) < 30:
+            continue
+        top = sorted(codes, key=lambda c: rows[c]["S3"], reverse=True)[:max(1, int(len(codes) * TOP_SHARE))]
+        everyone = fmean(rets[c] for c in codes)
+        weeks.append(dict(day=str(day), issues=len(codes), shorted_minus_all_pct=fmean(rets[c] for c in top) - everyone,
+                          neutral_ic=neutral_ic(rows, rets, codes)))
+    gaps = [w["shorted_minus_all_pct"] for w in weeks]
+    ics = [w["neutral_ic"] for w in weeks if w["neutral_ic"] is not None]
+    return dict(rule_version=V2_VERSION, **version_info(), first=str(first), last=str(last), horizon=h,
+                weeks=len(weeks), decision_days_without_outcome=len(days) - len(weeks),
+                shorted_minus_all_pct=round(fmean(gaps), 3) if gaps else None,
+                negative_share=round(sum(g < 0 for g in gaps) / len(gaps), 3) if gaps else None,
+                neutral_ic=round(fmean(ics), 4) if ics else None,
+                criteria=dict(gap_below_cost=bool(gaps) and fmean(gaps) < -COST_PCT,
+                              negative_share=bool(gaps) and sum(g < 0 for g in gaps) / len(gaps) >= POSITIVE_SHARE,
+                              neutral_ic_positive=bool(ics) and fmean(ics) > 0),
+                detail=weeks)

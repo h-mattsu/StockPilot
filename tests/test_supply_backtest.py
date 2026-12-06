@@ -52,5 +52,17 @@ class InputTests(unittest.TestCase):
         self.assertNotIn("1", reports.totals(date(2024, 8, 1)))
 
 
+class AvoidTests(unittest.TestCase):
+    def test_week_ends_take_the_last_session_of_each_week(self):
+        days = [date(2026, 12, d) for d in (1, 2, 4, 7, 8, 11)]
+        self.assertEqual(sb.week_ends(days, date(2026, 12, 2), date(2026, 12, 10)), [date(2026, 12, 4), date(2026, 12, 8)])
+
+    def test_neutral_ic_removes_sector_and_size(self):
+        # Within each sector the less shorted issue does better: a positive IC that survives demeaning.
+        rows = {f"{g}{i}": dict(S3=float(i), size=float((3 * i) % 5 + 1), sector=g) for g in "ab" for i in range(5)}
+        returns = {f"{g}{i}": (5.0 if g == "a" else -5.0) - i for g in "ab" for i in range(5)}
+        self.assertGreater(sb.neutral_ic(rows, returns, sorted(rows)), 0.9)
+
+
 if __name__ == "__main__":
     unittest.main()

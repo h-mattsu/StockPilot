@@ -30,5 +30,16 @@ class LoadEnvFileTests(unittest.TestCase):
             self.assertEqual(os.environ["JQUANTS_API_KEY"], "old")
 
 
+class SupplyWindowTests(unittest.TestCase):
+    def test_last_sessions_are_left_until_published(self):
+        from datetime import date, timedelta
+        days = [date(2026, 11, 2) + timedelta(days=i) for i in range(30)]
+        start, end = daily_record.supply_window(days, lag=2, span=10)
+        self.assertEqual(end, days[-3])
+        self.assertEqual(start, days[-12])
+        self.assertEqual(daily_record.supply_window(days[:5], lag=2, span=10), (days[0], days[2]))
+        self.assertIsNone(daily_record.supply_window(days[:2], lag=2, span=10))
+
+
 if __name__ == "__main__":
     unittest.main()
