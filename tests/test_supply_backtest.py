@@ -1,0 +1,56 @@
+from datetime import date
+import unittest
+
+from stockpilot import supply_backtest as sb
+
+
+class StatisticsTests(unittest.TestCase):
+    def test_ranks_share_ties_and_spearman(self):
+        self.assertEqual(sb.ranks([3, 1, 3, 2]), [2.5, 0.0, 2.5, 1.0])
+        self.assertAlmostEqual(sb.spearman([1, 2, 3, 4], [10, 20, 30, 40]), 1.0)
+        self.assertAlmostEqual(sb.spearman([1, 2, 3, 4], [4, 3, 2, 1]), -1.0)
+        self.assertIsNone(sb.spearman([1, 1, 1], [1, 2, 3]))
+
+    def test_thinned_t_takes_the_smallest_offset(self):
+        series = [1.0, 2.0, 1.5, 2.5, 1.2, 2.2, 1.1, 2.4]
+        expected = min(sb.t_value(series[0::2]), sb.t_value(series[1::2]))
+        self.assertAlmostEqual(sb.thinned_t(series, 2), expected)
+
+    def test_scores_flip_measures_expected_to_fall(self):
+        rows = {"a": {"B1": 0.3, "S1": 5.0}, "b": {"B1": 0.1, "S1": -5.0}, "c": {"B1": 0.2, "S1": None}}
+        score = sb.scores(rows, ["B1", "S1"])
+        self.assertEqual(set(score), {"a", "b"})
+        self.assertEqual(score["a"], 0.5)  # best momentum, worst margin build-up
+        self.assertEqual(score["b"], 0.5)
+
+
+class InputTests(unittest.TestCase):
+    def test_revision_compares_forecasts_for_the_same_year(self):
+        forecasts = sb.Forecasts()
+        forecasts.add([
+            {"Code": "1", "DiscDate": "2024-05-10", "DiscTime": "15:00", "CurFYEn": "2024-03-31", "FOP": "90",
+             "NxtFYEn": "2025-03-31", "NxFOP": "100"},
+            {"Code": "1", "DiscDate": "2024-08-09", "DiscTime": "15:00", "CurFYEn": "2025-03-31", "FOP": "120"},
+            {"Code": "1", "DiscDate": "2024-09-02", "DiscTime": "18:00", "CurFYEn": "2025-03-31", "FOP": "60"},
+        ])
+        self.assertAlmostEqual(forecasts.revision("1", date(2024, 8, 20), date(2024, 6, 1)), 0.2)
+        # Published after 17:00 on the decision day: not yet known.
+        self.assertAlmostEqual(forecasts.revision("1", date(2024, 9, 2), date(2024, 6, 1)), 0.2)
+        self.assertAlmostEqual(forecasts.revision("1", date(2024, 9, 3), date(2024, 6, 1)), -0.5)
+        self.assertEqual(forecasts.revision("1", date(2024, 9, 3), date(2024, 9, 3)), 0.0)  # outside the window
+        self.assertEqual(forecasts.revision("2", date(2024, 9, 3), date(2024, 6, 1)), 0.0)
+
+    def test_short_reports_keep_each_holders_latest_within_90_days(self):
+        reports = sb.ShortReports()
+        reports.add([{"Code": "1", "SSName": "A", "FundName": "-", "DICName": "-", "DiscDate": "2024-01-05",
+                      "ShrtPosToSO": "0.006"},
+                      {"Code": "1", "SSName": "B", "FundName": "-", "DICName": "-", "DiscDate": "2024-03-01",
+                       "ShrtPosToSO": "0.007"}])
+        reports.add([{"Code": "1", "SSName": "A", "FundName": "-", "DICName": "-", "DiscDate": "2024-03-04",
+                      "ShrtPosToSO": "0.004"}])
+        self.assertAlmostEqual(reports.totals(date(2024, 3, 4))["1"], 0.011)
+        self.assertNotIn("1", reports.totals(date(2024, 8, 1)))
+
+
+if __name__ == "__main__":
+    unittest.main()
