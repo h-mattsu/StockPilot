@@ -68,14 +68,20 @@ def commit(paths, days):
     return done.returncode == 0
 
 
-def load_env_file():
-    """Keys added to .env after the container was created (docker exec does not reread it)."""
-    path = REPO / ".env"
+COMPOSE_SET = {"CLAUDE_CONFIG_DIR", "DATABASE_URL"}  # set for the container in .devcontainer/compose.yaml
+
+
+def load_env_file(path=None):
+    """Use .env as it is now. The container's environment is a copy taken when it was created, and docker exec
+    does not reread the file, so a key added or replaced later (a renewed API key) wins over the old copy.
+    Names that compose.yaml sets for the container keep the container's value, as they do in compose."""
+    path = path or REPO / ".env"
     if not path.exists():
         return
     for line in path.read_text(encoding="utf-8").splitlines():
         name, sep, value = line.strip().partition("=")
-        if sep and not name.startswith("#") and value and not os.environ.get(name):
+        name = name.strip()
+        if sep and not name.startswith("#") and value.strip() and name not in COMPOSE_SET:
             os.environ[name] = value.strip().strip('"').strip("'")
 
 
