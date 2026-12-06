@@ -69,6 +69,22 @@ class CalendarTest(unittest.TestCase):
         self.assertIsNone(out["2"]["estimated_date"])
         self.assertFalse(out["3"]["within_horizon"])
 
+    def test_announced_results_date_replaces_the_estimate(self):
+        prepared = {"as_of": "2026-12-01T17:00:00+09:00", "symbols": {
+            "1": {"fundamentals": {"earnings": {"estimated_date": "2027-02-10", "basis": "x"}}},
+            "2": {"fundamentals": {"earnings": {"estimated_date": None, "missing": ["なし"]}}}}}
+        rows = [{"Date": "2026-12-08", "Code": "1", "FQ": "第３四半期"},
+                {"Date": "2026-11-19", "Code": "2", "FQ": "第２四半期"},  # already out: ignored
+                {"Date": None, "Code": "3"}]
+        announced = market_calendar.announced_results(rows, date(2026, 12, 1))
+        self.assertEqual(set(announced), {"1"})
+        out = market_calendar.earnings(prepared, weekdays(date(2026, 12, 1), date(2027, 1, 31)), announced=announced)
+        self.assertEqual(out["1"]["announced_date"], "2026-12-08")
+        self.assertEqual(out["1"]["estimated_date"], "2027-02-10")
+        self.assertEqual(out["1"]["basis"], "announced")
+        self.assertEqual(out["1"]["sessions_until"], 5)
+        self.assertIsNone(out["2"]["estimated_date"])
+
 
 class NewsTest(unittest.TestCase):
     prepared = {"date": "2026-12-02", "input_sha256": "x", "input": {"symbols": {

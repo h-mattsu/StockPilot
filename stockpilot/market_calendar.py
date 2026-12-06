@@ -81,20 +81,42 @@ def upcoming(day, sessions, data, horizon=HORIZON):
     return dict(horizon_sessions=horizon, through=str(window[-1]), events=rows, unchecked=unchecked)
 
 
-def earnings(prepared_input, sessions, horizon=HORIZON):
-    """Each issue's estimated next results date from the frozen input, counted in sessions."""
+def announced_results(rows, day):
+    """J-Quants' results calendar (companies with March or September year ends) by issue code.
+
+    Only dates after ``day`` are kept: results already out are in the input's statements."""
+    out = {}
+    for row in rows:
+        try:
+            when = date.fromisoformat(row["Date"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if when > day:
+            out[str(row.get("Code"))] = dict(date=str(when), quarter=row.get("FQ"))
+    return out
+
+
+def earnings(prepared_input, sessions, horizon=HORIZON, announced=None):
+    """Each issue's next results date counted in sessions.
+
+    A date the company has announced (J-Quants' results calendar, ``announced``) replaces the estimate from the
+    frozen input; the estimate is kept next to it so the two can be compared later."""
     day = date.fromisoformat(prepared_input["as_of"][:10])
     window = sorted(d for d in sessions if d >= day)[:horizon + 1]
     out = {}
     for code, row in prepared_input["symbols"].items():
         info = (row.get("fundamentals") or {}).get("earnings") or {}
         estimated = info.get("estimated_date")
-        if not estimated:
+        official = (announced or {}).get(code)
+        if not estimated and not official:
             out[code] = dict(estimated_date=None, missing=info.get("missing") or ["決算日の推定なし"])
             continue
-        when = date.fromisoformat(estimated)
+        when = date.fromisoformat(official["date"] if official else estimated)
         inside = [d for d in window if d >= when]
         out[code] = dict(estimated_date=estimated, basis=info.get("basis"),
                          sessions_until=window.index(inside[0]) if inside else None,
                          within_horizon=bool(inside))
+        if official:
+            out[code].update(announced_date=official["date"], announced_quarter=official["quarter"],
+                             basis="announced")
     return out

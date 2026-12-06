@@ -26,7 +26,7 @@ from urllib.parse import urlsplit
 
 from .backtest import Account, dividend_events, lots, metrics, strategy_targets
 from .history import attach_qualitative, quotes as daily_quotes
-from .market import JAPAN
+from .market import JAPAN, MarketDataError
 from .quantitative import HORIZONS, RULE_VERSION, dated_inputs, digest, forward_return
 from .review import version_info
 
@@ -152,10 +152,17 @@ def context(source, prepared, day, now, events_path=None):
     data = market_calendar.load(events_path or market_calendar.DEFAULT_EVENTS)
     ahead = source.calendar(day, day + timedelta(days=60))
     sessions = sorted(d for d, trading in ahead.items() if trading)
+    try:  # free on every plan; covers companies with March or September year ends
+        announced = market_calendar.announced_results(source.records("/equities/earnings-calendar", {}), day)
+        calendar_note = dict(source="J-Quants /equities/earnings-calendar", fetched_at=now.isoformat(),
+                             issues=len(announced))
+    except MarketDataError as err:
+        announced, calendar_note = {}, dict(source="J-Quants /equities/earnings-calendar", error=str(err))
     return dict(ledger_version=ledger_version(prepared["config"]), date=str(day), prepared_at=now.isoformat(),
                 **version_info(), input_sha256=prepared["input_sha256"], events_checked_at=data.get("checked_at"),
                 events_sha256=digest(data), calendar=market_calendar.upcoming(day, sessions, data),
-                earnings=market_calendar.earnings(prepared["input"], sessions))
+                earnings=market_calendar.earnings(prepared["input"], sessions, announced=announced),
+                earnings_calendar=calendar_note)
 
 
 def validate_news(news, prepared, deadline, now):
