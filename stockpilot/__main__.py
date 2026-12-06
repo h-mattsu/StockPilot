@@ -114,6 +114,14 @@ def main() -> int:
     swing_parser.add_argument("--out", default="docs/analysis/swing-setups")
     swing_parser.add_argument("--start", type=date.fromisoformat, default=date(2021, 12, 1))
     swing_parser.add_argument("--end", type=date.fromisoformat, default=date(2026, 11, 30))
+    swing_parser.add_argument("--backfill", action="store_true",
+                              help="Also request missing sessions before the cache's last day (after a plan upgrade)")
+    supply_parser = commands.add_parser("supply-data", help="Cache margin, short-selling and earnings rows per session")
+    supply_parser.add_argument("--data", default="data/supply", help="Cache folder (not in git)")
+    supply_parser.add_argument("--bars", default="data/swing", help="Daily-bar cache whose sessions are used")
+    supply_parser.add_argument("--start", type=date.fromisoformat)
+    supply_parser.add_argument("--end", type=date.fromisoformat)
+    supply_parser.add_argument("--kinds", default="margin,short_ratio,short_positions,fins_summary")
     swing_ledger = commands.add_parser("swing-ledger", help="Freeze or score the daily swing-setup signals")
     swing_ledger.add_argument("ledger_step", choices=("record", "score"))
     swing_ledger.add_argument("--root", default="records/swing-ledger", help="Folder for the signal files (records repo)")
@@ -144,6 +152,15 @@ def main() -> int:
                                      signals={s: len(v) for s, v in ledger["signals"].items()}))
         except (OSError, ValueError, KeyError, MarketDataError) as err:
             swing_ledger.exit(1, f"swing-ledger: {err}\n")
+    if args.command == "supply-data":
+        from . import supply_data
+
+        if not api_key:
+            parser.error("JQUANTS_API_KEY must be set")
+        sessions = supply_data.sessions_from(args.bars, args.start, args.end)
+        made = supply_data.fetch(JQuantsMarketData(api_key, retry_rate_limits=True), args.data, sessions,
+                                 tuple(k for k in args.kinds.split(",") if k), log=lambda m: print(m, file=sys.stderr))
+        return write_result(dict(sessions=len(sessions), requests=made))
     if args.command == "swing":
         from . import swing, swing_data
 
@@ -152,7 +169,8 @@ def main() -> int:
                 parser.error("JQUANTS_API_KEY must be set")
             source = JQuantsMarketData(api_key, retry_rate_limits=True)
             return write_result(dict(sessions=swing_data.fetch(source, args.data, args.start, args.end,
-                                                               log=lambda m: print(m, file=sys.stderr))))
+                                                               log=lambda m: print(m, file=sys.stderr),
+                                                               backfill=args.backfill)))
         report = swing.run(args.data, args.out)
         return write_result({s: dict(trades=v["trades"], mean_pct=v["return"]["mean_pct"], adopted=v["adopted"])
                              for s, v in report["setups"].items()})

@@ -37,15 +37,16 @@ def _write(path, value):
     temporary.replace(path)
 
 
-def fetch(source, root, start, end, log=print):
+def fetch(source, root, start, end, log=print, backfill=False):
     """Add the sessions from ``start`` to ``end`` to the cache.
 
     When a cache exists, only the days after its last session are requested: the plan's history window moves
     forward every day, so the original start date eventually becomes unavailable. Earlier files are kept.
+    ``backfill`` requests every missing session from ``start`` instead, after a plan with a longer history.
     """
     root = Path(root)
     known = (json.loads((root / "sessions.json").read_text()) if (root / "sessions.json").exists() else [])
-    if known:
+    if known and not backfill:
         start = max(start, date.fromisoformat(known[-1]))
     sessions = sorted(d for d, trading in _retry(lambda: source.calendar(start, end)).items() if trading)
     _write(root / "sessions.json", sorted({*known, *(str(d) for d in sessions)}))
