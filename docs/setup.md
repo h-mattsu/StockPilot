@@ -1,0 +1,94 @@
+# 開発環境と準備
+
+[README](../README.md) から移した、API キーの設定・Dev Container・会話履歴の保存・Docker の手順。
+
+## 国内株分析の準備
+
+1. リポジトリ直下に `.env` がない場合は `cp -n .env.example .env` で作成し、`JQUANTS_API_KEY` を設定します。アプリからモデル API を直接呼ぶ場合はその提供元のキー（現在の実装では `OPENAI_API_KEY`）、判断時点のドル円・米国金利を取得する場合は `FRED_API_KEY` も設定します。
+2. Dev Container の作成時に、Compose が `.env` を `app` の環境変数に読み込みます（Docker Compose 2.24 以降）。既存のコンテナで試す場合や起動中にキーを変更した場合は、リポジトリ直下の Bash で次を実行すると、そのターミナルで使えます。 [Docker Compose の環境変数設定](https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables/#use-the-env_file-attribute)
+
+```bash
+set -a
+source .env
+set +a
+```
+
+J-Quants は Light プランで、2021-12-01 以降の日足を当日分まで取得できます。Claude Code からは [.mcp.json](../.mcp.json) の J-Quants MCP サーバーでもデータを参照できます。
+
+## 開発環境の起動
+
+1. Docker（OrbStack や Docker Desktop）を起動し、VS Code に Dev Containers 拡張機能をインストールします。
+2. リポジトリを VS Code で開き、コマンドパレットから **Dev Containers: Reopen in Container** を実行します。
+3. コンテナ内のターミナルで、Python からデータベースに接続できることを確認します。
+
+```bash
+/opt/venv/bin/python - <<'PY'
+import os
+
+import psycopg
+
+with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=5) as conn:
+    database, version = conn.execute(
+        "SELECT current_database(), current_setting('server_version')"
+    ).fetchone()
+    print(f"Connected to {database} (PostgreSQL {version})")
+PY
+```
+
+PostgreSQL は Compose 内の `db:5432` で利用でき、データは Docker の名前付きボリュームに保存されます。接続情報はローカル開発用です。
+
+Python の依存パッケージを `requirements.txt` で変更した場合は、**Dev Containers: Rebuild Container** を実行します。
+
+### Codex の会話履歴を Mac に残す
+
+Mac から Dev Container を起動すると、会話ファイルは Mac の `~/.codex/sessions` に、アーカイブした会話は `~/.codex/archived_sessions` に保存されます。再構築後も同じフォルダを使います。コンテナ側の設定、ログイン情報、履歴のインデックスは Docker ボリューム `codex-data` に保存します。
+
+**すでにこのコンテナで Codex を使っている場合**は、初回の再構築前に会話を Mac へコピーします。Codex の応答が終わったら、Mac 側のターミナルでリポジトリのルートから次を実行してください。
+
+```bash
+(
+  set -euo pipefail
+  umask 077
+  cid=$(docker ps -q --filter "label=devcontainer.local_folder=$(pwd -P)" --filter "label=com.docker.compose.service=app")
+  test -n "$cid" || { echo "StockPilot の Dev Container を起動してください" >&2; exit 1; }
+  for folder in sessions archived_sessions; do
+    if docker exec "$cid" test -d "/home/vscode/.codex/$folder"; then
+      mkdir -p "$HOME/.codex/$folder"
+      docker cp "$cid:/home/vscode/.codex/$folder/." - | tar -xkf - -C "$HOME/.codex/$folder"
+    fi
+  done
+)
+```
+
+コピー後、VS Code で **Dev Containers: Rebuild Container** を実行します。初回は Codex に再ログインを求められる場合があります。
+
+### Claude Code の会話履歴を Mac に残す
+
+Claude Code の拡張機能はコンテナ作成時に入ります。このリポジトリの会話ファイルは Mac の `~/.claude/projects/-workspaces-StockPilot` に保存されます。他のプロジェクトの会話はコンテナから見えません。ログイン情報と設定（`CLAUDE_CONFIG_DIR=/home/vscode/.claude`）は Docker ボリューム `claude-data` に保存し、再構築後も保持します。
+
+Claude Code の設定とスキルは [CLAUDE.md](../CLAUDE.md) と `.claude/skills/` にあります。
+
+**この設定を入れる前からコンテナで Claude Code を使っている場合**は、初回の再構築前に会話を Mac へコピーします。Claude の応答が終わったら、Mac 側のターミナルでリポジトリのルートから次を実行してください。
+
+```bash
+(
+  set -euo pipefail
+  umask 077
+  cid=$(docker ps -q --filter "label=devcontainer.local_folder=$(pwd -P)" --filter "label=com.docker.compose.service=app")
+  test -n "$cid" || { echo "StockPilot の Dev Container を起動してください" >&2; exit 1; }
+  folder=.claude/projects/-workspaces-StockPilot
+  mkdir -p "$HOME/$folder"
+  docker cp "$cid:/home/vscode/$folder/." - | tar -xkf - -C "$HOME/$folder"
+)
+```
+
+再構築後は Claude Code に一度ログインし直します。過去の会話は Claude Code の会話履歴（ターミナルでは `claude --resume`）から再開できます。
+
+## コンテナ内で Docker を使う
+
+Dev Container をリビルドすると、Docker CLI と Compose が利用できます。DooD（Docker-outside-of-Docker）構成なので、コンテナ内の Docker コマンドは OrbStack などホスト側の Docker エンジンに対して実行されます。
+
+```bash
+docker version
+docker compose version
+```

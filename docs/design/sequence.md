@@ -1,135 +1,124 @@
-# 市場終了後の日報とスマホからの照会（初期案）
+# シーケンス
 
-初版では東証の取引終了後、利用者は日報で注目銘柄と根拠を確認する。外出先で理由を詳しく知りたいときは、スマホの ChatGPT アプリから Codex Remote を開き、その日報について質問する。実行場所と通信の境界は [全体構成図](architecture.drawio) に示す。
+StockPilot の処理を、時間の順に示す。構成要素とデータの置き場所は [アーキテクチャ](architecture.md) にある。初期案のシーケンス（PostgreSQL・Codex Remote を前提にしたもの）は [initial-plan.md](initial-plan.md) に残している。
 
-休場日・夜間を含む社会ニュースの巡回と過去時点での照会は、[継続収集の設計案](news-collection.md)にまとめる。
+## 1日の流れ
 
-## 市場終了後に日報を作る
+```mermaid
+flowchart LR
+  A["15:30<br/>大引け"] --> B["17:00<br/>J-Quants の<br/>当日分が揃う"]
+  B --> C["17:30<br/>入力・予定・順位・<br/>シグナルを固定"]
+  C --> D["続けて<br/>ニュース収集と<br/>AI 判断"]
+  D --> E["検査に通れば<br/>株数を固定"]
+  E --> F["翌 9:00<br/>始値で約定と<br/>みなす"]
+  F --> G["5〜120営業日後<br/>実績と照合"]
+  D -. 失敗 .-> R["21:00・翌 8:00<br/>に再試行"]
+  R -.-> E
+```
 
-Mac のスケジューラー役を `app` コンテナに置く案。対象市場の取引日と終値の取得可能時刻に合わせて Python を起動する。まず終値・前日比・出来高などで一次分析し、判断に必要な材料が不足した銘柄だけ追加取得と再分析を行う。日報は注目銘柄がゼロの日も残す。
+## 日次記録（自動）
 
-- **候補の探索**　Python が対象市場の銘柄一覧と概況データを取得し、騰落率や出来高などの条件で新規候補を絞る。監視リストが空の初回も、この探索で候補を作る。次回以降は新規候補と既存の監視銘柄を重複なく詳細分析に渡し、候補に入った理由も保存する。
-- **分析結果**　Codex は銘柄ごとに注目・条件外・保留・追加取得依頼のいずれかを返す。追加取得依頼にはデータ種別・対象期間・必要な理由を含める。たとえば、当日の出来高が目立つ場合に、過去の出来高を求めて平常時と比較する。
-- **追加取得**　Python が対象銘柄・データ種別・対象期間を検証し、許可済みの提供元から未取得のデータだけを取る。日報の基準時点までに利用可能だった材料を使い、取得元・データ時点・欠損を保存する。
-- **終了条件**　追加依頼が解消した時点で確定する。取得回数や実行時間の上限に達した場合、または追加取得で新しい材料が得られない場合は、未解決の銘柄を理由付きで保留にする。上限値は初版の設定で決める。
-- **監視リストの見直し（案）**　Python が確定評価と監視リストの変更条件から、追加・継続・解除を決める。候補に入っただけの銘柄は詳細分析を経て追加を判定する。データ不足で保留した既存銘柄は次回の見直しまで残す。日報には当日の評価とリストの変更理由を残す。
+平日 8:00・17:30・21:00 に Mac の launchd が起動する。記録済みなら何もしないので、通常は 17:30 の1回で終わる。
 
 ```mermaid
 sequenceDiagram
-    box rgb(235,246,242) Mac 内
-        participant Timer as 定期実行
-        participant App as Python
-        participant DB as PostgreSQL
-        participant CLI as Codex CLI
-    end
-    box rgb(238,242,246) 外部サービス
-        participant Source as 株式データ API
-        participant AI as OpenAI モデル
-    end
+    autonumber
+    participant LD as launchd（Mac）
+    participant DR as daily_record.py
+    participant PY as stockpilot（Python）
+    participant JQ as J-Quants
+    participant AG as Claude Code（ヘッドレス）
+    participant WEB as Web（報道・公式発表）
+    participant REC as records/（git）
 
-    Timer->>App: 市場・取引日を指定して起動
-    App->>DB: 現在の監視リストを読み出す
-    DB-->>App: 監視銘柄一覧（初回は空）
-    App->>Source: 対象市場の銘柄一覧と当日の概況を取得
-    Source-->>App: 銘柄一覧・騰落率・出来高など、または取得不可
-    App->>App: 新規候補を抽出し、既存の監視銘柄と重複なく統合
-    App->>DB: 候補の抽出理由と探索結果（候補なし・取得不可を含む）を保存
-    alt 詳細分析の対象がある
-        App->>Source: 新規候補と既存の監視銘柄のデータを取得
-        Source-->>App: 価格・出来高・基準時点
-        App->>App: 時点と欠損を確認し、有効な銘柄の指標を計算
-        App->>DB: 市場・取引日・基準時点・指標・欠損を保存
-        alt 評価できる銘柄がある
-            App->>CLI: codex exec に対象銘柄と指標・欠損を渡す
-            CLI->>AI: 一次分析を依頼
-            AI-->>CLI: 銘柄別の評価・根拠・反対材料、または追加取得依頼
-            CLI-->>App: 構造化した分析結果を返す
-            loop 未解決の追加依頼があり、回数と時間の上限内
-                App->>App: 取得依頼を検証し、未取得の項目を特定
-                opt 取得できる項目がある
-                    App->>Source: 必要な銘柄・項目・期間を指定して追加取得
-                    Source-->>App: 追加データ・基準時点、または取得不可
-                    App->>DB: 追加データと欠損を分析入力に紐づけて保存
-                end
-                alt 新しい有効な材料がある
-                    App->>CLI: 未解決の銘柄と検証済みの累積データを渡す
-                    CLI->>AI: 追加材料を踏まえた再分析を依頼
-                    AI-->>CLI: 更新した評価・根拠、または追加取得依頼
-                    CLI-->>App: 構造化した分析結果を返す
-                else 新しい材料が得られなかった
-                    App->>App: 未解決の銘柄を理由付きで保留
-                end
-            end
-            App->>App: 根拠の参照先を検証し、残った未解決の銘柄は保留
-            App->>App: 確定評価から監視リストの追加・継続・解除を判定
-            App->>DB: 日報・分析根拠・監視リストの変更と理由を保存
-        else 全銘柄が欠損または対象時点より古い
-            App->>DB: 評価見送りの日報と理由を保存
+    LD->>DR: コンテナ内で起動
+    DR->>JQ: 取引カレンダー
+    JQ-->>DR: 直近の取引日
+    alt 休場日、または記録済み
+        DR-->>LD: 何もしない（未プッシュがあればプッシュ）
+    else 未記録の取引日がある
+        DR->>PY: forward prepare（v1・v2）
+        PY->>JQ: 株価・財務
+        PY-->>DR: input.json
+        DR->>PY: forward context
+        PY-->>DR: context.json（予定と推定決算日）
+        DR->>PY: screen-ledger record・verify
+        DR->>PY: swing-ledger record
+        DR->>PY: TDnet の見出し（対象銘柄と比較相手）
+        DR->>AG: claude -p（その日のフォルダだけ書き込み可）
+        AG->>WEB: 市場・業種・銘柄のニュースを検索
+        WEB-->>AG: 記事
+        AG-->>DR: news.json・ai.json
+        DR->>PY: forward commit（検査して株数を固定）
+        alt 検査に通った
+            PY-->>DR: decision.json
+            DR->>PY: v2 に news・ai を写して forward commit
+        else 通らなかった
+            DR->>AG: エラーを渡して1回だけ直させる
+            Note over DR,AG: それでも通らなければ data/agent-rejected/ に移し、<br/>次の実行でやり直す。21:00 以降は AI 判断なし（ai_missing）で固定
         end
-    else 詳細分析の対象がない
-        App->>DB: 候補ゼロまたは探索不可の理由を日報に保存
+        DR->>REC: 書いたファイルだけをコミット
+        opt records に origin がある
+            DR->>REC: プッシュ
+        end
     end
+    DR-->>LD: 終了コード（0以外なら macOS の通知）
 ```
 
-個別銘柄の CLI は、Python から OpenAI Responses API を呼び出す。対象銘柄の日足を使い、必要に応じて過去 30 日または 90 日の日足の未取得分を取り直して比較する。取得は最大 2 回、分析時間は 60 秒を上限とし、モデルの根拠 ID を検証して結果と保留理由を JSON で返す。 [個別銘柄の分析](../../README.md#個別銘柄の分析)
+- 翌営業日の 9:00 を過ぎた日は、判断を作らない。
+- 電源が切れていた日の順位とシグナルは、次の実行で遡って記録する（直近5営業日まで）。
+- 詳細は [日次記録の定期実行](../../scripts/launchd/README.md) と [前向き検証](../forward/README.md)。
 
-Web API の銘柄分析（案）では、利用者が指定した市場・銘柄・質問を起点に同じ取得・分析の流れを使う。結果と参照データは分析 ID に紐づけ、API の結果照会で返す。
-
-## スマホから日報の根拠を聞く
-
-スマホをホストとペアリングし、Remote から StockPilot のワークスペースを選ぶ想定。ホスト側の Codex が Python の読み取り用処理を呼び、市場・取引日を指定して日報と当時の入力を参照する。注目銘柄がゼロの日も、同じ手順で日報を参照できる。[Codex Remote の操作ガイド](https://developers.openai.com/blog/mastering-codex-remote-for-engineering)
+## 採点（手動、週1回程度）
 
 ```mermaid
 sequenceDiagram
-    actor Phone as スマホの利用者
-    box rgb(238,242,246) 外部サービス
-        participant Remote as Codex Remote
-        participant AI as OpenAI モデル
-    end
-    box rgb(235,246,242) Mac 内
-        participant Host as ホスト側 Codex
-        participant App as Python の日報照会
-        participant DB as PostgreSQL
-    end
+    participant U as 利用者・対話中のエージェント
+    participant PY as stockpilot（Python）
+    participant JQ as J-Quants
+    participant REC as records/
 
-    Phone->>Remote: 昨日の日本株の日報で、この銘柄に注目した理由は？
-    Remote->>Host: 接続済みホストに質問を渡す
-    Host->>App: 該当する市場・取引日・銘柄の日報を照会
-    App->>DB: 日報と作成時の指標を読み出す
-    DB-->>App: 保存内容、または該当なし
-    App-->>Host: 照会結果
-    alt 日報がある
-        Host->>AI: 質問・日報の記載・当時の指標を渡す
-        AI-->>Host: 当時の判断理由と数値に基づく補足
-        Host-->>Remote: 基準時点と根拠を添えて回答
-    else 日報がまだない
-        Host-->>Remote: 指定した市場・取引日は未作成と回答
-    end
-    Remote-->>Phone: 回答を表示し、追加質問を受け付ける
+    U->>PY: forward score（screen-ledger・swing-ledger・picks も同様）
+    PY->>REC: 固定済みの台帳を読む
+    PY->>JQ: 判断後の株価・配当
+    PY->>PY: 満期（5・10・20・60・120営業日）ごとに照合
+    Note over PY: 予想の誤差・方向の的中・銘柄の順位相関、<br/>4戦略の資産推移（単純保有・TOPIX 連動・定量のみ・AI 併用）
+    PY->>REC: scorecard.json
+    U->>U: ずれの傾向を journal.md に記録。<br/>ルール変更は基準を先に書いてから
 ```
 
-## 稼働条件と確認項目
+## 外出先から結果を聞く
 
-- **Mac とコンテナ**　日報作成と照会には、Mac が起動してスリープしておらず、`app` と `db` が稼働していることが必要。現在の `app` は開発用に待機し、Dev Container を閉じると `stopCompose` で停止する。DB 接続は Compose 内の `db:5432` を使う。[Compose 設定](../../.devcontainer/compose.yaml)・[Dev Container 設定](../../.devcontainer/devcontainer.json)
-- **スマホとの接続**　Remote を操作する間はホストがオンラインで、Codex が日報照会を実行できることが前提。初版ではコンテナ内の Codex を接続先候補とし、スマホとのペアリングと照会は実機で確認する。
-- **初版の動作確認**　テスト銘柄で日報を作り、スマホからの回答が、日報作成時の基準時点・数値を参照することを確かめる。注目銘柄ゼロの日、データ不足で見送った日、日報が未作成の日を区別できることも確認する。
-- **追加取得の確認**　一次分析で出来高の比較材料が不足した銘柄について、過去データを取得できた場合は、その数値が再分析の根拠として日報から参照できることを確認する。取得不可や上限到達の場合は、その銘柄の保留理由が日報に残ることを確認する。
-- **探索と見直しの確認**　空の監視リストから候補を発見し、詳細分析後に追加条件を満たした銘柄が登録されることを確認する。次回は既存銘柄と新規候補が評価され、解除条件を満たした既存銘柄には解除理由が残り、データ不足で保留した既存銘柄はリストに残ることを確認する。
+照会用のサーバーは持たない。Claude Code の Remote Control で、Mac で動いているセッションにつなぎ、台帳をそのまま読ませる。
 
-対象市場、探索条件、監視リストの追加・継続・解除条件は [市場スキャン](../../README.md#市場スキャン) に示す。現在の CLI は市場データから更新案を返す。定期実行の方式と時刻は今後決める。
+```mermaid
+sequenceDiagram
+    actor U as 利用者（スマホ）
+    participant RC as Remote Control
+    participant CC as Claude Code（Mac のセッション）
+    participant REC as records/
 
-## 個別評価から日次の資産配分案まで
+    U->>RC: 今日の判断はどうだった？
+    RC->>CC: 質問を渡す
+    CC->>REC: その日の input・news・ai・decision を読む
+    REC-->>CC: 固定済みの記録
+    CC-->>RC: 判断・理由・根拠を要約（台帳は書き換えない）
+    RC-->>U: 回答
+```
+
+## 個別の分析（手動）
+
+台帳とは別に、銘柄と判断日時を指定して、新規購入・保有の継続・配分を比べられる。
 
 ```mermaid
 flowchart TD
-    E["判断時点の株価・決算・開示・ニュース"]
-    E --> H["保有の再評価<br/>購入理由、残存期間、下落リスク"]
-    E --> N["新規候補の評価<br/>買い条件、期待収益、下落リスク"]
-    H --> P["資産配分の比較<br/>現金、費用、集中、下振れ"]
+    E["evidence<br/>判断時点の株価・決算・開示・政策"] --> Q["quantify<br/>期待値・下振れの定量入力"]
+    E --> H["decision（保有）<br/>購入理由・残りの期間・下落リスク"]
+    E --> N["decision（新規）<br/>買い条件・期待収益・下落リスク"]
+    Q --> P["portfolio<br/>現金・費用・集中・下振れで比較"]
+    H --> P
     N --> P
-    P --> R["利用者が日次レポートで確認<br/>現状維持も候補"]
+    P --> R["利用者が確認<br/>現状維持と見送りも候補"]
 ```
 
-`evidence` → `decision` → `portfolio` の順で手動実行できる。保有中と監視リスト上の状態を区別する。毎回、判断時点の見直し条件と、現状維持・売却・新規購入を比べた理由を残す。[実行例と過去検証](../analysis/portfolio-validation/README.md)
-
-日次の判断では市場データ取得後に `quantify` で期待収益・下振れの定量入力を作り、新規・保有の評価と合わせて `portfolio --quant-inputs` に渡す。バックテストは同じ判断時点で入力と判断を保存し、次の取引日の始値で執行を模擬する。[日次バックテスト](../analysis/daily-backtest/README.md)
+AI の判断は、エージェントが書いた JSON を `--assessment` で検査して使う。使い方は [コマンドと機能の詳細](../commands.md)、検証結果は [資産配分の検証](../analysis/portfolio-validation/README.md) と [日次バックテスト](../analysis/daily-backtest/README.md)。

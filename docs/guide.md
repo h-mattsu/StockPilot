@@ -129,5 +129,6 @@ AI は保存された数字・予定・ニュースだけを読み、銘柄ご�
 ## もっと詳しく
 
 - 毎日の判断の記録：[docs/forward/](forward/README.md)（日付ごとのフォルダに、入力・ニュース・AI の判断・株数が入っています）
-- 全体の処理の流れ：[シーケンス](design/sequence.md)
+- 全体の構成：[アーキテクチャ](design/architecture.md)
+- 毎日の処理の流れ：[シーケンス](design/sequence.md)
 - 検証の詳細：[docs/analysis/](analysis/)

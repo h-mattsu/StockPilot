@@ -1,0 +1,126 @@
+# コマンドと機能の詳細
+
+[README](../README.md) から移した、各コマンドの使い方とルールの詳細。全体の構成は [アーキテクチャ](design/architecture.md)、毎日の流れは [シーケンス](design/sequence.md) を参照。
+
+## コマンド一覧
+
+すべて `python -m stockpilot <コマンド>` で実行し、結果は JSON で返します。AI の判断は、エージェントが書いた JSON を `--assessment` などで検証して使います。アプリからモデル API を直接呼ぶ経路（`analyze` と、`--assessment` なしの `review`・`decision`）は任意で、現在の実装は OpenAI 用だけです。
+
+| 目的 | コマンド | 説明 |
+| --- | --- | --- |
+| 前向き検証 | `forward prepare｜commit｜score` | 日次の判断台帳 |
+| | `screen-ledger record｜verify｜score` | スクリーニング順位の台帳 |
+| | `swing-ledger record｜score` | スイングの型のシグナルの台帳 |
+| | `python -m stockpilot.picks check｜score` | 外部推奨の台帳 |
+| 候補を探す | `scan` | 当日の値動きと売買代金から候補と監視リストの更新案を出す |
+| | `screen` | 予算内で買える銘柄を4指標で順位付けする |
+| | `events` | TDnet の重要な見出しから候補を探す |
+| 材料を揃える | `research` | `scan` の候補の財務・同業比較・出来高を取得する |
+| | `evidence` | 判断日時までの日足・決算・修正・政策などを出典付きで取得する |
+| | `quantify` | 判断日の定量入力を作る |
+| 判断する | `decision` | 新規購入と保有の継続を評価する。`--assessment` で AI の判断 JSON を検証する |
+| | `portfolio` | 現金・費用・集中・下振れを含めて配分案を比べる |
+| | `review` | 保存した材料 JSON を評価する。`--assessment` で AI の評価 JSON を検証する |
+| | `analyze` | アプリからモデル API を呼んで1銘柄を分析する（任意。現在は OpenAI 用、実キーでは未確認） |
+| 過去で検証する | `backtest-inputs`・`backtest` | 固定した入力と AI 判断で日次売買を再生する |
+| | `backtest-diagnostics freeze｜score` | 5営業日の比較を固定・採点する |
+| | `screen-backtest` | 候補スクリーニングを過去の日付で再生する |
+| | `swing fetch｜run` | スイングの型を全銘柄で再生する |
+
+テストは `python -m unittest discover -s tests` で実行します。
+
+## 市場スキャン
+
+初版は東証プライムの国内普通株を対象に、J-Quants API V2 の取引カレンダー・銘柄一覧・日足を使います。大引けは 15:30、日足の配信目安は 16:30 頃です。StockPilot は配信の余裕をみて 17:00 JST から当日分を確認します。休場日はスキップし、当日分が空なら取得待ちとして返します。 [東証の立会時間](https://www.jpx.co.jp/equities/trading/domestic/01.html) · [J-Quants の更新タイミング](https://jpx-jquants.com/en/spec/data-update) · [プラン別の取得範囲](https://jpx-jquants.com/ja/spec/data-spec)
+
+| 判定 | 初版のルール |
+| --- | --- |
+| 追加候補 | 調整後の前営業日比が絶対値で 3% 以上、当日の売買代金が 1 億円以上。既存銘柄を除き、騰落率の絶対値、売買代金の順で上位 10 件まで。同率・同額なら銘柄コード順。 |
+| 継続 | 騰落率の絶対値が 1% 以上、売買代金が 5,000 万円以上。 |
+| 解除 | 評価に必要なデータが揃い、継続条件のいずれかを下回る場合。または銘柄一覧で対象市場・商品区分から外れたことを確認できた場合。 |
+| 保留 | 比較に必要な価格や銘柄情報が欠ける場合。既存銘柄は次回の見直しまで監視を継続。 |
+
+騰落率には、前営業日の終値に当日の調整係数を掛けた値を使います。たとえば 1 株が 2 株に分割され、終値が 1,000 円から 500 円になった場合、騰落率は 0% です。しきい値と件数は初期値です。 [J-Quants の調整済み株価の計算方法](https://jpx-jquants.com/ja/spec/eq-bars-daily/adj)
+
+次は過去日と既存銘柄を指定する例です。日付を省略すると JST の当日を使い、`--watch` を省略すると空の監視リストから候補を探します。
+
+```bash
+python -m stockpilot scan --date 2026-08-03 --watch 7203 --watch 6758
+```
+
+CLI は追加候補と既存銘柄の更新案を JSON で返します。候補ゼロなら `completed` で追加候補が空になり、休場・取得待ち・全銘柄の評価不能・取得エラーにはそれぞれ別の状態を返します。
+
+## 中期の候補スクリーニング
+
+`screen` は東証プライム全体から、1単元（100株）が予算内に収まる銘柄を4指標（モメンタム・予想修正・割安・収益性）の等ウェイト順位で並べ、上位20銘柄を返します。過去検証では採用基準を満たさなかったため、調べる候補の一覧として使います。詳細と検証結果は [候補スクリーニング](analysis/candidate-screen/README.md) を参照してください。
+
+```bash
+python -m stockpilot screen --date 2026-12-01 --max-lot-yen 900000
+# スタンダードも含めて順位をつけ、指定銘柄の順位か除外理由を requested に出す
+python -m stockpilot screen --date 2026-12-01 --market prime --market standard --min-turnover-yen 0 --code 1662
+```
+
+`--market` を付けない場合の対象は東証プライムだけです。スタンダードを含めた順位は銘柄を比べる参考で、予測力は検証していません。
+
+2026-12-01 からは、全銘柄の順位を毎営業日 `screen-ledger record` で固定し、`screen-ledger score` で実績と照合しています。手順と判定基準は [スクリーニング順位の前向き台帳](screen-ledger/README.md) を参照してください。
+
+## 候補銘柄の材料を取得
+
+`research` は取引日のスキャン結果から候補を選び、次の材料を JSON で返します。OpenAI のキーは不要です。
+
+```bash
+python -m stockpilot research --date 2026-08-03 --code 3176
+```
+
+- **財務情報**　直近30暦日の財務サマリーから開示番号、公表日時、対象期間、実績・会社予想を取得します。同じ事業年度・連結区分・指標について、直前に公表された予想と比較します。
+- **同業・市場比較**　スキャンで取得済みの日足と33業種コードを使い、対象銘柄を除く同業および東証プライムの国内普通株の等ウェイト平均と比較します。
+- **株価・出来高**　直近5営業日の騰落率と、当日の出来高が前20営業日の平均の何倍かを計算します。必要な値が欠ける場合は結果を `null` にします。
+
+`--code` を省くと追加候補すべてを対象にします。API の利用上限に達した場合は待機して再試行し、取得できない項目は銘柄ごとに理由を返します。
+
+財務サマリーの夜間反映を見込み、翌暦日の 01:00 JST を分析の基準とし、対象の取引日までに公表された情報を取り込みます。JSON には基準時刻と取得を始めた時刻を含めます。過去の配信時刻や上書き前の開示内容は再現できないため、過去分には目安として記録します。 [J-Quants の財務仕様](https://jpx-jquants.com/ja/spec/fin-summary) · [データ更新の案内](https://jpx-jquants.com/ja/help/data)
+
+任意の銘柄について判断日時を指定する場合は `evidence` を使います。判断日時までの日足・直近の決算と修正・過去30暦日の日銀金融政策決定文を、出典と欠損理由付きで返します。終了コード1でも、部分的に取得した JSON を読めます。設計は [判断日時を指定した取得](design/as-of-analysis.md) を参照してください。
+
+```bash
+python -m stockpilot evidence --code 8306 --as-of 2025-05-01T23:59:00+09:00 > evidence.json
+```
+
+## 新規・保有の判断と資産配分
+
+`evidence` で材料を揃え、`decision` で新規購入と保有を評価し、`portfolio` で現金・費用・下振れを含めた日次の候補を比較します。AI の判断 JSON は `--assessment` で検証します。[実行方法・検証結果](analysis/portfolio-validation/README.md)
+
+## スイング・中期の日次バックテスト
+
+1営業日1回の判断を想定しています。定量値を `quantify` で再現し、AIの定性評価と統合します。設定で、予想PER・PBR・配当利回り・決算進捗率・次の決算日と権利落ち日の推定を入力に加え、配当込みで成績を照合できます。`evidence` も同じ材料を出力します。需給（信用残・空売り・投資部門別）と、判断から約定までの米国市場の動き（寄付前に新規購入を取り消す任意の設定を含む）も加えられます。`backtest` は次の取引日始値で売買を模擬し、5・10・20・60・120営業日の個別予測と、日次運用の実績を照合します。[実行方法・検証結果](analysis/daily-backtest/README.md)
+
+## スイングの型の検証
+
+ブレイクアウト・上昇トレンドの押し目・ギャップアップの継続という3つの型を、仕掛け・損切り・手仕舞い・保有上限まで機械的に定義しました。東証の全普通株で 2022-09〜2026-11 のトレードを模擬し（逆指値のギャップ約定・ストップ高安・費用を含む）、3つとも事前に決めた採用基準を満たしませんでした。[事前条件と結果](analysis/swing-setups/README.md)
+
+```bash
+python -m stockpilot swing fetch   # 全銘柄の日足を data/swing/ に保存（git 外、約35分、1回だけ）
+python -m stockpilot swing run     # results.json と trades.csv を出力
+```
+
+2026-12-01 からは、v1 の3つの型と、改良案の A2（TOPIX が SMA200 より上のときだけ）・C2（損切りを 2×ATR20 に変更）のシグナルを [スイングの前向き台帳](swing-ledger/README.md) に毎営業日記録しています。改良案は過去の結果を見て考えたものなので、前向きのデータだけで判定します。[v2 の事前条件](analysis/swing-setups/protocol-v2.md)
+
+## アプリから直接モデルを呼ぶ分析（任意、未確認）
+
+日々の分析は、AI エージェントが保存済みの入力を読んで JSON に書く方法で行っており、この経路は使っていません。実キーでの応答も確認していません。モデルの呼び出しは `structured(content, instructions, schema, name, token_limit, timeout)` を持つアダプターで差し替える構成で、現在あるのは OpenAI 用（[openai_analyzer.py](../stockpilot/openai_analyzer.py)）だけです。
+
+現在のアダプターは J-Quants の日足と OpenAI の Responses API を使います。OpenAI API キーを発行し、ルートの `.env` に `OPENAI_API_KEY` として保存します。既定モデルは `gpt-5-mini` で、`STOCKPILOT_OPENAI_MODEL` で Structured Outputs 対応モデルに変更できます。 [OpenAI API のクイックスタート](https://developers.openai.com/api/docs/quickstart) · [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs)
+
+```bash
+python -m stockpilot analyze 7203 --date 2026-08-03 --question '値動きと売買代金から、どこに注目すべき？'
+```
+
+Python が分析の基準日と数値を揃え、モデルが注目点・反対材料・追加取得の要否を返します。追加取得は同じ銘柄の過去 30 日または 90 日の日足に限り、取得済み期間を除きます。日足から比較用の平均売買代金を計算し、再分析に渡します。日付を指定する場合は J-Quants の契約範囲内の取引日を選んでください。
+
+結果の JSON には判定、理由、参照した数値と対象期間、追加取得履歴が入ります。Python は根拠 ID が実際の入力に含まれることを検証し、表示する数値は取得・計算済みデータから組み立てます。追加取得 2 回または分析開始から 60 秒の上限、材料不足、応答の検証失敗などでは `hold` と理由を返します。
+
+## 市場設定と今後の拡張
+
+日足と売買代金は市場の現地通貨で扱います。日本向けの通貨・タイムゾーン・日足取得開始時刻・監視のしきい値を [市場設定](../stockpilot/market.py) にまとめ、スキャンと個別分析に渡します。J-Quants 固有の銘柄コード・市場区分・レスポンス形式は [取得処理](../stockpilot/jquants.py) で変換します。モデルの呼び出しは `StockAnalyzer` を介して差し替えられます。
+
+海外株式は今後の課題です。追加時は対象市場のデータ取得元と取引カレンダーを選び、取引セッション（短縮取引を含む）、日足の配信時刻、現地通貨での売買代金の定義としきい値を確認します。
