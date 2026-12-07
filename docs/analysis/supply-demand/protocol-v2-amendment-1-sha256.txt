@@ -1,0 +1,1 @@
+cff6ef88a081e2372eacea0cc8a6f33ad190b1d9cef337539120827ee63acffc  docs/analysis/supply-demand/protocol-v2-amendment-1.md

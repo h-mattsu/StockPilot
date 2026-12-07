@@ -24,6 +24,7 @@ PUBLISHED = {  # Local time from which the day's release is used.
 INVESTORS = {"Frgn": "海外投資家", "Ind": "個人", "InvTr": "投資信託", "TrstBnk": "信託銀行",
              "BusCo": "事業法人", "Prop": "自己"}
 REPORTING_THRESHOLD = Decimal("0.005")  # Short positions below 0.5% are not reported.
+SHORT_REPORT_DAYS = 90  # reports older than this drop out, as in supply_backtest
 
 
 def number(value):
@@ -124,24 +125,31 @@ def short_ratio(rows, cutoff):
 
 
 def short_positions(rows, cutoff):
-    """Sum of the latest reported position of each holder at or above the reporting threshold."""
+    """Sum of each holder's latest reported position disclosed within the last 90 days (S3 of the replays).
+
+    The same definition as ``supply_backtest.ShortReports`` and docs/analysis/supply-demand/protocol-v2.md, so the
+    number in the input is the one the tests measured. A holder whose latest report is older than 90 days drops out.
+    """
     def total(at):
         latest = {}
         for row in rows:
             if released(row["DiscDate"], "short_positions") > at:
                 continue
+            if date.fromisoformat(row["DiscDate"]) < at.date() - timedelta(days=SHORT_REPORT_DAYS):
+                continue
             key = (row.get("SSName"), row.get("DICName"), row.get("FundName"))
-            stamp = (row["CalcDate"], row["DiscDate"])
-            if key not in latest or stamp > latest[key][0]:
+            stamp = (row["DiscDate"], row["CalcDate"])
+            if key not in latest or stamp >= latest[key][0]:
                 latest[key] = (stamp, number(row["ShrtPosToSO"]) or Decimal(0))
-        active = [value for _, value in latest.values() if value >= REPORTING_THRESHOLD]
-        return (100 * sum(active, Decimal(0))).quantize(Decimal("0.01")), len(active)
+        active = [value for _, value in latest.values()]
+        return (100 * sum(active, Decimal(0))).quantize(Decimal("0.01")), sum(v >= REPORTING_THRESHOLD for v in active)
 
     current, holders = total(cutoff)
     earlier, _ = total(cutoff - timedelta(days=28))
     return dict(reported_short_pct_of_shares=current, holders=holders,
                 change_4w_pp=current - earlier,
-                note="0.5%未満の空売りは報告対象外のため、合計は実際の空売り残高の下限")
+                note="公表から90日以内の報告を、報告者ごとに最新の比率で合計（検証の S3 と同じ定義）。"
+                     "0.5%未満の空売りは報告対象外のため、実際の空売り残高の下限")
 
 
 def investor_flows(rows, cutoff, section="TSEPrime"):

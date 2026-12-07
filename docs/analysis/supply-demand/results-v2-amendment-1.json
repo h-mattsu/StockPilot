@@ -1,0 +1,55 @@
+{
+ "note": "修正1（protocol-v2-amendment-1.md）の前後で S3 の定義を変えた比較。調整期間は v1 で見た期間で、判定には使わない。",
+ "calibration_v1": {
+  "first": "2017-01-06",
+  "last": "2021-12-24",
+  "weeks": 235,
+  "shorted_minus_all_pct": -0.235,
+  "negative_share": 0.562,
+  "neutral_ic": 0.0471,
+  "criteria": {
+   "gap_below_cost": true,
+   "negative_share": true,
+   "neutral_ic_positive": true
+  }
+ },
+ "calibration_strict": {
+  "first": "2017-01-06",
+  "last": "2021-12-24",
+  "weeks": 235,
+  "shorted_minus_all_pct": -0.255,
+  "negative_share": 0.562,
+  "neutral_ic": 0.0465,
+  "criteria": {
+   "gap_below_cost": true,
+   "negative_share": true,
+   "neutral_ic_positive": true
+  }
+ },
+ "preliminary_v1": {
+  "first": "2026-09-25",
+  "last": "2026-11-06",
+  "weeks": 6,
+  "shorted_minus_all_pct": -3.874,
+  "negative_share": 1.0,
+  "neutral_ic": 0.199,
+  "criteria": {
+   "gap_below_cost": true,
+   "negative_share": true,
+   "neutral_ic_positive": true
+  }
+ },
+ "preliminary_strict": {
+  "first": "2026-09-25",
+  "last": "2026-11-06",
+  "weeks": 6,
+  "shorted_minus_all_pct": -3.844,
+  "negative_share": 1.0,
+  "neutral_ic": 0.1955,
+  "criteria": {
+   "gap_below_cost": true,
+   "negative_share": true,
+   "neutral_ic_positive": true
+  }
+ }
+}

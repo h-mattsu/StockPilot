@@ -122,10 +122,17 @@ def margin_table(rows):
 
 
 class ShortReports:
-    """Latest reported short position per (issue, holder), filled session by session."""
+    """Latest reported short position per (issue, holder), filled session by session.
 
-    def __init__(self):
+    ``strict`` is the definition of protocol-v2 amendment 1 and of ``stockpilot.supply.short_positions``: a holder's
+    latest report is the one with the latest (disclosure, calculation) date, and a report disclosed on the decision
+    day (published at 18:00, after the 17:00 data cut) is used from the next session. The default keeps the v1
+    replay as it was run: the last row read wins and reports disclosed on the decision day are counted.
+    """
+
+    def __init__(self, strict=False):
         self.latest = {}
+        self.strict = strict
 
     def add(self, rows):
         for row in rows or []:
@@ -134,13 +141,26 @@ class ShortReports:
                 continue
             holder = (row["Code"], row.get("SSName"), row.get("FundName"), row.get("DICName"))
             when = date.fromisoformat(row["DiscDate"])
-            if holder not in self.latest or self.latest[holder][0] <= when:
+            if self.strict:  # every report kept until a decision day settles which one is the latest usable
+                self.latest.setdefault(holder, []).append(((when, row.get("CalcDate") or ""), ratio))
+            elif holder not in self.latest or self.latest[holder][0] <= when:
                 self.latest[holder] = (when, ratio)
 
     def totals(self, day):
         out = {}
-        for (code, *_), (when, ratio) in self.latest.items():
-            if day - timedelta(days=SHORT_REPORT_DAYS) <= when <= day:
+        for (code, *_), held in self.latest.items():
+            if self.strict:
+                usable = [r for r in held if r[0][0] < day]
+                if not usable:
+                    continue
+                best = max(reversed(usable), key=lambda r: r[0])  # ties: the last row read, as in the input
+                held[:] = [best] + [r for r in held if r[0][0] >= day]  # earlier reports can never win again
+                when, ratio = best[0][0], best[1]
+            else:
+                when, ratio = held
+                if when > day:
+                    continue
+            if day - timedelta(days=SHORT_REPORT_DAYS) <= when:
                 out[code] = out.get(code, 0.0) + ratio
         return out
 
@@ -393,12 +413,15 @@ def week_ends(sessions, first, last):
     return sorted(out.values())
 
 
-def avoid_measures(bar_root, supply_root, days):
-    """Per decision day: S3 (reported short positions), 20-session turnover and sector for the v2 universe."""
+def avoid_measures(bar_root, supply_root, days, strict=True):
+    """Per decision day: S3 (reported short positions), 20-session turnover and sector for the v2 universe.
+
+    ``strict`` (amendment 1, the default) counts only reports usable at the 17:00 data cut; False is the S3 of v1.
+    """
     sessions, bars, masters, topix = swing_data.load(bar_root, None, max(days))
     wanted = set(days)
     window = deque(maxlen=HISTORY)
-    shorts = ShortReports()
+    shorts = ShortReports(strict)
     out = {}
     for day, raw in bars():
         window.append((day, slim(raw)))
@@ -456,11 +479,11 @@ def neutral_ic(rows, returns, codes):
     return pearson(residual(s, z), residual(y, z))
 
 
-def avoid_test(bar_root="data/swing", supply_root="data/supply", first=None, last=None, h=MAIN_HORIZON):
+def avoid_test(bar_root="data/swing", supply_root="data/supply", first=None, last=None, h=MAIN_HORIZON, strict=True):
     """Most-shorted fifth against the whole universe, per weekly decision day."""
     sessions = [date.fromisoformat(d) for d in json.loads((Path(bar_root) / "sessions.json").read_text())]
     days = week_ends(sessions, first, last)
-    sessions, decided, topix = avoid_measures(bar_root, supply_root, days)
+    sessions, decided, topix = avoid_measures(bar_root, supply_root, days, strict)
     returns = outcomes(bar_root, sessions, decided, topix) if decided else {}
     weeks = []
     for day in sorted(returns):

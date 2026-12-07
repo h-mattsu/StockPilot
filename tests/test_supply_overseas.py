@@ -105,10 +105,14 @@ class SupplyTests(unittest.TestCase):
              "ShrtPosToSO": "0.0049"},
             {"DiscDate": "2026-10-21", "CalcDate": "2026-10-20", "SSName": "B", "DICName": "", "FundName": "",
              "ShrtPosToSO": "0.0100"},
+            # Older than 90 days at the cutoff: drops out, as in the replay's S3.
+            {"DiscDate": "2026-07-01", "CalcDate": "2026-06-30", "SSName": "C", "DICName": "", "FundName": "",
+             "ShrtPosToSO": "0.0200"},
         ]
         positions = short_positions(reports, self.cutoff)
-        self.assertEqual((positions["reported_short_pct_of_shares"], positions["holders"]), (D("1.00"), 1))
-        self.assertEqual(positions["change_4w_pp"], D("0.40"))
+        # Each holder's latest report is summed, including A's 0.49% (the same S3 as supply_backtest).
+        self.assertEqual((positions["reported_short_pct_of_shares"], positions["holders"]), (D("1.49"), 1))
+        self.assertEqual(positions["change_4w_pp"], D("0.89"))
         alert = margin_alert([{"PubDate": "2026-10-20", "PubReason": {"DailyPublication": "1", "Restricted": "0"},
                                "SLRatio": "250.5", "LongOutRatio": "3.1", "ShrtOutRatio": "1.2"}], self.cutoff)
         self.assertEqual((alert["designated"], alert["reasons"]), (True, ["DailyPublication"]))

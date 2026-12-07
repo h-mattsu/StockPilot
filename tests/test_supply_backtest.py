@@ -51,6 +51,30 @@ class InputTests(unittest.TestCase):
         self.assertAlmostEqual(reports.totals(date(2024, 3, 4))["1"], 0.011)
         self.assertNotIn("1", reports.totals(date(2024, 8, 1)))
 
+    def test_strict_short_reports_match_the_daily_input(self):
+        from datetime import datetime, time
+        from stockpilot import supply
+        from stockpilot.market import JAPAN
+
+        def row(holder, disc, calc, ratio):
+            return {"Code": "1", "SSName": holder, "FundName": "-", "DICName": "-", "DiscDate": disc,
+                    "CalcDate": calc, "ShrtPosToSO": ratio}
+        rows = [row("A", "2024-03-01", "2024-02-29", "0.0"),  # two reports disclosed together: the later
+                row("A", "2024-03-01", "2024-02-28", "0.0105"),  # calculation date is the current position
+                row("B", "2024-03-01", "2024-02-29", "0.006"),
+                row("B", "2024-03-04", "2024-03-01", "0.009")]  # disclosed on the decision day at 18:00
+        strict = sb.ShortReports(strict=True)
+        loose = sb.ShortReports()
+        for reports in (strict, loose):
+            reports.add(rows[:3])
+            reports.add(rows[3:])
+        day = date(2024, 3, 4)
+        self.assertAlmostEqual(strict.totals(day)["1"], 0.006)
+        self.assertAlmostEqual(loose.totals(day)["1"], 0.0195)  # v1 as it was run
+        cutoff = datetime.combine(day, time(17), JAPAN.timezone)
+        self.assertEqual(float(supply.short_positions(rows, cutoff)["reported_short_pct_of_shares"]),
+                         round(100 * strict.totals(day)["1"], 2))
+
 
 class AvoidTests(unittest.TestCase):
     def test_week_ends_take_the_last_session_of_each_week(self):
