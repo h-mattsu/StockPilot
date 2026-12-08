@@ -10,7 +10,7 @@ from urllib.error import HTTPError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from .fundamentals import Disclosure, Forecast
+from .fundamentals import Disclosure, Forecast, ProfitForecast
 from .market import JAPAN, DailyBar, Issue, MarketDataError, PriceSnapshot, Valuation
 
 BASE_URL = "https://api.jquants.com/v2"
@@ -154,6 +154,30 @@ class JQuantsMarketData:
             except (InvalidOperation, ValueError, TypeError) as error:
                 raise MarketDataError("Invalid J-Quants valuation record") from error
         return values
+
+    def profit_forecasts(self, disclosed_on: date) -> list[ProfitForecast]:
+        """Every company profit forecast in the financial summaries disclosed on ``disclosed_on``.
+
+        A summary carries the current fiscal year's forecast and, in full-year results, the next year's.
+        """
+        found = []
+        for row in self._rows("/fins/summary", {"date": str(disclosed_on)}):
+            try:
+                code = row["Code"]
+                if row["DiscDate"] != str(disclosed_on) or not isinstance(code, str) or len(code) != 5:
+                    raise ValueError("Unexpected disclosure date or code")
+                order = (row["DiscDate"], row.get("DiscTime") or "", row.get("DiscNo") or "")
+                for prefix, end, net in (("", "CurFYEn", "FNP"), ("Nx", "NxtFYEn", "NxFNp")):
+                    if not row.get(end):
+                        continue
+                    values = [self._financial_number(row, field)
+                              for field in (prefix + "FOdP", prefix + "FOP", net)]
+                    if all(v is None for v in values):
+                        continue
+                    found.append(ProfitForecast(code, disclosed_on, order, date.fromisoformat(row[end]), *values))
+            except (KeyError, TypeError, InvalidOperation, ValueError) as error:
+                raise MarketDataError("Invalid J-Quants financial summary record") from error
+        return found
 
     def history(
         self, code: str, start: date, end: date, *, timeout: float

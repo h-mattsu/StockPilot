@@ -89,6 +89,8 @@ def main() -> int:
                                help="Exclude stocks whose 100-share lot costs more (0 = no limit)")
     screen_parser.add_argument("--min-turnover-yen", type=Decimal, default=Decimal("500000000"))
     screen_parser.add_argument("--top", type=int, default=20)
+    screen_parser.add_argument("--rule", choices=("v1", "v2"), default="v2",
+                               help="v2 scales value and quality down when forecast net income exceeds core profit")
     screen_parser.add_argument("--max-per-sector", type=int, default=2)
     screen_parser.add_argument("--market", action="append", choices=("prime", "standard", "growth"),
                                help="Rank these TSE markets together (repeatable; default: prime, as in the ledger)")
@@ -100,6 +102,7 @@ def main() -> int:
     screen_check.add_argument("--step", type=int, default=20, help="Sessions between screen dates")
     screen_check.add_argument("--max-lot-yen", type=Decimal, default=Decimal("900000"))
     screen_check.add_argument("--top", type=int, default=20)
+    screen_check.add_argument("--rule", choices=("v1", "v2"), default="v2")
     screen_ledger = commands.add_parser("screen-ledger", help="Freeze or score the daily full screen ranking")
     screen_ledger.add_argument("ledger_step", choices=("record", "score", "verify"))
     screen_ledger.add_argument("--root", default="records/screen-ledger", help="Folder for the ranking files (records repo)")
@@ -212,10 +215,11 @@ def main() -> int:
         limit = args.max_lot_yen or None
         try:
             source = JQuantsMarketData(api_key, retry_rate_limits=True)
+            make = candidates.v2_rules if args.rule == "v2" else candidates.ScreenRules
             if args.command == "screen":
                 markets = tuple(dict.fromkeys(candidates.MARKETS[m] for m in args.market)) if args.market else None
-                rules = candidates.ScreenRules(min_turnover_yen=args.min_turnover_yen, max_lot_cost_yen=limit,
-                                               top=args.top, max_per_sector=args.max_per_sector, markets=markets)
+                rules = make(min_turnover_yen=args.min_turnover_yen, max_lot_cost_yen=limit,
+                             top=args.top, max_per_sector=args.max_per_sector, markets=markets)
                 day = args.date or datetime.now(JAPAN.timezone).date()
                 report = candidates.run_screen(source, day, rules)
                 if args.code and report.get("status") == "completed":
@@ -224,7 +228,7 @@ def main() -> int:
                     report.pop(key, None)
                 write_result(report)
                 return int(report["status"] not in ("completed", "no_candidates"))
-            rules = candidates.ScreenRules(max_lot_cost_yen=limit, top=args.top)
+            rules = make(max_lot_cost_yen=limit, top=args.top)
             return write_result(candidates.backtest(source, args.start, args.end, rules, step=args.step))
         except (ValueError, StopIteration, MarketDataError) as err:
             json.dump({"status": "data_error", "reason": str(err)}, sys.stdout, ensure_ascii=False)

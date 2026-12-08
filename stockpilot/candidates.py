@@ -10,6 +10,11 @@ actually buy, on four factors fixed before any result was seen (equal weights, c
 
 It only uses two bulk endpoints per date (daily bars and daily valuation), so a full screen costs a handful of
 API calls and the same code can be replayed on past dates.
+
+v2 (``one_off_net_ratio`` set) also reads the financial summaries disclosed in the last 200 days. When a company's
+forecast net income exceeds its forecast ordinary profit (operating profit without one), the excess is treated as a
+one-off gain: value and quality are scaled as if net income were ``ratio`` times that core profit
+(docs/analysis/candidate-screen/protocol-v2.md).
 """
 
 from dataclasses import asdict, dataclass, field
@@ -21,6 +26,8 @@ from .market import Issue, PriceSnapshot, Valuation
 
 D = Decimal
 RULE_VERSION = "candidate-screen-v1"
+RULE_V2 = "candidate-screen-v2"
+FORECAST_DAYS = 200  # financial summaries older than this are not read
 MARKETS = {"prime": "0111", "standard": "0112", "growth": "0113"}
 FACTORS = ("momentum", "revision", "value", "quality")
 LOT = 100  # TSE trading unit for every listed common stock since 2018
@@ -37,6 +44,11 @@ class ScreenRules:
     top: int = 20
     markets: tuple | None = None  # J-Quants market codes; None keeps the v1 universe (TSE Prime)
     weights: dict = field(default_factory=lambda: dict.fromkeys(FACTORS, 1))
+    one_off_net_ratio: float | None = None  # v2: net income kept per yen of core profit; None keeps v1
+
+    @property
+    def version(self):
+        return RULE_VERSION if self.one_off_net_ratio is None else RULE_V2
 
     @property
     def lookbacks(self):
@@ -45,6 +57,8 @@ class ScreenRules:
 
     def to_json(self):
         saved = {k: (str(v) if isinstance(v, D) else v) for k, v in asdict(self).items()}
+        if self.one_off_net_ratio is None:
+            del saved["one_off_net_ratio"]  # v1 ledgers predate the option
         if self.markets is None:
             del saved["markets"]  # v1 ledgers predate the option; keep their rules unchanged
         else:
@@ -79,15 +93,53 @@ def percentile_ranks(values):
     return ranks
 
 
-def screen_candidates(day, issues, snapshots, valuations, rules=ScreenRules()):
+def current_forecasts(day, forecasts):
+    """Each company's latest forecast for its current fiscal year as of ``day``.
+
+    The current year is the earliest one ending on or after ``day``; without one (results of a year that just ended
+    are not out yet), the latest year that has ended. Only forecasts with a net income are used.
+    """
+    latest = {}
+    for item in sorted(forecasts, key=lambda f: f.order):
+        if item.net_income is not None and item.disclosed_on <= day:
+            latest[(item.code, item.fiscal_end)] = item
+    by_code = {}
+    for (code, _), item in latest.items():
+        by_code.setdefault(code, []).append(item)
+    chosen = {}
+    for code, items in by_code.items():
+        ahead = [f for f in items if f.fiscal_end >= day]
+        chosen[code] = min(ahead, key=lambda f: f.fiscal_end) if ahead else max(items, key=lambda f: f.fiscal_end)
+    return chosen
+
+
+def one_off(forecast, ratio):
+    """Scale factor for value and quality when forecast net income exceeds core profit, else ``None``."""
+    if forecast is None:
+        return None
+    core = forecast.ordinary_profit if forecast.ordinary_profit is not None else forecast.operating_profit
+    net = forecast.net_income
+    if core is None or net is None or net <= max(core, 0):
+        return None
+    kept = max(core, 0) * D(str(ratio))
+    return dict(disclosed_on=str(forecast.disclosed_on), fiscal_end=str(forecast.fiscal_end),
+                core_profit=float(core), core_kind="ordinary" if forecast.ordinary_profit is not None else "operating",
+                net_income=float(net), factor=round(float(kept / net), 6))
+
+
+def screen_candidates(day, issues, snapshots, valuations, rules=ScreenRules(), forecasts=None):
     """Rank buyable Prime stocks on ``day``.
 
     ``snapshots`` maps a lookback (0 = ``day``) to that session's ``{code: PriceSnapshot}``.
     ``valuations`` maps 0 and ``rules.revision_lookback`` to ``{code: Valuation}``.
+    ``forecasts`` (v2 only) lists the ``ProfitForecast`` disclosed in the last ``FORECAST_DAYS`` days.
     """
+    if rules.one_off_net_ratio is not None and forecasts is None:
+        raise ValueError("v2 のスクリーニングには決算サマリーの予想が必要です")
+    current = current_forecasts(day, forecasts) if forecasts is not None else {}
     today, values = snapshots[0], valuations[0]
     if not today or not values:
-        return dict(status="insufficient_data", as_of=str(day), rule_version=RULE_VERSION,
+        return dict(status="insufficient_data", as_of=str(day), rule_version=rules.version,
                     reason="当日の日足またはバリュエーションが空です")
     excluded, dropped, rows = {}, {}, {}
 
@@ -120,6 +172,8 @@ def screen_candidates(day, issues, snapshots, valuations, rules=ScreenRules()):
             drop(code, "会社予想ベースの利益なし")
             continue
         old = valuations.get(rules.revision_lookback, {}).get(code)
+        adjust = one_off(current.get(code), rules.one_off_net_ratio) if rules.one_off_net_ratio is not None else None
+        factor = adjust["factor"] if adjust else 1.0
         rows[code] = dict(
             code=code, name=issue.name, sector=issue.sector, close=float(bar.close), lot_cost_yen=float(lot_cost),
             turnover_median_yen=float(median(turnovers)),
@@ -131,10 +185,12 @@ def screen_candidates(day, issues, snapshots, valuations, rules=ScreenRules()):
             raw=dict(
                 momentum=ratio(past[rules.momentum_skip].adjusted_close, past[rules.momentum_from].adjusted_close),
                 revision=ratio(value.forward_eps, old.forward_eps if old else None),
-                value=float(1 / value.forward_per),
-                quality=float(value.forward_roe) if value.forward_roe is not None else None))
+                value=float(1 / value.forward_per) * factor,
+                quality=float(value.forward_roe) * factor if value.forward_roe is not None else None))
+        if adjust:
+            rows[code]["one_off"] = adjust
     if not rows:
-        return dict(status="no_candidates", as_of=str(day), rule_version=RULE_VERSION, rules=rules.to_json(),
+        return dict(status="no_candidates", as_of=str(day), rule_version=rules.version, rules=rules.to_json(),
                     eligible=0, excluded=excluded, candidates=[])
     ranks = {f: percentile_ranks({c: r["raw"][f] for c, r in rows.items()}) for f in FACTORS}
     total = sum(rules.weights.values())
@@ -153,8 +209,12 @@ def screen_candidates(day, issues, snapshots, valuations, rules=ScreenRules()):
             continue
         per_sector[row["sector"]] = per_sector.get(row["sector"], 0) + 1
         picked.append(row)
-    return dict(status="completed", as_of=str(day), rule_version=RULE_VERSION, rules=rules.to_json(),
-                eligible=len(rows), excluded=excluded, candidates=picked,
+    extra = {}
+    if rules.one_off_net_ratio is not None:
+        extra["one_off_adjusted"] = sorted(c for c, r in rows.items() if "one_off" in r)
+        extra["forecast_coverage"] = sum(c in current for c in rows)
+    return dict(status="completed", as_of=str(day), rule_version=rules.version, rules=rules.to_json(),
+                eligible=len(rows), excluded=excluded, candidates=picked, **extra,
                 eligible_codes=sorted(rows), scored=rows, dropped=dropped)
 
 
@@ -179,7 +239,7 @@ class Snapshots:
     """Per-date cache so overlapping lookbacks are fetched once."""
 
     def __init__(self, source):
-        self.source, self.prices, self.values, self.masters = source, {}, {}, {}
+        self.source, self.prices, self.values, self.masters, self.forecasts = source, {}, {}, {}, {}
 
     def price(self, day):
         if day not in self.prices:
@@ -190,6 +250,11 @@ class Snapshots:
         if day not in self.values:
             self.values[day] = self.source.valuations(day)
         return self.values[day]
+
+    def forecast(self, day):
+        if day not in self.forecasts:
+            self.forecasts[day] = self.source.profit_forecasts(day)
+        return self.forecasts[day]
 
     def master(self, day):
         if day not in self.masters:
@@ -212,19 +277,33 @@ def gather(cache, sessions, index, rules):
     return cache.master(day), snapshots, valuations, dates
 
 
+def gather_forecasts(cache, sessions, index):
+    """Profit forecasts disclosed on the sessions in the ``FORECAST_DAYS`` days up to ``sessions[index]``."""
+    day = sessions[index]
+    since = day - timedelta(days=FORECAST_DAYS)
+    if sessions[0] > since:
+        raise ValueError(f"{day} の {FORECAST_DAYS} 日前からの営業日が範囲外です")
+    return [f for d in sessions[:index + 1] if d > since for f in cache.forecast(d)]
+
+
 def screen_on(cache, sessions, index, rules):
     issues, snapshots, valuations, _ = gather(cache, sessions, index, rules)
-    return screen_candidates(sessions[index], issues, snapshots, valuations, rules)
+    forecasts = gather_forecasts(cache, sessions, index) if rules.one_off_net_ratio is not None else None
+    return screen_candidates(sessions[index], issues, snapshots, valuations, rules, forecasts)
 
 
 def recent_sessions(source, day):
     return sessions_between(source, day - timedelta(days=260), day)
 
 
+def v2_rules(**overrides):
+    return ScreenRules(one_off_net_ratio=0.7, **overrides)
+
+
 def run_screen(source, day, rules=ScreenRules()):
     sessions = recent_sessions(source, day)
     if not sessions or sessions[-1] != day:
-        return dict(status="market_closed", as_of=str(day), rule_version=RULE_VERSION)
+        return dict(status="market_closed", as_of=str(day), rule_version=rules.version)
     return screen_on(Snapshots(source), sessions, len(sessions) - 1, rules)
 
 
@@ -240,19 +319,20 @@ def open_to_close(cache, sessions, index, horizon, code):
 
 
 def backtest(source, start, end, rules=ScreenRules(), step=20, horizons=(20, 60), benchmark="13060",
-             fee_bps=10):
+             fee_bps=10, cache=None):
     """Screen every ``step`` sessions and compare the picks with the eligible universe and TOPIX.
 
     Each portfolio is equal-weight, bought at the next open and valued at the horizon close, with a round-trip
     fee. A stock without an exit price (delisted, suspended) is counted and left out of both averages.
     """
     need = max(rules.momentum_from, rules.revision_lookback)
-    sessions = sessions_between(source, start - timedelta(days=int(need * 1.6) + 20),
+    back = max(int(need * 1.6) + 20, FORECAST_DAYS + 10 if rules.one_off_net_ratio is not None else 0)
+    sessions = sessions_between(source, start - timedelta(days=back),
                                 end + timedelta(days=int(max(horizons) * 1.6) + 20))
     first = next(i for i, d in enumerate(sessions) if d >= start)
     if first < need:
         raise ValueError(f"開始日 {start} の {need} 営業日前のデータが取得範囲外です")
-    cache, rows = Snapshots(source), []
+    cache, rows = cache or Snapshots(source), []
     fee = 2 * fee_bps / 10_000
     index = first
     while index < len(sessions) and sessions[index] <= end:
@@ -262,6 +342,9 @@ def backtest(source, start, end, rules=ScreenRules(), step=20, horizons=(20, 60)
         if result["status"] == "completed":
             picks = [c["code"] for c in result["candidates"]]
             row = dict(date=str(sessions[index]), eligible=result["eligible"], picks=picks)
+            if "one_off_adjusted" in result:
+                row["one_off_adjusted"] = len(result["one_off_adjusted"])
+                row["one_off_picked"] = [c["code"] for c in result["candidates"] if "one_off" in c]
             for h in horizons:
                 pick_r = [r for c in picks if (r := open_to_close(cache, sessions, index, h, c)) is not None]
                 all_r = [r for c in result["eligible_codes"]
@@ -274,7 +357,7 @@ def backtest(source, start, end, rules=ScreenRules(), step=20, horizons=(20, 60)
                     missing_exit=len(picks) - len(pick_r))
             rows.append(row)
         index += step
-    return dict(rule_version=RULE_VERSION, rules=rules.to_json(), step_sessions=step, fee_bps=fee_bps,
+    return dict(rule_version=rules.version, rules=rules.to_json(), step_sessions=step, fee_bps=fee_bps,
                 benchmark=benchmark, dates=len(rows), summary=summarize(rows, horizons), rows=rows)
 
 

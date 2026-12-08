@@ -19,6 +19,19 @@ class Forecast:
 
 
 @dataclass(frozen=True)
+class ProfitForecast:
+    """One company forecast of a fiscal year's profits, as disclosed in a financial summary (yen)."""
+
+    code: str
+    disclosed_on: date
+    order: tuple  # (date, time, disclosure number): later disclosures sort last
+    fiscal_end: date
+    ordinary_profit: Decimal | None
+    operating_profit: Decimal | None
+    net_income: Decimal | None
+
+
+@dataclass(frozen=True)
 class Disclosure:
     number: str
     published_at: datetime

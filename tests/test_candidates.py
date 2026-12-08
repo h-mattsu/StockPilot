@@ -133,3 +133,102 @@ class MarketScopeTest(TestCase):
         self.assertEqual((found["2"]["place"], found["2"]["of"]), (1, 2))
         self.assertEqual(found["3"]["excluded"], "1単元が予算超過")
         self.assertIn("対象市場", found["9"]["excluded"])
+
+
+class OneOffGainTest(TestCase):
+    """candidate-screen-v2: forecast net income above core profit is treated as a one-off gain."""
+
+    V2 = ScreenRules(min_turnover_yen=D(100), max_lot_cost_yen=D(200_000), top=3, max_per_sector=3,
+                     one_off_net_ratio=0.7)
+
+    @staticmethod
+    def forecast(code, on, end, ordinary, operating, net, time="15:00"):
+        from stockpilot.fundamentals import ProfitForecast
+        num = lambda v: None if v is None else D(v)
+        return ProfitForecast(code, on, (str(on), time, code), end, num(ordinary), num(operating), num(net))
+
+    def screen(self, forecasts):
+        issues = {c: Issue(c, True, "S1") for c in ("GAIN", "PLAIN", "IFRS")}
+        today = {c: snap(1000) for c in issues}
+        values = {"GAIN": valuation(100, 3, "0.6"), "PLAIN": valuation(100, 10, "0.1"),
+                  "IFRS": valuation(100, 10, "0.1")}
+        snapshots, valuations = universe(today, {c: 900 for c in issues}, values, values)
+        return screen_candidates(DAY, issues, snapshots, valuations, self.V2, forecasts)
+
+    def test_net_above_core_scales_value_and_quality(self):
+        end = date(2026, 12, 31)
+        result = self.screen([
+            self.forecast("GAIN", date(2026, 11, 11), end, None, 60, 2960),   # IFRS-like: no ordinary profit
+            self.forecast("PLAIN", date(2026, 11, 10), end, 150, 140, 100),
+            self.forecast("IFRS", date(2026, 11, 10), end, None, 100, 70)])
+        self.assertEqual(result["rule_version"], "candidate-screen-v2")
+        self.assertEqual(result["rules"]["one_off_net_ratio"], 0.7)
+        self.assertEqual(result["one_off_adjusted"], ["GAIN"])
+        self.assertEqual(result["forecast_coverage"], 3)
+        gain = result["scored"]["GAIN"]
+        factor = 60 * 0.7 / 2960
+        self.assertAlmostEqual(gain["one_off"]["factor"], round(factor, 6))
+        self.assertEqual(gain["one_off"]["core_kind"], "operating")
+        self.assertAlmostEqual(gain["raw"]["value"], factor / 3, places=6)
+        self.assertAlmostEqual(gain["raw"]["quality"], 0.6 * factor, places=6)
+        self.assertEqual(gain["ranks"]["value"], 0.0)  # was the cheapest on PER 3
+        self.assertAlmostEqual(result["scored"]["PLAIN"]["raw"]["value"], 0.1)
+        self.assertNotIn("one_off", result["scored"]["PLAIN"])
+
+    def test_v1_keeps_the_one_off_gain(self):
+        issues = {"GAIN": Issue("GAIN", True, "S1")}
+        snapshots, valuations = universe({"GAIN": snap(1000)}, {"GAIN": 900}, {"GAIN": valuation(100, 3, "0.6")},
+                                         {"GAIN": valuation(100, 3)})
+        result = screen_candidates(DAY, issues, snapshots, valuations, RULES)
+        self.assertEqual(result["rule_version"], "candidate-screen-v1")
+        self.assertNotIn("one_off_net_ratio", result["rules"])
+        self.assertAlmostEqual(result["scored"]["GAIN"]["raw"]["value"], 1 / 3)
+
+    def test_ordinary_profit_is_preferred_and_loss_makers_go_to_zero(self):
+        end = date(2027, 3, 31)
+        result = self.screen([
+            self.forecast("GAIN", date(2026, 11, 11), end, 120, 50, 100),     # below ordinary: no adjustment
+            self.forecast("PLAIN", date(2026, 11, 10), end, -10, -20, 30)])   # loss at core, profit at net
+        self.assertEqual(result["one_off_adjusted"], ["PLAIN"])
+        self.assertEqual(result["scored"]["PLAIN"]["one_off"]["factor"], 0.0)
+        self.assertEqual(result["scored"]["PLAIN"]["raw"]["value"], 0.0)
+
+    def test_latest_disclosure_of_the_current_year_wins(self):
+        from stockpilot.candidates import current_forecasts
+        f = self.forecast
+        rows = [f("A", date(2026, 5, 13), date(2026, 12, 31), None, 100, 500),
+                f("A", date(2026, 8, 7), date(2026, 12, 31), None, 100, 60),     # revised: gain dropped
+                f("A", date(2026, 8, 7), date(2027, 12, 31), None, 100, 900),
+                f("A", date(2026, 12, 2), date(2026, 12, 31), None, 100, 800),   # after the screen day
+                f("B", date(2026, 5, 13), date(2026, 3, 31), 50, 40, 30),        # only a year that has ended
+                f("C", date(2026, 8, 7), date(2026, 12, 31), 1, 1, None)]
+        chosen = current_forecasts(DAY, rows)
+        self.assertEqual(chosen["A"].net_income, 60)
+        self.assertEqual(chosen["B"].fiscal_end, date(2026, 3, 31))
+        self.assertNotIn("C", chosen)
+        later = [f("A", date(2026, 8, 7), date(2026, 12, 31), None, 100, 60, "15:00"),
+                 f("A", date(2026, 8, 7), date(2026, 12, 31), None, 100, 70, "16:00")]
+        self.assertEqual(current_forecasts(DAY, list(reversed(later)))["A"].net_income, 70)
+
+    def test_v2_without_forecasts_is_refused(self):
+        with self.assertRaises(ValueError):
+            screen_candidates(DAY, {}, {0: {}}, {0: {}}, self.V2)
+
+
+class ProfitForecastReadTest(TestCase):
+    def test_current_and_next_year_forecasts_are_read(self):
+        from unittest.mock import patch
+        from stockpilot.jquants import JQuantsMarketData
+        from stockpilot.market import MarketDataError
+        row = dict(Code="19040", DiscDate="2026-05-13", DiscTime="15:00:00", DiscNo="1",
+                   CurFYEn="2026-03-31", FOdP="", FOP="", FNP="",
+                   NxtFYEn="2027-03-31", NxFOdP=D("3870000000"), NxFOP=D("3700000000"), NxFNp=D("5300000000"))
+        source = JQuantsMarketData("key")
+        with patch.object(JQuantsMarketData, "_rows", return_value=iter([row])):
+            found = source.profit_forecasts(date(2026, 5, 13))
+        self.assertEqual(len(found), 1)  # the ended year carries no forecast
+        self.assertEqual((found[0].fiscal_end, found[0].ordinary_profit, found[0].net_income),
+                         (date(2027, 3, 31), D("3870000000"), D("5300000000")))
+        with patch.object(JQuantsMarketData, "_rows", return_value=iter([dict(row, DiscDate="2026-05-14")])):
+            with self.assertRaises(MarketDataError):
+                source.profit_forecasts(date(2026, 5, 13))
