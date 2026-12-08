@@ -77,7 +77,7 @@ def record(source, data_root, ledger_root, day, now):
     return ledger
 
 
-def check_saved(path, data_root):
+def check_saved(path, data_root, replay=True):
     """A saved day file is whole: every field ``score`` reads, its own date, and the hash of the bars it used."""
     path = Path(path)
     ledger = json.loads(path.read_text(encoding="utf-8"))
@@ -88,11 +88,19 @@ def check_saved(path, data_root):
         raise ValueError(f"{path.name}: 項目がありません: {missing}")
     if ledger["date"] != path.stem or ledger["ledger_version"] != LEDGER_VERSION:
         raise ValueError(f"{path.name}: date か ledger_version が不正です")
-    if not isinstance(ledger["signals"], dict) or not all(isinstance(v, list) for v in ledger["signals"].values()):
-        raise ValueError(f"{path.name}: signals が不正です")
+    if not isinstance(ledger["signals"], dict) or set(ledger["signals"]) != set(swing.SETUPS) or \
+            not all(isinstance(v, list) for v in ledger["signals"].values()):
+        raise ValueError(f"{path.name}: signals が型 {sorted(swing.SETUPS)} ごとの一覧になっていません")
     bars = Path(data_root) / "bars" / f"{path.stem}.json"
     if not bars.exists() or sha256(bars.read_bytes()).hexdigest() != ledger["bars_sha256"]:
         raise ValueError(f"{path.name}: 使った日足（{bars}）のハッシュと一致しません")
+    if replay:  # the signals must follow from the saved bars, as ``score`` checks them later
+        day = date.fromisoformat(path.stem)
+        sessions, _, pool, topix = _window(data_root, day, day)
+        again, above = signals_on(day, sessions, pool, topix)
+        frozen = {k: [row["code"] for row in v] for k, v in ledger["signals"].items()}
+        if frozen != {k: [row["code"] for row in v] for k, v in again.items()} or above != ledger["topix_above_sma200"]:
+            raise ValueError(f"{path.name}: 保存した日足から計算し直したシグナルと一致しません")
     return ledger
 
 

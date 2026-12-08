@@ -132,11 +132,12 @@ def write_day(root, data, ledger, raw):
     try:
         with os.fdopen(handle, "wb") as out, gzip.GzipFile(fileobj=out, mode="wb", mtime=0) as stream:
             stream.write(json.dumps(raw, ensure_ascii=False).encode())
-        # The ranking first and only if it is new, so an existing day's raw file is never replaced; the raw file
-        # follows. A stop in between leaves a ranking that fails ``verify`` and is never committed.
-        publish(target, json.dumps(ledger, ensure_ascii=False, indent=1) + "\n", exclusive=True)
+        # The raw file first (it is git-ignored and no ranking points at it yet), then the ranking, once. A stop or
+        # a failure in between leaves only a raw file, which the next run replaces; a ranking is never left
+        # without its raw file. An existing ranking was refused above, so its raw file is never replaced.
         os.replace(partial, raw_path)
         sync_folder(raw_path.parent)
+        publish(target, json.dumps(ledger, ensure_ascii=False, indent=1) + "\n", exclusive=True)
     finally:
         if os.path.exists(partial):
             os.unlink(partial)

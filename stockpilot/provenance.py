@@ -67,6 +67,17 @@ def tracked_names(folder):
     return {Path(p).name for p in run.stdout.decode().split()} if run.returncode == 0 else set()
 
 
+def tracked_days(ledger):
+    """Day folder names under ``ledger`` that git holds at HEAD (empty when not in a repository)."""
+    ledger = Path(ledger).resolve() if Path(ledger).exists() else Path(ledger)
+    repo = toplevel(ledger)
+    if repo is None:
+        return set()
+    rel = ledger.resolve().relative_to(repo).as_posix()
+    run = _git(repo, "ls-tree", "-d", "--name-only", "HEAD", "--", rel + "/")
+    return {Path(p).name for p in run.stdout.decode().split()} if run.returncode == 0 else set()
+
+
 def day_originals(folder, ledger_version, day):
     """Per ledger file of one day folder: its original, or None when git cannot tell (not in a repository).
 

@@ -75,12 +75,12 @@ class Run(unittest.TestCase):
     def main(self, now):
         source = self.source
 
-        class Calendar:
+        class Calendar:  # J-Quants: the same fake market as the ledger days were built from
             def __init__(self, *args, **kwargs):
                 pass
 
-            def calendar(self, start, end):
-                return source.calendar(start, end)
+            def __getattr__(self, name):
+                return getattr(source, name)
 
         clock = mock.Mock(wraps=datetime)
         clock.now = lambda tz=None: now
@@ -157,8 +157,9 @@ class GuardTests(Run):
         self.assertEqual(self.main(at(DAY, 21, 0)), 0)
         path = self.folder() / "decision.json"
         decision = json.loads(path.read_text())
-        targets = decision["strategies"]["buy_and_hold"]["target_shares"]
-        targets[next(iter(targets))] = "0"
+        plan = decision["strategies"]["buy_and_hold"]
+        code = next(iter(plan["target_shares"]))
+        plan["target_shares"][code], plan["actions"][code] = "0", "cash_wait"
         path.write_text(json.dumps(decision))
         (self.records / "swing-ledger" / "2024-06-04.json").write_text("{}\n")  # something new to commit
         self.assertEqual(self.main(at(DAY.replace(day=4), 21, 0)), 1)
@@ -223,6 +224,37 @@ class GuardTests(Run):
         (self.folder() / "input.json").write_text("{")
         self.assertEqual(self.main(at(DAY, 21, 0)), 1)
         self.assertNotIn(f"forward/ledger/{DAY}/input.json", self.committed())
+
+
+class CommitCheckTests(Run):
+    """Third review: the bytes committed are the bytes checked, and a shared day must match the first root."""
+
+    def patched(self):
+        return mock.patch.multiple(dr, REPO=self.repo, RECORDS=self.records, SCREEN=self.records / "screen-ledger",
+                                   SWING=self.records / "swing-ledger")
+
+    def test_a_file_changed_between_the_check_and_the_commit_fails_the_run(self):
+        path = self.records / "swing-ledger" / "2024-06-04.json"
+        path.write_text('{"checked": true}\n')
+        checked = {path: dr.hashlib.sha256(path.read_bytes()).hexdigest()}
+        path.write_text('{"checked": false}\n')  # another writer, after the check
+        with self.patched():
+            self.assertFalse(dr.commit([path], ["2024-06-04"], checked))
+            fresh = self.records / "screen-ledger" / "2024-06-04.json"
+            fresh.write_text("{}\n")
+            self.assertTrue(dr.commit([fresh], ["2024-06-04"], {fresh: dr.hashlib.sha256(b"{}\n").hexdigest()}))
+
+    def test_a_v2_day_that_differs_from_v1_is_not_collected(self):
+        prepared = self.ledger_day("forward")
+        root = self.repo / "docs" / "forward-v2"
+        forward.write(root / "ledger" / str(DAY) / "input.json", prepared)
+        forward.write(root / "ledger" / str(DAY) / "context.json", context_for(prepared, at(DAY, 17, 31)))
+        forward.write(root / "ledger" / str(DAY) / "news.json", news_for(DAY, at(DAY, 17, 35)))
+        forward.write(root / "ledger" / str(DAY) / "ai.json", ai_for(prepared, view="avoid"))  # its own views
+        forward.commit_day(self.source, root, DAY, lambda: at(DAY, 17, 40))
+        self.assertEqual(self.main(at(DAY, 21, 0)), 1)
+        self.assertIn(f"forward/ledger/{DAY}/decision.json", self.committed())
+        self.assertNotIn(f"forward-v2/ledger/{DAY}/decision.json", self.committed())
 
 
 if __name__ == "__main__":

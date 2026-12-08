@@ -137,6 +137,7 @@ class ForwardLedgerTests(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.root = Path(self.folder.name)
+        (self.root / "config.json").write_text(json.dumps(CONFIG))  # the root names its ledger version
         self.source = FakeSource()
 
     def tearDown(self):
@@ -255,6 +256,7 @@ class ReliabilityTests(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
         self.root = Path(self.folder.name)
+        (self.root / "config.json").write_text(json.dumps(CONFIG))  # the root names its ledger version
         self.source = FakeSource()
 
     def tearDown(self):

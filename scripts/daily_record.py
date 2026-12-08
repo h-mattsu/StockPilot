@@ -29,6 +29,7 @@ Exit code 0 when there was nothing to do or everything succeeded, 1 when a step 
 import base64
 from datetime import date, datetime, time, timedelta
 import fcntl
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -40,7 +41,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from stockpilot import forward  # noqa: E402
-from stockpilot.agent_run import agent_judgment, share_judgment  # noqa: E402
+from stockpilot.agent_run import agent_judgment, share_judgment, shared_mismatch  # noqa: E402
 from stockpilot.files import leftovers  # noqa: E402
 from stockpilot.jquants import JQuantsMarketData  # noqa: E402
 from stockpilot.market import JAPAN  # noqa: E402
@@ -89,7 +90,11 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=RECORDS, capture_output=True, text=True)
 
 
-def commit(paths, days):
+def commit(paths, days, expected=None):
+    """Commit ``paths``. ``expected`` ({path: sha256 of the bytes that were checked}) is compared with the blobs
+    the commit actually recorded, because ``git commit --only`` reads the files again: a file changed between the
+    check and the commit is reported and the run fails (the commit is not rewritten; a person checks it)."""
+    expected = {str(Path(p).resolve().relative_to(RECORDS.resolve())): sha for p, sha in (expected or {}).items()}
     # Symlinked ledger paths resolve into the records repository.
     paths = [str(p.resolve().relative_to(RECORDS.resolve())) for p in paths if p.exists()]
     if not paths:
@@ -101,7 +106,18 @@ def commit(paths, days):
     # --only keeps whatever else is staged out of this commit.
     done = git("commit", "--only", "-m", f"日次記録 {', '.join(days)}（自動）", "--", *paths)
     log(f"git commit -> {done.returncode} {(done.stdout + done.stderr).strip()[:500]}")
-    return done.returncode == 0
+    if done.returncode:
+        return False
+    changed = []
+    for rel, sha in sorted(expected.items()):
+        blob = subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=RECORDS, capture_output=True)
+        if blob.returncode or hashlib.sha256(blob.stdout).hexdigest() != sha:
+            changed.append(rel)
+    if changed:
+        log("検査した内容と、コミットされた内容が違います（検査とコミットの間に書き換えられた）。"
+            "人が確認してください: " + ", ".join(changed))
+        return False
+    return True
 
 
 def records_status():
@@ -168,7 +184,7 @@ def remove_leftovers():
             path.unlink()
 
 
-def recover(sessions, now):
+def recover(sessions, now, source=None):
     """Ledger files an earlier run saved but did not commit, checked before they are committed.
 
     - input.json / context.json: each on its own (date, hashes, pairing).
@@ -176,10 +192,13 @@ def recover(sessions, now):
       unsealed day stays unconfirmed and its decision, news and AI files move to ``data/agent-rejected/``.
       A sealed day is committed only when every rule holds (``forward.check_day``).
     - screen rankings must replay; swing files must have every field and the hash of their bars.
-    Returns (files, days, ok); ``ok`` is False when a saved file failed its check (it is left uncommitted)."""
+    - an unsealed decision is rebuilt from its files with ``source`` and must match before it is sealed; a sealed
+      day of another root must carry the same mode, views and next session as the first root's day.
+    Returns (files, days, ok, expected): ``expected`` holds the sha256 of each file's bytes when it was checked,
+    for ``commit``. ``ok`` is False when a saved file failed its check (it is left uncommitted)."""
     status = records_status()
     stray = {p for p, code in status.items() if code in ("??", "A ")}
-    files, days, ok = [], set(), True
+    files, days, ok, expected = [], set(), True, {}
     forward_ledgers, screen, swing = ledger_folders()
     clock = lambda: datetime.now(JAPAN.timezone)
     for root, ledger in forward_ledgers:
@@ -196,7 +215,7 @@ def recover(sessions, now):
                     deadline = forward.deadline_of(later[0])
                     if not (folder / "seal.json").exists() and not forward.is_legacy(forward.load_day(REPO / root, day), day):
                         if now < deadline:
-                            forward.seal_pending(REPO / root, day, clock, later[0])
+                            forward.seal_pending(REPO / root, day, clock, later[0], source)
                             stray.add((folder / "seal.json").resolve())  # new since the status was read
                             log(f"{root} の {day} の判断を封印しました（前回の実行が封印前に止まっていた）")
                         else:
@@ -212,6 +231,9 @@ def recover(sessions, now):
                     state = forward.check_day(REPO / root, day, later[0])
                     if state["status"] != "confirmed":
                         raise ValueError(state["reason"])
+                    differ = shared_mismatch(REPO, day, FORWARD_ROOTS[0], root) if root != FORWARD_ROOTS[0] else []
+                    if differ:
+                        raise ValueError(f"{FORWARD_ROOTS[0]} と共有すべき項目が違います: {differ}")
                     names = [f"{n}.json" for n in forward.DAY_FILES]
             except StopIteration:
                 pass
@@ -223,6 +245,7 @@ def recover(sessions, now):
             if found:
                 log(f"{root} の {day} の未コミットのファイルを回収します: {', '.join(p.name for p in found)}")
                 files += found
+                expected.update({p: hashlib.sha256(p.read_bytes()).hexdigest() for p in found})
                 days.add(str(day))
     for folder, check in ((screen, "screen"), (swing, "swing")):
         for path in sorted(p for p in stray if p.parent == folder and p.suffix == ".json" and is_day(p.stem)):
@@ -242,7 +265,7 @@ def recover(sessions, now):
             else:
                 log(f"{path.relative_to(RECORDS.resolve())} は検査に通らないため、コミットしません")
                 ok = False
-    return files, days, ok
+    return files, days, ok, expected
 
 
 def single_run(path=None):
@@ -337,10 +360,11 @@ def record():
             + ", ".join(changed))
         return 1
     remove_leftovers()
-    calendar = JQuantsMarketData(key, retry_rate_limits=True).calendar(now.date() - timedelta(days=40),
-                                                                       now.date() + timedelta(days=14))
+    market = JQuantsMarketData(key, retry_rate_limits=True)
+    calendar = market.calendar(now.date() - timedelta(days=40), now.date() + timedelta(days=14))
     sessions = sorted(d for d, trading in calendar.items() if trading)
-    recovered, recovered_days, ok = recover(sessions, now)
+    recovered, recovered_days, ok, checked = recover(sessions, now, market)
+    calendar_sessions = sessions
     sessions = [d for d in sessions if d <= now.date()]
     recorded = {p.stem for p in SCREEN.glob("????-??-??.json")}
     pending = due_days(sessions, {d for d in sessions if str(d) in recorded}, now)
@@ -397,12 +421,14 @@ def record():
         if root == primary:
             done, files = agent_judgment(REPO, latest, key, log, root=root)
         else:
-            done, files = share_judgment(REPO, latest, primary, root, log)
+            following = [s for s in calendar_sessions if s > latest]
+            done, files = share_judgment(REPO, latest, primary, root, log,
+                                         next_session=following[0] if following else None)
         written += files
         if files:
             days.add(str(latest))
         ok = ok and done
-    committed = commit(written, sorted(days)) if written else True
+    committed = commit(written, sorted(days), checked) if written else True
     pushed = push() if committed and unpushed() else True
     return int(not (committed and ok and pushed))
 

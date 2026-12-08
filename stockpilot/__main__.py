@@ -10,6 +10,7 @@ import os
 import sys
 
 from .analysis import ModelError, analyze_stock
+from .files import publish
 from .jquants import JQuantsMarketData, issue_code
 from .market import JAPAN, MarketDataError
 from .openai_analyzer import DEFAULT_MODEL, OpenAIStockAnalyzer
@@ -269,13 +270,21 @@ def main() -> int:
                                          actions={k: v["actions"] for k, v in report["strategies"].items()}))
             snapshot = {}
             report = ledger.score(source, root, day, require_git=True, snapshot=snapshot)
-            # The market data first, next to where the scorecard really lives (records/, through its link); the
-            # scorecard then names the bytes it was computed from, so a run stopped between the two is visible.
-            home = (root / "scorecard.json").resolve().parent
-            market_path = ledger.write(home / "scorecard-market.json", snapshot)
-            report["data_basis"]["market_file_sha256"] = ledger.sha256(market_path.read_bytes()).hexdigest()
-            ledger.write(root / "scorecard.json", report)
+            # Both files go beside the ledger's real folder (records/<root>/, through the ledger link). The market
+            # data is written once under the hash of its bytes (never replaced), then the scorecard names that file,
+            # so two runs at once or a stop in between never pair a scorecard with another run's data.
+            home = (root / "ledger").resolve().parent
+            text = json.dumps(snapshot, default=str, ensure_ascii=False, indent=2) + "\n"
+            market_sha = ledger.sha256(text.encode("utf-8")).hexdigest()
+            market_path = home / "scores" / f"market-{market_sha[:16]}.json"
+            if not market_path.exists():
+                publish(market_path, text, exclusive=True)
+            report["data_basis"]["market_file"] = dict(path=str(market_path.relative_to(home)), sha256=market_sha)
+            ledger.write(home / "scorecard.json", report)
             return write_result(dict(scored_through=report["scored_through"], decision_days=report["decision_days"],
+                                     comparison=report["portfolio"]["comparison"],
+                                     comparison_reasons=report["portfolio"]["comparison_reasons"],
+                                     scorecard=str(home / "scorecard.json"),
                                      unconfirmed=report["unconfirmed"], unproven=report["unproven"],
                                      data_basis={k: report["data_basis"][k] for k in ("fetched_at", "calendar_sha256")},
                                      summary=report["summary"],

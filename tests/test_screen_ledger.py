@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from stockpilot import screen_ledger as ranking
 from stockpilot.candidates import ScreenRules
@@ -83,6 +84,18 @@ class ScreenLedgerTest(TestCase):
             ranking.write_day(root, data, ledger, raw)
             self.assertTrue(ranking.verify(root, data, DAY))
             self.assertEqual([p.name for p in Path(folder).rglob(".*")], [])
+
+    def test_a_failed_ranking_write_leaves_only_a_raw_file_that_is_replaced(self):  # 3rd review 7
+        ledger, raw = ranking.record(Source(), DAY, evening(DAY), RULES)
+        with TemporaryDirectory() as folder:
+            root, data = Path(folder, "ledger"), Path(folder, "data")
+            with patch.object(ranking, "publish", side_effect=OSError("disk full")):
+                with self.assertRaises(OSError):
+                    ranking.write_day(root, data, ledger, raw)
+            self.assertFalse((root / f"{DAY}.json").exists())
+            self.assertTrue((data / f"{DAY}.json.gz").exists())
+            ranking.write_day(root, data, ledger, raw)  # the next run can record the day
+            self.assertTrue(ranking.verify(root, data, DAY))
 
     def test_recording_after_the_next_open_is_flagged_late(self):
         ledger, _ = ranking.record(Source(), DAY, evening(SESSIONS[131]), RULES)

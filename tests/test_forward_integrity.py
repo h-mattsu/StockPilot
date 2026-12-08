@@ -3,6 +3,7 @@
 from datetime import date, datetime, timedelta
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -29,6 +30,8 @@ class Ledger(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.repo = Path(self.tmp.name)
         self.root = self.repo / "forward"
+        self.root.mkdir()
+        (self.root / "config.json").write_text(json.dumps(CONFIG))
         self.source = FakeSource()
         self.git("init", "-q")
         self.git("config", "user.email", "t@example.com")
@@ -69,9 +72,10 @@ class OriginalTests(Ledger):
         self.assertEqual(before["proof"], {str(D1): "proven"})
         path = self.folder(D1) / "decision.json"
         decision = json.loads(path.read_text())
-        targets = decision["strategies"]["buy_and_hold"]["target_shares"]
-        targets[next(iter(targets))] = "0"  # well-formed, so only the seal and the original can tell
-        path.write_text(json.dumps(decision))
+        plan = decision["strategies"]["buy_and_hold"]
+        code = next(iter(plan["target_shares"]))
+        plan["target_shares"][code], plan["actions"][code] = "0", "cash_wait"  # consistent: only the seal and
+        path.write_text(json.dumps(decision))                                  # the original can tell
         with self.assertRaisesRegex(ValueError, f"{D1}: seal.json"):
             forward.score(self.source, self.root, END)
         (self.folder(D1) / "seal.json").write_text(json.dumps(dict(  # a forger also rewrites the seal
@@ -100,6 +104,7 @@ class OriginalTests(Ledger):
     def test_a_ledger_outside_git_is_refused_when_git_is_required(self):
         with tempfile.TemporaryDirectory() as other:
             root = Path(other)
+            (root / "config.json").write_text(json.dumps(CONFIG))
             prepared = forward.prepare(self.source, CONFIG, {}, D1, at(D1, 17, 30))
             forward.write(root / "ledger" / str(D1) / "input.json", prepared)
             forward.write(root / "ledger" / str(D1) / "context.json", context_for(prepared, at(D1, 17, 31)))
@@ -340,6 +345,11 @@ class SwingFileTests(unittest.TestCase):
             path.write_text("{}")
             with self.assertRaisesRegex(ValueError, "項目がありません"):
                 swing_ledger.check_saved(path, t)
+            whole = dict(ledger_version=swing_ledger.LEDGER_VERSION, rule_versions={}, date="2024-06-03",
+                         recorded_at="", late=False, bars_sha256="", topix_above_sma200=True, eligible=0, signals={})
+            path.write_text(json.dumps(whole))  # every field, but no setup lists (3rd review 7)
+            with self.assertRaisesRegex(ValueError, "signals が型"):
+                swing_ledger.check_saved(path, t)
 
 
 class SecondReviewTests(Ledger):
@@ -430,6 +440,108 @@ class DenominatorTests(unittest.TestCase):
         ic = forward.summarize(rows)["5"]["rank_ic_ai"]
         self.assertEqual((ic["positive_share_of_computable"], ic["positive_share_of_all_days"]), ([1, 1], [1, 2]))
         self.assertEqual(ic["no_forecast_days"], ["d2"])
+
+
+class ThirdReviewTests(Ledger):
+    """Review of 9f59b1e: lost folders, rebuilt decisions, formal comparisons, shared next sessions, denominators."""
+
+    def test_a_recorded_day_folder_that_is_gone_stops_the_scoring(self):  # 3rd review 1
+        for day in (D1, D2):
+            self.prepare(day)
+            self.decide(day)
+            self.record(at(day, 17, 50))
+        shutil.rmtree(self.folder(D2))
+        with self.assertRaisesRegex(ValueError, f"{D2}: .* が作業ツリーにありません"):
+            forward.score(self.source, self.root, END, require_git=True)
+
+    def test_an_unsealed_decision_must_match_its_rebuild(self):  # 3rd review 2
+        self.prepare(D1)
+        report = forward.commit(self.source, self.root, D1, at(D1, 17, 45))
+        plan = report["strategies"]["buy_and_hold"]
+        code = next(iter(plan["target_shares"]))
+        plan["target_shares"][code], plan["actions"][code] = "0", "cash_wait"  # well-formed and consistent
+        forward.write(self.folder(D1) / "decision.json", report, exclusive=True)
+        with self.assertRaisesRegex(ValueError, "再計算と一致しません: \\['strategies'\\]"):
+            forward.seal_pending(self.root, D1, lambda: at(D1, 18), D2, self.source)
+        self.assertFalse((self.folder(D1) / "seal.json").exists())
+
+    def test_an_untouched_unsealed_decision_is_sealed(self):
+        self.prepare(D1)
+        report = forward.commit(self.source, self.root, D1, at(D1, 17, 45))
+        forward.write(self.folder(D1) / "decision.json", report, exclusive=True)
+        self.assertTrue(forward.seal_pending(self.root, D1, lambda: at(D1, 18), D2, self.source))
+
+    def test_actions_issues_and_units_must_follow_the_input(self):  # 3rd review 2
+        self.prepare(D1)
+        config = dict(CONFIG, universe={"x0000": {"peer": "peer0", "lot": 7}})  # buy_and_hold's 168 is 24 lots
+        cases = [("actions", "buy", "0", "売買 buy が保有と目標"),
+                 ("issue", "buy", "7", "対象外の銘柄"),
+                 ("units", "buy", "10", "売買単位 7 の倍数ではありません")]
+        for label, action, target, message in cases:
+            decision = forward.commit(self.source, self.root, D1, at(D1, 17, 45))
+            plan = decision["strategies"]["quantitative"]
+            code = "zz999" if label == "issue" else "x0000"
+            plan["positions_before"], plan["target_shares"], plan["actions"] = {code: "0"}, {code: target}, {code: action}
+            with self.assertRaisesRegex(ValueError, message):
+                forward.check_decision(D1, decision, False, config)
+
+    def test_comparison_is_formal_only_with_every_proof_and_metric(self):  # 3rd review 3
+        with tempfile.TemporaryDirectory() as other:
+            root = Path(other)
+            (root / "config.json").write_text(json.dumps(CONFIG))
+            prepared = forward.prepare(self.source, CONFIG, {}, D1, at(D1, 17, 30))
+            forward.write(root / "ledger" / str(D1) / "input.json", prepared)
+            forward.write(root / "ledger" / str(D1) / "context.json", context_for(prepared, at(D1, 17, 31)))
+            forward.commit_day(self.source, root, D1, lambda: at(D1, 21), ai_missing=True)
+            portfolio = forward.score(self.source, root, END)["portfolio"]
+            self.assertEqual(portfolio["comparison"], "reference")
+            self.assertIn("git の記録で確かめていない日", portfolio["comparison_reasons"][0])
+        reasons = forward.comparison_reasons({}, [], [], {"buy_and_hold": dict(cumulative_return_pct=None,
+                                                                                max_drawdown_pct=None, missing="欠損")})
+        self.assertEqual(reasons, ["buy_and_hold の cumulative_return_pct, max_drawdown_pct が出せない（欠損）"])
+
+    def test_root_without_config_is_refused(self):  # 3rd review 7
+        self.prepare(D1)
+        self.decide(D1)
+        (self.root / "config.json").unlink()
+        with self.assertRaisesRegex(ValueError, "config.json がありません"):
+            forward.check_day(self.root, D1, D2)
+
+
+class ThirdReviewSharingTests(SharingTests):
+    def test_v1_with_another_next_session_is_not_shared(self):  # 3rd review 4
+        self.prepared("docs/forward", news=True, ai=True)
+        forward.commit_day(self.source, self.repo / "docs/forward", D1, lambda: at(D1, 17, 45))
+        self.prepared("docs/forward-v2")
+        ok, files = agent_run.share_judgment(self.repo, D1, "docs/forward", "docs/forward-v2", lambda m: None,
+                                             runner=self.runner(at(D1, 17, 50)), next_session=date(2024, 6, 5))
+        self.assertEqual((ok, files), (False, []))
+        self.assertFalse((self.day("docs/forward-v2") / "decision.json").exists())
+
+    def test_a_shared_day_with_another_next_session_is_named(self):  # 3rd review 4 (recovery)
+        self.prepared("docs/forward", news=True, ai=True)
+        forward.commit_day(self.source, self.repo / "docs/forward", D1, lambda: at(D1, 17, 45))
+        self.prepared("docs/forward-v2")
+        agent_run.share_judgment(self.repo, D1, "docs/forward", "docs/forward-v2", lambda m: None,
+                                 runner=self.runner(at(D1, 17, 50)))
+        self.assertEqual(agent_run.shared_mismatch(self.repo, D1, "docs/forward", "docs/forward-v2"), [])
+        path = self.day("docs/forward-v2") / "decision.json"
+        decision = json.loads(path.read_text())
+        decision["execution_date"] = "2024-06-05"
+        path.write_text(json.dumps(decision))
+        self.assertEqual(agent_run.shared_mismatch(self.repo, D1, "docs/forward", "docs/forward-v2"),
+                         ["execution_date"])
+
+
+class MaturedDayTests(unittest.TestCase):
+    def test_days_without_prices_stay_in_the_denominator(self):  # 3rd review 5
+        rows = [dict(date="d1", code=str(c), horizon=5, actual_pct=c, excess_pct=0, total_pct=None,
+                     excess_total_pct=[1, 2, 3][c], quant_pct=[1, 2, 3][c], ai_pct=[1, 2, 3][c],
+                     ai_status="forecast", ai_view="watch") for c in range(3)]
+        five = forward.summarize(rows, {5: {"actual_missing": 3}}, {5: ["d1", "d2", "d3"]}, {5: {"d2"}})["5"]
+        ic = five["rank_ic_ai"]
+        self.assertEqual((ic["positive_share_of_all_days"], ic["no_outcome_days"], ic["no_forecast_days"]),
+                         ([1, 3], ["d2"], ["d3"]))
 
 
 if __name__ == "__main__":
