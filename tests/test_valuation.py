@@ -10,7 +10,7 @@ from stockpilot.jquants import JQuantsMarketData
 from stockpilot.market import JAPAN
 from stockpilot.quantitative import forward_return
 from stockpilot.valuation import (
-    dividend_schedule, estimated_ex_date, ex_date_from_sessions, next_dividend, next_earnings,
+    dividend_schedule, estimated_ex_date, ex_date_for, ex_date_from_sessions, next_dividend, next_earnings,
     progress, snapshot, valuation,
 )
 
@@ -109,6 +109,28 @@ class ValuationTests(unittest.TestCase):
         upcoming = next_dividend(history(), date(2025, 9, 1), {date(2025, 1, 1): D(1)})
         self.assertEqual((upcoming["period"], upcoming["estimated_ex_date"],
                           upcoming["dividend_per_share_forecast"]), ("2Q", date(2025, 9, 29), D(10)))
+
+    def test_exchange_calendar_moves_the_year_end_ex_date(self):
+        # Record date Thursday 2026-12-31 is an exchange holiday: last settlement 12/30, so the ex-date is
+        # Tuesday 12/29, not the weekday estimate 12/30.
+        record = date(2026, 12, 31)
+        sessions = [date(2026, 12, 28), date(2026, 12, 29), date(2026, 12, 30), date(2027, 1, 4)]
+        self.assertEqual(estimated_ex_date(record), date(2026, 12, 30))
+        self.assertEqual(ex_date_for(record, sessions), (date(2026, 12, 29), "exchange_calendar"))
+        # A calendar that ends before the record date falls back to the weekday estimate.
+        self.assertEqual(ex_date_for(record, sessions[:3]), (date(2026, 12, 30), "weekday_estimate"))
+        self.assertEqual(ex_date_for(record, None), (date(2026, 12, 30), "weekday_estimate"))
+
+    def test_next_dividend_uses_the_calendar_when_given(self):
+        on = date(2025, 9, 1)
+        days = [on + timedelta(days=n) for n in range(1, 60) if (on + timedelta(days=n)).weekday() < 5]
+        sessions = [d for d in days if d != date(2025, 9, 29)]  # pretend 9/29 is a holiday
+        exact = next_dividend(history(), on, {date(2025, 1, 1): D(1)}, sessions)
+        self.assertEqual((exact["estimated_ex_date"], exact["basis"]), (date(2025, 9, 26), "exchange_calendar"))
+        self.assertEqual(exact["sessions_until_ex"], sum(on < d <= date(2025, 9, 26) for d in sessions))
+        plain = next_dividend(history(), on, {date(2025, 1, 1): D(1)})
+        self.assertEqual((plain["estimated_ex_date"], plain["basis"]), (date(2025, 9, 29), "weekday_estimate"))
+        self.assertNotIn("sessions_until_ex", plain)
 
     def test_snapshot_ignores_disclosures_after_the_cutoff(self):
         rows = history()

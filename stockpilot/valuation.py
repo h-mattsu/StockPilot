@@ -265,14 +265,28 @@ def next_earnings(rows, on_date):
                 weekdays_until=weekdays_between(on_date, estimate), missing=missing)
 
 
-def next_dividend(rows, on_date, factors):
-    """Nearest record date with a positive dividend forecast after on_date's ex-date."""
+def ex_date_for(record_date: date, sessions=None):
+    """Ex-date from the exchange calendar when it covers the record date, else the weekday estimate.
+
+    The calendar is published ahead of time, so using its future sessions does not look ahead. Year-end
+    closures (12/31) and holidays move the ex-date earlier than the weekday estimate."""
+    if sessions:
+        exact = ex_date_from_sessions(record_date, sessions)
+        if exact is not None:
+            return exact, "exchange_calendar"
+    return estimated_ex_date(record_date), "weekday_estimate"
+
+
+def next_dividend(rows, on_date, factors, sessions=None):
+    """Nearest record date with a positive dividend forecast after on_date's ex-date.
+
+    ``sessions`` (sorted trading days, optional) makes the ex-date exact where it covers the record date."""
     years = sorted({(f.fiscal_start, f.fiscal_end) for row in rows for f in row.forecasts
                     if f.metric.startswith("dividend_") and f.fiscal_end >= on_date})
     for fiscal_start, fiscal_end in years:
         for label in ("1Q", "2Q", "3Q", "FY"):
             record = fiscal_end if label == "FY" else period_end(fiscal_start, label)
-            ex_date = estimated_ex_date(record)
+            ex_date, basis = ex_date_for(record, sessions)
             if ex_date <= on_date:
                 continue
             found = forecast_for_year(rows, f"dividend_{label.lower()}", fiscal_start, fiscal_end)
@@ -282,16 +296,19 @@ def next_dividend(rows, on_date, factors):
             split = split_since(factors, source.published_at.date(), on_date)
             return dict(record_date=record, estimated_ex_date=ex_date, period=label,
                         dividend_per_share_forecast=forecast.amount, disclosure=source.number,
-                        published_at=source.published_at, basis="weekday_estimate",
+                        published_at=source.published_at, basis=basis,
                         split_since_forecast=split, weekdays_until_ex=weekdays_between(on_date, ex_date),
+                        **({"sessions_until_ex": sum(on_date < day <= ex_date for day in sessions)}
+                           if basis == "exchange_calendar" else {}),
                         missing=[] if split is False else ["予想後の株式分割の有無を確認できない、または分割あり"])
     return dict(estimated_ex_date=None, missing=["権利落ち予定の配当予想なし"])
 
 
-def snapshot(disclosures, cutoff, close, on_date, factors):
+def snapshot(disclosures, cutoff, close, on_date, factors, sessions=None):
     rows = available(disclosures, cutoff)
     return dict(valuation=valuation(rows, close, on_date, factors), progress=progress(rows),
-                earnings=next_earnings(rows, on_date), dividend=next_dividend(rows, on_date, factors))
+                earnings=next_earnings(rows, on_date),
+                dividend=next_dividend(rows, on_date, factors, sessions))
 
 
 def dividend_schedule(disclosures, sessions):

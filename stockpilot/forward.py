@@ -70,8 +70,8 @@ def day_config(base, materials, day):
     return config
 
 
-def build_input(sessions, prices, config, day, disclosures=None, supply=None):
-    inputs = dated_inputs(sessions, prices, config, disclosures, supply)
+def build_input(sessions, prices, config, day, disclosures=None, supply=None, ahead=None):
+    inputs = dated_inputs(sessions, prices, config, disclosures, supply, ahead=ahead)
     attach_qualitative(inputs, config)
     return stable(inputs[str(day)])
 
@@ -103,8 +103,10 @@ def prepare(source, base, materials, day, now):
     sessions, prices = market_dataset(source, config, day)
     if sessions[-1] != day or any(day not in prices[c] for c in config["universe"]):
         raise ValueError(f"{day} の日足がまだ揃っていません")
+    # The exchange calendar is published about a year ahead, so reading it does not look ahead.
+    ahead = sorted(d for d, trading in source.calendar(day, day + timedelta(days=400)).items() if trading)
     item = build_input(sessions, prices, config, day, disclosure_dataset(source, config),
-                       supply_rows(source, config, day))
+                       supply_rows(source, config, day), ahead)
     return dict(ledger_version=ledger_version(config), date=str(day), prepared_at=now.isoformat(),
                 **version_info(), config=config, config_sha256=digest(config),
                 input=item, input_sha256=digest(item))

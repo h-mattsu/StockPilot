@@ -101,20 +101,21 @@ def plain(value):
     return value
 
 
-def fundamentals(disclosures, bars, day):
+def fundamentals(disclosures, bars, day, ahead=None):
+    """``ahead`` (optional sorted trading days after ``day``) makes the dividend ex-date exact."""
     cutoff = JAPAN.available_from(day)
     bar = bars.get(day)
     factors = {d: q.factor for d, q in bars.items() if d <= day}
-    result = snapshot(disclosures, cutoff, bar.close if bar else None, day, factors)
+    result = snapshot(disclosures, cutoff, bar.close if bar else None, day, factors, ahead)
     for key, field in (("earnings", "weekdays_until"), ("dividend", "weekdays_until_ex")):
-        until = result[key].get(field)
-        # Weekday counts ignore exchange holidays, so the flags are approximate.
+        until = result[key].get("sessions_until_ex", result[key].get(field))
+        # Weekday counts ignore exchange holidays, so the flags are approximate (exact for a calendar ex-date).
         result[key]["within_horizon_approx"] = (
             None if until is None else {str(h): until <= h for h in HORIZONS})
     return plain(result)
 
 
-def dated_inputs(sessions, prices, config, disclosures=None, supply=None, overseas=None):
+def dated_inputs(sessions, prices, config, disclosures=None, supply=None, overseas=None, ahead=None):
     start, end = (date.fromisoformat(config[k]) for k in ("calibration_start","calibration_end"))
     windows = [(date.fromisoformat(a), date.fromisoformat(b)) for a,b in config["validation_windows"]]
     if not windows or start >= end or end >= windows[0][0] or any(a > b for a,b in windows):
@@ -163,7 +164,7 @@ def dated_inputs(sessions, prices, config, disclosures=None, supply=None, overse
                     missing.append(f"{horizon}営業日の下振れ推計が不足")
             inputs[code] = dict(metrics=metrics, relative=relative, horizons=estimates, missing=missing)
             if config.get("fundamentals"):
-                inputs[code]["fundamentals"] = fundamentals(disclosures[code], prices[code], day)
+                inputs[code]["fundamentals"] = fundamentals(disclosures[code], prices[code], day, ahead)
             if config.get("supply_demand"):
                 rows, unavailable = supply[code]
                 summary, gaps = evaluate(rows, JAPAN.available_from(day))
