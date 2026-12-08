@@ -113,10 +113,17 @@ def fundamentals(source, code, cutoff, reference):
     trade_date = reference["trade_date"]
     bars = source.history(code, trade_date - timedelta(days=400), trade_date, timeout=90)
     factors = {day: bar.adjustment_factor for day, bar in bars.items() if bar.adjustment_factor}
-    snap = snapshot(source.disclosures(code), cutoff, reference["close_yen"], cutoff.date(), factors)
+    items, missing = [], []
+    try:
+        # The exchange calendar is published about a year ahead; it makes the ex-date exact.
+        ahead = source.calendar(cutoff.date(), cutoff.date() + timedelta(days=400), timeout=30)
+        sessions = sorted(day for day, trading in ahead.items() if trading)
+    except (MarketDataError, OSError) as err:
+        sessions = None
+        missing.append(f"dividend: 取引カレンダーを取得できず、権利落ち日は平日だけで推定: {err}")
+    snap = snapshot(source.disclosures(code), cutoff, reference["close_yen"], cutoff.date(), factors, sessions)
     basis = dict(source="J-Quants /fins/summary・/equities/bars/daily",
                  time_basis="判断日時までに公表された財務サマリーから計算")
-    items, missing = [], []
     for key, identifier in (("valuation", f"valuation:{code}:{trade_date}"),
                             ("progress", f"progress:{code}:{snap['progress'].get('disclosure')}"),
                             ("earnings", f"earnings_estimate:{code}:{cutoff.date()}"),
@@ -139,8 +146,9 @@ def supply_demand(source, code, cutoff, reference):
     rows, unavailable = fetch_all(source, code, issue.sector if issue else None,
                                   cutoff.date() - timedelta(days=120), cutoff.date())
     summary, gaps = evaluate(rows, cutoff, reference.get("average_volume_20_sessions") if reference else None)
+    # A summary may carry its own time_basis (margin: weekly_estimate); it overrides the default.
     items = [dict(id=f"supply:{code}:{cutoff.date()}:{kind}", kind=kind, source=f"J-Quants {ENDPOINTS[kind]}",
-                  time_basis="J-Quantsの更新時刻に余裕を加えた時刻以降に使用", **value)
+                  **{"time_basis": "J-Quantsの更新時刻に余裕を加えた時刻以降に使用", **value})
              for kind, value in summary.items()]
     return items, unavailable + gaps
 

@@ -128,6 +128,20 @@ class SupplyTests(unittest.TestCase):
         self.assertIsNone(result["flows"]["InvTr"]["net_4w_thousand_yen"])
         self.assertIn("missing", investor_flows(rows, self.cutoff, section="Other"))
 
+    def test_evidence_keeps_the_margin_time_basis(self):
+        """Margin carries its own time_basis; evidence used to pass it twice and lose all supply data."""
+        from unittest.mock import patch
+        from stockpilot.evidence import supply_demand
+
+        rows = {"margin": [{"Date": "2026-10-23", "PubDate": "2026-10-27", "IssType": "2", "LongVol": 1000,
+                            "ShrtVol": 500}]}
+        source = Mock()
+        source.issues.return_value = {}
+        with patch("stockpilot.supply.fetch_all", return_value=(rows, [])):
+            items, missing = supply_demand(source, "72030", self.cutoff, None)
+        self.assertEqual([(i["kind"], i["time_basis"]) for i in items], [("margin", "published")])
+        self.assertNotIn("time_basis", " ".join(missing))
+
     def test_plan_errors_are_reasons_not_failures(self):
         source = Mock()
         source.records.side_effect = MarketDataError("J-Quants /markets/margin-interest returned HTTP 403")
