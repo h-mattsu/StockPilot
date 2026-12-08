@@ -1,0 +1,259 @@
+"""The user's real holdings: a once-a-day check of each position against rules fixed when it was bought.
+
+The holdings file is personal and lives under ``data/`` (not in git). The check only reports: it never trades and
+never changes the holdings. Each position is compared with TOPIX (1306) bought at the open of the same day.
+
+Checks per open position
+- return since the fill (split-adjusted; the open of the purchase day when the fill price is not known yet)
+- the same period's TOPIX return and the difference
+- price rules: close at or below ``review_pct`` asks for a review of the reasons, at or below ``sell_pct`` to sell
+- sessions held and the next review milestone (20 and 60 sessions)
+- the estimated next results date
+- new TDnet disclosures of the company since the previous check, with topic tags
+"""
+
+import json
+from dataclasses import dataclass, field
+from datetime import date, datetime, time, timedelta
+from decimal import Decimal
+from pathlib import Path
+
+from .company_news import tdnet
+from .market import JAPAN
+
+BENCHMARK = "13060"
+DEFAULT_RULES = dict(review_pct=-15, sell_pct=-20, milestones=[20, 60], earnings_warn_weekdays=5,
+                     milestone_warn_sessions=2)
+ALERT_TOPICS = ("risk", "guidance")
+
+
+def code5(code):
+    code = str(code).strip().upper()
+    return code if len(code) == 5 else f"{code}0"
+
+
+@dataclass
+class Position:
+    code: str
+    shares: int
+    bought_on: date
+    price: Decimal | None = None  # fill price in yen; None until the user enters it
+    name: str | None = None
+    reasons: list = field(default_factory=list)
+    breaks: list = field(default_factory=list)
+    sold_on: date | None = None
+    sold_price: Decimal | None = None
+    note: str | None = None
+
+    @classmethod
+    def from_json(cls, row):
+        num = lambda v: None if v in (None, "") else Decimal(str(v))
+        day = lambda v: None if v in (None, "") else date.fromisoformat(v)
+        shares = row["shares"]
+        if not isinstance(shares, int) or isinstance(shares, bool) or shares <= 0:
+            raise ValueError(f"{row.get('code')}: 株数は正の整数にしてください")
+        price = num(row.get("price"))
+        if price is not None and price <= 0:
+            raise ValueError(f"{row.get('code')}: 約定価格は正の数にしてください")
+        return cls(code5(row["code"]), shares, day(row["bought_on"]), price, row.get("name"),
+                   list(row.get("reasons", [])), list(row.get("breaks", [])), day(row.get("sold_on")),
+                   num(row.get("sold_price")), row.get("note"))
+
+    def to_json(self):
+        text = lambda v: None if v is None else str(v)
+        return dict(code=self.code, name=self.name, shares=self.shares, bought_on=text(self.bought_on),
+                    price=text(self.price), reasons=self.reasons, breaks=self.breaks,
+                    sold_on=text(self.sold_on), sold_price=text(self.sold_price), note=self.note)
+
+
+def load(path):
+    saved = json.loads(Path(path).read_text(encoding="utf-8"))
+    rules = dict(DEFAULT_RULES, **saved.get("rules", {}))
+    if not rules["sell_pct"] <= rules["review_pct"] < 0:
+        raise ValueError("rules: sell_pct <= review_pct < 0 にしてください")
+    return rules, [Position.from_json(row) for row in saved.get("positions", [])]
+
+
+def save(path, rules, positions):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    body = dict(rules=rules, positions=[p.to_json() for p in positions])
+    temp = path.with_suffix(".tmp")
+    temp.write_text(json.dumps(body, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    temp.replace(path)
+
+
+def pct(now, before):
+    return None if now is None or before is None or before <= 0 else round(float(now / before - 1) * 100, 2)
+
+
+def entry_level(position, bought):
+    """Split-adjusted entry on today's adjustment basis, and whether it is the user's fill or the day's open."""
+    if bought is None:
+        return None, None
+    if position.price is not None:
+        if not bought.close or not bought.adjusted_close:
+            return None, None
+        return position.price * bought.adjusted_close / bought.close, "fill"
+    return bought.adjusted_open, "open_estimate"
+
+
+def milestone(sessions_held, rules):
+    ahead = [m for m in rules["milestones"] if m >= sessions_held]
+    if not ahead:
+        return None
+    target = min(ahead)
+    return dict(sessions=target, sessions_until=target - sessions_held,
+                due=target - sessions_held <= rules["milestone_warn_sessions"])
+
+
+def evaluate(position, day, sessions, today, bought, bench_today, bench_bought, rules, earnings, news):
+    """One position's row. ``sessions`` are the trading days up to ``day``."""
+    alerts = []
+    held = sum(1 for s in sessions if position.bought_on <= s <= day)
+    entry, basis = entry_level(position, bought)
+    now = today.adjusted_close if today else None
+    ret = pct(now, entry)
+    bench = pct(bench_today.adjusted_close if bench_today else None,
+                bench_bought.adjusted_open if bench_bought else None)
+    if ret is None:
+        alerts.append("price_missing")
+    elif ret <= rules["sell_pct"]:
+        alerts.append("sell_rule")
+    elif ret <= rules["review_pct"]:
+        alerts.append("review_rule")
+    step = milestone(held, rules)
+    if step and step["due"]:
+        alerts.append(f"milestone_{step['sessions']}")
+    estimate = (earnings or {}).get("estimated_date")
+    if estimate is not None:
+        gap = sum(1 for k in range((estimate - day).days + 1)
+                  if (day + timedelta(days=k)).weekday() < 5) - 1
+        if 0 <= gap <= rules["earnings_warn_weekdays"]:
+            alerts.append("earnings_soon")
+    flagged = [n for n in news if set(n["topics"]) & set(ALERT_TOPICS)]
+    if flagged:
+        alerts.append("disclosure_to_read")
+    elif news:
+        alerts.append("new_disclosure")
+    value = None if today is None or today.close is None else float(today.close * position.shares)
+    return dict(code=position.code, name=position.name, shares=position.shares, bought_on=str(position.bought_on),
+                entry_basis=basis, entry_adjusted=None if entry is None else round(float(entry), 2),
+                close=None if today is None or today.close is None else float(today.close), value_yen=value,
+                return_pct=ret, topix_pct=bench,
+                excess_pct=None if ret is None or bench is None else round(ret - bench, 2),
+                sessions_held=held, next_milestone=step,
+                next_earnings=None if estimate is None else dict(estimated_date=str(estimate),
+                                                                basis=earnings.get("basis")),
+                disclosures=news, alerts=alerts, reasons=position.reasons, breaks=position.breaks)
+
+
+LABELS = dict(sell_rule="売りのルールに該当", review_rule="見直しのルールに該当", price_missing="株価なし",
+              earnings_soon="決算発表が近い", disclosure_to_read="要確認の開示", new_disclosure="新しい開示")
+
+
+def summary_lines(report):
+    lines = [f"# 保有銘柄の確認 {report['date']}（{report['checked_at'][:16]}）", ""]
+    total = report["total"]
+    lines.append(f"評価額 {total['value_yen']:,.0f}円 / 損益 {total['return_pct']}%（同じ日に TOPIX を買った場合"
+                 f" {total['topix_pct']}%）" if total["return_pct"] is not None else "評価額を計算できません")
+    lines.append("")
+    for row in report["positions"]:
+        alerts = [LABELS.get(a, f"{a.split('_')[1]}営業日の見直し" if a.startswith("milestone_") else a)
+                  for a in row["alerts"]]
+        basis = "（約定価格が未入力のため買付日の始値で計算）" if row["entry_basis"] == "open_estimate" else ""
+        plan = []
+        if row["next_milestone"]:
+            plan.append(f"{row['next_milestone']['sessions']}営業日の見直しまで{row['next_milestone']['sessions_until']}営業日")
+        if row["next_earnings"]:
+            plan.append(f"次の決算 {row['next_earnings']['estimated_date']}ごろ")
+        lines.append(f"- {row['name'] or row['code']}：{row['return_pct']}%、TOPIX比 {row['excess_pct']}pt、"
+                     f"{row['sessions_held']}営業日目{basis}" + (f" → {'・'.join(alerts)}" if alerts else ""))
+        if plan:
+            lines.append(f"  - {'、'.join(plan)}")
+        for news in row["disclosures"]:
+            lines.append(f"  - {news['published_at'][:16]} {news['title']} {news['original_url']}")
+    if report["missing"]:
+        lines += ["", "取得できなかったもの：", *[f"- {m}" for m in report["missing"]]]
+    return lines
+
+
+def relevant_gap(gap, wanted):
+    """A TDnet gap matters unless it names another company's row (``"72010 08:59 ..."``)."""
+    names_row = len(gap) > 5 and gap[:5].isalnum() and gap[5] == " "
+    return not names_row or gap[:4] in wanted
+
+
+def seen_ids(reports_dir, before):
+    """Disclosure ids already reported, and the last check's date."""
+    seen, last = set(), None
+    for path in sorted(Path(reports_dir).glob("????-??-??.json")):
+        if path.stem >= str(before):
+            continue
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        last = date.fromisoformat(saved["date"])
+        seen |= set(saved.get("disclosure_ids", []))
+    return seen, last
+
+
+def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None):
+    """Write ``reports_dir/<day>.json`` and ``.md`` and return the report."""
+    from .valuation import next_earnings
+
+    rules, positions = load(holdings_path)
+    open_positions = [p for p in positions if p.sold_on is None and p.bought_on <= day]
+    if now < JAPAN.available_from(day):
+        raise ValueError("日足の配信目安（17時）以降に実行してください")
+    calendar = source.calendar(min([p.bought_on for p in open_positions], default=day), day)
+    sessions = sorted(d for d, trading in calendar.items() if trading)
+    if not sessions or sessions[-1] != day:
+        raise ValueError(f"{day} は取引日ではありません")
+    snapshots = {day: source.price_snapshot(day)}
+    for p in open_positions:
+        if p.bought_on not in snapshots and p.bought_on in calendar and calendar[p.bought_on]:
+            snapshots[p.bought_on] = source.price_snapshot(p.bought_on)
+    missing = []
+    seen, last = seen_ids(reports_dir, day)
+    start = max([last or day - timedelta(days=30), day - timedelta(days=30),
+                 min([p.bought_on for p in open_positions], default=day)])
+    wanted = {p.code[:4] for p in open_positions}
+    found, ids = {}, set(seen)
+    for k in range((day - start).days + 1):
+        on = start + timedelta(days=k)
+        if on.weekday() >= 5 or not wanted:
+            continue
+        cutoff = now if on == day else datetime.combine(on, time(23, 59), JAPAN.timezone)
+        rows, gaps = tdnet(cutoff, fetch)
+        missing += [f"TDnet {on}: {g}" for g in gaps if relevant_gap(g, wanted)]
+        for row in rows:
+            if row["code"][:4] in wanted and row["id"] not in ids:
+                ids.add(row["id"])
+                found.setdefault(row["code"][:4], []).append(
+                    dict(id=row["id"], title=row["title"], topics=row["topics"],
+                         published_at=row["published_at"].isoformat(), original_url=row["original_url"]))
+    rows = []
+    for p in open_positions:
+        earnings = None
+        try:
+            earnings = (earnings_for or (lambda code: next_earnings(source.disclosures(code), day)))(p.code)
+        except Exception as err:  # noqa: BLE001 - an estimate is optional
+            missing.append(f"{p.code} 決算日の推定: {err}")
+        bought = snapshots.get(p.bought_on, {})
+        rows.append(evaluate(p, day, sessions, snapshots[day].get(p.code), bought.get(p.code),
+                             snapshots[day].get(BENCHMARK), bought.get(BENCHMARK), rules, earnings,
+                             sorted(found.get(p.code[:4], []), key=lambda n: n["published_at"])))
+    priced = [r for r in rows if r["return_pct"] is not None and r["value_yen"] is not None]
+    cost = sum(r["value_yen"] / (1 + r["return_pct"] / 100) for r in priced)
+    weights = [r["value_yen"] / (1 + r["return_pct"] / 100) / cost for r in priced] if cost else []
+    total = dict(value_yen=sum(r["value_yen"] for r in priced),
+                 return_pct=round(sum(r["value_yen"] for r in priced) / cost * 100 - 100, 2) if cost else None,
+                 topix_pct=round(sum(w * r["topix_pct"] for w, r in zip(weights, priced)
+                                     if r["topix_pct"] is not None), 2) if cost else None)
+    report = dict(date=str(day), checked_at=now.isoformat(), rules=rules, total=total, positions=rows,
+                  closed=[p.to_json() for p in positions if p.sold_on is not None],
+                  disclosure_ids=sorted(ids - seen), missing=missing)
+    out = Path(reports_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"{day}.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (out / f"{day}.md").write_text("\n".join(summary_lines(report)) + "\n", encoding="utf-8")
+    return report

@@ -275,3 +275,24 @@ class CommitCheckTests(Run):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HoldingsHookTests(unittest.TestCase):
+    def test_runs_once_per_session_only_with_a_holdings_file(self):
+        import tempfile
+        from datetime import date
+        from pathlib import Path
+        from unittest.mock import patch
+        daily = dr
+        folder = Path(tempfile.mkdtemp())
+        with patch.object(daily, "HOLDINGS", folder), patch.object(daily, "cli") as cli:
+            daily.check_holdings(date(2026, 12, 9))
+            cli.assert_not_called()
+            (folder / "holdings.json").write_text("{}")
+            daily.check_holdings(None)
+            daily.check_holdings(date(2026, 12, 9))
+            cli.assert_called_once_with("holdings", "check", "--date", "2026-12-09")
+            (folder / "reports").mkdir()
+            (folder / "reports" / "2026-12-09.json").write_text("{}")
+            daily.check_holdings(date(2026, 12, 9))
+            self.assertEqual(cli.call_count, 1)

@@ -12,6 +12,9 @@
    under ``docs/`` are symlinks into it), then push it when it has an ``origin`` (``STOCKPILOT_GITHUB_TOKEN`` in
    ``.env`` when VS Code's credential bridge is not attached). A failed push is retried by the next run. The code
    repository gets no daily commits.
+7. When the user keeps a holdings file (``data/holdings/holdings.json``, personal, not in git), ``holdings check``
+   for the latest ready session writes ``data/holdings/reports/<date>.md``. It is outside the ledgers: a failure
+   is logged and retried by the next run, and never changes the exit code.
 
 Only one run works at a time (a lock in the records repository's git folder, shared by every checkout); a second
 one started meanwhile exits at once. A fixed ledger file that git already holds and that was changed, deleted or
@@ -55,6 +58,7 @@ SCREEN = RECORDS / "screen-ledger"
 SWING = RECORDS / "swing-ledger"
 SUPPLY_LAG = 2  # sessions: short reports come out at 18:00 on the day, margin balances at 16:30 the next session
 SUPPLY_SPAN = 10  # sessions looked back, so a missed run is filled in
+HOLDINGS = REPO / "data" / "holdings"
 
 
 def log(message):
@@ -65,6 +69,15 @@ def cli(*args):
     run = subprocess.run([sys.executable, "-m", "stockpilot", *args], cwd=REPO, capture_output=True, text=True)
     log(f"$ stockpilot {' '.join(args)} -> {run.returncode}\n{(run.stdout + run.stderr).strip()[:2000]}")
     return run.returncode == 0
+
+
+def check_holdings(latest):
+    """Run the personal holdings check once per session; never part of the ledger's success."""
+    if latest is None or not (HOLDINGS / "holdings.json").exists():
+        return
+    if (HOLDINGS / "reports" / f"{latest}.json").exists():
+        return
+    cli("holdings", "check", "--date", str(latest))
 
 
 def supply_window(sessions, lag=SUPPLY_LAG, span=SUPPLY_SPAN):
@@ -424,6 +437,7 @@ def record():
                    and not (f / "decision.json").exists()]
     decision_due = [r for r, f in folders.items() if not (f / "decision.json").exists()]
     swing_due = [d for d in sorted(ready) if d >= SWING_START and not (SWING / f"{d}.json").exists()][-5:]
+    check_holdings(latest)
     if not (pending or forward_due or context_due or swing_due or decision_due or recovered):
         log("記録済み。することはありません")
         return 0 if ok and (not unpushed() or push()) else 1

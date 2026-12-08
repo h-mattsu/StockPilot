@@ -1,0 +1,151 @@
+import json
+import tempfile
+from datetime import date, datetime, time
+from decimal import Decimal
+from pathlib import Path
+from unittest import TestCase
+
+from stockpilot import holdings as book
+from stockpilot.market import JAPAN, PriceSnapshot
+
+D = Decimal
+BUY, DAY = date(2026, 12, 9), date(2026, 12, 11)
+NOW = datetime.combine(DAY, time(18), JAPAN.timezone)
+
+
+def snap(close, adjusted=None, open_=None):
+    adjusted = close if adjusted is None else adjusted
+    return PriceSnapshot(D(close), D(adjusted), D(1), D(open_ if open_ is not None else adjusted))
+
+
+class Source:
+    def __init__(self, prices):
+        self.prices, self.calls = prices, []
+
+    def calendar(self, start, end):
+        days = {date(2026, 12, d): date(2026, 12, d).weekday() < 5 for d in range(1, 32)}
+        return {d: t for d, t in days.items() if start <= d <= end}
+
+    def price_snapshot(self, day):
+        self.calls.append(day)
+        return self.prices.get(day, {})
+
+
+def tdnet_page(rows):
+    """Fake ``fetch`` for company_news.tdnet: one page per day."""
+    def fetch(url):
+        day = url.rsplit("_", 1)[1][:8]
+        cells = "".join(
+            f'<tr><td class="kjTime">{t}</td><td class="kjCode">{c}</td><td class="kjName">x</td>'
+            f'<td class="kjTitle"><a href="{pid}.pdf">{title}</a></td><td class="kjHistroy"></td></tr>'
+            for d, t, c, pid, title in rows if d == day)
+        return (f'<html><body><div>{day[:4]}年{day[4:6]}月{day[6:]}日に開示された情報</div>'
+                f'<table>{cells}</table></body></html>').encode()
+    return fetch
+
+
+class HoldingsTest(TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.file = self.dir / "holdings.json"
+        positions = [
+            book.Position("19610", 20, BUY, D("2500"), "三機工業", ["上方修正"], ["下方修正"]),
+            book.Position("81540", 10, BUY, None, "加賀電子"),
+            book.Position("23310", 38, BUY, D("1500"), "ALSOK", sold_on=date(2026, 12, 10), sold_price=D("1400"))]
+        book.save(self.file, dict(book.DEFAULT_RULES), positions)
+        self.prices = {
+            BUY: {"19610": snap(2500), "81540": snap(5000, open_=5000), "13060": snap(3000, open_=3000)},
+            DAY: {"19610": snap(2000), "81540": snap(5250), "13060": snap(3030)}}
+
+    def run_check(self, rows=(), day=DAY, now=NOW, earnings=None):
+        return book.check(Source(self.prices), self.file, self.dir / "reports", day, now, tdnet_page(rows),
+                          earnings_for=earnings or (lambda code: None))
+
+    def test_returns_rules_and_topix(self):
+        report = self.run_check()
+        rows = {r["code"]: r for r in report["positions"]}
+        self.assertNotIn("23310", rows)  # sold
+        self.assertEqual(rows["19610"]["return_pct"], -20.0)
+        self.assertEqual(rows["19610"]["topix_pct"], 1.0)
+        self.assertEqual(rows["19610"]["excess_pct"], -21.0)
+        self.assertIn("sell_rule", rows["19610"]["alerts"])
+        self.assertEqual(rows["81540"]["entry_basis"], "open_estimate")
+        self.assertEqual(rows["81540"]["return_pct"], 5.0)
+        self.assertEqual(rows["81540"]["alerts"], [])
+        self.assertEqual(rows["19610"]["sessions_held"], 3)
+        self.assertEqual(report["total"]["value_yen"], 2000 * 20 + 5250 * 10)
+        self.assertEqual(report["total"]["return_pct"], round((92500 / 100000 - 1) * 100, 2))
+        self.assertTrue((self.dir / "reports" / f"{DAY}.md").read_text().startswith("# 保有銘柄の確認"))
+        self.assertEqual(len(report["closed"]), 1)
+
+    def test_review_rule_and_split_adjusted_fill(self):
+        # A 1:2 split after purchase: the old close 2500 is 1250 on today's basis; the fill 2400 becomes 1200.
+        self.prices[BUY]["19610"] = snap(2500, adjusted=1250)
+        self.prices[DAY]["19610"] = snap(1000)
+        row = next(r for r in self.run_check()["positions"] if r["code"] == "19610")
+        self.assertEqual(row["entry_adjusted"], 1250.0)
+        self.assertEqual(row["return_pct"], -20.0)
+        self.prices[DAY]["19610"] = snap(1050)
+        row = next(r for r in self.run_check()["positions"] if r["code"] == "19610")
+        self.assertIn("review_rule", row["alerts"])
+
+    def test_disclosures_are_reported_once_and_tagged(self):
+        rows = [("20261210", "15:30", "19610", "111", "業績予想の修正に関するお知らせ"),
+                ("20261210", "15:30", "99990", "112", "他社の開示"),
+                ("20261211", "15:00", "19610", "113", "自己株式の取得状況に関するお知らせ"),
+                ("20261211", "19:00", "19610", "114", "取引時間後の開示")]
+        first = self.run_check(rows, day=date(2026, 12, 10),
+                               now=datetime.combine(date(2026, 12, 10), time(18), JAPAN.timezone))
+        sanki = next(r for r in first["positions"] if r["code"] == "19610")
+        self.assertEqual([n["id"] for n in sanki["disclosures"]], ["tdnet:111"])
+        self.assertIn("disclosure_to_read", sanki["alerts"])
+        second = self.run_check(rows)
+        sanki = next(r for r in second["positions"] if r["code"] == "19610")
+        self.assertEqual([n["id"] for n in sanki["disclosures"]], ["tdnet:113"])  # 19:00 is after the check
+        self.assertIn("new_disclosure", sanki["alerts"])
+
+    def test_milestone_and_earnings_flags(self):
+        rules, positions = book.load(self.file)
+        rules["milestones"] = [4]
+        book.save(self.file, rules, positions)
+        report = self.run_check(earnings=lambda code: dict(estimated_date=date(2026, 12, 15), basis="x"))
+        row = report["positions"][0]
+        self.assertEqual(row["next_milestone"], dict(sessions=4, sessions_until=1, due=True))
+        self.assertIn("milestone_4", row["alerts"])
+        self.assertIn("earnings_soon", row["alerts"])
+
+    def test_only_gaps_about_held_companies_are_kept(self):
+        self.assertFalse(book.relevant_gap("72010 08:59 更新・削除または原本未確認", {"1961"}))
+        self.assertTrue(book.relevant_gap("19610 08:59 更新・削除または原本未確認", {"1961"}))
+        self.assertTrue(book.relevant_gap("https://www.release.tdnet.info/...: timed out", {"1961"}))
+
+    def test_refuses_before_prices_and_bad_input(self):
+        with self.assertRaises(ValueError):
+            self.run_check(now=datetime.combine(DAY, time(12), JAPAN.timezone))
+        with self.assertRaises(ValueError):
+            book.Position.from_json(dict(code="1961", shares=0, bought_on="2026-12-09"))
+        self.file.write_text(json.dumps(dict(rules=dict(review_pct=-25, sell_pct=-20), positions=[])))
+        with self.assertRaises(ValueError):
+            book.load(self.file)
+
+
+class HoldingsCliTest(TestCase):
+    def test_add_fill_sell(self):
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+        from stockpilot.__main__ import main as cli
+        def main(args):
+            with patch("sys.argv", ["stockpilot", *args]):
+                return cli()
+        folder = Path(tempfile.mkdtemp())
+        path = str(folder / "h.json")
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(main(["holdings", "add", "--file", path, "--code", "1961", "--shares", "20",
+                                   "--date", "2026-12-09", "--name", "三機工業", "--reason", "上方修正"]), 0)
+            self.assertEqual(main(["holdings", "fill", "--file", path, "--code", "1961", "--price", "2518"]), 0)
+            self.assertEqual(main(["holdings", "sell", "--file", path, "--code", "19610", "--price", "2700",
+                                   "--date", "2026-12-20"]), 0)
+        _, positions = book.load(path)
+        self.assertEqual((positions[0].code, positions[0].price, positions[0].sold_price, positions[0].sold_on),
+                         ("19610", D("2518"), D("2700"), date(2026, 12, 20)))

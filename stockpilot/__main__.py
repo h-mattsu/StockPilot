@@ -103,6 +103,18 @@ def main() -> int:
     screen_check.add_argument("--max-lot-yen", type=Decimal, default=Decimal("900000"))
     screen_check.add_argument("--top", type=int, default=20)
     screen_check.add_argument("--rule", choices=("v1", "v2"), default="v2")
+    held = commands.add_parser("holdings", help="Record the user's real holdings and check them once a day")
+    held.add_argument("holdings_step", choices=("add", "fill", "sell", "check", "show"))
+    held.add_argument("--file", default="data/holdings/holdings.json", help="Holdings file (personal, not in git)")
+    held.add_argument("--reports", default="data/holdings/reports")
+    held.add_argument("--date", type=date.fromisoformat, help="Purchase, sale or check date (default: today in JST)")
+    held.add_argument("--code")
+    held.add_argument("--shares", type=int)
+    held.add_argument("--price", type=Decimal, help="Fill price in yen")
+    held.add_argument("--name")
+    held.add_argument("--reason", action="append", default=[], help="Why it was bought (repeatable)")
+    held.add_argument("--break", dest="breaks", action="append", default=[],
+                      help="Event that would break the reason (repeatable)")
     screen_ledger = commands.add_parser("screen-ledger", help="Freeze or score the daily full screen ranking")
     screen_ledger.add_argument("ledger_step", choices=("record", "score", "verify"))
     screen_ledger.add_argument("--root", default="records/screen-ledger", help="Folder for the ranking files (records repo)")
@@ -180,6 +192,47 @@ def main() -> int:
         report = swing.run(args.data, args.out)
         return write_result({s: dict(trades=v["trades"], mean_pct=v["return"]["mean_pct"], adopted=v["adopted"])
                              for s, v in report["setups"].items()})
+    if args.command == "holdings":
+        from . import holdings as book
+
+        try:
+            path = Path(args.file)
+            rules, positions = book.load(path) if path.exists() else (dict(book.DEFAULT_RULES), [])
+            day = args.date or datetime.now(JAPAN.timezone).date()
+            if args.holdings_step == "show":
+                return write_result(dict(rules=rules, positions=[p.to_json() for p in positions]))
+            if args.holdings_step == "check":
+                if not api_key:
+                    parser.error("JQUANTS_API_KEY must be set")
+                from .evidence import download
+                report = book.check(JQuantsMarketData(api_key, retry_rate_limits=True), path, args.reports, day,
+                                    datetime.now(JAPAN.timezone), download)
+                print("\n".join(book.summary_lines(report)))
+                return 0
+            if not args.code:
+                parser.error("--code is required")
+            code = book.code5(args.code)
+            if args.holdings_step == "add":
+                if not args.shares:
+                    parser.error("--shares is required")
+                positions.append(book.Position.from_json(dict(
+                    code=code, shares=args.shares, bought_on=str(day),
+                    price=None if args.price is None else str(args.price), name=args.name,
+                    reasons=args.reason, breaks=args.breaks)))
+            else:
+                matches = [p for p in positions if p.code == code and p.sold_on is None]
+                if len(matches) != 1:
+                    raise ValueError(f"{code} の保有中のポジションが {len(matches)} 件あります")
+                if args.price is None or args.price <= 0:
+                    parser.error("--price is required")
+                if args.holdings_step == "fill":
+                    matches[0].price = args.price
+                else:
+                    matches[0].sold_on, matches[0].sold_price = day, args.price
+            book.save(path, rules, positions)
+            return write_result(dict(rules=rules, positions=[p.to_json() for p in positions]))
+        except (OSError, ValueError, KeyError, MarketDataError) as err:
+            parser.exit(1, f"holdings: {err}\n")
     if args.command == "screen-ledger":
         from . import screen_ledger as ranking
 
