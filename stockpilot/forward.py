@@ -324,8 +324,10 @@ def expected_action(before, target):
 def check_decision(day, decision, legacy, config=None):
     """decision.json has every field the replay and the scoring read, with four strategies of non-negative
     share targets. With ``config`` (the day's input), each strategy may only name its own issues (the universe, or
-    the benchmark for topix_etf), every action must follow from the holdings and the target, and each target must
-    be a whole number of trading units. Checked before a decision is sealed or scored."""
+    the benchmark for topix_etf) and every action must follow from the holdings and the target. Targets are not
+    required to be whole trading units: execution trades only whole units of the difference, and a holding kept
+    after a corporate action (e.g. 50 shares of a 100-share lot) is a valid target. Checked when the decision is
+    built (``commit``), before it is sealed and when it is scored."""
     keys = ["ledger_version", "date", "committed_at", "execution_date", "rule_version", "input_sha256",
             "ai_missing", "strategies"] + ([] if legacy else ["mode", "config_sha256", "context_sha256", "news_sha256"])
     missing = [k for k in keys if k not in decision]
@@ -360,10 +362,7 @@ def check_decision(day, decision, legacy, config=None):
         if not set(plan["target_shares"]) <= allowed:
             raise ValueError(f"{day}: decision.json の {name} に対象外の銘柄があります: "
                              f"{sorted(set(plan['target_shares']) - allowed)}")
-        units = units_for(config)
-        for code, value in plan["target_shares"].items():
-            if D(str(value)) % units[code]:
-                raise ValueError(f"{day}: decision.json の {name} の {code} の目標 {value} が売買単位 {units[code]} の倍数ではありません")
+
 
 
 def ledger_version_of(parts):
@@ -687,7 +686,7 @@ def commit(source, root, day, now, ai_missing=False, replay=False):
             target_shares={c: str(v) for c, v in targets.items()}, reasons=reasons,
             actions={c: ("buy" if targets[c] > D(n) else "sell" if targets[c] < D(n) else "hold" if D(n) else "cash_wait")
                      for c, n in before.items()})
-    return dict(ledger_version=ledger_version(config), date=str(day), committed_at=now.isoformat(),
+    report = dict(ledger_version=ledger_version(config), date=str(day), committed_at=now.isoformat(),
                 execution_date=str(next_session), rule_version=RULE_VERSION, **version_info(),
                 mode="ai_missing" if ai_missing else "normal",
                 input_sha256=prepared["input_sha256"], config_sha256=prepared["config_sha256"],
@@ -695,6 +694,8 @@ def commit(source, root, day, now, ai_missing=False, replay=False):
                 ai_missing=ai is None, context_sha256=digest(context_file),
                 news_sha256=digest(news) if news else None,
                 news_items=len(news["items"]) if news else None, strategies=strategies)
+    check_decision(day, stable(report), legacy=False, config=config)  # what it builds must pass its own check
+    return report
 
 
 def seal(root, day, clock, deadline):
@@ -731,6 +732,51 @@ def commit_day(source, root, day, clock, ai_missing=False):
     return report
 
 
+SHARED = ("ai_missing", "mode", "input_sha256", "news_sha256", "ai_sha256", "execution_date")
+SHARED_FROM = {"forward-ledger-v2": "forward"}  # a root of this version takes its views from this sibling folder
+
+
+def shared_state(source_root, target_root, day):
+    """Whether ``target_root``'s day was decided from ``source_root``'s confirmed day: (state, detail).
+
+    ``match``: the source day passes every check for the same next session, both have the same input, and mode,
+    views and next session are equal. Otherwise ``no_target``, ``no_source``, ``source_invalid`` (with the error),
+    ``source_unconfirmed``, ``different_input`` or ``mismatch`` (with the fields). Only ``match`` may be collected
+    or compared formally; the others are never taken as a match."""
+    origin, folder = (Path(r) / "ledger" / str(day) for r in (source_root, target_root))
+    if not (folder / "decision.json").exists():
+        return "no_target", []
+    if not (origin / "decision.json").exists():
+        return "no_source", []
+    target = read(folder / "decision.json")
+    try:
+        state = check_day(source_root, day, date.fromisoformat(target["execution_date"]))
+    except (ValueError, KeyError, TypeError) as err:
+        return "source_invalid", [str(err)]
+    if state["status"] != "confirmed":
+        return "source_unconfirmed", [state["reason"]]
+    source = state["parts"]["decision"]
+    if read(origin / "input.json")["input_sha256"] != read(folder / "input.json")["input_sha256"]:
+        return "different_input", []
+    differ = [k for k in SHARED if source.get(k) != target.get(k)]
+    return ("mismatch", differ) if differ else ("match", [])
+
+
+def same(a, b):
+    """Equal JSON values, where two strings that are both decimal numbers compare as numbers ("1.50" == "1.5")."""
+    if isinstance(a, dict) and isinstance(b, dict):
+        return a.keys() == b.keys() and all(same(a[k], b[k]) for k in a)
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    if isinstance(a, str) and isinstance(b, str) and a != b:
+        try:
+            x, y = D(a), D(b)
+        except (InvalidOperation, ValueError):
+            return False
+        return x.is_finite() and y.is_finite() and x == y
+    return a == b
+
+
 REPLAYED = ("ledger_version", "date", "committed_at", "execution_date", "rule_version", "mode", "input_sha256",
             "config_sha256", "ai_sha256", "ai_missing", "context_sha256", "news_sha256", "news_items", "strategies")
 
@@ -748,7 +794,7 @@ def seal_pending(root, day, clock, next_session, source=None):
         decision = parts["decision"]
         again = stable(commit(source, root, day, moment(decision["committed_at"], "committed_at"),
                               bool(decision["ai_missing"]), replay=True))
-        differ = [k for k in REPLAYED if again.get(k) != decision.get(k)]
+        differ = [k for k in REPLAYED if not same(again.get(k), decision.get(k))]
         if differ:
             raise ValueError(f"{day}: decision.json が同じ入力からの再計算と一致しません: {differ}")
     seal(root, day, clock, deadline_of(next_session))
@@ -803,16 +849,20 @@ def rank_ic(rows, key, target="excess_total_pct", all_days=None, compare=None, m
     rows where ``key`` and ``compare`` (the other forecast, so AI and quantitative use the same rows) both exist.
     The share of positive days is given over the computable days and over ``all_days`` (every matured scored day,
     taken from the calendar, so a day without forecasts or without prices still counts as not positive). Days that
-    do not count are listed by reason: ``no_outcome_days`` (prices or the benchmark missing; ``missing`` names the
-    days whose rows were dropped for a missing price), ``no_forecast_days`` and ``not_computable`` (every forecast
+    do not count are listed by reason: ``no_outcome_days`` (an outcome is missing for any issue of the day: a price
+    or the benchmark; ``missing`` names the days whose rows were dropped for a missing price. Such a day is never
+    positive, even if the remaining issues ranked well), ``no_forecast_days`` and ``not_computable`` (every forecast
     or outcome equal)."""
-    days, forecasted = {}, set()
+    days, forecasted, incomplete = {}, set(), set(missing)
     for r in rows:
         if r[key] is None or (compare and r[compare] is None):
             continue
         forecasted.add(r["date"])
-        if r[target] is not None:
+        if r[target] is None:
+            incomplete.add(r["date"])
+        else:
             days.setdefault(r["date"], []).append((r[key], r[target]))
+    days = {d: pairs for d, pairs in days.items() if d not in incomplete}
     per_day = {d: spearman([a for a, _ in pairs], [b for _, b in pairs]) for d, pairs in sorted(days.items())}
     values = [v for v in per_day.values() if v is not None]
     everything = sorted(set(all_days if all_days is not None else forecasted) | forecasted)
@@ -822,8 +872,8 @@ def rank_ic(rows, key, target="excess_total_pct", all_days=None, compare=None, m
     return dict(days=len(values), mean=fmean(values) if values else None, positive_days=positive,
                 days_with_rows=len(per_day), matured_days=len(everything),
                 not_computable=[d for d, v in per_day.items() if v is None],
-                no_forecast_days=[d for d in everything if d not in forecasted and d not in missing],
-                no_outcome_days=[d for d in everything if d not in per_day and (d in forecasted or d in missing)],
+                no_forecast_days=[d for d in everything if d not in forecasted and d not in incomplete],
+                no_outcome_days=[d for d in everything if d in incomplete],
                 positive_share_of_computable=[positive, len(values)],
                 positive_share_of_all_days=[positive, len(everything)], per_day=per_day)
 
@@ -841,6 +891,10 @@ def rank_ic_common(rows, target="excess_total_pct"):
                 positive_quant=sum(v > 0 for v in q), ai_higher_days=sum(x > y for x, y in zip(a, q)))
 
 
+def drop_per_day(ic):
+    return {k: v for k, v in ic.items() if k != "per_day"} if ic else None
+
+
 def summarize(rows, pending=None, matured=None, missing=None):
     """Per horizon. AI, quantitative and zero forecasts are compared on the same rows: the issues, days and horizon
     with a finite AI forecast and a quantitative forecast. Rows without one are counted by reason, not dropped
@@ -851,8 +905,13 @@ def summarize(rows, pending=None, matured=None, missing=None):
         subset = [r for r in rows if r["horizon"] == horizon]
         waiting = (pending or {}).get(horizon, {})
         if not subset:
-            if waiting:
-                summary[str(horizon)] = dict(count=0, pending=waiting, matured_days=len((matured or {}).get(horizon, [])))
+            days = (matured or {}).get(horizon, [])
+            if waiting or days:  # matured days without any outcome still count, as 0 of N
+                gone = (missing or {}).get(horizon, ())
+                summary[str(horizon)] = dict(
+                    count=0, pending=waiting, matured_days=len(days),
+                    rank_ic_ai=drop_per_day(rank_ic([], "ai_pct", all_days=days, missing=gone)),
+                    rank_ic_quant=drop_per_day(rank_ic([], "quant_pct", all_days=days, missing=gone)))
             continue
         error = lambda key, rs: mean([abs(r[key] - r["actual_pct"]) for r in rs]) if rs else None
         quant_rows = [r for r in subset if r["quant_pct"] is not None]
@@ -860,7 +919,7 @@ def summarize(rows, pending=None, matured=None, missing=None):
         compared = [r for r in with_ai if r["quant_pct"] is not None]
         status = Counter(r["ai_status"] for r in subset)
         days = sorted((matured or {}).get(horizon) or {r["date"] for r in subset})  # every matured scored day
-        drop = lambda ic: {k: v for k, v in ic.items() if k != "per_day"} if ic else None
+        drop = drop_per_day
         summary[str(horizon)] = dict(
             count=len(subset), pending=waiting, quant_count=len(quant_rows),
             quant_missing=len(subset) - len(quant_rows),
@@ -914,7 +973,7 @@ def data_basis(root, sessions, prices, dividends, disclosures_sha256, fetched_at
                 disclosures_sha256=disclosures_sha256)
 
 
-def comparison_reasons(statuses, unproven, issues, strategies):
+def comparison_reasons(statuses, unproven, issues, strategies, lapsed=None):
     """Why the strategy comparison is only a reference (empty: formal). Formal needs every confirmed day proven by
     git before its open, a replay that matches every stored holding, and every metric the adoption rule reads."""
     reasons = []
@@ -926,6 +985,9 @@ def comparison_reasons(statuses, unproven, issues, strategies):
         reasons.append(f"寄付き前の確定を証明できない日: {', '.join(late)}")
     if issues:
         reasons.append(f"再計算が判断時の保有と一致しない: {len(issues)} 件")
+    for name, orders in sorted((lapsed or {}).items()):
+        if orders:  # an open missing in the data cannot be told from a stock that did not trade
+            reasons.append(f"{name} の注文が始値欠損で失効: {', '.join(f'{o['date']} {o['code']}' for o in orders)}")
     for name, values in strategies.items():
         missing = [k for k in ("cumulative_return_pct", "max_drawdown_pct") if values.get(k) is None]
         if missing:
@@ -933,7 +995,7 @@ def comparison_reasons(statuses, unproven, issues, strategies):
     return reasons
 
 
-def score(source, root, end, require_git=False, now=None, snapshot=None):
+def score(source, root, end, require_git=False, now=None, snapshot=None, source_root=None):
     """Score the confirmed days (decision.json, seal.json, every rule and, with git, every original intact).
 
     Days are classified before their files are read. ``unconfirmed`` lists day folders without a confirmed decision
@@ -954,16 +1016,18 @@ def score(source, root, end, require_git=False, now=None, snapshot=None):
     if not sessions:
         raise ValueError("採点できる取引日がありません")
     end = sessions[-1]
-    if any(end not in prices[c] for c in prices):
+    if all(end not in prices[c] for c in prices):  # the day's prices are not published yet
         sessions = sessions[:-1]
         end = sessions[-1]
+    # A price missing for some issues on a session is a missing outcome for them (actual_missing), not a reason to
+    # shorten the calendar; the portfolio then reports the missing close in comparison_reasons.
     known = {str(d) for d in statuses}
     unconfirmed += [dict(date=str(s), reason="判断日のフォルダがない（入力を作れなかった）")
                     for s in sessions if str(s) not in known and s < max(statuses)]
     unconfirmed.sort(key=lambda u: u["date"])
     digests = {}
     dividends, dividend_basis = payouts(source, root, ledger, sessions, digests)
-    rows, pending, missing = [], {}, {}
+    rows, waiting = [], []
     for day, parts in ledger.items():
         if day not in scored:
             continue
@@ -976,9 +1040,7 @@ def score(source, root, end, require_git=False, now=None, snapshot=None):
                 actual = forward_return(sessions, prices[code], index, horizon)
                 if actual is None:
                     reason = "not_matured" if index + horizon >= len(sessions) else "actual_missing"
-                    pending.setdefault(horizon, Counter())[reason] += 1
-                    if reason == "actual_missing":
-                        missing.setdefault(horizon, set()).add(str(day))
+                    waiting.append((str(day), horizon, reason))
                     continue
                 market_move = forward_return(sessions, prices[bench], index, horizon)
                 ai_pct, ai_status = ai_forecast(parts["decision"], parts.get("ai"), code, horizon)
@@ -996,18 +1058,37 @@ def score(source, root, end, require_git=False, now=None, snapshot=None):
                     quant_pct=forecast_value(row["horizons"][str(horizon)]["expected_return_pct"]),
                     ai_pct=ai_pct, ai_status=ai_status,
                     ai_view=ai.get(code, {}).get("view")))
-    pending = {h: dict(sorted(c.items())) for h, c in pending.items()}
     matured = {h: [str(d) for d in sorted(scored) if sessions.index(d) + h < len(sessions)] for h in HORIZONS}
-    summary = summarize(rows, pending, matured, missing)
-    automated = summarize([r for r in rows if r["date"] >= str(AUTOMATED_FROM)], None,
-                          {h: [d for d in days if d >= str(AUTOMATED_FROM)] for h, days in matured.items()}, missing)
+
+    def part(since):
+        """summarize() arguments for the scored days from ``since``: rows, pending counts, matured, missing."""
+        pending, missing = {}, {}
+        for day, horizon, reason in waiting:
+            if day >= since:
+                pending.setdefault(horizon, Counter())[reason] += 1
+                if reason == "actual_missing":
+                    missing.setdefault(horizon, set()).add(day)
+        return ([r for r in rows if r["date"] >= since], {h: dict(sorted(c.items())) for h, c in pending.items()},
+                {h: [d for d in days if d >= since] for h, days in matured.items()}, missing)
+
+    summary = summarize(*part(""))
+    automated = summarize(*part(str(AUTOMATED_FROM)))
     config = ledger[min(ledger)]["input"]["config"]
     accounts, issues = rebuild(ledger, sessions, prices, end, dividends)
     initial = D(str(config["cash_yen"]))
     # Later decisions were built on the trades of unproven days, so the replay keeps them; while any is in the
     # window the strategy comparison is only a reference, not a result for adopting or rejecting a rule.
     strategies = {name: metrics(account, initial, dividends is not None) for name, account in accounts.items()}
-    reasons = comparison_reasons(statuses, unproven, issues, strategies)
+    reasons = comparison_reasons(statuses, unproven, issues, strategies,
+                                 {name: account.missing for name, account in accounts.items()})
+    if source_root is not None:  # a root whose views are shared from another: each day must match its source
+        unmatched = []
+        for day in sorted(ledger):
+            state, detail = shared_state(source_root, root, day)
+            if state != "match":
+                unmatched.append(f"{day} {state}{' ' + ', '.join(detail) if detail else ''}")
+        if unmatched:
+            reasons.append(f"共有元 {source_root} と同じ条件だと確かめられない日: {'; '.join(unmatched)}")
     portfolio = dict(as_of_close=str(end), issues=issues, unproven_days=[u["date"] for u in unproven],
                      comparison="reference" if reasons else "formal", comparison_reasons=reasons, strategies={
         name: dict(metrics=strategies[name],

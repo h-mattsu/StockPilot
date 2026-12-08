@@ -9,6 +9,7 @@ handful held in the trading ledger.
 
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+import fcntl
 import gzip
 import json
 import os
@@ -122,16 +123,28 @@ def due_days(sessions, recorded, now, limit=5, start=LEDGER_START):
 
 
 def write_day(root, data, ledger, raw):
+    """Save the day's raw data and ranking, holding a lock for the day so every writer (the daily run or the CLI
+    by hand) checks and writes in turn: a second writer cannot replace the raw file of a ranking just published."""
+    raw_path = Path(data) / f"{ledger['date']}.json.gz"
+    raw_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(raw_path.parent / f".{ledger['date']}.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        return _write_day(root, data, ledger, raw)
+
+
+def _write_day(root, data, ledger, raw):
     target = Path(root) / f"{ledger['date']}.json"
     raw_path = Path(data) / f"{ledger['date']}.json.gz"
     if target.exists():
         raise ValueError(f"{target} は記録済みです。固定した順位は上書きしません")
     target.parent.mkdir(parents=True, exist_ok=True)
-    raw_path.parent.mkdir(parents=True, exist_ok=True)
     handle, partial = tempfile.mkstemp(prefix=f".{raw_path.name}.", suffix=".tmp", dir=raw_path.parent)
     try:
-        with os.fdopen(handle, "wb") as out, gzip.GzipFile(fileobj=out, mode="wb", mtime=0) as stream:
-            stream.write(json.dumps(raw, ensure_ascii=False).encode())
+        with os.fdopen(handle, "wb") as out:
+            with gzip.GzipFile(fileobj=out, mode="wb", mtime=0) as stream:
+                stream.write(json.dumps(raw, ensure_ascii=False).encode())
+            out.flush()
+            os.fsync(out.fileno())  # the compressed bytes are on disk before the name points at them
         # The raw file first (it is git-ignored and no ranking points at it yet), then the ranking, once. A stop or
         # a failure in between leaves only a raw file, which the next run replaces; a ranking is never left
         # without its raw file. An existing ranking was refused above, so its raw file is never replaced.

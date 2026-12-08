@@ -194,22 +194,6 @@ def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=
     return False, []
 
 
-SHARED = ("ai_missing", "mode", "input_sha256", "news_sha256", "ai_sha256", "execution_date")
-
-
-def shared_mismatch(repo, day, source_root, target_root):
-    """For two roots with the same input: the decision fields that differ although the day must be shared
-    (mode, views and the next session), or [] (also when the inputs differ, so nothing is shared)."""
-    read = lambda p: json.loads(p.read_text(encoding="utf-8"))
-    origin, folder = (Path(repo) / r / "ledger" / str(day) for r in (source_root, target_root))
-    if not all((f / n).exists() for f in (origin, folder) for n in ("input.json", "decision.json")):
-        return []
-    if read(origin / "input.json")["input_sha256"] != read(folder / "input.json")["input_sha256"]:
-        return []
-    a, b = read(origin / "decision.json"), read(folder / "decision.json")
-    return [k for k in SHARED if a.get(k) != b.get(k)]
-
-
 def share_judgment(repo, day, source_root, target_root, log, runner=subprocess.run, next_session=None):
     """Commit another ledger root's day in the same mode and with the same news.json and ai.json as the confirmed
     ``source_root`` day. Only when both inputs have the same hash, so the views were written for exactly this input.
@@ -270,7 +254,8 @@ def share_judgment(repo, day, source_root, target_root, log, runner=subprocess.r
         for path in copied:
             path.unlink()
         return False, []
-    if shared_mismatch(repo, day, source_root, target_root):  # context differs by design: it names its ledger  # cannot happen after the checks above; never commit or report such a day as shared
+    state, _ = forward.shared_state(repo / source_root, repo / target_root, day)
+    if state != "match":  # context differs by design: it names its ledger  # cannot happen after the checks above; never commit or report such a day as shared
         move_away(["decision.json", "seal.json", "news.json", "ai.json"], f"判断が {source_root} と同じ条件でない")
         return False, []
     return not missing_ai, [folder / n for n in ("news.json", "ai.json", "decision.json", "seal.json")

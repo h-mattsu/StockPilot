@@ -83,7 +83,7 @@ class ScreenLedgerTest(TestCase):
             (root / f"{DAY}.json").unlink()  # as if stopped between the two files
             ranking.write_day(root, data, ledger, raw)
             self.assertTrue(ranking.verify(root, data, DAY))
-            self.assertEqual([p.name for p in Path(folder).rglob(".*")], [])
+            self.assertEqual([p.name for p in Path(folder).rglob(".*") if p.suffix != ".lock"], [])  # no temp files
 
     def test_a_failed_ranking_write_leaves_only_a_raw_file_that_is_replaced(self):  # 3rd review 7
         ledger, raw = ranking.record(Source(), DAY, evening(DAY), RULES)
@@ -95,6 +95,34 @@ class ScreenLedgerTest(TestCase):
             self.assertFalse((root / f"{DAY}.json").exists())
             self.assertTrue((data / f"{DAY}.json.gz").exists())
             ranking.write_day(root, data, ledger, raw)  # the next run can record the day
+            self.assertTrue(ranking.verify(root, data, DAY))
+
+    def test_two_writers_at_once_never_pair_a_ranking_with_the_other_raw_file(self):  # 4th review 7
+        import threading
+        import time as clock
+        ledger, raw = ranking.record(Source(), DAY, evening(DAY), RULES)
+        other = dict(raw, extra="another run")
+        real = ranking.publish
+
+        def slow(*args, **kwargs):  # widen the window between the raw file and the ranking
+            clock.sleep(0.2)
+            return real(*args, **kwargs)
+        with TemporaryDirectory() as folder, patch.object(ranking, "publish", side_effect=slow):
+            root, data = Path(folder, "ledger"), Path(folder, "data")
+            errors = []
+
+            def write(item):
+                try:
+                    ranking.write_day(root, data, ledger, item)
+                except ValueError as err:
+                    errors.append(err)
+            threads = [threading.Thread(target=write, args=(item,)) for item in (raw, other)]
+            for thread in threads:
+                thread.start()
+                clock.sleep(0.05)
+            for thread in threads:
+                thread.join()
+            self.assertEqual(len(errors), 1)
             self.assertTrue(ranking.verify(root, data, DAY))
 
     def test_recording_after_the_next_open_is_flagged_late(self):

@@ -116,7 +116,8 @@ class Run(unittest.TestCase):
         forward.write(self.folder() / "ai.json", ai_for(prepared, view="avoid"))
         self.assertEqual(self.main(at(DAY, 21, 0)), 1)
         self.assertNotIn(f"forward/ledger/{DAY}/decision.json", self.committed())
-        self.assertIn(f"forward-v2/ledger/{DAY}/decision.json", self.committed())
+        # v2 took its views from v1, which no longer checks out: it cannot be shown to match, so it waits too
+        self.assertNotIn(f"forward-v2/ledger/{DAY}/decision.json", self.committed())
 
     def test_a_truncated_file_from_a_stopped_write_is_not_committed(self):
         self.ledger_day("forward")
@@ -233,16 +234,31 @@ class CommitCheckTests(Run):
         return mock.patch.multiple(dr, REPO=self.repo, RECORDS=self.records, SCREEN=self.records / "screen-ledger",
                                    SWING=self.records / "swing-ledger")
 
-    def test_a_file_changed_between_the_check_and_the_commit_fails_the_run(self):
+    def test_the_checked_bytes_are_committed_and_a_later_change_stops_the_next_run(self):  # 4th review 1
         path = self.records / "swing-ledger" / "2024-06-04.json"
         path.write_text('{"checked": true}\n')
-        checked = {path: dr.hashlib.sha256(path.read_bytes()).hexdigest()}
+        checked = {path: path.read_bytes()}
         path.write_text('{"checked": false}\n')  # another writer, after the check
         with self.patched():
-            self.assertFalse(dr.commit([path], ["2024-06-04"], checked))
-            fresh = self.records / "screen-ledger" / "2024-06-04.json"
-            fresh.write_text("{}\n")
-            self.assertTrue(dr.commit([fresh], ["2024-06-04"], {fresh: dr.hashlib.sha256(b"{}\n").hexdigest()}))
+            self.assertTrue(dr.commit([path], ["2024-06-04"], checked))
+            self.assertEqual(self.git("show", "HEAD:swing-ledger/2024-06-04.json").stdout, '{"checked": true}\n')
+            self.assertEqual(dr.tampered(dr.records_status()), ["swing-ledger/2024-06-04.json (M)"])
+        self.assertEqual(self.main(at(DAY, 21, 0)), 1)  # stops: nothing committed, nothing pushed
+
+    def test_a_commit_is_refused_when_the_branch_moved_meanwhile(self):
+        path = self.records / "swing-ledger" / "2024-06-04.json"
+        path.write_text("{}\n")
+        real = dr.git
+
+        def racing(*args):
+            if args[:1] == ("update-ref",):  # another commit lands between building and moving the branch
+                (self.records / "other.txt").write_text("x")
+                real("add", "other.txt")
+                real("commit", "-q", "-m", "other")
+            return real(*args)
+        with self.patched(), mock.patch.object(dr, "git", side_effect=racing):
+            self.assertFalse(dr.commit([path], ["2024-06-04"], {}))
+        self.assertNotIn("swing-ledger/2024-06-04.json", self.committed())
 
     def test_a_v2_day_that_differs_from_v1_is_not_collected(self):
         prepared = self.ledger_day("forward")

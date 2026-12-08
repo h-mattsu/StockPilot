@@ -269,7 +269,9 @@ def main() -> int:
                                          ai_missing=report["ai_missing"],
                                          actions={k: v["actions"] for k, v in report["strategies"].items()}))
             snapshot = {}
-            report = ledger.score(source, root, day, require_git=True, snapshot=snapshot)
+            shared_from = ledger.SHARED_FROM.get(ledger.root_version(root))
+            report = ledger.score(source, root, day, require_git=True, snapshot=snapshot,
+                                  source_root=root.parent / shared_from if shared_from else None)
             # Both files go beside the ledger's real folder (records/<root>/, through the ledger link). The market
             # data is written once under the hash of its bytes (never replaced), then the scorecard names that file,
             # so two runs at once or a stop in between never pair a scorecard with another run's data.
@@ -279,6 +281,8 @@ def main() -> int:
             market_path = home / "scores" / f"market-{market_sha[:16]}.json"
             if not market_path.exists():
                 publish(market_path, text, exclusive=True)
+            elif ledger.sha256(market_path.read_bytes()).hexdigest() != market_sha:
+                raise ValueError(f"{market_path} の内容が名前のハッシュと一致しません")
             report["data_basis"]["market_file"] = dict(path=str(market_path.relative_to(home)), sha256=market_sha)
             ledger.write(home / "scorecard.json", report)
             return write_result(dict(scored_through=report["scored_through"], decision_days=report["decision_days"],

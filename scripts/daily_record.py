@@ -29,11 +29,11 @@ Exit code 0 when there was nothing to do or everything succeeded, 1 when a step 
 import base64
 from datetime import date, datetime, time, timedelta
 import fcntl
-import hashlib
 import json
 import os
 from pathlib import Path
 import shutil
+import tempfile
 import subprocess
 import sys
 
@@ -41,7 +41,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
 from stockpilot import forward  # noqa: E402
-from stockpilot.agent_run import agent_judgment, share_judgment, shared_mismatch  # noqa: E402
+from stockpilot.agent_run import agent_judgment, share_judgment  # noqa: E402
 from stockpilot.files import leftovers  # noqa: E402
 from stockpilot.jquants import JQuantsMarketData  # noqa: E402
 from stockpilot.market import JAPAN  # noqa: E402
@@ -90,33 +90,51 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=RECORDS, capture_output=True, text=True)
 
 
-def commit(paths, days, expected=None):
-    """Commit ``paths``. ``expected`` ({path: sha256 of the bytes that were checked}) is compared with the blobs
-    the commit actually recorded, because ``git commit --only`` reads the files again: a file changed between the
-    check and the commit is reported and the run fails (the commit is not rewritten; a person checks it)."""
-    expected = {str(Path(p).resolve().relative_to(RECORDS.resolve())): sha for p, sha in (expected or {}).items()}
-    # Symlinked ledger paths resolve into the records repository.
-    paths = [str(p.resolve().relative_to(RECORDS.resolve())) for p in paths if p.exists()]
-    if not paths:
+def commit(paths, days, checked=None):
+    """Commit ``paths`` with exactly the bytes that were checked.
+
+    ``checked`` ({resolved path: bytes}) holds what the checks read; other paths (written by this run) are read
+    once here. The commit is built from those bytes in a separate index (hash-object, update-index, write-tree,
+    commit-tree) and the branch is moved only if it is still at the commit the run started from, so a file changed
+    after its check is never what gets committed: it shows up as a change on disk, which stops the next run
+    (``tampered``) until a person looks."""
+    checked = {Path(p).resolve(): data for p, data in (checked or {}).items()}
+    base = RECORDS.resolve()
+    contents = {}
+    for path in paths:
+        path = Path(path).resolve()
+        if path in checked:
+            contents[str(path.relative_to(base))] = checked[path]
+        elif path.exists():
+            contents[str(path.relative_to(base))] = path.read_bytes()
+    if not contents:
         return True
     if git("symbolic-ref", "-q", "HEAD").returncode:
         log("detached HEAD: コミットせずにファイルだけ残します")
         return False
-    git("add", "--", *paths)
-    # --only keeps whatever else is staged out of this commit.
-    done = git("commit", "--only", "-m", f"日次記録 {', '.join(days)}（自動）", "--", *paths)
-    log(f"git commit -> {done.returncode} {(done.stdout + done.stderr).strip()[:500]}")
-    if done.returncode:
+    head = git("rev-parse", "--verify", "HEAD").stdout.strip()
+    with tempfile.TemporaryDirectory() as scratch:
+        env = dict(os.environ, GIT_INDEX_FILE=str(Path(scratch) / "index"))
+        run = lambda *args, data=None: subprocess.run(["git", *args], cwd=RECORDS, capture_output=True, env=env,
+                                                      input=data)
+        steps = [run("read-tree", head)]
+        for rel, data in sorted(contents.items()):
+            blob = run("hash-object", "-w", "--stdin", data=data)
+            steps += [blob, run("update-index", "--add", "--cacheinfo",
+                                f"100644,{blob.stdout.decode().strip()},{rel}")]
+        tree = run("write-tree")
+        message = f"日次記録 {', '.join(days)}（自動）".encode()
+        made = run("commit-tree", tree.stdout.decode().strip(), "-p", head, data=message) if tree.returncode == 0 else tree
+        failed = [r for r in [*steps, tree, made] if r.returncode]
+        if failed:
+            log(f"git commit -> 失敗 {failed[0].stderr.decode().strip()[:300]}")
+            return False
+    new = made.stdout.decode().strip()
+    moved = git("update-ref", "-m", "daily record", "HEAD", new, head)  # only if HEAD has not moved meanwhile
+    log(f"git commit -> {moved.returncode} {new[:7]} {', '.join(sorted(contents))[:400]}")
+    if moved.returncode:
         return False
-    changed = []
-    for rel, sha in sorted(expected.items()):
-        blob = subprocess.run(["git", "show", f"HEAD:{rel}"], cwd=RECORDS, capture_output=True)
-        if blob.returncode or hashlib.sha256(blob.stdout).hexdigest() != sha:
-            changed.append(rel)
-    if changed:
-        log("検査した内容と、コミットされた内容が違います（検査とコミットの間に書き換えられた）。"
-            "人が確認してください: " + ", ".join(changed))
-        return False
+    git("reset", "-q", "--", *contents)  # the index of these paths follows the new commit
     return True
 
 
@@ -193,12 +211,21 @@ def recover(sessions, now, source=None):
       A sealed day is committed only when every rule holds (``forward.check_day``).
     - screen rankings must replay; swing files must have every field and the hash of their bars.
     - an unsealed decision is rebuilt from its files with ``source`` and must match before it is sealed; a sealed
-      day of another root must carry the same mode, views and next session as the first root's day.
-    Returns (files, days, ok, expected): ``expected`` holds the sha256 of each file's bytes when it was checked,
-    for ``commit``. ``ok`` is False when a saved file failed its check (it is left uncommitted)."""
+      day of another root must be ``match`` against the first root's day (forward.shared_state).
+    Returns (files, days, ok, checked): ``checked`` holds the bytes each file had during its checks (read before
+    and again after them; a file that changed meanwhile fails), and ``commit`` commits exactly those bytes.
+    ``ok`` is False when a saved file failed its check (it is left uncommitted)."""
     status = records_status()
     stray = {p for p, code in status.items() if code in ("??", "A ")}
-    files, days, ok, expected = [], set(), True, {}
+    files, days, ok, checked = [], set(), True, {}
+
+    def stable_bytes(paths, before):
+        """The bytes of ``paths`` after the checks; a file that existed before them must not have changed."""
+        after = {p: p.read_bytes() for p in paths}
+        changed = [p.name for p in paths if p in before and before[p] != after[p]]
+        if changed:
+            raise ValueError(f"検査の途中で書き換えられました: {', '.join(changed)}")
+        return after
     forward_ledgers, screen, swing = ledger_folders()
     clock = lambda: datetime.now(JAPAN.timezone)
     for root, ledger in forward_ledgers:
@@ -206,6 +233,7 @@ def recover(sessions, now, source=None):
         for folder in folders:
             day = date.fromisoformat(folder.name)
             later = [s for s in sessions if s > day]
+            before = {p: p.read_bytes() for p in folder.glob("*.json")}
             try:
                 forward.check_prepared(REPO / root, day)
                 names = ["input.json", "context.json"]
@@ -231,9 +259,10 @@ def recover(sessions, now, source=None):
                     state = forward.check_day(REPO / root, day, later[0])
                     if state["status"] != "confirmed":
                         raise ValueError(state["reason"])
-                    differ = shared_mismatch(REPO, day, FORWARD_ROOTS[0], root) if root != FORWARD_ROOTS[0] else []
-                    if differ:
-                        raise ValueError(f"{FORWARD_ROOTS[0]} と共有すべき項目が違います: {differ}")
+                    if root != FORWARD_ROOTS[0]:
+                        shared, detail = forward.shared_state(REPO / FORWARD_ROOTS[0], REPO / root, day)
+                        if shared != "match":
+                            raise ValueError(f"{FORWARD_ROOTS[0]} と同じ判断だと確かめられません: {shared} {detail}")
                     names = [f"{n}.json" for n in forward.DAY_FILES]
             except StopIteration:
                 pass
@@ -242,13 +271,20 @@ def recover(sessions, now, source=None):
                 ok = False
                 continue
             found = [folder / n for n in names if folder / n in stray and (folder / n).exists()]
+            try:
+                kept = stable_bytes(found, before)
+            except ValueError as err:
+                log(f"{root} の {day} はコミットしません: {err}")
+                ok = False
+                continue
             if found:
                 log(f"{root} の {day} の未コミットのファイルを回収します: {', '.join(p.name for p in found)}")
                 files += found
-                expected.update({p: hashlib.sha256(p.read_bytes()).hexdigest() for p in found})
+                checked.update(kept)
                 days.add(str(day))
     for folder, check in ((screen, "screen"), (swing, "swing")):
         for path in sorted(p for p in stray if p.parent == folder and p.suffix == ".json" and is_day(p.stem)):
+            before = {path: path.read_bytes()}
             if check == "screen":
                 good = cli("screen-ledger", "verify", "--date", path.stem)
             else:
@@ -258,14 +294,20 @@ def recover(sessions, now, source=None):
                 except (ValueError, KeyError, TypeError) as err:
                     log(str(err))
                     good = False
+            try:
+                kept = stable_bytes([path], before) if good else {}
+            except ValueError as err:
+                log(str(err))
+                good = False
             if good:
                 log(f"未コミットの {path.relative_to(RECORDS.resolve())} を回収します")
                 files.append(path)
+                checked.update(kept)
                 days.add(path.stem)
             else:
                 log(f"{path.relative_to(RECORDS.resolve())} は検査に通らないため、コミットしません")
                 ok = False
-    return files, days, ok, expected
+    return files, days, ok, checked
 
 
 def single_run(path=None):

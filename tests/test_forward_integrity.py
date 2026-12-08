@@ -474,16 +474,20 @@ class ThirdReviewTests(Ledger):
     def test_actions_issues_and_units_must_follow_the_input(self):  # 3rd review 2
         self.prepare(D1)
         config = dict(CONFIG, universe={"x0000": {"peer": "peer0", "lot": 7}})  # buy_and_hold's 168 is 24 lots
-        cases = [("actions", "buy", "0", "売買 buy が保有と目標"),
-                 ("issue", "buy", "7", "対象外の銘柄"),
-                 ("units", "buy", "10", "売買単位 7 の倍数ではありません")]
-        for label, action, target, message in cases:
+        cases = [("actions", "0", "buy", "0", "売買 buy が保有と目標"),
+                 ("issue", "0", "buy", "7", "対象外の銘柄")]
+        for label, before, action, target, message in cases:
             decision = forward.commit(self.source, self.root, D1, at(D1, 17, 45))
             plan = decision["strategies"]["quantitative"]
             code = "zz999" if label == "issue" else "x0000"
-            plan["positions_before"], plan["target_shares"], plan["actions"] = {code: "0"}, {code: target}, {code: action}
+            plan["positions_before"], plan["target_shares"], plan["actions"] = {code: before}, {code: target}, {code: action}
             with self.assertRaisesRegex(ValueError, message):
                 forward.check_decision(D1, decision, False, config)
+        # 4th review 2: 50 shares of a 7-share lot kept after a corporate action is a valid decision
+        decision = forward.commit(self.source, self.root, D1, at(D1, 17, 45))
+        plan = decision["strategies"]["quantitative"]
+        plan["positions_before"], plan["target_shares"], plan["actions"] = {"x0000": "50"}, {"x0000": "50"}, {"x0000": "hold"}
+        forward.check_decision(D1, decision, False, config)
 
     def test_comparison_is_formal_only_with_every_proof_and_metric(self):  # 3rd review 3
         with tempfile.TemporaryDirectory() as other:
@@ -524,13 +528,13 @@ class ThirdReviewSharingTests(SharingTests):
         self.prepared("docs/forward-v2")
         agent_run.share_judgment(self.repo, D1, "docs/forward", "docs/forward-v2", lambda m: None,
                                  runner=self.runner(at(D1, 17, 50)))
-        self.assertEqual(agent_run.shared_mismatch(self.repo, D1, "docs/forward", "docs/forward-v2"), [])
+        shared = lambda: forward.shared_state(self.repo / "docs/forward", self.repo / "docs/forward-v2", D1)
+        self.assertEqual(shared(), ("match", []))
         path = self.day("docs/forward-v2") / "decision.json"
         decision = json.loads(path.read_text())
         decision["execution_date"] = "2024-06-05"
         path.write_text(json.dumps(decision))
-        self.assertEqual(agent_run.shared_mismatch(self.repo, D1, "docs/forward", "docs/forward-v2"),
-                         ["execution_date"])
+        self.assertEqual(shared()[0], "source_invalid")  # v1 is checked for v2's next session first
 
 
 class MaturedDayTests(unittest.TestCase):
@@ -542,6 +546,88 @@ class MaturedDayTests(unittest.TestCase):
         ic = five["rank_ic_ai"]
         self.assertEqual((ic["positive_share_of_all_days"], ic["no_outcome_days"], ic["no_forecast_days"]),
                          ([1, 3], ["d2"], ["d3"]))
+
+
+class Gapped(FakeSource):
+    """Prices with holes: ``gaps`` drops a code's bar on a day, ``no_open`` keeps the bar without its open."""
+
+    def __init__(self, gaps=(), no_open=()):
+        super().__init__()
+        self.gaps, self.no_open = set(gaps), set(no_open)
+
+    def records(self, path, params):
+        for row in super().records(path, params):
+            key = (row["Code"], date.fromisoformat(row["Date"]))
+            if key in self.gaps:
+                continue
+            yield dict(row, O=None) if key in self.no_open else row
+
+
+class FourthReviewTests(Ledger):
+    """Review of e9ed71d: number formats, missing prices, lapsed orders, shared roots."""
+
+    def decided(self, day, source=None):
+        self.source = source or self.source
+        self.prepare(day, news=False, ai=False)
+        forward.commit_day(self.source, self.root, day, lambda: at(day, 21), ai_missing=True)
+        self.record(at(day, 21, 30))  # proven, so the day is scored
+
+    def test_a_rebuild_that_differs_only_in_number_format_is_accepted(self):  # 4th review 4
+        self.prepare(D1)
+        report = forward.stable(forward.commit(self.source, self.root, D1, at(D1, 17, 45)))
+        plan = report["strategies"]["buy_and_hold"]
+        plan["cash_before_yen"] += "0" if "." in plan["cash_before_yen"] else ".0"
+        forward.write(self.folder(D1) / "decision.json", report, exclusive=True)
+        self.assertTrue(forward.seal_pending(self.root, D1, lambda: at(D1, 18), D2, self.source))
+        self.assertTrue(forward.same({"a": "1.50", "b": ["x0000"]}, {"a": "1.5", "b": ["x0000"]}))
+        self.assertFalse(forward.same({"a": "1.5"}, {"a": "1.6"}))
+
+    def test_one_missing_price_on_the_last_session_keeps_the_calendar(self):  # 4th review 5
+        end = date(2024, 6, 10)  # D1 + 5 sessions
+        self.decided(D1, Gapped(gaps={("x0000", end)}))
+        with mock.patch.object(forward, "AUTOMATED_FROM", D1):
+            card = forward.score(self.source, self.root, end)
+        self.assertEqual(card["scored_through"], str(end))
+        five = card["summary"]["5"]
+        self.assertEqual(five["pending"], {"actual_missing": 1})
+        self.assertEqual(five["rank_ic_ai"]["positive_share_of_all_days"], [0, 1])
+        self.assertEqual(card["summary_automated"]["5"]["matured_days"], 1)  # the automated summary keeps it too
+        self.assertEqual(card["portfolio"]["comparison"], "reference")  # its close is missing for the portfolio
+
+    def test_a_day_with_some_outcomes_missing_is_never_positive(self):  # 4th review 5
+        ic = forward.rank_ic([dict(date="d1", ai_pct=a, quant_pct=a, excess_total_pct=x)
+                              for a, x in ((1, 1), (2, 2), (3, 3), (4, None))], "ai_pct", compare="quant_pct")
+        self.assertEqual((ic["positive_share_of_all_days"], ic["no_outcome_days"]), ([0, 1], ["d1"]))
+
+    def test_an_order_lapsed_for_a_missing_open_is_named(self):  # 4th review 6
+        self.decided(D1, Gapped(no_open={("x0000", D2)}))
+        portfolio = forward.score(self.source, self.root, END)["portfolio"]
+        self.assertEqual(portfolio["comparison"], "reference")
+        self.assertTrue(any("始値欠損で失効" in r and "x0000" in r for r in portfolio["comparison_reasons"]))
+
+
+class FourthReviewSharingTests(SharingTests):
+    def test_a_v2_day_without_its_v1_day_is_not_a_match(self):  # 4th review 3
+        self.prepared("docs/forward-v2", news=True, ai=True)
+        forward.commit_day(self.source, self.repo / "docs/forward-v2", D1, lambda: at(D1, 17, 45))
+        state = forward.shared_state(self.repo / "docs/forward", self.repo / "docs/forward-v2", D1)
+        self.assertEqual(state, ("no_source", []))
+        card = forward.score(self.source, self.repo / "docs/forward-v2", END, source_root=self.repo / "docs/forward")
+        self.assertEqual(card["portfolio"]["comparison"], "reference")
+        self.assertIn("no_source", card["portfolio"]["comparison_reasons"][-1])
+
+    def test_different_inputs_are_not_a_match(self):
+        self.prepared("docs/forward", news=True, ai=True)
+        forward.commit_day(self.source, self.repo / "docs/forward", D1, lambda: at(D1, 17, 45))
+        self.prepared("docs/forward-v2", news=True, ai=True)
+        forward.commit_day(self.source, self.repo / "docs/forward-v2", D1, lambda: at(D1, 17, 46))
+        path = self.day("docs/forward-v2") / "input.json"
+        self.assertEqual(forward.shared_state(self.repo / "docs/forward", self.repo / "docs/forward-v2", D1)[0], "match")
+        prepared = json.loads(path.read_text())
+        prepared["input_sha256"] = "0" * 64
+        path.write_text(json.dumps(prepared))
+        self.assertEqual(forward.shared_state(self.repo / "docs/forward", self.repo / "docs/forward-v2", D1)[0],
+                         "different_input")
 
 
 if __name__ == "__main__":
