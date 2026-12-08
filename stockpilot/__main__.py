@@ -269,8 +269,12 @@ def main() -> int:
                                          actions={k: v["actions"] for k, v in report["strategies"].items()}))
             snapshot = {}
             report = ledger.score(source, root, day, require_git=True, snapshot=snapshot)
+            # The market data first, next to where the scorecard really lives (records/, through its link); the
+            # scorecard then names the bytes it was computed from, so a run stopped between the two is visible.
+            home = (root / "scorecard.json").resolve().parent
+            market_path = ledger.write(home / "scorecard-market.json", snapshot)
+            report["data_basis"]["market_file_sha256"] = ledger.sha256(market_path.read_bytes()).hexdigest()
             ledger.write(root / "scorecard.json", report)
-            ledger.write(root / "scorecard-market.json", snapshot)  # the prices, dividends and calendar scored
             return write_result(dict(scored_through=report["scored_through"], decision_days=report["decision_days"],
                                      unconfirmed=report["unconfirmed"], unproven=report["unproven"],
                                      data_basis={k: report["data_basis"][k] for k in ("fetched_at", "calendar_sha256")},

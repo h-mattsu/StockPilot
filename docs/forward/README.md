@@ -12,7 +12,7 @@
 | 17:30 の記録に続けて（自動） | AI エージェントが社会・業種・銘柄のニュースを集める（調べた範囲と記事の出典・公表時刻・取得時刻・自分の言葉の要約） | `ledger/<日付>/news.json` |
 | 同上 | AI エージェントが入力と context・news だけを読み、銘柄ごとの `view`・理由・根拠ID・5〜120営業日の予想騰落率を書く | `ledger/<日付>/ai.json` |
 | 同上（翌日 9:00 前まで） | `python -m stockpilot forward commit` | `ledger/<日付>/decision.json`（4戦略の目標株数。翌営業日の始値で約定）と `seal.json`（確定時の各ファイルのハッシュ） |
-| 随時 | `python -m stockpilot forward score` | `scorecard.json`（満期の予測誤差・方向的中・銘柄の順位相関・戦略別の資産推移。12/4 以降の自動判断だけの集計は `summary_automated`）と、採点に使った株価・配当・カレンダーの `scorecard-market.json` |
+| 随時 | `python -m stockpilot forward score` | `scorecard.json`（満期の予測誤差・方向的中・銘柄の順位相関・戦略別の資産推移。12/4 以降の自動判断だけの集計は `summary_automated`）と、採点に使った株価・配当・カレンダーの `scorecard-market.json`（scorecard.json の実体と同じ records 側。先に書き、そのハッシュを `data_basis.market_file_sha256` に残す） |
 
 - 保存した `input.json`・`context.json`・`ai.json`・`decision.json`・`seal.json` は上書きしない。CLIも上書きを拒否する。
 - `news.json` と `ai.json` の書き方は [予測・判断の検証スキル](../../.claude/skills/stockpilot-forecast-review/SKILL.md) の「前向きの判断でニュースを集める」。`forward commit` がニュースの時刻・出典・要約の長さと根拠IDを検査し、`news.json`・`context.json` のハッシュを `decision.json` に残す。
@@ -20,8 +20,9 @@
 - 比較する戦略：単純保有（初日に等配分）、TOPIX連動（1306）、定量のみ、AI併用。費用・制約・約定条件は同じ。
 - `forward commit` は `news.json` と `ai.json` の両方を求める。AI 判断なし（`ai_missing: true`、AI併用は新規購入を見送る）で固定できるのは、判断日の 21:00 以降に `--ai-missing` を付け、`news.json`・`ai.json` がない場合だけで、日次記録の最後のフォールバックが使う。`decision.json` の `mode` は `normal` か `ai_missing`。
 - `decision.json` は、組み立てた後、公開する直前の時刻で翌営業日の寄付き前かを確かめ、一度だけ作る（既にあれば失敗）。入力・設定・予定・ニュース・AI のハッシュを持つ。書き込み（fsync）を終えた後にもう一度時刻を確かめ、続けて `seal.json`（その日の全ファイルのハッシュと封印時刻）を作り、その書き込み後も寄付き前であることを確かめる。どちらかで寄付きを過ぎたら両方を取り消す。`seal.json` のない日は未確定で、採点も売買もしない。
-- 新しい日は `context.json`・`config_sha256` を必須とし、日付・翌営業日・時刻の順序（データ締切 ≤ `prepared_at` ≤ 予定の作成 ≤ 確定）を検査する。12/1〜12/8 の既存の日（v1 5日・v2 3日）だけは、当時の形式（`seal.json` なし、`config_sha256` なし、12/1 は `context.json` なし）を例外として受け入れる。これらは原本と1バイトも違わないことを確かめてある。
-- `forward score` は、各ファイルを git に最初に記録した版（原本）と比べ、違えば日付とファイル名を示すエラーにする（12/1・12/2・12/4 はコードのリポジトリにあった頃の記録が原本）。原本の記録時刻が寄付き前の日（`proof: proven`）だけ予想を採点し、寄付き後に記録された日は `unproven` に残して、売買の再計算には含める（`portfolio.unproven_days`）。`decision.json` のない日、封印のない日、入力を作れなかった日（フォルダのない営業日）は `unconfirmed` に理由を残す。満期前・実績なしの件数は `summary` の `pending` に出す。
+- 新しい日は `context.json`・`config_sha256` と、`decision.json` の全項目（4戦略それぞれの保有・目標・売買の銘柄がそろい、株数が0以上の数値）を必須とし、日付・翌営業日・時刻の順序（データ締切 ≤ `prepared_at` ≤ 予定の作成 ≤ 確定）を検査する。12/1〜12/8 の既存の日（v1 5日・v2 3日）だけは、当時の形式（`seal.json` なし、`config_sha256` なし、12/1 は `context.json` なし）を例外として受け入れる。これらは原本と1バイトも違わないことを確かめてある。例外を当てるかどうかと台帳の版は、日のファイルの自己申告ではなく、台帳の `config.json`（コードのリポジトリ）の版で決め、ファイルの版が違えばエラーにする。旧形式の原本のコミットが取得できない環境（浅い clone など）では「原本不足」のエラーになる。
+- `forward score` は、各ファイルを git に最初に記録した版（原本）と比べ、違えば日付とファイル名を示すエラーにする（12/1・12/2・12/4 はコードのリポジトリにあった頃の記録が原本）。その日のすべてのファイル（`seal.json` を含む）の原本の記録時刻が寄付き前の日（`proof: proven`）だけ予想を採点する。一部のファイルが未記録なら `unrecorded`（`unrecorded_files`）、寄付き後に記録されたものがあれば `recorded_after_open` として `unproven` に残す。記録時刻は記録用リポジトリの git のコミッター時刻で、外部が受領した時刻ではない（`proof_basis`）。git に記録済みのファイルが作業ツリーから消えていれば、未確定ではなくエラーにする。
+- 後の判断はその前の日の売買を前提に作られているため、`unproven` の日も売買の再計算には含める（`portfolio.unproven_days`）。そうした日か再計算の不一致がある間は `portfolio.comparison` が `reference` になり、戦略の採否の比較には使わない（`formal` のときだけ使う）。`decision.json` のない日、封印のない日、入力を作れなかった日（フォルダのない営業日）は `unconfirmed` に理由を残す。満期前・実績なしの件数は `summary` の `pending` に出す。
 - ニュース収集から `forward commit` までは、日次記録（[launchd](../../scripts/launchd/README.md)）が Claude Code をヘッドレスで起動して行う。検査に通らなければエラーを渡して1回だけ直させ、それでも通らなければ `data/agent-rejected/` に移す。21:00 の再試行か手動で、同じ手順をやり直せる。
 
 ## 判断のない日

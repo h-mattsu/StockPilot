@@ -157,7 +157,8 @@ class GuardTests(Run):
         self.assertEqual(self.main(at(DAY, 21, 0)), 0)
         path = self.folder() / "decision.json"
         decision = json.loads(path.read_text())
-        decision["strategies"]["buy_and_hold"]["target_shares"] = {}
+        targets = decision["strategies"]["buy_and_hold"]["target_shares"]
+        targets[next(iter(targets))] = "0"
         path.write_text(json.dumps(decision))
         (self.records / "swing-ledger" / "2024-06-04.json").write_text("{}\n")  # something new to commit
         self.assertEqual(self.main(at(DAY.replace(day=4), 21, 0)), 1)

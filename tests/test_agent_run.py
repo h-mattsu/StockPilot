@@ -97,7 +97,7 @@ class AgentRunTest(unittest.TestCase):
             self.assertEqual([p.name for p in files], ["decision.json", "seal.json"])
             self.assertFalse((folder / "ai.json").exists())
 
-    def test_share_copies_views_when_inputs_match(self):
+    def test_share_refuses_an_origin_that_fails_its_checks(self):  # the copying itself: test_forward_integrity
         with tempfile.TemporaryDirectory() as root:
             origin = repo_with_day(root)
             for name, text in (("input.json", '{"input_sha256": "a"}'), ("news.json", "{}"), ("ai.json", "{}"),
@@ -109,9 +109,8 @@ class AgentRunTest(unittest.TestCase):
             runner = FakeRunner(target, accept_after=1)
             ok, files = agent_run.share_judgment(root, date(2026, 12, 2), "docs/forward", "docs/forward-v2",
                                                  lambda m: None, runner=runner)
-            self.assertTrue(ok)
-            self.assertEqual([p.name for p in files], ["news.json", "ai.json", "decision.json", "seal.json"])
-            self.assertIn("--root", runner.calls[-1])
+            self.assertEqual((ok, files, runner.calls), (False, [], []))
+            self.assertFalse((target / "ai.json").exists())
 
     def test_share_refuses_a_different_input(self):
         with tempfile.TemporaryDirectory() as root:

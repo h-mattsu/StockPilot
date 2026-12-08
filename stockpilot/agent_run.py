@@ -16,7 +16,8 @@ Other ledger roots whose input has the same hash (forward-ledger-v2 differs only
 news.json and ai.json through ``share_judgment``: same mode, same file hashes as the confirmed first root.
 """
 
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -197,29 +198,52 @@ def share_judgment(repo, day, source_root, target_root, log, runner=subprocess.r
     """Commit another ledger root's day in the same mode and with the same news.json and ai.json as the confirmed
     ``source_root`` day. Only when both inputs have the same hash, so the views were written for exactly this input.
 
-    Leftover news.json or ai.json in the target that differ from the source (an earlier attempt) move to
-    ``data/agent-rejected/``; the source files are copied whole (atomically). After the commit, the target's mode
-    and file hashes must equal the source's. Returns (ok, files written); ok is False for an ai_missing day."""
+    The source day is checked first (every rule and its seal), and the bytes copied must be the ones its seal names.
+    Leftover news.json or ai.json in the target that differ move to ``data/agent-rejected/``. After the commit the
+    target's mode and hashes must equal the source's; if not, the target's day files move away too and nothing is
+    returned for commit. Returns (ok, files to commit: every file of the target day the decision depends on, also
+    ones an earlier attempt left in place); ok is False for an ai_missing day."""
     repo = Path(repo)
     origin, folder = (repo / r / "ledger" / str(day) for r in (source_root, target_root))
     if not (origin / "decision.json").exists() or not (origin / "seal.json").exists():
         log(f"{source_root} の {day} が未確定のため {target_root} は待ちます")
         return False, []
     read = lambda p: json.loads(p.read_text(encoding="utf-8"))
-    source_decision = read(origin / "decision.json")
+    try:
+        source_decision = read(origin / "decision.json")
+        state = forward.check_day(repo / source_root, day, date.fromisoformat(source_decision["execution_date"]))
+        if state["status"] != "confirmed":
+            raise ValueError(state["reason"])
+        sealed = read(origin / "seal.json")["files"]
+    except (ValueError, KeyError, TypeError) as err:
+        log(f"{source_root} の {day} が検査に通らないため {target_root} に共有しません: {err}")
+        return False, []
     if read(origin / "input.json")["input_sha256"] != read(folder / "input.json")["input_sha256"]:
         log(f"{target_root} の {day} は入力が {source_root} と違うため、判断を共有できません")
         return False, []
     missing_ai = bool(source_decision.get("ai_missing"))
     moved = repo / "data/agent-rejected" / f"{day}-{target_root.replace('/', '-')}"
+
+    def move_away(names, why):
+        moved.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            if (folder / name).exists():
+                shutil.move(str(folder / name), moved / name)
+        log(f"{target_root} の {day} の {', '.join(names)} は{why}ため {moved.relative_to(repo)} に移しました")
+
     copied = []
     for name in ("news.json", "ai.json"):
-        wanted = None if missing_ai else (origin / name).read_bytes() if (origin / name).exists() else None
+        wanted = None
+        if not missing_ai and name in sealed:
+            wanted = (origin / name).read_bytes()
+            if sha256(wanted).hexdigest() != sealed[name]:  # changed after the check above
+                log(f"{source_root} の {day} の {name} が封印と一致しないため、共有しません")
+                for path in copied:
+                    path.unlink()
+                return False, []
         present = (folder / name).read_bytes() if (folder / name).exists() else None
         if present is not None and present != wanted:
-            moved.mkdir(parents=True, exist_ok=True)
-            shutil.move(str(folder / name), moved / name)
-            log(f"{target_root} の {day} の {name} は {source_root} と違うため {moved.relative_to(repo)} に移しました")
+            move_away([name], f" {source_root} と違う")
             present = None
         if wanted is not None and present is None:
             publish(folder / name, wanted.decode("utf-8"), exclusive=True)
@@ -231,7 +255,8 @@ def share_judgment(repo, day, source_root, target_root, log, runner=subprocess.r
     target_decision = read(folder / "decision.json")
     same = all(target_decision.get(k) == source_decision.get(k)
                for k in ("ai_missing", "input_sha256", "news_sha256", "ai_sha256"))  # context names its ledger
-    if not same:  # cannot happen when both commits followed the rules; never report such a day as shared
-        log(f"{target_root} の {day} の判断が {source_root} と同じ条件になっていません")
-        return False, copied + [folder / "decision.json", folder / "seal.json"]
-    return not missing_ai, copied + [folder / "decision.json", folder / "seal.json"]
+    if not same:  # cannot happen after the checks above; never commit or report such a day as shared
+        move_away(["decision.json", "seal.json", "news.json", "ai.json"], f"判断が {source_root} と同じ条件でない")
+        return False, []
+    return not missing_ai, [folder / n for n in ("news.json", "ai.json", "decision.json", "seal.json")
+                            if (folder / n).exists()]

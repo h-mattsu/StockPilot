@@ -56,6 +56,17 @@ def first_added(repo, rel):
     return commits[0], _commit_time(repo, commits[0])
 
 
+def tracked_names(folder):
+    """Names of the files of ``folder`` that git holds at HEAD, or None when the folder is not in a repository."""
+    folder = Path(folder).resolve()
+    repo = toplevel(folder)
+    if repo is None:
+        return None
+    rel_folder = folder.relative_to(repo).as_posix()
+    run = _git(repo, "ls-tree", "-r", "--name-only", "HEAD", "--", rel_folder + "/")
+    return {Path(p).name for p in run.stdout.decode().split()} if run.returncode == 0 else set()
+
+
 def day_originals(folder, ledger_version, day):
     """Per ledger file of one day folder: its original, or None when git cannot tell (not in a repository).
 
@@ -70,6 +81,9 @@ def day_originals(folder, ledger_version, day):
     names = {Path(p).name for p in tracked.stdout.decode().split()} if tracked.returncode == 0 else set()
     out = {"_tracked": names}
     legacy = LEGACY_ORIGINS.get((ledger_version, str(day)))
+    if legacy and _git(CODE_REPO, "cat-file", "-e", f"{legacy[0]}^{{commit}}").returncode:
+        raise ValueError(f"{day}: 原本不足。旧形式の原本のコミット {legacy[0]} がコードのリポジトリにありません"
+                         "（浅い clone などでは取得してから照合する）")
     candidates = names | {p.name for p in folder.glob("*.json")}
     for name in sorted(candidates):
         if legacy:

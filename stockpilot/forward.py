@@ -19,8 +19,9 @@ market data on every run, so a rerun of the same day gives the same answer.
 
 from collections import Counter
 from copy import deepcopy
+from dataclasses import fields, is_dataclass
 from datetime import date, datetime, time, timedelta
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 import json
 import math
@@ -71,6 +72,8 @@ def write(path, value, exclusive=False):
 
 def plain(value):
     """``stable`` for data whose dict keys are dates (prices, dividends)."""
+    if is_dataclass(value) and not isinstance(value, type):  # a Quote: its fields, not its repr
+        return {f.name: plain(getattr(value, f.name)) for f in fields(value)}
     if isinstance(value, dict):
         return {str(k): plain(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
@@ -298,6 +301,40 @@ def is_legacy(parts, day):
     return (ledger_version_of(parts), str(day)) in LEGACY_DAYS
 
 
+def root_version(root):
+    """The ledger version a root holds, from its config.json in the code repository (not from the day's files)."""
+    path = Path(root) / "config.json"
+    return ledger_version(read(path) if path.exists() else None)
+
+
+def check_decision(day, decision, legacy):
+    """decision.json has every field the replay and the scoring read, with four strategies of non-negative
+    share targets. Checked before a decision is sealed or scored, so a cut-short decision is never fixed."""
+    keys = ["ledger_version", "date", "committed_at", "execution_date", "rule_version", "input_sha256",
+            "ai_missing", "strategies"] + ([] if legacy else ["mode", "config_sha256", "context_sha256", "news_sha256"])
+    missing = [k for k in keys if k not in decision]
+    if missing:
+        raise ValueError(f"{day}: decision.json に項目がありません: {missing}")
+    if not legacy and decision["mode"] != ("ai_missing" if decision["ai_missing"] else "normal"):
+        raise ValueError(f"{day}: decision.json の mode と ai_missing が矛盾しています")
+    strategies = decision["strategies"]
+    if not isinstance(strategies, dict) or set(strategies) != set(STRATEGIES):
+        raise ValueError(f"{day}: decision.json の戦略が {list(STRATEGIES)} ではありません")
+    for name, plan in strategies.items():
+        parts = ("positions_before", "target_shares", "reasons", "actions")
+        if not isinstance(plan, dict) or any(not isinstance(plan.get(k), dict) for k in parts):
+            raise ValueError(f"{day}: decision.json の {name} に {list(parts)} がそろっていません")
+        if not set(plan["target_shares"]) == set(plan["positions_before"]) == set(plan["actions"]):
+            raise ValueError(f"{day}: decision.json の {name} の銘柄が保有・目標・売買で一致しません")
+        for code, value in [*plan["target_shares"].items(), *plan["positions_before"].items()]:
+            try:
+                shares = D(str(value))
+            except (InvalidOperation, ValueError):
+                shares = None
+            if shares is None or not shares.is_finite() or shares < 0:
+                raise ValueError(f"{day}: decision.json の {name} の {code} の株数が不正です: {value}")
+
+
 def ledger_version_of(parts):
     return parts.get("decision", {}).get("ledger_version") or ledger_version(parts.get("input", {}).get("config"))
 
@@ -311,6 +348,7 @@ def check_content(day, parts, next_session):
     decision, prepared = parts.get("decision"), parts.get("input")
     if prepared is None:
         raise ValueError(f"{day}: input.json がありません")
+    check_decision(day, decision, legacy)
     if not (digest(prepared["input"]) == prepared["input_sha256"] == decision["input_sha256"]):
         raise ValueError(f"{day}: input.json の内容が確定時のハッシュと一致しません")
     if digest(prepared["config"]) != prepared.get("config_sha256"):
@@ -370,42 +408,56 @@ def check_seal(day, folder, decision, next_session):
 def check_day(root, day, next_session, require_git=False):
     """The status of one day folder, reading only what is needed.
 
+    - A file that git holds at HEAD but is gone from disk is an error, before anything else: deleting a recorded
+      decision.json or seal.json does not turn a day into an unconfirmed one.
+    - The ledger version comes from the root's config.json; a day whose files declare another version is an error,
+      so a legacy day copied into another root does not get the legacy exceptions.
     - ``unconfirmed``: no decision.json, or (except the legacy days) no seal.json: never scored or traded.
       Other files of such a day are not even parsed, so a half-written ai.json cannot stop the scoring.
-    - ``confirmed``: every rule holds. ``proof`` says how the timing is known from outside the files: ``proven``
-      (the decision's original was committed to git before the open), ``recorded_after_open``, ``unrecorded``
-      (not committed yet) or ``no_git``. A file that differs from its git original, or a tracked file that is
-      gone, raises ValueError naming the day and the file.
+    - ``confirmed``: every rule holds. ``proof`` says how the timing is known from outside the files, by the
+      committer time of the git commits that first added them: ``proven`` (every file of the day, seal.json
+      included, was first committed before the open), ``recorded_after_open``, ``unrecorded`` (some file is not
+      committed yet; ``unrecorded_files``) or ``no_git``. A file that differs from its original raises ValueError.
     """
     folder = Path(root) / "ledger" / str(day)
+    tracked = provenance.tracked_names(folder)
+    if tracked is None and require_git:
+        raise ValueError(f"{day}: git の記録がないため原本と照合できません")
+    gone = sorted(n for n in tracked or () if not (folder / n).exists())
+    if gone:
+        raise ValueError(f"{day}: {gone[0]} が作業ツリーにありません（git には記録済み）")
     if not (folder / "decision.json").exists():
         return dict(status="unconfirmed", reason="decision.json がない（翌営業日の寄付きまでに確定していない）")
+    expected = root_version(root)
     decision = load_day(root, day, ("decision",))["decision"]
-    legacy = (decision.get("ledger_version", LEDGER_VERSION), str(day)) in LEGACY_DAYS
+    if decision.get("ledger_version", LEDGER_VERSION) != expected:
+        raise ValueError(f"{day}: decision.json の版 {decision.get('ledger_version')} がこの台帳の版 {expected} と違います")
+    legacy = (expected, str(day)) in LEGACY_DAYS
     if not legacy and not (folder / "seal.json").exists():
         return dict(status="unconfirmed", reason="seal.json がない（判断の公開が寄付き前に完了したと確認できていない）")
     parts = load_day(root, day)
+    if "input" in parts and ledger_version(parts["input"].get("config")) != expected:
+        raise ValueError(f"{day}: input.json の版がこの台帳の版 {expected} と違います")
     check_content(day, parts, next_session)
     if not legacy:
         check_seal(day, folder, decision, next_session)
-    origins = provenance.day_originals(folder, ledger_version_of(parts), day)
+    origins = provenance.day_originals(folder, expected, day)
     if origins is None:
-        if require_git:
-            raise ValueError(f"{day}: git の記録がないため原本と照合できません")
         return dict(status="confirmed", parts=parts, proof="no_git", recorded_at=None)
-    for name in sorted(origins.pop("_tracked")):
-        if not (folder / name).exists():
-            raise ValueError(f"{day}: {name} が作業ツリーにありません（git には記録済み）")
+    origins.pop("_tracked")
     for name, origin in origins.items():
         if (folder / name).read_bytes() != origin["original"]:
             raise ValueError(f"{day}: {name} が原本（{origin['source']}）と一致しません")
-    first = origins.get("decision.json")
-    if first is None:
-        return dict(status="confirmed", parts=parts, proof="unrecorded", recorded_at=None)
-    late = first["recorded_at"] is None or first["recorded_at"] >= deadline_of(next_session)
-    return dict(status="confirmed", parts=parts, proof="recorded_after_open" if late else "proven",
-                recorded_at=first["recorded_at"].isoformat() if first["recorded_at"] else None,
-                source=first["source"])
+    present = [f"{n}.json" for n in DAY_FILES if (folder / f"{n}.json").exists()]
+    unrecorded = [n for n in present if n not in origins or origins[n]["recorded_at"] is None]
+    if unrecorded:
+        return dict(status="confirmed", parts=parts, proof="unrecorded", recorded_at=None,
+                    unrecorded_files=unrecorded)
+    last = max(present, key=lambda n: origins[n]["recorded_at"])
+    when = origins[last]["recorded_at"]
+    return dict(status="confirmed", parts=parts,
+                proof="recorded_after_open" if when >= deadline_of(next_session) else "proven",
+                recorded_at=when.isoformat(), source=origins[last]["source"])
 
 
 def check_prepared(root, day):
@@ -698,31 +750,38 @@ def spearman(xs, ys):
     return sum((a - mx)*(b - my) for a, b in zip(rx, ry))/(sx*sy)**0.5
 
 
-def rank_ic(rows, key, target="excess_total_pct"):
+def rank_ic(rows, key, target="excess_total_pct", all_days=None):
     """Per decision day, the rank correlation between a forecast and the outcome across issues.
 
     It asks whether the forecast ordered the issues correctly, which the market's common move cannot help. A day
     whose forecasts (or outcomes) are all equal has no correlation: it is listed in ``not_computable`` and the share
-    of positive days is given over both denominators, the computable days and every day with rows."""
+    of positive days is given over both denominators: the computable days, and ``all_days`` (every matured day,
+    including days without any forecast, such as all-abstained or ai_missing days; default: days with rows)."""
     days = {}
     for r in rows:
         if r[key] is not None and r[target] is not None:
             days.setdefault(r["date"], []).append((r[key], r[target]))
     per_day = {d: spearman([a for a, _ in pairs], [b for _, b in pairs]) for d, pairs in sorted(days.items())}
     values = [v for v in per_day.values() if v is not None]
+    everything = sorted(set(all_days if all_days is not None else per_day) | set(per_day))
+    no_forecast = [d for d in everything if d not in per_day]
     if not values:
-        return None
+        return dict(days=0, mean=None, positive_days=0, days_with_rows=len(per_day), matured_days=len(everything),
+                    not_computable=[d for d, v in per_day.items() if v is None], no_forecast_days=no_forecast,
+                    positive_share_of_computable=[0, 0], positive_share_of_all_days=[0, len(everything)],
+                    per_day=per_day) if everything else None
     positive = sum(v > 0 for v in values)
     return dict(days=len(values), mean=fmean(values), positive_days=positive,
-                days_with_rows=len(per_day), not_computable=[d for d, v in per_day.items() if v is None],
-                positive_share_of_computable=[positive, len(values)], positive_share_of_all_days=[positive, len(per_day)],
-                per_day=per_day)
+                days_with_rows=len(per_day), matured_days=len(everything),
+                not_computable=[d for d, v in per_day.items() if v is None], no_forecast_days=no_forecast,
+                positive_share_of_computable=[positive, len(values)],
+                positive_share_of_all_days=[positive, len(everything)], per_day=per_day)
 
 
 def rank_ic_common(rows, target="excess_total_pct"):
     """AI and quantitative rank correlations on the days where both can be computed."""
     ai, quant = rank_ic(rows, "ai_pct", target), rank_ic(rows, "quant_pct", target)
-    if not ai or not quant:
+    if not ai or not quant or not ai["days"] or not quant["days"]:
         return None
     common = [d for d, v in ai["per_day"].items() if v is not None and quant["per_day"].get(d) is not None]
     if not common:
@@ -750,6 +809,7 @@ def summarize(rows, pending=None):
         with_ai = [r for r in subset if r["ai_pct"] is not None]
         compared = [r for r in with_ai if r["quant_pct"] is not None]
         status = Counter(r["ai_status"] for r in subset)
+        matured = sorted({r["date"] for r in subset})  # every scored day with an outcome at this horizon
         drop = lambda ic: {k: v for k, v in ic.items() if k != "per_day"} if ic else None
         summary[str(horizon)] = dict(
             count=len(subset), pending=waiting, quant_count=len(quant_rows),
@@ -765,8 +825,8 @@ def summarize(rows, pending=None):
             mae_zero_on_ai_rows=mean([abs(r["actual_pct"]) for r in compared]) if compared else None,
             direction_ai=direction_hits([(r["ai_pct"], r["actual_pct"]) for r in compared]),
             direction_quant_on_ai_rows=direction_hits([(r["quant_pct"], r["actual_pct"]) for r in compared]),
-            rank_ic_ai=drop(rank_ic(compared, "ai_pct")),
-            rank_ic_quant=drop(rank_ic(compared, "quant_pct")),
+            rank_ic_ai=drop(rank_ic(compared, "ai_pct", all_days=matured)),
+            rank_ic_quant=drop(rank_ic(compared, "quant_pct", all_days=matured)),
             rank_ic_common=rank_ic_common(compared),
             mean_actual_pct=mean([r["actual_pct"] for r in subset]),
             mean_total_pct=mean([r["total_pct"] for r in subset]),
@@ -814,7 +874,8 @@ def score(source, root, end, require_git=False, now=None, snapshot=None):
     unconfirmed = [dict(date=str(d), reason=s["reason"]) for d, s in statuses.items() if s["status"] != "confirmed"]
     ledger = {d: s["parts"] for d, s in statuses.items() if s["status"] == "confirmed"}
     scored = {d for d, s in statuses.items() if s["status"] == "confirmed" and s["proof"] in ("proven", "no_git")}
-    unproven = [dict(date=str(d), proof=s["proof"], recorded_at=s.get("recorded_at"))
+    unproven = [dict(date=str(d), proof=s["proof"], recorded_at=s.get("recorded_at"),
+                     **({"unrecorded_files": s["unrecorded_files"]} if "unrecorded_files" in s else {}))
                 for d, s in statuses.items() if s["status"] == "confirmed" and d not in scored]
     if not ledger:
         raise ValueError(f"採点できる確定済みの判断がありません（未確定 {len(unconfirmed)} 日）")
@@ -868,7 +929,10 @@ def score(source, root, end, require_git=False, now=None, snapshot=None):
     config = ledger[min(ledger)]["input"]["config"]
     accounts, issues = rebuild(ledger, sessions, prices, end, dividends)
     initial = D(str(config["cash_yen"]))
-    portfolio = dict(as_of_close=str(end), issues=issues, unproven_days=[u["date"] for u in unproven], strategies={
+    # Later decisions were built on the trades of unproven days, so the replay keeps them; while any is in the
+    # window the strategy comparison is only a reference, not a result for adopting or rejecting a rule.
+    portfolio = dict(as_of_close=str(end), issues=issues, unproven_days=[u["date"] for u in unproven],
+                     comparison="reference" if unproven or issues else "formal", strategies={
         name: dict(metrics=metrics(account, initial, dividends is not None),
                    equity_yen=account.daily[-1]["equity_yen"] if account.daily else initial,
                    positions={c: account.shares(c) for c in account.inventory if account.shares(c)},
@@ -881,6 +945,7 @@ def score(source, root, end, require_git=False, now=None, snapshot=None):
     return stable(dict(ledger_version=ledger_version(config), scored_through=str(end), **version_info(),
                        decision_days=len(ledger), scored_days=len(scored), unconfirmed_days=len(unconfirmed),
                        unconfirmed=unconfirmed, unproven=unproven,
+                       proof_basis="git のコミッター時刻（記録用リポジトリのローカル時計。外部の受領時刻ではない）",
                        proof={str(d): s["proof"] for d, s in statuses.items() if s["status"] == "confirmed"},
                        data_basis=data_basis(root, sessions, prices, dividends, digests.get("disclosures"), fetched_at),
                        dividend_basis=dividend_basis, summary=summary,

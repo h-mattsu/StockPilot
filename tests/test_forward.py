@@ -448,7 +448,9 @@ class RankTests(unittest.TestCase):
         ic = forward.rank_ic(rows, "ai_pct")
         self.assertEqual((ic["days"], ic["positive_days"]), (2, 1))
         self.assertAlmostEqual(ic["mean"], 0.0)
-        self.assertIsNone(forward.rank_ic(rows, "quant_pct"))  # the same forecast for every issue says nothing
+        quant = forward.rank_ic(rows, "quant_pct")  # the same forecast for every issue says nothing
+        self.assertEqual((quant["days"], quant["positive_share_of_all_days"]), (0, [0, 2]))
+        self.assertIsNone(forward.rank_ic([], "ai_pct"))
 
 
 if __name__ == "__main__":
