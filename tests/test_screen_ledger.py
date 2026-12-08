@@ -69,6 +69,20 @@ class ScreenLedgerTest(TestCase):
             saved["rows"]["A"][0] = 0.99                     # tampered score
             (root / f"{DAY}.json").write_text(json.dumps(saved))
             self.assertFalse(ranking.verify(root, data, DAY))
+            for key, value in (("top", ["D", "E"]), ("status", "late"), ("excluded", {"low_turnover": 1}), ("eligible", 4)):  # review 8
+                changed = dict(json.loads(json.dumps(ledger, default=str)), **{key: value})
+                (root / f"{DAY}.json").write_text(json.dumps(changed))
+                self.assertFalse(ranking.verify(root, data, DAY), key)
+
+    def test_a_raw_file_without_its_ranking_is_replaced_on_the_next_write(self):  # review 8
+        ledger, raw = ranking.record(Source(), DAY, evening(DAY), RULES)
+        with TemporaryDirectory() as folder:
+            root, data = Path(folder, "ledger"), Path(folder, "data")
+            ranking.write_day(root, data, ledger, raw)
+            (root / f"{DAY}.json").unlink()  # as if stopped between the two files
+            ranking.write_day(root, data, ledger, raw)
+            self.assertTrue(ranking.verify(root, data, DAY))
+            self.assertEqual([p.name for p in Path(folder).rglob(".*")], [])
 
     def test_recording_after_the_next_open_is_flagged_late(self):
         ledger, _ = ranking.record(Source(), DAY, evening(SESSIONS[131]), RULES)

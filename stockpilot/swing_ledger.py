@@ -77,6 +77,25 @@ def record(source, data_root, ledger_root, day, now):
     return ledger
 
 
+def check_saved(path, data_root):
+    """A saved day file is whole: every field ``score`` reads, its own date, and the hash of the bars it used."""
+    path = Path(path)
+    ledger = json.loads(path.read_text(encoding="utf-8"))
+    required = ("ledger_version", "rule_versions", "date", "recorded_at", "late", "bars_sha256",
+                "topix_above_sma200", "eligible", "signals")
+    missing = [k for k in required if k not in ledger]
+    if missing:
+        raise ValueError(f"{path.name}: 項目がありません: {missing}")
+    if ledger["date"] != path.stem or ledger["ledger_version"] != LEDGER_VERSION:
+        raise ValueError(f"{path.name}: date か ledger_version が不正です")
+    if not isinstance(ledger["signals"], dict) or not all(isinstance(v, list) for v in ledger["signals"].values()):
+        raise ValueError(f"{path.name}: signals が不正です")
+    bars = Path(data_root) / "bars" / f"{path.stem}.json"
+    if not bars.exists() or sha256(bars.read_bytes()).hexdigest() != ledger["bars_sha256"]:
+        raise ValueError(f"{path.name}: 使った日足（{bars}）のハッシュと一致しません")
+    return ledger
+
+
 def score(data_root, ledger_root):
     days = sorted(date.fromisoformat(p.stem) for p in Path(ledger_root).glob("????-??-??.json"))
     if not days:

@@ -7,11 +7,13 @@ with ``forward commit``, which requires both news.json and ai.json. A rejected a
 exits with an error and writes nothing) gets one fix with the error; files that still fail move to
 ``data/agent-rejected/`` and the day stays open for the next scheduled run. Only from 21:00 JST on the decision day
 (the last scheduled try before the morning check) does the script ask for the explicit fallback
-``forward commit --allow-ai-missing``, so the quantitative strategies still trade; nobody writes ai.json by hand.
-No agent is started once the next session has opened.
+``forward commit --ai-missing`` (with news.json and ai.json moved away first), so the quantitative strategies still
+trade; nobody writes ai.json by hand. A missing Claude CLI counts as a failed attempt. When ``forward commit``
+fails because the data source failed (exit code 3), the files are kept for the next run instead. No agent is
+started once the next session has opened.
 
 Other ledger roots whose input has the same hash (forward-ledger-v2 differs only in lot sizes) reuse the same
-news.json and ai.json through ``share_judgment``.
+news.json and ai.json through ``share_judgment``: same mode, same file hashes as the confirmed first root.
 """
 
 from datetime import datetime, time, timedelta
@@ -23,7 +25,9 @@ import shutil
 import subprocess
 import sys
 
-from .forward import LAST_TRY
+from . import forward
+from .files import publish
+from .forward import LAST_TRY, TEMPORARY_FAILURE
 from .market import JAPAN
 
 AGENT_TIMEOUT = 40 * 60
@@ -112,8 +116,8 @@ def next_session_open(source, day):
     return datetime.combine(min(d for d, trading in ahead.items() if trading), time(9, 0), JAPAN.timezone)
 
 
-def forward_commit(repo, root, day, runner, log, allow_ai_missing=False):
-    args = ["forward", "commit", "--root", root, "--date", str(day)] + (["--allow-ai-missing"] if allow_ai_missing else [])
+def forward_commit(repo, root, day, runner, log, ai_missing=False):
+    args = ["forward", "commit", "--root", root, "--date", str(day)] + (["--ai-missing"] if ai_missing else [])
     check = runner([sys.executable, "-m", "stockpilot", *args], cwd=repo, capture_output=True, text=True)
     log(f"$ stockpilot {' '.join(args)} -> {check.returncode}\n"
         f"{(check.stdout + check.stderr).strip()[:2000]}")
@@ -148,9 +152,10 @@ def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=
                 log(f"{day} は締切 {deadline:%m-%d %H:%M} を過ぎたため、新しい AI 判断を作りません")
                 return False, []
             binary = claude_binary()
-            if not binary:
-                log("Claude Code の CLI が見つかりません（VS Code 拡張か STOCKPILOT_CLAUDE_BIN）")
-                return False, []
+            if not binary:  # a failed attempt like any other: the 21:00 run still falls back
+                error = "Claude Code の CLI が見つかりません（VS Code 拡張か STOCKPILOT_CLAUDE_BIN）"
+                log(error)
+                break
             config = json.loads((repo / "docs/forward/config.json").read_text(encoding="utf-8"))
             codes = list(config["universe"]) + [v["peer"] for v in config["universe"].values()]
             earlier = sorted(p.name for p in folder.parent.iterdir() if p.is_dir() and p.name < str(day)
@@ -169,7 +174,10 @@ def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=
                 log(f"claude -p が {AGENT_TIMEOUT // 60} 分で終わりませんでした")
         check = forward_commit(repo, root, day, runner, log)
         if check.returncode == 0:
-            return True, [p for p in files if p.exists()] + [folder / "decision.json"]
+            return True, [p for p in files if p.exists()] + [folder / "decision.json", folder / "seal.json"]
+        if check.returncode == TEMPORARY_FAILURE:
+            log("データの取得に失敗したため、書かれたファイルを残して次の実行で確定します")
+            return False, []
         error = (check.stdout + check.stderr).strip()[:2000]
     target = repo / "data/agent-rejected" / f"{day}-{started:%H%M}"
     target.mkdir(parents=True, exist_ok=True)
@@ -180,33 +188,50 @@ def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=
         log(f"検査に通らなかったため {target.relative_to(repo)} に移しました。次の実行でやり直します")
         return False, []
     log(f"検査に通らなかったため {target.relative_to(repo)} に移し、AI 判断なし（ai_missing）で固定します")
-    if forward_commit(repo, root, day, runner, log, allow_ai_missing=True).returncode == 0:
-        return False, [folder / "decision.json"]
+    if forward_commit(repo, root, day, runner, log, ai_missing=True).returncode == 0:
+        return False, [folder / "decision.json", folder / "seal.json"]
     return False, []
 
 
 def share_judgment(repo, day, source_root, target_root, log, runner=subprocess.run):
-    """Commit another ledger root's day with the news and AI views already fixed for ``source_root``.
+    """Commit another ledger root's day in the same mode and with the same news.json and ai.json as the confirmed
+    ``source_root`` day. Only when both inputs have the same hash, so the views were written for exactly this input.
 
-    Only when both inputs have the same hash, so the views were written for exactly this input.
-    Returns (ok, files written)."""
+    Leftover news.json or ai.json in the target that differ from the source (an earlier attempt) move to
+    ``data/agent-rejected/``; the source files are copied whole (atomically). After the commit, the target's mode
+    and file hashes must equal the source's. Returns (ok, files written); ok is False for an ai_missing day."""
     repo = Path(repo)
     origin, folder = (repo / r / "ledger" / str(day) for r in (source_root, target_root))
-    if not (origin / "decision.json").exists():
+    if not (origin / "decision.json").exists() or not (origin / "seal.json").exists():
         log(f"{source_root} の {day} が未確定のため {target_root} は待ちます")
         return False, []
     read = lambda p: json.loads(p.read_text(encoding="utf-8"))
+    source_decision = read(origin / "decision.json")
     if read(origin / "input.json")["input_sha256"] != read(folder / "input.json")["input_sha256"]:
         log(f"{target_root} の {day} は入力が {source_root} と違うため、判断を共有できません")
         return False, []
-    missing_ai = read(origin / "decision.json").get("ai_missing", False)
+    missing_ai = bool(source_decision.get("ai_missing"))
+    moved = repo / "data/agent-rejected" / f"{day}-{target_root.replace('/', '-')}"
     copied = []
     for name in ("news.json", "ai.json"):
-        if (origin / name).exists() and not (folder / name).exists():
-            shutil.copyfile(origin / name, folder / name)
+        wanted = None if missing_ai else (origin / name).read_bytes() if (origin / name).exists() else None
+        present = (folder / name).read_bytes() if (folder / name).exists() else None
+        if present is not None and present != wanted:
+            moved.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(folder / name), moved / name)
+            log(f"{target_root} の {day} の {name} は {source_root} と違うため {moved.relative_to(repo)} に移しました")
+            present = None
+        if wanted is not None and present is None:
+            publish(folder / name, wanted.decode("utf-8"), exclusive=True)
             copied.append(folder / name)
-    if forward_commit(repo, target_root, day, runner, log, allow_ai_missing=missing_ai).returncode == 0:
-        return not missing_ai, copied + [folder / "decision.json"]
-    for path in copied:
-        path.unlink()
-    return False, []
+    if forward_commit(repo, target_root, day, runner, log, ai_missing=missing_ai).returncode != 0:
+        for path in copied:
+            path.unlink()
+        return False, []
+    target_decision = read(folder / "decision.json")
+    same = all(target_decision.get(k) == source_decision.get(k)
+               for k in ("ai_missing", "input_sha256", "news_sha256", "ai_sha256"))  # context names its ledger
+    if not same:  # cannot happen when both commits followed the rules; never report such a day as shared
+        log(f"{target_root} の {day} の判断が {source_root} と同じ条件になっていません")
+        return False, copied + [folder / "decision.json", folder / "seal.json"]
+    return not missing_ai, copied + [folder / "decision.json", folder / "seal.json"]

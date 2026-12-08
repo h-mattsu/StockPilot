@@ -15,7 +15,7 @@ import daily_record as dr  # noqa: E402
 from stockpilot import forward  # noqa: E402
 from stockpilot.market import JAPAN  # noqa: E402
 
-from test_forward import CONFIG, FakeSource, ai_for, news_for  # noqa: E402
+from test_forward import CONFIG, FakeSource, ai_for, context_for, news_for  # noqa: E402
 
 DAY = date(2024, 6, 3)  # the next session opens 2024-06-04 09:00
 
@@ -65,8 +65,7 @@ class Run(unittest.TestCase):
         ledger_root = self.repo / "docs" / root
         prepared = forward.prepare(self.source, CONFIG, {}, DAY, at(DAY, 17, 30))
         forward.write(ledger_root / "ledger" / str(DAY) / "input.json", prepared)
-        forward.write(ledger_root / "ledger" / str(DAY) / "context.json",
-                      dict(input_sha256=prepared["input_sha256"], calendar={"events": []}))
+        forward.write(ledger_root / "ledger" / str(DAY) / "context.json", context_for(prepared, at(DAY, 17, 31)))
         forward.write(ledger_root / "ledger" / str(DAY) / "news.json", news_for(DAY, at(DAY, 17, 35)))
         forward.write(ledger_root / "ledger" / str(DAY) / "ai.json", ai_for(prepared))
         if decide:
@@ -86,7 +85,7 @@ class Run(unittest.TestCase):
         clock = mock.Mock(wraps=datetime)
         clock.now = lambda tz=None: now
         with mock.patch.multiple(dr, REPO=self.repo, RECORDS=self.records, SCREEN=self.records / "screen-ledger",
-                                 SWING=self.records / "swing-ledger", LOCK=self.repo / "data/daily_record.lock",
+                                 SWING=self.records / "swing-ledger",
                                  JQuantsMarketData=Calendar, load_env_file=lambda: None, datetime=clock,
                                  SWING_START=DAY, agent_judgment=self.agent, share_judgment=self.share,
                                  due_days=lambda *a: [], cli=mock.Mock(return_value=True),
@@ -97,7 +96,7 @@ class Run(unittest.TestCase):
     def test_files_saved_before_the_git_commit_are_collected_by_the_next_run(self):
         for root in ("forward", "forward-v2"):
             self.ledger_day(root)
-        self.assertEqual(len(self.pending()), 10)
+        self.assertEqual(len(self.pending()), 12)
         self.assertEqual(self.main(at(DAY, 21, 0)), 0)
         self.assertEqual(self.pending(), set())
         self.assertIn(f"forward/ledger/{DAY}/decision.json", self.committed())
@@ -143,10 +142,86 @@ class Run(unittest.TestCase):
     def test_a_second_run_of_the_same_day_does_nothing(self):
         for root in ("forward", "forward-v2"):
             self.ledger_day(root)
-        held = dr.single_run(self.repo / "data/daily_record.lock")
+        held = dr.single_run(self.records / ".git" / "stockpilot-daily-record.lock")  # another checkout's run
         self.addCleanup(held.close)
         self.assertEqual(self.main(at(DAY, 21, 0)), 0)
-        self.assertEqual(len(self.pending()), 10)  # untouched; the running one commits them
+        self.assertEqual(len(self.pending()), 12)  # untouched; the running one commits them
+
+
+class GuardTests(Run):
+    """Second review: tracked files changed by hand, git failures, leftovers and decisions that were never sealed."""
+
+    def test_a_changed_or_deleted_recorded_file_stops_every_commit(self):
+        for root in ("forward", "forward-v2"):
+            self.ledger_day(root)
+        self.assertEqual(self.main(at(DAY, 21, 0)), 0)
+        path = self.folder() / "decision.json"
+        decision = json.loads(path.read_text())
+        decision["strategies"]["buy_and_hold"]["target_shares"] = {}
+        path.write_text(json.dumps(decision))
+        (self.records / "swing-ledger" / "2024-06-04.json").write_text("{}\n")  # something new to commit
+        self.assertEqual(self.main(at(DAY.replace(day=4), 21, 0)), 1)
+        self.assertNotIn("swing-ledger/2024-06-04.json", self.committed())
+        self.git("checkout", "--", ".")
+        (self.folder("forward-v2") / "news.json").unlink()
+        self.assertEqual(self.main(at(DAY.replace(day=4), 21, 0)), 1)
+        self.assertNotIn("swing-ledger/2024-06-04.json", self.committed())
+
+    def test_a_renamed_recorded_file_is_seen_with_its_source(self):
+        self.ledger_day("forward")
+        self.ledger_day("forward-v2")
+        self.assertEqual(self.main(at(DAY, 21, 0)), 0)
+        self.git("mv", f"forward/ledger/{DAY}/ai.json", f"forward/ledger/{DAY}/ai-old.json")
+        with mock.patch.multiple(dr, REPO=self.repo, RECORDS=self.records, SCREEN=self.records / "screen-ledger",
+                                 SWING=self.records / "swing-ledger"):
+            status = dr.records_status()
+            self.assertEqual(status[(self.folder() / "ai.json").resolve()], "R ")
+            self.assertEqual(dr.tampered(status), [f"forward/ledger/{DAY}/ai-old.json (R)",
+                                                   f"forward/ledger/{DAY}/ai.json (R)"])
+
+    def test_a_failing_git_status_stops_the_run(self):
+        self.ledger_day("forward")
+        failed = subprocess.CompletedProcess([], 128, "", "fatal: not a git repository")
+        with mock.patch.object(dr, "git", return_value=failed):
+            self.assertEqual(self.main(at(DAY, 21, 0)), 1)
+        self.assertNotIn(f"forward/ledger/{DAY}/decision.json", self.committed())
+
+    def test_leftover_temporary_files_are_removed(self):
+        self.ledger_day("forward")
+        self.ledger_day("forward-v2")
+        stray = self.folder() / ".decision.json.x1y2.tmp"
+        stray.write_text('{"half')
+        self.assertEqual(self.main(at(DAY, 21, 0)), 0)
+        self.assertFalse(stray.exists())
+        self.assertEqual(self.pending(), set())
+
+    def test_an_unsealed_decision_is_sealed_before_the_open(self):
+        for root in ("forward", "forward-v2"):
+            self.ledger_day(root)
+            (self.folder(root) / "seal.json").unlink()  # the run was killed between the two files
+        self.assertEqual(self.main(at(DAY, 21, 0)), 0)
+        self.assertIn(f"forward/ledger/{DAY}/seal.json", self.committed())
+        self.assertEqual(forward.check_day(self.repo / "docs/forward", DAY, DAY.replace(day=4))["status"],
+                         "confirmed")
+
+    def test_an_unsealed_decision_found_after_the_open_stays_unconfirmed(self):
+        for root in ("forward", "forward-v2"):
+            self.ledger_day(root)
+            (self.folder(root) / "seal.json").unlink()
+        self.assertEqual(self.main(at(DAY.replace(day=4), 9, 5)), 0)
+        self.assertEqual(self.pending(), set())
+        self.assertIn(f"forward/ledger/{DAY}/input.json", self.committed())
+        self.assertNotIn(f"forward/ledger/{DAY}/decision.json", self.committed())
+        moved = self.repo / "data/agent-rejected" / f"{DAY}-unsealed-docs-forward"
+        self.assertEqual(sorted(p.name for p in moved.iterdir()), ["ai.json", "decision.json", "news.json"])
+        self.assertEqual(forward.check_day(self.repo / "docs/forward", DAY, DAY.replace(day=4))["status"],
+                         "unconfirmed")
+
+    def test_a_broken_input_is_not_committed(self):
+        self.folder().mkdir(parents=True)
+        (self.folder() / "input.json").write_text("{")
+        self.assertEqual(self.main(at(DAY, 21, 0)), 1)
+        self.assertNotIn(f"forward/ledger/{DAY}/input.json", self.committed())
 
 
 if __name__ == "__main__":

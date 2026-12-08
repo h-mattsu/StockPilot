@@ -108,8 +108,8 @@ def main() -> int:
     forward.add_argument("forward_step", choices=("prepare", "context", "commit", "score"))
     forward.add_argument("--root", default="docs/forward", help="Ledger folder with config.json")
     forward.add_argument("--date", type=date.fromisoformat, help="Decision date (default: today in JST)")
-    forward.add_argument("--allow-ai-missing", action="store_true",
-                         help="commit: fix the day without AI views (only from 21:00 JST on the decision day)")
+    forward.add_argument("--ai-missing", action="store_true",
+                         help="commit: fix the day without AI views (from 21:00 JST, with no news.json or ai.json)")
     swing_parser = commands.add_parser("swing", help="Replay the swing setups over every TSE common stock")
     swing_parser.add_argument("swing_step", choices=("fetch", "run"))
     swing_parser.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
@@ -262,20 +262,25 @@ def main() -> int:
                     f"{e['sessions_until']}: {e['name']}" for e in report["calendar"]["events"]],
                     unchecked=report["calendar"]["unchecked"]))
             if args.forward_step == "commit":
-                report = ledger.commit_day(source, root, day, lambda: datetime.now(JAPAN.timezone),
-                                           args.allow_ai_missing)
+                report = ledger.commit_day(source, root, day, lambda: datetime.now(JAPAN.timezone), args.ai_missing)
                 target = root / "ledger" / str(day) / "decision.json"
                 return write_result(dict(written=str(target), execution_date=report["execution_date"],
                                          ai_missing=report["ai_missing"],
                                          actions={k: v["actions"] for k, v in report["strategies"].items()}))
-            report = ledger.score(source, root, day)
+            snapshot = {}
+            report = ledger.score(source, root, day, require_git=True, snapshot=snapshot)
             ledger.write(root / "scorecard.json", report)
+            ledger.write(root / "scorecard-market.json", snapshot)  # the prices, dividends and calendar scored
             return write_result(dict(scored_through=report["scored_through"], decision_days=report["decision_days"],
-                                     unconfirmed=report["unconfirmed"], summary=report["summary"],
+                                     unconfirmed=report["unconfirmed"], unproven=report["unproven"],
+                                     data_basis={k: report["data_basis"][k] for k in ("fetched_at", "calendar_sha256")},
+                                     summary=report["summary"],
                                      portfolio={k: dict(equity_yen=v["equity_yen"], positions=v["positions"],
                                                         cash_yen=v["cash_yen"])
                                                 for k, v in (report["portfolio"] or {}).get("strategies", {}).items()}))
-        except (OSError, ValueError, TypeError, KeyError, IndexError, InvalidOperation, MarketDataError) as err:
+        except MarketDataError as err:  # the data source failed: retry later, the day's files are not at fault
+            forward.exit(ledger.TEMPORARY_FAILURE, f"forward: {err}\n")
+        except (OSError, ValueError, TypeError, KeyError, IndexError, InvalidOperation) as err:
             forward.exit(1, f"forward: {err}\n")
     if args.command == "backtest-diagnostics":
         from .diagnostics import freeze, score

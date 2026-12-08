@@ -9,7 +9,7 @@ from unittest import mock
 from stockpilot import agent_run, forward
 from stockpilot.market import JAPAN
 
-from test_forward import CONFIG, FakeSource, ai_for, news_for
+from test_forward import CONFIG, FakeSource, ai_for, context_for, news_for
 
 
 class Calendar:
@@ -68,7 +68,7 @@ class AgentRunTest(unittest.TestCase):
             runner = FakeRunner(folder, accept_after=1)
             ok, files = self.run_agent(root, runner)
             self.assertTrue(ok)
-            self.assertEqual([p.name for p in files], ["news.json", "ai.json", "decision.json"])
+            self.assertEqual([p.name for p in files], ["news.json", "ai.json", "decision.json", "seal.json"])
             self.assertEqual(len(runner.agent_calls), 1)
 
     def test_error_is_fed_back_once(self):
@@ -94,14 +94,14 @@ class AgentRunTest(unittest.TestCase):
             runner = FakeRunner(folder, accept_after=3)  # both agent tries rejected, the ai_missing commit passes
             ok, files = self.run_agent(root, runner, now=datetime(2026, 12, 2, 21, 0, tzinfo=JAPAN.timezone))
             self.assertFalse(ok)
-            self.assertEqual([p.name for p in files], ["decision.json"])
+            self.assertEqual([p.name for p in files], ["decision.json", "seal.json"])
             self.assertFalse((folder / "ai.json").exists())
 
     def test_share_copies_views_when_inputs_match(self):
         with tempfile.TemporaryDirectory() as root:
             origin = repo_with_day(root)
             for name, text in (("input.json", '{"input_sha256": "a"}'), ("news.json", "{}"), ("ai.json", "{}"),
-                               ("decision.json", "{}")):
+                               ("decision.json", "{}"), ("seal.json", "{}")):
                 (origin / name).write_text(text)
             target = Path(root, "docs/forward-v2/ledger/2026-12-02")
             target.mkdir(parents=True)
@@ -110,7 +110,7 @@ class AgentRunTest(unittest.TestCase):
             ok, files = agent_run.share_judgment(root, date(2026, 12, 2), "docs/forward", "docs/forward-v2",
                                                  lambda m: None, runner=runner)
             self.assertTrue(ok)
-            self.assertEqual([p.name for p in files], ["news.json", "ai.json", "decision.json"])
+            self.assertEqual([p.name for p in files], ["news.json", "ai.json", "decision.json", "seal.json"])
             self.assertIn("--root", runner.calls[-1])
 
     def test_share_refuses_a_different_input(self):
@@ -118,6 +118,7 @@ class AgentRunTest(unittest.TestCase):
             origin = repo_with_day(root)
             (origin / "input.json").write_text('{"input_sha256": "a"}')
             (origin / "decision.json").write_text("{}")
+            (origin / "seal.json").write_text("{}")
             target = Path(root, "docs/forward-v2/ledger/2026-12-02")
             target.mkdir(parents=True)
             (target / "input.json").write_text('{"input_sha256": "b"}')
@@ -192,7 +193,7 @@ class AgentProcess:
         if "events" in args:
             return subprocess.CompletedProcess(args, 0, json.dumps({"candidates": {}}), "")
         root = args[args.index("--root") + 1]
-        allow = "--allow-ai-missing" in args
+        allow = "--ai-missing" in args
         self.commits.append(allow)
         try:
             forward.commit_day(self.source, self.repo / root, date.fromisoformat(args[args.index("--date") + 1]),
@@ -230,7 +231,7 @@ class RealCommitTests(unittest.TestCase):
             prepared = forward.prepare(self.source, CONFIG, {}, DAY, at(DAY, 17, 30))
             forward.write(self.repo / root / "ledger" / str(DAY) / "input.json", prepared)
             forward.write(self.repo / root / "ledger" / str(DAY) / "context.json",
-                          dict(input_sha256=prepared["input_sha256"], calendar={"events": []}))
+                          context_for(prepared, at(DAY, 17, 31)))
 
     def run_agent(self, agent, times):
         times = list(times)
@@ -254,19 +255,19 @@ class RealCommitTests(unittest.TestCase):
     def test_views_written_by_the_agent_are_committed(self):
         ok, files, _ = self.run_agent(writes_views, [at(DAY, 17, 35)])
         self.assertTrue(ok)
-        self.assertEqual([p.name for p in files], ["news.json", "ai.json", "decision.json"])
+        self.assertEqual([p.name for p in files], ["news.json", "ai.json", "decision.json", "seal.json"])
         self.assertFalse(self.decision()["ai_missing"])
 
     def test_only_the_explicit_fallback_from_21_commits_without_ai(self):
         ok, files, process = self.run_agent(crashes, [at(DAY, 21, 0)])
-        self.assertEqual((ok, [p.name for p in files]), (False, ["decision.json"]))
+        self.assertEqual((ok, [p.name for p in files]), (False, ["decision.json", "seal.json"]))
         self.assertTrue(self.decision()["ai_missing"])
         self.assertEqual(process.commits, [False, False, True])
         # v2 shares the fallback: it commits ai_missing too, and is not reported as a success.
         process = AgentProcess(self.repo, self.source, crashes, lambda: at(DAY, 21, 1))
         ok, files = agent_run.share_judgment(self.repo, DAY, "docs/forward", "docs/forward-v2", lambda m: None,
                                              runner=process)
-        self.assertEqual((ok, [p.name for p in files]), (False, ["decision.json"]))
+        self.assertEqual((ok, [p.name for p in files]), (False, ["decision.json", "seal.json"]))
         self.assertTrue(self.decision("docs/forward-v2")["ai_missing"])
 
     def test_a_run_started_at_8_59_does_not_publish_after_the_open(self):

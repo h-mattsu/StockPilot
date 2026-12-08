@@ -11,12 +11,14 @@ from datetime import date, datetime, timedelta
 from decimal import Decimal
 import gzip
 import json
+import os
 from pathlib import Path
 from statistics import fmean
+import tempfile
 
 from .candidates import (FACTORS, RULE_VERSION, ScreenRules, Snapshots, gather, open_to_close, percentile_ranks,
                          recent_sessions, screen_candidates, sessions_between)
-from .files import publish
+from .files import publish, sync_folder
 from .forward import SESSION_OPEN
 from .market import JAPAN, Issue, PriceSnapshot, Valuation
 from .quantitative import HORIZONS, digest
@@ -126,11 +128,18 @@ def write_day(root, data, ledger, raw):
         raise ValueError(f"{target} は記録済みです。固定した順位は上書きしません")
     target.parent.mkdir(parents=True, exist_ok=True)
     raw_path.parent.mkdir(parents=True, exist_ok=True)
-    partial = raw_path.with_name(f".{raw_path.name}.tmp")
-    with gzip.GzipFile(partial, "wb", mtime=0) as stream:
-        stream.write(json.dumps(raw, ensure_ascii=False).encode())
-    partial.replace(raw_path)  # the raw input first, so a published ranking always has it
-    publish(target, json.dumps(ledger, ensure_ascii=False, indent=1) + "\n", exclusive=True)
+    handle, partial = tempfile.mkstemp(prefix=f".{raw_path.name}.", suffix=".tmp", dir=raw_path.parent)
+    try:
+        with os.fdopen(handle, "wb") as out, gzip.GzipFile(fileobj=out, mode="wb", mtime=0) as stream:
+            stream.write(json.dumps(raw, ensure_ascii=False).encode())
+        # The ranking first and only if it is new, so an existing day's raw file is never replaced; the raw file
+        # follows. A stop in between leaves a ranking that fails ``verify`` and is never committed.
+        publish(target, json.dumps(ledger, ensure_ascii=False, indent=1) + "\n", exclusive=True)
+        os.replace(partial, raw_path)
+        sync_folder(raw_path.parent)
+    finally:
+        if os.path.exists(partial):
+            os.unlink(partial)
     return target, raw_path
 
 
@@ -140,13 +149,18 @@ def read_raw(path):
 
 
 def verify(root, data, day):
-    """Check that the raw file matches the ledger hash and replays to the same scores."""
+    """Check that the raw file matches the ledger hash and replays to every field the scoring reads: the date,
+    status, eligible count, exclusions, the top candidates and every row."""
     ledger = json.loads((Path(root) / f"{day}.json").read_text(encoding="utf-8"))
     raw = read_raw(Path(data) / f"{day}.json.gz")
-    if digest(raw) != ledger["raw_sha256"]:
+    if ledger.get("date") != str(day) or raw.get("date") != str(day) or digest(raw) != ledger["raw_sha256"]:
         return False
-    rows = ledger_rows(replay(raw, ledger["rules"])) if ledger["rows"] else {}
-    return json.loads(json.dumps(rows)) == ledger["rows"]
+    result = replay(raw, ledger["rules"])
+    plain = lambda value: json.loads(json.dumps(value, default=str))
+    replayed = dict(status=result["status"], eligible=result.get("eligible", 0), excluded=result.get("excluded", {}),
+                    top=[c["code"] for c in result.get("candidates", [])],
+                    rows=ledger_rows(result) if result.get("scored") else {}, columns=list(COLUMNS))
+    return all(plain(value) == ledger.get(key) for key, value in replayed.items())
 
 
 def spearman(xs, ys):

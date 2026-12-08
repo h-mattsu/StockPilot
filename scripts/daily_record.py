@@ -13,11 +13,15 @@
    ``.env`` when VS Code's credential bridge is not attached). A failed push is retried by the next run. The code
    repository gets no daily commits.
 
-Only one run works at a time (a lock in ``data/``); a second one started meanwhile exits at once. Every run first
-collects ledger files that an earlier run saved but did not commit (stopped between the two): a forward day with a
-decision is committed only when its files still match the hashes in decision.json, a screen ranking only when it
-replays, a swing file only when it parses. News and AI files of a day without a decision are left for its commit.
-No new judgment is made after the next session's open, but files already fixed are still committed and pushed.
+Only one run works at a time (a lock in the records repository's git folder, shared by every checkout); a second
+one started meanwhile exits at once. A fixed ledger file that git already holds and that was changed, deleted or
+renamed stops the run before anything is written or committed. Every run then removes temporary files of a killed
+write and collects ledger files that an earlier run saved but did not commit: input and context on their own
+checks; a decision sealed (or sealed now, if the open has not passed) and meeting every rule of
+``forward.check_day``; a screen ranking only when it replays; a swing file only with every field and its bars' hash.
+A decision that could not be sealed before the open moves out of the ledger and the day stays unconfirmed. News and
+AI files of a day without a decision are left for its commit. No new judgment is made after the next session's
+open, but files already fixed are still committed and pushed (scoring tells such late records apart by git time).
 
 Exit code 0 when there was nothing to do or everything succeeded, 1 when a step failed (retried by the next run).
 """
@@ -28,6 +32,7 @@ import fcntl
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 
@@ -36,10 +41,11 @@ sys.path.insert(0, str(REPO))
 
 from stockpilot import forward  # noqa: E402
 from stockpilot.agent_run import agent_judgment, share_judgment  # noqa: E402
+from stockpilot.files import leftovers  # noqa: E402
 from stockpilot.jquants import JQuantsMarketData  # noqa: E402
 from stockpilot.market import JAPAN  # noqa: E402
 from stockpilot.screen_ledger import due_days  # noqa: E402
-from stockpilot.swing_ledger import START as SWING_START  # noqa: E402
+from stockpilot.swing_ledger import START as SWING_START, check_saved as check_swing  # noqa: E402
 
 SESSION_OPEN = time(9, 0)
 FORWARD_ROOTS = ["docs/forward", "docs/forward-v2"]  # the first one's agent run is shared with the rest
@@ -48,9 +54,6 @@ SCREEN = RECORDS / "screen-ledger"
 SWING = RECORDS / "swing-ledger"
 SUPPLY_LAG = 2  # sessions: short reports come out at 18:00 on the day, margin balances at 16:30 the next session
 SUPPLY_SPAN = 10  # sessions looked back, so a missed run is filled in
-LOCK = REPO / "data" / "daily_record.lock"
-DAY_FILES = ("input.json", "context.json", "news.json", "ai.json", "decision.json")
-FIXED_WHEN_WRITTEN = ("input.json", "context.json")  # committed even before the day's decision
 
 
 def log(message):
@@ -101,11 +104,31 @@ def commit(paths, days):
     return done.returncode == 0
 
 
-def uncommitted():
-    """Files in the records repository that are new or changed since its last commit."""
-    status = git("status", "--porcelain", "--untracked-files=all", "-z")
+def records_status():
+    """``{path: XY}`` for every changed path in the records repository (git status --porcelain -z, v1).
+
+    A rename or copy is followed by its source path without a status; both are reported. Raises RuntimeError when
+    git fails, so a broken repository is never taken as "nothing to do"."""
+    run = git("status", "--porcelain=v1", "--untracked-files=all", "-z")
+    if run.returncode:
+        raise RuntimeError(f"git status に失敗しました: {(run.stdout + run.stderr).strip()[:300]}")
     base = RECORDS.resolve()
-    return {base / entry[3:] for entry in status.stdout.split("\0") if len(entry) > 3}
+    entries, out, i = run.stdout.split("\0"), {}, 0
+    while i < len(entries):
+        entry = entries[i]
+        i += 1
+        if len(entry) < 4:
+            continue
+        code = entry[:2]
+        out[base / entry[3:]] = code
+        if "R" in code or "C" in code:
+            out[base / entries[i]] = code
+            i += 1
+    return out
+
+
+def uncommitted():
+    return set(records_status())
 
 
 def is_day(name):
@@ -116,42 +139,101 @@ def is_day(name):
         return False
 
 
-def recover():
+def ledger_folders():
+    """(forward root, resolved ledger folder) pairs, plus the resolved screen and swing folders."""
+    return [(root, (REPO / root / "ledger").resolve()) for root in FORWARD_ROOTS], SCREEN.resolve(), SWING.resolve()
+
+
+def protected(path):
+    """A fixed day file: forward ledger files, screen rankings and swing signals (not scorecards)."""
+    forward_ledgers, screen, swing = ledger_folders()
+    if any(path.parent.parent == ledger for _, ledger in forward_ledgers):
+        return is_day(path.parent.name) and path.suffix == ".json"
+    return path.parent in (screen, swing) and is_day(path.stem) and path.suffix == ".json"
+
+
+def tampered(status):
+    """Fixed files that git already holds and that were changed, deleted or renamed on disk. New files (untracked,
+    or staged by a run stopped between ``git add`` and ``git commit``) are not tampering."""
+    return sorted(str(p.relative_to(RECORDS.resolve())) + f" ({code.strip()})" for p, code in status.items()
+                  if protected(p) and code not in ("??", "A "))
+
+
+def remove_leftovers():
+    forward_ledgers, screen, swing = ledger_folders()
+    folders = [f for _, ledger in forward_ledgers if ledger.exists() for f in ledger.iterdir() if f.is_dir()]
+    for folder in folders + [screen, swing]:
+        for path in leftovers(folder):
+            log(f"書きかけの一時ファイルを消します: {path.name}")
+            path.unlink()
+
+
+def recover(sessions, now):
     """Ledger files an earlier run saved but did not commit, checked before they are committed.
 
+    - input.json / context.json: each on its own (date, hashes, pairing).
+    - decision.json: sealed before the open if a stopped run did not seal it; when the open has passed, the
+      unsealed day stays unconfirmed and its decision, news and AI files move to ``data/agent-rejected/``.
+      A sealed day is committed only when every rule holds (``forward.check_day``).
+    - screen rankings must replay; swing files must have every field and the hash of their bars.
     Returns (files, days, ok); ``ok`` is False when a saved file failed its check (it is left uncommitted)."""
-    stray = uncommitted()
+    status = records_status()
+    stray = {p for p, code in status.items() if code in ("??", "A ")}
     files, days, ok = [], set(), True
-    for root in FORWARD_ROOTS:
-        ledger = (REPO / root / "ledger").resolve()
-        folders = sorted({p.parent for p in stray if p.parent.parent == ledger and p.name in DAY_FILES
-                          and is_day(p.parent.name)})
+    forward_ledgers, screen, swing = ledger_folders()
+    clock = lambda: datetime.now(JAPAN.timezone)
+    for root, ledger in forward_ledgers:
+        folders = sorted({p.parent for p in stray if p.parent.parent == ledger and is_day(p.parent.name)})
         for folder in folders:
             day = date.fromisoformat(folder.name)
-            names = FIXED_WHEN_WRITTEN
-            if (folder / "decision.json").exists():
-                try:
-                    forward.verify_day(day, forward.load_day(REPO / root, day))
-                except (ValueError, KeyError, TypeError, AttributeError) as err:  # cut short or malformed
-                    log(f"{root} の {day} は保存済みですが検査に通りません。コミットしません: {err}")
-                    ok = False
-                    continue
-                names = DAY_FILES
-            found = [folder / n for n in names if folder / n in stray]
+            later = [s for s in sessions if s > day]
+            try:
+                forward.check_prepared(REPO / root, day)
+                names = ["input.json", "context.json"]
+                if (folder / "decision.json").exists():
+                    if not later:
+                        raise ValueError(f"{day} の翌営業日がカレンダーにありません")
+                    deadline = forward.deadline_of(later[0])
+                    if not (folder / "seal.json").exists() and not forward.is_legacy(forward.load_day(REPO / root, day), day):
+                        if now < deadline:
+                            forward.seal_pending(REPO / root, day, clock, later[0])
+                            stray.add((folder / "seal.json").resolve())  # new since the status was read
+                            log(f"{root} の {day} の判断を封印しました（前回の実行が封印前に止まっていた）")
+                        else:
+                            target = REPO / "data/agent-rejected" / f"{day}-unsealed-{root.replace('/', '-')}"
+                            target.mkdir(parents=True, exist_ok=True)
+                            for name in ("decision.json", "news.json", "ai.json"):
+                                if folder / name in stray:
+                                    shutil.move(str(folder / name), target / name)
+                            log(f"{root} の {day} は寄付きまでに封印できなかったため未確定とし、"
+                                f"{target.relative_to(REPO)} に移しました")
+                            names = ["input.json", "context.json"]
+                            raise StopIteration
+                    state = forward.check_day(REPO / root, day, later[0])
+                    if state["status"] != "confirmed":
+                        raise ValueError(state["reason"])
+                    names = [f"{n}.json" for n in forward.DAY_FILES]
+            except StopIteration:
+                pass
+            except (ValueError, KeyError, TypeError, AttributeError) as err:  # cut short, malformed or changed
+                log(f"{root} の {day} は保存済みですが検査に通りません。コミットしません: {err}")
+                ok = False
+                continue
+            found = [folder / n for n in names if folder / n in stray and (folder / n).exists()]
             if found:
                 log(f"{root} の {day} の未コミットのファイルを回収します: {', '.join(p.name for p in found)}")
                 files += found
                 days.add(str(day))
-    for folder, check in ((SCREEN, "screen"), (SWING, "swing")):
-        for path in sorted(p for p in stray if p.parent == folder.resolve() and p.suffix == ".json"
-                           and is_day(p.stem)):
+    for folder, check in ((screen, "screen"), (swing, "swing")):
+        for path in sorted(p for p in stray if p.parent == folder and p.suffix == ".json" and is_day(p.stem)):
             if check == "screen":
                 good = cli("screen-ledger", "verify", "--date", path.stem)
             else:
                 try:
-                    json.loads(path.read_text(encoding="utf-8"))
+                    check_swing(path, REPO / "data/swing")
                     good = True
-                except ValueError:
+                except (ValueError, KeyError, TypeError) as err:
+                    log(str(err))
                     good = False
             if good:
                 log(f"未コミットの {path.relative_to(RECORDS.resolve())} を回収します")
@@ -164,8 +246,10 @@ def recover():
 
 
 def single_run(path=None):
-    """An exclusive lock held for the whole run, or None when another run holds it."""
-    path = path or LOCK
+    """An exclusive lock held for the whole run, or None when another run holds it.
+
+    It lives in the records repository's git folder, so every checkout that writes the same ledgers shares it."""
+    path = path or RECORDS / ".git" / "stockpilot-daily-record.lock"
     path.parent.mkdir(parents=True, exist_ok=True)
     handle = open(path, "w")
     try:
@@ -243,8 +327,21 @@ def record():
         log("JQUANTS_API_KEY がありません")
         return 1
     now = datetime.now(JAPAN.timezone)
-    calendar = JQuantsMarketData(key, retry_rate_limits=True).calendar(now.date() - timedelta(days=14), now.date())
-    sessions = [d for d, trading in calendar.items() if trading]
+    try:
+        changed = tampered(records_status())
+    except RuntimeError as err:
+        log(str(err))
+        return 1
+    if changed:
+        log("記録済みの台帳ファイルが書き換え・削除されています。自動コミットを止めます（人が確認する）: "
+            + ", ".join(changed))
+        return 1
+    remove_leftovers()
+    calendar = JQuantsMarketData(key, retry_rate_limits=True).calendar(now.date() - timedelta(days=40),
+                                                                       now.date() + timedelta(days=14))
+    sessions = sorted(d for d, trading in calendar.items() if trading)
+    recovered, recovered_days, ok = recover(sessions, now)
+    sessions = [d for d in sessions if d <= now.date()]
     recorded = {p.stem for p in SCREEN.glob("????-??-??.json")}
     pending = due_days(sessions, {d for d in sessions if str(d) in recorded}, now)
     ready = [d for d in sessions if now >= JAPAN.available_from(d)]
@@ -261,7 +358,6 @@ def record():
                    and not (f / "decision.json").exists()]
     decision_due = [r for r, f in folders.items() if not (f / "decision.json").exists()]
     swing_due = [d for d in sorted(ready) if d >= SWING_START and not (SWING / f"{d}.json").exists()][-5:]
-    recovered, recovered_days, ok = recover()
     if not (pending or forward_due or context_due or swing_due or decision_due or recovered):
         log("記録済み。することはありません")
         return 0 if ok and (not unpushed() or push()) else 1

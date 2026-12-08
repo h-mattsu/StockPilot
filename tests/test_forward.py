@@ -13,6 +13,19 @@ START = date(2021, 1, 4)
 LAST = date(2025, 3, 31)
 
 
+class Clock:
+    """Returns the given times in order, then the last one; ``jump`` moves it forward from then on."""
+
+    def __init__(self, times):
+        self.times = list(times)
+
+    def __call__(self):
+        return self.times.pop(0) if len(self.times) > 1 else self.times[0]
+
+    def jump(self, when):
+        self.times = [when]
+
+
 class FakeSource:
     """Weekday calendar; ``x`` rises faster than the market and its peer."""
 
@@ -58,6 +71,11 @@ FORECAST = {"5": 1.0, "10": 1.5, "20": 2.0, "60": 3.0, "120": 4.0}
 def news_for(day, at=None):
     at = (at or evening(day)).isoformat()
     return dict(date=str(day), author="test", searches=[dict(query="x0000 ニュース", fetched_at=at)], items=[])
+
+
+def context_for(prepared, at=None, events=()):
+    return dict(date=prepared["date"], prepared_at=(at or evening(date.fromisoformat(prepared["date"]))).isoformat(),
+                input_sha256=prepared["input_sha256"], calendar={"events": list(events)})
 
 
 def ai_for(prepared, forecast=None, view="allow"):
@@ -127,10 +145,11 @@ class ForwardLedgerTests(unittest.TestCase):
     def prepare(self, day):
         report = forward.prepare(self.source, CONFIG, {}, day, evening(day))
         forward.write(self.root / "ledger" / str(day) / "input.json", report)
+        forward.write(self.root / "ledger" / str(day) / "context.json", context_for(report))
         return report
 
-    def commit(self, day, allow_ai_missing=True):
-        return forward.commit_day(self.source, self.root, day, lambda: evening(day), allow_ai_missing)
+    def commit(self, day, ai_missing=True):
+        return forward.commit_day(self.source, self.root, day, lambda: evening(day), ai_missing)
 
     def test_calibration_ends_before_decision_day(self):
         report = self.prepare(date(2024, 6, 3))
@@ -174,7 +193,7 @@ class ForwardLedgerTests(unittest.TestCase):
         late = datetime.combine(date(2024, 6, 5), datetime.min.time(), JAPAN.timezone).replace(hour=9)
         with self.assertRaisesRegex(ValueError, "寄付き"):
             forward.commit(self.source, self.root, second, late)
-        report = self.commit(second, allow_ai_missing=False)
+        report = self.commit(second, ai_missing=False)
         held = D(report["strategies"]["quantitative"]["positions_before"]["x0000"])
         self.assertGreater(held, 0)
         self.assertEqual(report["strategies"]["ai_assisted"]["actions"], {"x0000": "buy"})
@@ -200,6 +219,7 @@ class ForwardLedgerTests(unittest.TestCase):
         first = date(2024, 6, 3)
         report = forward.prepare(self.source, config, {}, first, evening(first))
         forward.write(self.root / "ledger" / str(first) / "input.json", report)
+        forward.write(self.root / "ledger" / str(first) / "context.json", context_for(report))
         self.commit(first)
         forward.write(self.root / "dividends.json",
                       {"mkt00": [{"ex_date": "2024-06-06", "amount_yen": 5, "source": "test"}]})
@@ -223,8 +243,8 @@ class ForwardLedgerTests(unittest.TestCase):
         report["strategies"]["quantitative"]["positions_before"] = {"x0000": "5"}
         forward.write(self.root / "ledger" / str(first) / "decision.json", report)
         self.prepare(second)
-        with self.assertRaisesRegex(ValueError, "再現できません"):
-            forward.commit(self.source, self.root, second, evening(second), allow_ai_missing=True)
+        with self.assertRaisesRegex(ValueError, "seal.json に記録したファイル|再現できません"):
+            forward.commit(self.source, self.root, second, evening(second), ai_missing=True)
 
 
 class ReliabilityTests(unittest.TestCase):
@@ -244,18 +264,18 @@ class ReliabilityTests(unittest.TestCase):
         return self.root / "ledger" / str(day)
 
     def prepare(self, day, news=True, ai=True, forecast=None):
-        prepared = forward.prepare(self.source, CONFIG, {}, day, evening(day))
+        at = evening(day).replace(hour=17, minute=30)
+        prepared = forward.prepare(self.source, CONFIG, {}, day, at)
         forward.write(self.day(day) / "input.json", prepared)
-        forward.write(self.day(day) / "context.json", dict(input_sha256=prepared["input_sha256"],
-                                                           calendar={"events": []}))
+        forward.write(self.day(day) / "context.json", context_for(prepared, at.replace(minute=31)))
         if news:
             forward.write(self.day(day) / "news.json", news_for(day))
         if ai:
             forward.write(self.day(day) / "ai.json", ai_for(prepared, forecast))
         return prepared
 
-    def commit(self, day, allow_ai_missing=False, at=None):
-        return forward.commit_day(self.source, self.root, day, lambda: at or evening(day), allow_ai_missing)
+    def commit(self, day, ai_missing=False, at=None):
+        return forward.commit_day(self.source, self.root, day, lambda: at or evening(day), ai_missing)
 
     def test_a_day_without_decision_is_not_scored_but_listed(self):
         self.prepare(self.FIRST)  # input, news and ai, but never committed
@@ -271,7 +291,7 @@ class ReliabilityTests(unittest.TestCase):
 
     def test_normal_and_ai_missing_days_are_scored_with_their_status(self):
         self.prepare(self.FIRST, news=False, ai=False)
-        self.assertTrue(self.commit(self.FIRST, allow_ai_missing=True)["ai_missing"])
+        self.assertTrue(self.commit(self.FIRST, ai_missing=True)["ai_missing"])
         self.prepare(self.SECOND)
         self.assertFalse(self.commit(self.SECOND)["ai_missing"])
         card = forward.score(self.source, self.root, self.END)
@@ -289,7 +309,7 @@ class ReliabilityTests(unittest.TestCase):
         changes = {
             "ai": ai_for(prepared, dict(FORECAST, **{"5": 9.0})),
             "news": dict(news_for(self.FIRST), author="someone else"),
-            "context": dict(input_sha256=prepared["input_sha256"], calendar={"events": [{"id": "x"}]}),
+            "context": context_for(prepared, events=[{"id": "x"}]),
             "input": dict(prepared, input=dict(prepared["input"], as_of="2024-06-03T15:00:00+09:00")),
         }
         for name, value in changes.items():
@@ -304,7 +324,7 @@ class ReliabilityTests(unittest.TestCase):
 
     def test_ai_added_after_an_ai_missing_decision_is_a_mismatch(self):
         prepared = self.prepare(self.FIRST, news=False, ai=False)
-        self.commit(self.FIRST, allow_ai_missing=True)
+        self.commit(self.FIRST, ai_missing=True)
         forward.write(self.day(self.FIRST) / "ai.json", ai_for(prepared))
         with self.assertRaisesRegex(ValueError, f"{self.FIRST}: ai.json"):
             forward.score(self.source, self.root, self.END)
@@ -327,9 +347,12 @@ class ReliabilityTests(unittest.TestCase):
             self.commit(self.FIRST)
         five_pm = evening(self.FIRST).replace(hour=17, minute=35)
         with self.assertRaisesRegex(ValueError, "21:00 以降だけ"):
-            self.commit(self.FIRST, allow_ai_missing=True, at=five_pm)
+            self.commit(self.FIRST, ai_missing=True, at=five_pm)
         self.assertFalse((self.day(self.FIRST) / "decision.json").exists())
-        self.assertTrue(self.commit(self.FIRST, allow_ai_missing=True)["ai_missing"])
+        with self.assertRaisesRegex(ValueError, "news.json と ai.json を置きません"):  # the mode is explicit
+            self.commit(self.FIRST, ai_missing=True)
+        (self.day(self.FIRST) / "news.json").unlink()
+        self.assertTrue(self.commit(self.FIRST, ai_missing=True)["ai_missing"])
 
     def test_publication_is_checked_against_the_clock_after_the_build(self):
         self.prepare(self.FIRST)
@@ -337,6 +360,14 @@ class ReliabilityTests(unittest.TestCase):
                       datetime(2024, 6, 4, 9, 0, 30, tzinfo=JAPAN.timezone)])  # built after it
         with self.assertRaisesRegex(ValueError, "寄付きを過ぎたため、判断を公開しません"):
             forward.commit_day(self.source, self.root, self.FIRST, lambda: next(times))
+        self.assertEqual(sorted(p.name for p in self.day(self.FIRST).iterdir()),
+                         ["ai.json", "context.json", "input.json", "news.json"])
+        # Checked at 08:59:59, but writing decision.json (sync included) ends at 09:00:01: removed again.
+        clock = Clock([datetime(2024, 6, 4, 8, 55, tzinfo=JAPAN.timezone),
+                       datetime(2024, 6, 4, 8, 59, 59, tzinfo=JAPAN.timezone)])
+        with mock.patch("os.fsync", side_effect=lambda fd: clock.jump(datetime(2024, 6, 4, 9, 0, 1, tzinfo=JAPAN.timezone))):
+            with self.assertRaisesRegex(ValueError, "decision.json の保存が翌営業日 2024-06-04 の寄付きを過ぎた"):
+                forward.commit_day(self.source, self.root, self.FIRST, clock)
         self.assertEqual(sorted(p.name for p in self.day(self.FIRST).iterdir()),
                          ["ai.json", "context.json", "input.json", "news.json"])
 
