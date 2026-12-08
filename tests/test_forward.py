@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest import mock
 
 from stockpilot import forward
 from stockpilot.market import JAPAN
@@ -47,7 +48,22 @@ CONFIG = dict(calibration_years=2, benchmark="mkt00", benchmark_lot=1,
 
 
 def evening(day):
-    return datetime.combine(day, datetime.min.time(), JAPAN.timezone).replace(hour=20)
+    """21:00 JST: late enough for the explicit ai_missing fallback, well before the next open."""
+    return datetime.combine(day, datetime.min.time(), JAPAN.timezone).replace(hour=21)
+
+
+FORECAST = {"5": 1.0, "10": 1.5, "20": 2.0, "60": 3.0, "120": 4.0}
+
+
+def news_for(day, at=None):
+    at = (at or evening(day)).isoformat()
+    return dict(date=str(day), author="test", searches=[dict(query="x0000 ニュース", fetched_at=at)], items=[])
+
+
+def ai_for(prepared, forecast=None, view="allow"):
+    return dict(input_sha256=prepared["input_sha256"], author="test", issues={"x0000": dict(
+        view=view, reason="上昇基調", evidence_ids=["input:relative.market20_pp"],
+        forecast_pct=dict(FORECAST if forecast is None else forecast))})
 
 
 class UniverseDateTests(unittest.TestCase):
@@ -113,10 +129,8 @@ class ForwardLedgerTests(unittest.TestCase):
         forward.write(self.root / "ledger" / str(day) / "input.json", report)
         return report
 
-    def commit(self, day):
-        report = forward.commit(self.source, self.root, day, evening(day))
-        forward.write(self.root / "ledger" / str(day) / "decision.json", report)
-        return report
+    def commit(self, day, allow_ai_missing=True):
+        return forward.commit_day(self.source, self.root, day, lambda: evening(day), allow_ai_missing)
 
     def test_calibration_ends_before_decision_day(self):
         report = self.prepare(date(2024, 6, 3))
@@ -130,7 +144,7 @@ class ForwardLedgerTests(unittest.TestCase):
         report = self.prepare(date(2024, 6, 3))
         ai = dict(input_sha256=report["input_sha256"], author="test", issues={
             "x0000": dict(view="allow", reason="上昇基調", evidence_ids=["input:metrics.momentum20_pct"],
-                          forecast_pct={"5": 0.5})})
+                          forecast_pct=dict(FORECAST))})
         forward.validate_ai(report, ai)
         ai["issues"]["x0000"]["evidence_ids"] = ["input:metrics.not_a_field"]
         with self.assertRaisesRegex(ValueError, "根拠ID"):
@@ -155,14 +169,12 @@ class ForwardLedgerTests(unittest.TestCase):
             forward.commit(self.source, self.root, first, evening(first))
 
         prepared = self.prepare(second)
-        forward.write(self.root / "ledger" / str(second) / "ai.json", dict(
-            input_sha256=prepared["input_sha256"], author="test", issues={"x0000": dict(
-                view="allow", reason="上昇基調", evidence_ids=["input:relative.market20_pp"],
-                forecast_pct={"5": 1.0})}))
+        forward.write(self.root / "ledger" / str(second) / "news.json", news_for(second))
+        forward.write(self.root / "ledger" / str(second) / "ai.json", ai_for(prepared))
         late = datetime.combine(date(2024, 6, 5), datetime.min.time(), JAPAN.timezone).replace(hour=9)
         with self.assertRaisesRegex(ValueError, "寄付き"):
             forward.commit(self.source, self.root, second, late)
-        report = self.commit(second)
+        report = self.commit(second, allow_ai_missing=False)
         held = D(report["strategies"]["quantitative"]["positions_before"]["x0000"])
         self.assertGreater(held, 0)
         self.assertEqual(report["strategies"]["ai_assisted"]["actions"], {"x0000": "buy"})
@@ -173,7 +185,10 @@ class ForwardLedgerTests(unittest.TestCase):
         five = scorecard["summary"]["5"]
         self.assertEqual(five["count"], 2)
         self.assertEqual(five["ai_count"], 1)
-        self.assertEqual(five["direction_ai"], {"called": 1, "hits": 1})
+        self.assertEqual(five["direction_ai"], {"called": 1, "hits": 1, "flat_actual": 0})
+        # The ai_missing day still counts for the quantitative forecast and the portfolio, not for the AI.
+        self.assertEqual((five["quant_count"], five["ai_excluded"], five["ai_forecast_rate"]), (2, {"ai_missing": 1}, 0.5))
+        self.assertEqual((scorecard["decision_days"], scorecard["unconfirmed"]), (2, []))
         self.assertEqual(scorecard["portfolio"]["issues"], [])
         strategies = scorecard["portfolio"]["strategies"]
         self.assertGreater(D(strategies["ai_assisted"]["positions"]["x0000"]), 0)
@@ -209,7 +224,184 @@ class ForwardLedgerTests(unittest.TestCase):
         forward.write(self.root / "ledger" / str(first) / "decision.json", report)
         self.prepare(second)
         with self.assertRaisesRegex(ValueError, "再現できません"):
-            forward.commit(self.source, self.root, second, evening(second))
+            forward.commit(self.source, self.root, second, evening(second), allow_ai_missing=True)
+
+
+class ReliabilityTests(unittest.TestCase):
+    """Only decisions fixed before the next open are scored, and on the files as they were then."""
+
+    FIRST, SECOND, END = date(2024, 6, 3), date(2024, 6, 4), date(2024, 6, 12)
+
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.root = Path(self.folder.name)
+        self.source = FakeSource()
+
+    def tearDown(self):
+        self.folder.cleanup()
+
+    def day(self, day):
+        return self.root / "ledger" / str(day)
+
+    def prepare(self, day, news=True, ai=True, forecast=None):
+        prepared = forward.prepare(self.source, CONFIG, {}, day, evening(day))
+        forward.write(self.day(day) / "input.json", prepared)
+        forward.write(self.day(day) / "context.json", dict(input_sha256=prepared["input_sha256"],
+                                                           calendar={"events": []}))
+        if news:
+            forward.write(self.day(day) / "news.json", news_for(day))
+        if ai:
+            forward.write(self.day(day) / "ai.json", ai_for(prepared, forecast))
+        return prepared
+
+    def commit(self, day, allow_ai_missing=False, at=None):
+        return forward.commit_day(self.source, self.root, day, lambda: at or evening(day), allow_ai_missing)
+
+    def test_a_day_without_decision_is_not_scored_but_listed(self):
+        self.prepare(self.FIRST)  # input, news and ai, but never committed
+        with self.assertRaisesRegex(ValueError, "確定済みの判断がありません（未確定 1 日）"):
+            forward.score(self.source, self.root, self.END)
+        self.prepare(self.SECOND)
+        self.commit(self.SECOND)
+        card = forward.score(self.source, self.root, self.END)
+        self.assertEqual(card["decision_days"], 1)
+        self.assertEqual([u["date"] for u in card["unconfirmed"]], [str(self.FIRST)])
+        self.assertEqual({r["date"] for r in card["outcomes"]}, {str(self.SECOND)})
+        self.assertEqual(card["summary"]["5"]["ai_count"], 1)
+
+    def test_normal_and_ai_missing_days_are_scored_with_their_status(self):
+        self.prepare(self.FIRST, news=False, ai=False)
+        self.assertTrue(self.commit(self.FIRST, allow_ai_missing=True)["ai_missing"])
+        self.prepare(self.SECOND)
+        self.assertFalse(self.commit(self.SECOND)["ai_missing"])
+        card = forward.score(self.source, self.root, self.END)
+        five = card["summary"]["5"]
+        self.assertEqual((five["count"], five["quant_count"], five["ai_count"], five["ai_excluded"]),
+                         (2, 2, 1, {"ai_missing": 1}))
+        self.assertEqual(card["portfolio"]["issues"], [])
+        self.assertEqual(len(card["portfolio"]["strategies"]["buy_and_hold"]["trades"]), 1)
+
+    def test_files_changed_after_the_decision_stop_the_scoring(self):
+        prepared = self.prepare(self.FIRST)
+        self.commit(self.FIRST)
+        forward.score(self.source, self.root, self.END)
+        originals = {n: (self.day(self.FIRST) / f"{n}.json").read_text() for n in ("input", "context", "news", "ai")}
+        changes = {
+            "ai": ai_for(prepared, dict(FORECAST, **{"5": 9.0})),
+            "news": dict(news_for(self.FIRST), author="someone else"),
+            "context": dict(input_sha256=prepared["input_sha256"], calendar={"events": [{"id": "x"}]}),
+            "input": dict(prepared, input=dict(prepared["input"], as_of="2024-06-03T15:00:00+09:00")),
+        }
+        for name, value in changes.items():
+            forward.write(self.day(self.FIRST) / f"{name}.json", value)
+            with self.assertRaisesRegex(ValueError, f"{self.FIRST}: {name}.json"):
+                forward.score(self.source, self.root, self.END)
+            (self.day(self.FIRST) / f"{name}.json").write_text(originals[name])
+        config = dict(prepared, config=dict(prepared["config"], fee_bps=0))
+        forward.write(self.day(self.FIRST) / "input.json", config)
+        with self.assertRaisesRegex(ValueError, f"{self.FIRST}: input.json の config"):
+            forward.score(self.source, self.root, self.END)
+
+    def test_ai_added_after_an_ai_missing_decision_is_a_mismatch(self):
+        prepared = self.prepare(self.FIRST, news=False, ai=False)
+        self.commit(self.FIRST, allow_ai_missing=True)
+        forward.write(self.day(self.FIRST) / "ai.json", ai_for(prepared))
+        with self.assertRaisesRegex(ValueError, f"{self.FIRST}: ai.json"):
+            forward.score(self.source, self.root, self.END)
+        with self.assertRaisesRegex(ValueError, f"{self.FIRST}: ai.json"):  # the next commit checks it too
+            self.prepare(self.SECOND)
+            self.commit(self.SECOND)
+
+    def test_a_decision_dated_after_the_open_is_rejected(self):
+        self.prepare(self.FIRST)
+        decision = self.commit(self.FIRST)
+        decision["committed_at"] = "2024-06-04T09:00:00+09:00"
+        (self.day(self.FIRST) / "decision.json").unlink()
+        forward.write(self.day(self.FIRST) / "decision.json", decision)
+        with self.assertRaisesRegex(ValueError, "寄付き以降に確定"):
+            forward.score(self.source, self.root, self.END)
+
+    def test_news_and_ai_are_required_except_for_the_fallback_from_21(self):
+        self.prepare(self.FIRST, news=True, ai=False)
+        with self.assertRaisesRegex(ValueError, "ai.json と news.json の両方が必要"):
+            self.commit(self.FIRST)
+        five_pm = evening(self.FIRST).replace(hour=17, minute=35)
+        with self.assertRaisesRegex(ValueError, "21:00 以降だけ"):
+            self.commit(self.FIRST, allow_ai_missing=True, at=five_pm)
+        self.assertFalse((self.day(self.FIRST) / "decision.json").exists())
+        self.assertTrue(self.commit(self.FIRST, allow_ai_missing=True)["ai_missing"])
+
+    def test_publication_is_checked_against_the_clock_after_the_build(self):
+        self.prepare(self.FIRST)
+        times = iter([datetime(2024, 6, 4, 8, 59, tzinfo=JAPAN.timezone),   # started before the open
+                      datetime(2024, 6, 4, 9, 0, 30, tzinfo=JAPAN.timezone)])  # built after it
+        with self.assertRaisesRegex(ValueError, "寄付きを過ぎたため、判断を公開しません"):
+            forward.commit_day(self.source, self.root, self.FIRST, lambda: next(times))
+        self.assertEqual(sorted(p.name for p in self.day(self.FIRST).iterdir()),
+                         ["ai.json", "context.json", "input.json", "news.json"])
+
+    def test_a_second_run_cannot_replace_a_published_decision(self):
+        self.prepare(self.FIRST)
+        report = forward.commit(self.source, self.root, self.FIRST, evening(self.FIRST))
+        self.commit(self.FIRST)  # the other run published first
+        with self.assertRaisesRegex(ValueError, "作成済み"):
+            forward.write(self.day(self.FIRST) / "decision.json", report, exclusive=True)
+
+    def test_a_write_stopped_half_way_leaves_no_file(self):
+        target = self.root / "ledger" / "x" / "decision.json"
+        with mock.patch("os.fsync", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                forward.write(target, {"a": 1}, exclusive=True)
+        self.assertEqual(list(target.parent.iterdir()), [])
+
+    def test_a_symlinked_file_is_written_where_it_points(self):
+        real = self.root / "records" / "scorecard.json"
+        real.parent.mkdir()
+        real.write_text("{}")
+        link = self.root / "scorecard.json"
+        link.symlink_to(real)
+        forward.write(link, {"a": 1})
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(forward.read(real), {"a": 1})
+
+    def test_forecasts_need_every_horizon_as_a_finite_number_or_abstain(self):
+        prepared = self.prepare(self.FIRST, ai=False)
+        for bad in ({}, {"5": 1.0}, dict(FORECAST, **{"5": float("nan")}), dict(FORECAST, **{"5": True}),
+                    dict(FORECAST, **{"5": None}), dict(FORECAST, **{"5": "1.0"}), dict(FORECAST, **{"240": 1.0})):
+            with self.assertRaisesRegex(ValueError, "forecast_pct"):
+                forward.validate_ai(prepared, ai_for(prepared, bad))
+        forward.validate_ai(prepared, ai_for(prepared, dict(FORECAST, **{"120": forward.ABSTAIN})))
+
+    def test_older_records_without_forecasts_are_read_as_not_recorded(self):
+        prepared = self.prepare(self.FIRST, ai=False)
+        old = ai_for(prepared)
+        old["issues"]["x0000"]["forecast_pct"] = {"10": 1.0}  # written before every horizon was required
+        forward.write(self.day(self.FIRST) / "ai.json", old)
+        with mock.patch.object(forward, "validate_ai"):  # committed under the earlier, looser check
+            self.commit(self.FIRST)
+        five = forward.score(self.source, self.root, self.END)["summary"]["5"]
+        self.assertEqual((five["count"], five["ai_count"], five["ai_excluded"]), (1, 0, {"not_recorded": 1}))
+        self.assertIsNone(five["mae_ai"])
+
+
+class SummaryTests(unittest.TestCase):
+    def row(self, code, actual, ai, quant=0.5, status=None):
+        return dict(date="2026-12-04", code=code, horizon=5, actual_pct=actual, excess_pct=0.0, total_pct=None,
+                    excess_total_pct=None, quant_pct=quant, ai_pct=ai, ai_view="watch",
+                    ai_status=status or ("forecast" if ai is not None else "abstained"))
+
+    def test_ai_quant_and_zero_are_compared_on_the_same_rows(self):
+        five = forward.summarize([self.row("a", 0.0, 2.0), self.row("b", 20.0, None)])["5"]
+        self.assertEqual((five["compared_count"], five["mae_ai"], five["mae_zero_on_ai_rows"],
+                          five["mae_quant_on_ai_rows"]), (1, 2.0, 0.0, 0.5))
+        self.assertEqual((five["count"], five["ai_count"], five["ai_forecast_rate"], five["ai_excluded"]),
+                         (2, 1, 0.5, {"abstained": 1}))
+        self.assertEqual((five["mae_quant"], five["mae_zero"]), (10.0, 10.0))  # every row with a quant forecast
+
+    def test_a_flat_outcome_is_not_a_hit_for_a_down_call(self):
+        self.assertEqual(forward.direction_hits([(-1.0, 0.0)]), {"called": 1, "hits": 0, "flat_actual": 1})
+        self.assertEqual(forward.direction_hits([(1.0, 0.0)]), {"called": 1, "hits": 0, "flat_actual": 1})
+        self.assertEqual(forward.direction_hits([(-1.0, -0.5), (0.0, 3.0)]), {"called": 1, "hits": 1, "flat_actual": 0})
 
 
 class RankTests(unittest.TestCase):

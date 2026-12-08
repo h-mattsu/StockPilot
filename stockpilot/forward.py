@@ -9,22 +9,27 @@ Each trading day is frozen in ``<root>/ledger/<date>/``:
   publication and fetch times and its own short summary. Checked and hashed at ``commit``.
 - ``ai.json`` (optional): an AI agent's qualitative views on that exact input, written before the next open.
   Evidence ids may cite the input, ``news:<id>`` and ``event:<id>``.
-- ``decision.json``: target shares for every strategy, executed at the next session's open.
+- ``decision.json``: target shares for every strategy, executed at the next session's open. It keeps the hash of
+  every other file of the day, and only a day with a decision committed before that open is scored. News and AI
+  views are required, except for the explicit ``ai_missing`` fallback from 21:00 JST on the decision day.
 
 Positions and cash are never stored as mutable state. They are rebuilt from the frozen decisions and
 market data on every run, so a rerun of the same day gives the same answer.
 """
 
+from collections import Counter
 from copy import deepcopy
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 import json
+import math
 from pathlib import Path
 import re
 from statistics import fmean
 from urllib.parse import urlsplit
 
 from .backtest import Account, dividend_events, lots, metrics, strategy_targets
+from .files import publish
 from .history import attach_qualitative, quotes as daily_quotes
 from .market import JAPAN, MarketDataError
 from .quantitative import HORIZONS, RULE_VERSION, dated_inputs, digest, forward_return
@@ -36,7 +41,10 @@ VIEWS = ("allow", "watch", "avoid")
 # From this decision day on, news.json and ai.json are written only by the unattended daily run (journal 2026-12-04).
 AUTOMATED_FROM = date(2026, 12, 4)
 SESSION_OPEN = time(9)
+LAST_TRY = time(21, 0)  # from this time on the decision day, a day may be committed without AI views (ai_missing)
 LEDGER_VERSION = "forward-ledger-v1"
+ABSTAIN = "abstain"  # an explicit "no forecast" for one horizon in ai.json
+HASHED = ("context", "news", "ai")  # files whose content decision.json pins by hash, besides input.json
 
 
 def ledger_version(config):
@@ -49,9 +57,9 @@ def stable(value):
     return json.loads(json.dumps(value, default=str, ensure_ascii=False))
 
 
-def write(path, value):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(value, default=str, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+def write(path, value, exclusive=False):
+    """Publish the whole JSON at once; ``exclusive`` refuses to replace a file that already exists."""
+    return publish(path, json.dumps(value, default=str, ensure_ascii=False, indent=2) + "\n", exclusive)
 
 
 def read(path):
@@ -146,9 +154,20 @@ def validate_ai(prepared, ai, context=None, news=None):
         missing = [ref for ref in refs if not evidence_exists(symbols[code], ref, context, news)]
         if missing:
             raise ValueError(f"{code}: 入力にない根拠IDです: {missing}")
-        for horizon, value in row.get("forecast_pct", {}).items():
-            if int(horizon) not in HORIZONS or not isinstance(value, (int, float)):
-                raise ValueError(f"{code}: forecast_pct は {HORIZONS} 営業日の数値で指定してください")
+        forecast = row.get("forecast_pct")
+        if not isinstance(forecast, dict) or set(forecast) != {str(h) for h in HORIZONS}:
+            raise ValueError(f"{code}: forecast_pct には {HORIZONS} 営業日のすべてが必要です"
+                             f"（予想しない期間は \"{ABSTAIN}\"）")
+        for horizon, value in forecast.items():
+            if value != ABSTAIN and forecast_value(value) is None:
+                raise ValueError(f"{code}: forecast_pct の {horizon} 営業日は有限の数値か \"{ABSTAIN}\" です: {value!r}")
+
+
+def forecast_value(value):
+    """A finite forecast, or None for an abstention, a missing value or anything else (older records)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return float(value)
 
 
 NEWS_ID = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
@@ -234,6 +253,37 @@ def load_day(root, day):
         if path.exists():
             parts[name] = read(path)
     return parts
+
+
+def deadline_of(execution_date):
+    return datetime.combine(date.fromisoformat(str(execution_date)), SESSION_OPEN, JAPAN.timezone)
+
+
+def verify_day(day, parts, next_session=None):
+    """Check that a committed day is intact: decision.json was fixed before the next open and every other file
+    still has the content it had then. Raises ValueError naming the day and the file."""
+    decision = parts.get("decision")
+    if decision is None:
+        raise ValueError(f"{day}: decision.json がありません（未確定）")
+    prepared = parts.get("input")
+    if prepared is None:
+        raise ValueError(f"{day}: input.json がありません")
+    if not (digest(prepared["input"]) == prepared["input_sha256"] == decision["input_sha256"]):
+        raise ValueError(f"{day}: input.json の内容が確定時のハッシュと一致しません")
+    if digest(prepared["config"]) != prepared.get("config_sha256") or \
+            decision.get("config_sha256", prepared.get("config_sha256")) != prepared.get("config_sha256"):
+        raise ValueError(f"{day}: input.json の config が確定時のハッシュと一致しません")
+    for name in HASHED:
+        actual = digest(parts[name]) if name in parts else None
+        if decision.get(f"{name}_sha256") != actual:
+            raise ValueError(f"{day}: {name}.json が確定時のハッシュと一致しません"
+                             f"（確定時 {decision.get(f'{name}_sha256')}、現在 {actual}）")
+    if bool(decision.get("ai_missing")) != (decision.get("ai_sha256") is None):
+        raise ValueError(f"{day}: decision.json の ai_missing と ai_sha256 が矛盾しています")
+    if next_session is not None and decision["execution_date"] != str(next_session):
+        raise ValueError(f"{day}: decision.json の執行日 {decision['execution_date']} が翌営業日 {next_session} と違います")
+    if datetime.fromisoformat(decision["committed_at"]) >= deadline_of(decision["execution_date"]):
+        raise ValueError(f"{day}: decision.json が翌営業日の寄付き以降に確定されています")
 
 
 def market(source, ledger, end):
@@ -322,7 +372,9 @@ def initial_targets(codes, budget, prices, day, fee, units):
     return targets
 
 
-def commit(source, root, day, now):
+def commit(source, root, day, now, allow_ai_missing=False):
+    """The decision for ``day``. News and AI views are required; ``allow_ai_missing`` is the explicit fallback of
+    the daily run from 21:00 JST, which fixes the day without AI views when the agent could not finish."""
     ledger = {d: load_day(root, d) for d in ledger_days(root) if d <= day}
     parts = ledger.get(day, {})
     if "input" not in parts:
@@ -338,7 +390,18 @@ def commit(source, root, day, now):
     deadline = datetime.combine(next_session, SESSION_OPEN, JAPAN.timezone)
     if now >= deadline:
         raise ValueError(f"翌営業日 {next_session} の寄付き後は判断を固定できません")
+    for earlier, earlier_parts in ledger.items():
+        if earlier < day and "decision" in earlier_parts:
+            verify_day(earlier, earlier_parts)
+    if digest(prepared["config"]) != prepared.get("config_sha256") or digest(prepared["input"]) != prepared["input_sha256"]:
+        raise ValueError(f"{day}: input.json の内容がハッシュと一致しません")
     ai, context_file, news = parts.get("ai"), parts.get("context"), parts.get("news")
+    if allow_ai_missing:
+        if now < datetime.combine(day, LAST_TRY, JAPAN.timezone):
+            raise ValueError(f"AI判断なしの確定（ai_missing）は判断日の {LAST_TRY:%H:%M} 以降だけです")
+    elif ai is None or news is None:
+        raise ValueError(f"{day} の ai.json と news.json の両方が必要です"
+                         f"（AI判断なしの確定は {LAST_TRY:%H:%M} 以降の明示的なフォールバックだけ）")
     if context_file is not None and context_file["input_sha256"] != prepared["input_sha256"]:
         raise ValueError("context.json が input.json と対応していません")
     if news is not None:
@@ -378,10 +441,21 @@ def commit(source, root, day, now):
                      for c, n in before.items()})
     return dict(ledger_version=ledger_version(config), date=str(day), committed_at=now.isoformat(),
                 execution_date=str(next_session), rule_version=RULE_VERSION, **version_info(),
-                input_sha256=prepared["input_sha256"], ai_sha256=digest(ai) if ai else None,
+                input_sha256=prepared["input_sha256"], config_sha256=prepared["config_sha256"],
+                ai_sha256=digest(ai) if ai else None,
                 ai_missing=ai is None, context_sha256=digest(context_file) if context_file else None,
                 news_sha256=digest(news) if news else None,
                 news_items=len(news["items"]) if news else None, strategies=strategies)
+
+
+def commit_day(source, root, day, clock, allow_ai_missing=False):
+    """Build the decision and publish decision.json, checking the next open against ``clock()`` (the real clock in
+    the CLI) right before publishing: building it fetches prices and can run past the deadline."""
+    report = commit(source, root, day, clock(), allow_ai_missing)
+    if clock() >= deadline_of(report["execution_date"]):
+        raise ValueError(f"翌営業日 {report['execution_date']} の寄付きを過ぎたため、判断を公開しません")
+    write(Path(root) / "ledger" / str(day) / "decision.json", report, exclusive=True)
+    return report
 
 
 def mean(values):
@@ -390,8 +464,12 @@ def mean(values):
 
 
 def direction_hits(pairs):
+    """Up or down calls (a 0% forecast is no call). A flat outcome (0%) is a miss for either call."""
     called = [(f, a) for f, a in pairs if f is not None and a is not None and f != 0]
-    return dict(called=len(called), hits=sum((f > 0) == (a > 0) for f, a in called)) if called else None
+    if not called:
+        return None
+    return dict(called=len(called), hits=sum((f > 0 and a > 0) or (f < 0 and a < 0) for f, a in called),
+                flat_actual=sum(a == 0 for _, a in called))
 
 
 def ranks(values):
@@ -438,23 +516,34 @@ def rank_ic(rows, key, target="excess_total_pct"):
 
 
 def summarize(rows):
+    """Per horizon. AI, quantitative and zero forecasts are compared on the same rows: the issues, days and horizon
+    with a finite AI forecast and a quantitative forecast. Rows without one are counted by reason, not dropped
+    silently, and the quantitative forecast is also scored on every row it has."""
     summary = {}
     for horizon in HORIZONS:
         subset = [r for r in rows if r["horizon"] == horizon]
         if not subset:
             continue
-        error = lambda key: mean([abs(r[key] - r["actual_pct"]) if r[key] is not None else None for r in subset])
+        error = lambda key, rs: mean([abs(r[key] - r["actual_pct"]) for r in rs]) if rs else None
+        quant_rows = [r for r in subset if r["quant_pct"] is not None]
         with_ai = [r for r in subset if r["ai_pct"] is not None]
+        compared = [r for r in with_ai if r["quant_pct"] is not None]
+        status = Counter(r["ai_status"] for r in subset)
         summary[str(horizon)] = dict(
-            count=len(subset), mae_quant=error("quant_pct"), mae_zero=mean([abs(r["actual_pct"]) for r in subset]),
-            ai_count=len(with_ai),
-            mae_ai=mean([abs(r["ai_pct"] - r["actual_pct"]) for r in with_ai]) if with_ai else None,
-            mae_quant_on_ai_rows=mean([abs(r["quant_pct"] - r["actual_pct"]) for r in with_ai
-                                       if r["quant_pct"] is not None]) if with_ai else None,
-            direction_quant=direction_hits([(r["quant_pct"], r["actual_pct"]) for r in subset]),
-            direction_ai=direction_hits([(r["ai_pct"], r["actual_pct"]) for r in with_ai]),
-            rank_ic_ai=rank_ic(with_ai, "ai_pct"),
-            rank_ic_quant=rank_ic(with_ai, "quant_pct"),
+            count=len(subset), quant_count=len(quant_rows),
+            mae_quant=error("quant_pct", quant_rows),
+            mae_zero=mean([abs(r["actual_pct"]) for r in quant_rows]) if quant_rows else None,
+            direction_quant=direction_hits([(r["quant_pct"], r["actual_pct"]) for r in quant_rows]),
+            ai_count=len(with_ai), ai_forecast_rate=len(with_ai) / len(subset),
+            ai_excluded={k: v for k, v in sorted(status.items()) if k != "forecast"},
+            compared_count=len(compared),
+            mae_ai=error("ai_pct", compared),
+            mae_quant_on_ai_rows=error("quant_pct", compared),
+            mae_zero_on_ai_rows=mean([abs(r["actual_pct"]) for r in compared]) if compared else None,
+            direction_ai=direction_hits([(r["ai_pct"], r["actual_pct"]) for r in compared]),
+            direction_quant_on_ai_rows=direction_hits([(r["quant_pct"], r["actual_pct"]) for r in compared]),
+            rank_ic_ai=rank_ic(compared, "ai_pct"),
+            rank_ic_quant=rank_ic(compared, "quant_pct"),
             mean_actual_pct=mean([r["actual_pct"] for r in subset]),
             mean_total_pct=mean([r["total_pct"] for r in subset]),
             mean_excess_by_ai_view={v: mean([r["excess_pct"] for r in subset if r["ai_view"] == v])
@@ -464,12 +553,32 @@ def summarize(rows):
     return summary
 
 
+def ai_forecast(decision, ai, code, horizon):
+    """(forecast or None, status) for one scored row."""
+    if decision.get("ai_missing"):
+        return None, "ai_missing"
+    raw = (ai or {}).get("issues", {}).get(code, {}).get("forecast_pct", {}).get(str(horizon))
+    if raw == ABSTAIN:
+        return None, "abstained"
+    value = forecast_value(raw)
+    return (value, "forecast") if value is not None else (None, "not_recorded")
+
+
 def score(source, root, end):
+    """Score the days whose decision.json was committed before the next open and still matches every file.
+
+    A day with an input but no decision is not scored; it is listed in ``unconfirmed`` with the reason. A committed
+    day whose files changed afterwards stops the scoring with an error naming the day and the file."""
     days = ledger_days(root)
-    ledger = {d: load_day(root, d) for d in days if d <= end}
-    ledger = {d: p for d, p in ledger.items() if "input" in p}
+    found = {d: load_day(root, d) for d in days if d <= end}
+    found = {d: p for d, p in found.items() if "input" in p or "decision" in p}
+    unconfirmed = [dict(date=str(d), reason="decision.json がない（翌営業日の寄付きまでに確定していない）")
+                   for d, p in found.items() if "decision" not in p]
+    ledger = {d: p for d, p in found.items() if "decision" in p}
+    for day, parts in ledger.items():
+        verify_day(day, parts)
     if not ledger:
-        raise ValueError("採点できる判断がありません")
+        raise ValueError(f"採点できる確定済みの判断がありません（未確定 {len(unconfirmed)} 日）")
     sessions, prices = market(source, ledger, end)
     if not sessions:
         raise ValueError("採点できる取引日がありません")
@@ -477,6 +586,10 @@ def score(source, root, end):
     if any(end not in prices[c] for c in prices):
         sessions = sessions[:-1]
         end = sessions[-1]
+    for day, parts in ledger.items():
+        later = [s for s in sessions if s > day]
+        if later:
+            verify_day(day, parts, later[0])
     dividends, dividend_basis = payouts(source, root, ledger, sessions)
     rows = []
     for day, parts in ledger.items():
@@ -490,6 +603,7 @@ def score(source, root, end):
                 if actual is None:
                     continue
                 market_move = forward_return(sessions, prices[bench], index, horizon)
+                ai_pct, ai_status = ai_forecast(parts["decision"], parts.get("ai"), code, horizon)
                 total = market_total = None
                 if dividends is not None:
                     total = forward_return(sessions, prices[code], index, horizon, dividends.get(code, {}))
@@ -501,13 +615,13 @@ def score(source, root, end):
                     total_pct=100 * total if total is not None else None,
                     excess_total_pct=(100 * (total - market_total)
                                       if total is not None and market_total is not None else None),
-                    quant_pct=row["horizons"][str(horizon)]["expected_return_pct"],
-                    ai_pct=ai.get(code, {}).get("forecast_pct", {}).get(str(horizon)),
+                    quant_pct=forecast_value(row["horizons"][str(horizon)]["expected_return_pct"]),
+                    ai_pct=ai_pct, ai_status=ai_status,
                     ai_view=ai.get(code, {}).get("view")))
     summary = summarize(rows)
     automated = summarize([r for r in rows if r["date"] >= str(AUTOMATED_FROM)])
     portfolio = None
-    decided = {d: p for d, p in ledger.items() if "decision" in p}
+    decided = ledger
     if decided:
         config = decided[min(decided)]["input"]["config"]
         accounts, issues = rebuild(ledger, sessions, prices, end, dividends)
@@ -520,5 +634,6 @@ def score(source, root, end):
             for name, account in accounts.items()})
     first = ledger[min(ledger)]["input"]["config"] if ledger else None
     return stable(dict(ledger_version=ledger_version(first), scored_through=str(end), **version_info(),
-                       decision_days=len(ledger), dividend_basis=dividend_basis, summary=summary,
+                       decision_days=len(ledger), unconfirmed_days=len(unconfirmed), unconfirmed=unconfirmed,
+                       dividend_basis=dividend_basis, summary=summary,
                        automated_from=str(AUTOMATED_FROM), summary_automated=automated, portfolio=portfolio, outcomes=rows))

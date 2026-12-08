@@ -1,4 +1,4 @@
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 import json
 from pathlib import Path
 import subprocess
@@ -6,8 +6,10 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stockpilot import agent_run
+from stockpilot import agent_run, forward
 from stockpilot.market import JAPAN
+
+from test_forward import CONFIG, FakeSource, ai_for, news_for
 
 
 class Calendar:
@@ -134,6 +136,7 @@ class AgentRunTest(unittest.TestCase):
     def test_existing_ai_file_is_committed_without_the_agent(self):
         with tempfile.TemporaryDirectory() as root:
             folder = repo_with_day(root)
+            (folder / "news.json").write_text("{}")
             (folder / "ai.json").write_text("{}")
             runner = FakeRunner(folder, accept_after=1)
             ok, _ = self.run_agent(root, runner)
@@ -165,6 +168,115 @@ class AgentRunTest(unittest.TestCase):
                 path.parent.mkdir(parents=True)
                 path.write_text("")
             self.assertIn("2.1.334", agent_run.claude_binary(home))
+
+
+DAY = date(2024, 6, 3)  # FakeSource trades on weekdays: the next session opens 2024-06-04 09:00
+
+
+def at(day, hour, minute=0, second=0):
+    return datetime(day.year, day.month, day.day, hour, minute, second, tzinfo=JAPAN.timezone)
+
+
+class AgentProcess:
+    """Fakes only the child processes. ``forward commit`` runs the real ``forward.commit_day`` in process, with the
+    flags the script passes, on a ledger built by the real ``forward.prepare``."""
+
+    def __init__(self, repo, source, agent, clock):
+        self.repo, self.source, self.agent, self.clock = Path(repo), source, agent, clock
+        self.agent_calls, self.commits = 0, []
+
+    def __call__(self, args, **kwargs):
+        if "-p" in args:
+            self.agent_calls += 1
+            return self.agent(self)
+        if "events" in args:
+            return subprocess.CompletedProcess(args, 0, json.dumps({"candidates": {}}), "")
+        root = args[args.index("--root") + 1]
+        allow = "--allow-ai-missing" in args
+        self.commits.append(allow)
+        try:
+            forward.commit_day(self.source, self.repo / root, date.fromisoformat(args[args.index("--date") + 1]),
+                               self.clock, allow)
+            return subprocess.CompletedProcess(args, 0, "{}", "")
+        except ValueError as err:
+            return subprocess.CompletedProcess(args, 1, "", f"forward: {err}\n")
+
+    def folder(self, root="docs/forward"):
+        return self.repo / root / "ledger" / str(DAY)
+
+
+def crashes(process):  # exit code 1, nothing written
+    return subprocess.CompletedProcess([], 1, "", "API Error: overloaded")
+
+
+def writes_views(process):
+    prepared = json.loads((process.folder() / "input.json").read_text())
+    forward.write(process.folder() / "news.json", news_for(DAY, at(DAY, 17, 35)))
+    forward.write(process.folder() / "ai.json", ai_for(prepared))
+    return subprocess.CompletedProcess([], 0, "ok", "")
+
+
+class RealCommitTests(unittest.TestCase):
+    def setUp(self):
+        patch = mock.patch.dict("os.environ", {"STOCKPILOT_CLAUDE_BIN": "/bin/claude"})
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.repo, self.source = Path(self.tmp.name), FakeSource()
+        for root in ("docs/forward", "docs/forward-v2"):
+            Path(self.repo, root).mkdir(parents=True)
+            Path(self.repo, root, "config.json").write_text(json.dumps(CONFIG))
+            prepared = forward.prepare(self.source, CONFIG, {}, DAY, at(DAY, 17, 30))
+            forward.write(self.repo / root / "ledger" / str(DAY) / "input.json", prepared)
+            forward.write(self.repo / root / "ledger" / str(DAY) / "context.json",
+                          dict(input_sha256=prepared["input_sha256"], calendar={"events": []}))
+
+    def run_agent(self, agent, times):
+        times = list(times)
+        clock = lambda: times.pop(0) if len(times) > 1 else times[0]
+        process = AgentProcess(self.repo, self.source, agent, clock)
+        with mock.patch.object(agent_run, "tdnet_headlines", return_value={}):
+            ok, files = agent_run.agent_judgment(self.repo, DAY, "key", lambda m: None, runner=process,
+                                                 source=self.source, clock=clock)
+        return ok, files, process
+
+    def decision(self, root="docs/forward"):
+        path = self.repo / root / "ledger" / str(DAY) / "decision.json"
+        return json.loads(path.read_text()) if path.exists() else None
+
+    def test_failed_agent_before_21_leaves_the_day_open_for_the_next_run(self):
+        ok, files, process = self.run_agent(crashes, [at(DAY, 17, 35)])
+        self.assertEqual((ok, files), (False, []))
+        self.assertIsNone(self.decision())
+        self.assertEqual((process.agent_calls, process.commits), (2, [False, False]))
+
+    def test_views_written_by_the_agent_are_committed(self):
+        ok, files, _ = self.run_agent(writes_views, [at(DAY, 17, 35)])
+        self.assertTrue(ok)
+        self.assertEqual([p.name for p in files], ["news.json", "ai.json", "decision.json"])
+        self.assertFalse(self.decision()["ai_missing"])
+
+    def test_only_the_explicit_fallback_from_21_commits_without_ai(self):
+        ok, files, process = self.run_agent(crashes, [at(DAY, 21, 0)])
+        self.assertEqual((ok, [p.name for p in files]), (False, ["decision.json"]))
+        self.assertTrue(self.decision()["ai_missing"])
+        self.assertEqual(process.commits, [False, False, True])
+        # v2 shares the fallback: it commits ai_missing too, and is not reported as a success.
+        process = AgentProcess(self.repo, self.source, crashes, lambda: at(DAY, 21, 1))
+        ok, files = agent_run.share_judgment(self.repo, DAY, "docs/forward", "docs/forward-v2", lambda m: None,
+                                             runner=process)
+        self.assertEqual((ok, [p.name for p in files]), (False, ["decision.json"]))
+        self.assertTrue(self.decision("docs/forward-v2")["ai_missing"])
+
+    def test_a_run_started_at_8_59_does_not_publish_after_the_open(self):
+        # The agent finishes at 9:00:30; the commit sees the real time and refuses; no second agent starts.
+        ok, files, process = self.run_agent(writes_views, [at(DAY + timedelta(days=1), 8, 59),
+                                                           at(DAY + timedelta(days=1), 8, 59),
+                                                           at(DAY + timedelta(days=1), 9, 0, 30)])
+        self.assertEqual((ok, files), (False, []))
+        self.assertIsNone(self.decision())
+        self.assertEqual(process.agent_calls, 1)
 
 
 if __name__ == "__main__":

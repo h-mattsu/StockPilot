@@ -3,10 +3,12 @@
 Claude Code runs headless (``claude -p``) with a narrow tool set: read files in the repository except ``.env``,
 web search and fetch, and write only inside the day's ledger folder. It has no shell, so it cannot run git, read
 secrets through commands or touch other files. The script gathers TDnet headlines itself, then checks the result
-with ``forward commit``. A rejected attempt gets one fix with the error; files that still fail move to
-``data/agent-rejected/`` so the next run starts clean. From 21:00 JST on the decision day (the last scheduled try
-before the morning check) a day the agent could not finish is committed without AI views (``ai_missing``), so
-the quantitative strategies still trade; nobody writes ai.json by hand.
+with ``forward commit``, which requires both news.json and ai.json. A rejected attempt (including an agent that
+exits with an error and writes nothing) gets one fix with the error; files that still fail move to
+``data/agent-rejected/`` and the day stays open for the next scheduled run. Only from 21:00 JST on the decision day
+(the last scheduled try before the morning check) does the script ask for the explicit fallback
+``forward commit --allow-ai-missing``, so the quantitative strategies still trade; nobody writes ai.json by hand.
+No agent is started once the next session has opened.
 
 Other ledger roots whose input has the same hash (forward-ledger-v2 differs only in lot sizes) reuse the same
 news.json and ai.json through ``share_judgment``.
@@ -21,11 +23,11 @@ import shutil
 import subprocess
 import sys
 
+from .forward import LAST_TRY
 from .market import JAPAN
 
 AGENT_TIMEOUT = 40 * 60
 ATTEMPTS = 2
-LAST_TRY = time(21, 0)  # from this time on the decision day, a failed agent run falls back to ai_missing
 EXTENSION_GLOB = ".vscode-server/extensions/anthropic.claude-code-*/resources/native-binary/claude"
 
 
@@ -77,6 +79,7 @@ def prompt(day, folder_rel, started, deadline, tdnet, previous, error=None):
         "   - scope は market・sector:<業種>・code:<input.json の symbols のコード> のいずれか。",
         f"2. {folder_rel}/ai.json：input.json・context.json・news.json だけを根拠に、全銘柄の view（allow / watch / avoid）・"
         "reason・evidence_ids・forecast_pct（5/10/20/60/120 営業日の株価騰落率%）を書く。",
+        "   - forecast_pct は5つの期間すべてを有限の数値で書く。予想しない期間だけ値を \"abstain\" にし、理由を reason に書く。",
         "   - input_sha256 は input.json の input_sha256 と同じ値。subagent は false。",
         "   - evidence_ids は input:<input.json の銘柄の中のパス>・news:<id>・event:<context.json の id> だけ。存在するパスを使う。",
         "",
@@ -109,16 +112,19 @@ def next_session_open(source, day):
     return datetime.combine(min(d for d, trading in ahead.items() if trading), time(9, 0), JAPAN.timezone)
 
 
-def forward_commit(repo, root, day, runner, log):
-    check = runner([sys.executable, "-m", "stockpilot", "forward", "commit", "--root", root, "--date", str(day)],
-                   cwd=repo, capture_output=True, text=True)
-    log(f"$ stockpilot forward commit --root {root} --date {day} -> {check.returncode}\n"
+def forward_commit(repo, root, day, runner, log, allow_ai_missing=False):
+    args = ["forward", "commit", "--root", root, "--date", str(day)] + (["--allow-ai-missing"] if allow_ai_missing else [])
+    check = runner([sys.executable, "-m", "stockpilot", *args], cwd=repo, capture_output=True, text=True)
+    log(f"$ stockpilot {' '.join(args)} -> {check.returncode}\n"
         f"{(check.stdout + check.stderr).strip()[:2000]}")
     return check
 
 
-def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=None, root="docs/forward"):
-    """Returns (ok, files written). Files are news.json, ai.json and decision.json of the day."""
+def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=None, root="docs/forward", clock=None):
+    """Returns (ok, files written). Files are news.json, ai.json and decision.json of the day.
+
+    ``ok`` is True only when the day was committed with the agent's news and views. ``clock`` (default: the real
+    clock, or ``now`` when only that is given) is read again before each agent start."""
     from .jquants import JQuantsMarketData
 
     repo = Path(repo)
@@ -128,7 +134,8 @@ def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=
         real_rel = folder.resolve().relative_to(repo.resolve()).as_posix()
     except ValueError:
         real_rel = None
-    started = (now or datetime.now(JAPAN.timezone)).replace(microsecond=0)
+    clock = clock or ((lambda: now) if now else (lambda: datetime.now(JAPAN.timezone)))
+    started = (now or clock()).replace(microsecond=0)
     deadline = next_session_open(source or JQuantsMarketData(key, retry_rate_limits=True), day)
     if started >= deadline:
         log(f"{day} は締切 {deadline:%m-%d %H:%M} を過ぎたため AI 判断を作りません")
@@ -136,7 +143,10 @@ def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=
     files = [folder / "news.json", folder / "ai.json"]
     error = None
     for attempt in range(1, ATTEMPTS + 1):
-        if error or not (folder / "ai.json").exists():
+        if error or not all(p.exists() for p in files):
+            if clock() >= deadline:
+                log(f"{day} は締切 {deadline:%m-%d %H:%M} を過ぎたため、新しい AI 判断を作りません")
+                return False, []
             binary = claude_binary()
             if not binary:
                 log("Claude Code の CLI が見つかりません（VS Code 拡張か STOCKPILOT_CLAUDE_BIN）")
@@ -170,7 +180,7 @@ def agent_judgment(repo, day, key, log, now=None, runner=subprocess.run, source=
         log(f"検査に通らなかったため {target.relative_to(repo)} に移しました。次の実行でやり直します")
         return False, []
     log(f"検査に通らなかったため {target.relative_to(repo)} に移し、AI 判断なし（ai_missing）で固定します")
-    if forward_commit(repo, root, day, runner, log).returncode == 0:
+    if forward_commit(repo, root, day, runner, log, allow_ai_missing=True).returncode == 0:
         return False, [folder / "decision.json"]
     return False, []
 
@@ -189,13 +199,14 @@ def share_judgment(repo, day, source_root, target_root, log, runner=subprocess.r
     if read(origin / "input.json")["input_sha256"] != read(folder / "input.json")["input_sha256"]:
         log(f"{target_root} の {day} は入力が {source_root} と違うため、判断を共有できません")
         return False, []
+    missing_ai = read(origin / "decision.json").get("ai_missing", False)
     copied = []
     for name in ("news.json", "ai.json"):
         if (origin / name).exists() and not (folder / name).exists():
             shutil.copyfile(origin / name, folder / name)
             copied.append(folder / name)
-    if forward_commit(repo, target_root, day, runner, log).returncode == 0:
-        return True, copied + [folder / "decision.json"]
+    if forward_commit(repo, target_root, day, runner, log, allow_ai_missing=missing_ai).returncode == 0:
+        return not missing_ai, copied + [folder / "decision.json"]
     for path in copied:
         path.unlink()
     return False, []

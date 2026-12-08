@@ -14,6 +14,7 @@ import random
 from statistics import fmean
 
 from . import swing
+from .files import publish
 from .market import JAPAN
 from .review import version_info
 from .swing_data import fetch, load
@@ -72,8 +73,7 @@ def record(source, data_root, ledger_root, day, now):
                   late=now >= datetime.combine(following, time(9), JAPAN.timezone),
                   bars_sha256=sha256(bars_file.read_bytes()).hexdigest(), topix_above_sma200=above,
                   eligible=len(pool.get(len(sessions) - 1, [])), signals=found, **version_info())
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(ledger, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    publish(target, json.dumps(ledger, ensure_ascii=False, indent=1) + "\n", exclusive=True)
     return ledger
 
 

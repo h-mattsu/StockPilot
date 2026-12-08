@@ -16,6 +16,7 @@ from statistics import fmean
 
 from .candidates import (FACTORS, RULE_VERSION, ScreenRules, Snapshots, gather, open_to_close, percentile_ranks,
                          recent_sessions, screen_candidates, sessions_between)
+from .files import publish
 from .forward import SESSION_OPEN
 from .market import JAPAN, Issue, PriceSnapshot, Valuation
 from .quantitative import HORIZONS, digest
@@ -125,9 +126,11 @@ def write_day(root, data, ledger, raw):
         raise ValueError(f"{target} は記録済みです。固定した順位は上書きしません")
     target.parent.mkdir(parents=True, exist_ok=True)
     raw_path.parent.mkdir(parents=True, exist_ok=True)
-    with gzip.GzipFile(raw_path, "wb", mtime=0) as stream:
+    partial = raw_path.with_name(f".{raw_path.name}.tmp")
+    with gzip.GzipFile(partial, "wb", mtime=0) as stream:
         stream.write(json.dumps(raw, ensure_ascii=False).encode())
-    target.write_text(json.dumps(ledger, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    partial.replace(raw_path)  # the raw input first, so a published ranking always has it
+    publish(target, json.dumps(ledger, ensure_ascii=False, indent=1) + "\n", exclusive=True)
     return target, raw_path
 
 

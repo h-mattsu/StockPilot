@@ -13,12 +13,19 @@
    ``.env`` when VS Code's credential bridge is not attached). A failed push is retried by the next run. The code
    repository gets no daily commits.
 
+Only one run works at a time (a lock in ``data/``); a second one started meanwhile exits at once. Every run first
+collects ledger files that an earlier run saved but did not commit (stopped between the two): a forward day with a
+decision is committed only when its files still match the hashes in decision.json, a screen ranking only when it
+replays, a swing file only when it parses. News and AI files of a day without a decision are left for its commit.
+No new judgment is made after the next session's open, but files already fixed are still committed and pushed.
+
 Exit code 0 when there was nothing to do or everything succeeded, 1 when a step failed (retried by the next run).
 """
 
 import base64
+from datetime import date, datetime, time, timedelta
+import fcntl
 import json
-from datetime import datetime, time, timedelta
 import os
 from pathlib import Path
 import subprocess
@@ -27,6 +34,7 @@ import sys
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
+from stockpilot import forward  # noqa: E402
 from stockpilot.agent_run import agent_judgment, share_judgment  # noqa: E402
 from stockpilot.jquants import JQuantsMarketData  # noqa: E402
 from stockpilot.market import JAPAN  # noqa: E402
@@ -40,6 +48,9 @@ SCREEN = RECORDS / "screen-ledger"
 SWING = RECORDS / "swing-ledger"
 SUPPLY_LAG = 2  # sessions: short reports come out at 18:00 on the day, margin balances at 16:30 the next session
 SUPPLY_SPAN = 10  # sessions looked back, so a missed run is filled in
+LOCK = REPO / "data" / "daily_record.lock"
+DAY_FILES = ("input.json", "context.json", "news.json", "ai.json", "decision.json")
+FIXED_WHEN_WRITTEN = ("input.json", "context.json")  # committed even before the day's decision
 
 
 def log(message):
@@ -88,6 +99,81 @@ def commit(paths, days):
     done = git("commit", "--only", "-m", f"日次記録 {', '.join(days)}（自動）", "--", *paths)
     log(f"git commit -> {done.returncode} {(done.stdout + done.stderr).strip()[:500]}")
     return done.returncode == 0
+
+
+def uncommitted():
+    """Files in the records repository that are new or changed since its last commit."""
+    status = git("status", "--porcelain", "--untracked-files=all", "-z")
+    base = RECORDS.resolve()
+    return {base / entry[3:] for entry in status.stdout.split("\0") if len(entry) > 3}
+
+
+def is_day(name):
+    try:
+        date.fromisoformat(name)
+        return True
+    except ValueError:
+        return False
+
+
+def recover():
+    """Ledger files an earlier run saved but did not commit, checked before they are committed.
+
+    Returns (files, days, ok); ``ok`` is False when a saved file failed its check (it is left uncommitted)."""
+    stray = uncommitted()
+    files, days, ok = [], set(), True
+    for root in FORWARD_ROOTS:
+        ledger = (REPO / root / "ledger").resolve()
+        folders = sorted({p.parent for p in stray if p.parent.parent == ledger and p.name in DAY_FILES
+                          and is_day(p.parent.name)})
+        for folder in folders:
+            day = date.fromisoformat(folder.name)
+            names = FIXED_WHEN_WRITTEN
+            if (folder / "decision.json").exists():
+                try:
+                    forward.verify_day(day, forward.load_day(REPO / root, day))
+                except (ValueError, KeyError, TypeError, AttributeError) as err:  # cut short or malformed
+                    log(f"{root} の {day} は保存済みですが検査に通りません。コミットしません: {err}")
+                    ok = False
+                    continue
+                names = DAY_FILES
+            found = [folder / n for n in names if folder / n in stray]
+            if found:
+                log(f"{root} の {day} の未コミットのファイルを回収します: {', '.join(p.name for p in found)}")
+                files += found
+                days.add(str(day))
+    for folder, check in ((SCREEN, "screen"), (SWING, "swing")):
+        for path in sorted(p for p in stray if p.parent == folder.resolve() and p.suffix == ".json"
+                           and is_day(p.stem)):
+            if check == "screen":
+                good = cli("screen-ledger", "verify", "--date", path.stem)
+            else:
+                try:
+                    json.loads(path.read_text(encoding="utf-8"))
+                    good = True
+                except ValueError:
+                    good = False
+            if good:
+                log(f"未コミットの {path.relative_to(RECORDS.resolve())} を回収します")
+                files.append(path)
+                days.add(path.stem)
+            else:
+                log(f"{path.relative_to(RECORDS.resolve())} は検査に通らないため、コミットしません")
+                ok = False
+    return files, days, ok
+
+
+def single_run(path=None):
+    """An exclusive lock held for the whole run, or None when another run holds it."""
+    path = path or LOCK
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle = open(path, "w")
+    try:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        handle.close()
+        return None
+    return handle
 
 
 COMPOSE_SET = {"CLAUDE_CONFIG_DIR", "DATABASE_URL"}  # set for the container in .devcontainer/compose.yaml
@@ -143,6 +229,15 @@ def main():
     if not (RECORDS / ".git").exists():
         log(f"{RECORDS} が git リポジトリではありません（records/README.md を参照）")
         return 1
+    lock = single_run()
+    if lock is None:
+        log("別の日次記録が実行中のため、何もせずに終わります")
+        return 0
+    with lock:
+        return record()
+
+
+def record():
     key = os.environ.get("JQUANTS_API_KEY", "").strip()
     if not key:
         log("JQUANTS_API_KEY がありません")
@@ -166,10 +261,11 @@ def main():
                    and not (f / "decision.json").exists()]
     decision_due = [r for r, f in folders.items() if not (f / "decision.json").exists()]
     swing_due = [d for d in sorted(ready) if d >= SWING_START and not (SWING / f"{d}.json").exists()][-5:]
-    if not (pending or forward_due or context_due or swing_due or decision_due):
+    recovered, recovered_days, ok = recover()
+    if not (pending or forward_due or context_due or swing_due or decision_due or recovered):
         log("記録済み。することはありません")
-        return 0 if not unpushed() or push() else 1
-    ok, written, days = True, [], set()
+        return 0 if ok and (not unpushed() or push()) else 1
+    written, days = list(recovered), set(recovered_days)
     for root, folder in folders.items():
         if root in forward_due:
             if cli("forward", "prepare", "--root", root, "--date", str(latest)):

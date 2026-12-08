@@ -18,7 +18,8 @@
 - `news.json` と `ai.json` の書き方は [予測・判断の検証スキル](../../.claude/skills/stockpilot-forecast-review/SKILL.md) の「前向きの判断でニュースを集める」。`forward commit` がニュースの時刻・出典・要約の長さと根拠IDを検査し、`news.json`・`context.json` のハッシュを `decision.json` に残す。
 - 保有株数と現金は保存しない。毎回、固定した判断と価格からの再計算で求める。
 - 比較する戦略：単純保有（初日に等配分）、TOPIX連動（1306）、定量のみ、AI併用。費用・制約・約定条件は同じ。
-- `ai.json` が無い日は、AI併用の新規購入を見送る（`ai_missing: true`）。
+- `forward commit` は `news.json` と `ai.json` の両方を求める。AI 判断なし（`ai_missing: true`、AI併用は新規購入を見送る）で固定できるのは、判断日の 21:00 以降に `--allow-ai-missing` を付けた場合だけで、日次記録の最後のフォールバックが使う。
+- `decision.json` は、組み立てた後、公開する直前の時刻で翌営業日の寄付き前かを確かめ、一度だけ作る（既にあれば失敗）。入力・設定・予定・ニュース・AI のハッシュを持つ。`forward score` は、寄付き前に確定し、各ファイルが今もそのハッシュと一致する日だけを採点する。`decision.json` のない日は `unconfirmed` に理由と件数を残し、一致しないファイルは日付とファイル名を示すエラーにする。
 - ニュース収集から `forward commit` までは、日次記録（[launchd](../../scripts/launchd/README.md)）が Claude Code をヘッドレスで起動して行う。検査に通らなければエラーを渡して1回だけ直させ、それでも通らなければ `data/agent-rejected/` に移す。21:00 の再試行か手動で、同じ手順をやり直せる。
 
 ## 判断のない日
@@ -33,7 +34,7 @@
 
 - 個別株の配当は J-Quants の財務サマリーから、権利落ち日に税引前の金額で現金に計上する。
 - J-Quants にない ETF の分配金（1306 は1月・7月の10日決算）は、金額が公表されたら [dividends.json](dividends.json) に `{"ex_date": "YYYY-MM-DD", "amount_yen": 金額, "source": "出典"}` を追記する。実際の受取額なので、追記しても固定済みの判断は変わらない。
-- `scorecard.json` の `outcomes` は、株価のみの `actual_pct`・`excess_pct` と、配当込みの `total_pct`・`excess_total_pct` を並べる。予想（`forecast_pct`・`quant_pct`）は株価の騰落率として照合する。
+- `scorecard.json` の `outcomes` は、株価のみの `actual_pct`・`excess_pct` と、配当込みの `total_pct`・`excess_total_pct` を並べる。予想（`forecast_pct`・`quant_pct`）は株価の騰落率として照合する。`summary` の `mae_ai`・`mae_quant_on_ai_rows`・`mae_zero_on_ai_rows`・`rank_ic_*` は、AI の数値予想と定量予想がそろう同じ行（`compared_count`）で比べ、`ai_forecast_rate` と `ai_excluded`（`ai_missing`・`abstained`・`not_recorded`）で除いた件数を示す。`mae_quant`・`mae_zero` は定量予想のある全行。方向の的中は、実績 0% を上昇・下落どちらの予想でも外れとする（`flat_actual`）。
 
 ## 改善の進め方
 

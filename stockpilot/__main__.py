@@ -108,6 +108,8 @@ def main() -> int:
     forward.add_argument("forward_step", choices=("prepare", "context", "commit", "score"))
     forward.add_argument("--root", default="docs/forward", help="Ledger folder with config.json")
     forward.add_argument("--date", type=date.fromisoformat, help="Decision date (default: today in JST)")
+    forward.add_argument("--allow-ai-missing", action="store_true",
+                         help="commit: fix the day without AI views (only from 21:00 JST on the decision day)")
     swing_parser = commands.add_parser("swing", help="Replay the swing setups over every TSE common stock")
     swing_parser.add_argument("swing_step", choices=("fetch", "run"))
     swing_parser.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
@@ -245,7 +247,7 @@ def main() -> int:
                 materials_path = root / "materials.json"
                 materials = ledger.read(materials_path) if materials_path.exists() else {}
                 report = ledger.prepare(source, ledger.read(root / "config.json"), materials, day, now)
-                ledger.write(target, report)
+                ledger.write(target, report, exclusive=True)
                 return write_result(dict(written=str(target), input_sha256=report["input_sha256"]))
             if args.forward_step == "context":
                 folder = root / "ledger" / str(day)
@@ -255,20 +257,21 @@ def main() -> int:
                 if not (folder / "input.json").exists():
                     raise ValueError(f"{day} の input.json がありません。先に prepare を実行してください")
                 report = ledger.context(source, ledger.read(folder / "input.json"), day, now)
-                ledger.write(target, report)
+                ledger.write(target, report, exclusive=True)
                 return write_result(dict(written=str(target), events=[
                     f"{e['sessions_until']}: {e['name']}" for e in report["calendar"]["events"]],
                     unchecked=report["calendar"]["unchecked"]))
             if args.forward_step == "commit":
-                report = ledger.commit(source, root, day, now)
+                report = ledger.commit_day(source, root, day, lambda: datetime.now(JAPAN.timezone),
+                                           args.allow_ai_missing)
                 target = root / "ledger" / str(day) / "decision.json"
-                ledger.write(target, report)
                 return write_result(dict(written=str(target), execution_date=report["execution_date"],
                                          ai_missing=report["ai_missing"],
                                          actions={k: v["actions"] for k, v in report["strategies"].items()}))
             report = ledger.score(source, root, day)
             ledger.write(root / "scorecard.json", report)
-            return write_result(dict(scored_through=report["scored_through"], summary=report["summary"],
+            return write_result(dict(scored_through=report["scored_through"], decision_days=report["decision_days"],
+                                     unconfirmed=report["unconfirmed"], summary=report["summary"],
                                      portfolio={k: dict(equity_yen=v["equity_yen"], positions=v["positions"],
                                                         cash_yen=v["cash_yen"])
                                                 for k, v in (report["portfolio"] or {}).get("strategies", {}).items()}))
