@@ -21,6 +21,7 @@
 | 判断する | `decision` | 新規購入と保有の継続を評価する。`--assessment` で AI の判断 JSON を検証する |
 | | `portfolio` | 現金・費用・集中・下振れを含めて配分案を比べる |
 | | `review` | 保存した材料 JSON を評価する。`--assessment` で AI の評価 JSON を検証する |
+| | `holdings add｜fill｜sell｜check｜show` | 実際の保有銘柄を記録し、毎日のルール確認を出す（[下記](#実際の保有銘柄の確認holdings)） |
 | | `analyze` | アプリからモデル API を呼んで1銘柄を分析する（任意。現在は OpenAI 用、実キーでは未確認） |
 | 過去で検証する | `backtest-inputs`・`backtest` | 固定した入力と AI 判断で日次売買を再生する |
 | | `backtest-diagnostics freeze｜score` | 5営業日の比較を固定・採点する |
