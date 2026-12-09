@@ -91,3 +91,42 @@ class RegimeAndSummaryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SlotValueV11Test(unittest.TestCase):
+    none = staticmethod(lambda a, b: 0.0)
+
+    def test_a_slot_without_entry_stays_in_cash(self):
+        path = flat()
+        path[1] = None
+        self.assertEqual(er.slot_value(path, self.none, flat(), self.none), (1.0, "cash"))
+
+    def test_a_delisting_without_successor_is_sold_at_the_last_close(self):
+        path = flat()
+        for k in range(41, er.HORIZON + 1):
+            path[k] = None
+        path[40] = (100.0, 90.0)
+        value, kind = er.slot_value(path, self.none, flat(), self.none)
+        self.assertEqual(kind, "delisted_cash")
+        self.assertAlmostEqual(value, (1 - er.FEE) / 100 * 90 * (1 - er.FEE))
+
+    def test_dividends_are_paid_until_the_sale(self):
+        paid = lambda a, b: 3.0 if a < 30 <= b else 0.0   # ex-date at session 30
+        value, kind = er.slot_value(flat(), paid, flat(), self.none)
+        self.assertEqual(kind, "hold")
+        self.assertAlmostEqual(value, (1 - er.FEE) / 100 * (100 * (1 - er.FEE) + 3))
+        path = flat()
+        path[10] = (95.0, 79.0)
+        path[11] = (78.0, 78.0)
+        stopped, kind = er.slot_value(path, paid, flat(), self.none, stop=0.20)
+        self.assertEqual(kind, "stop")
+        self.assertAlmostEqual(stopped, (1 - er.FEE) / 100 * 78 * (1 - er.FEE))   # sold before the ex-date
+
+    def test_review_compares_with_the_etf_including_its_distribution(self):
+        etf = flat(300.0)
+        etf_paid = lambda a, b: 6.0 if a < 15 <= b else 0.0   # ETF ex-date inside the first 20 sessions
+        path = flat()
+        path[er.REVIEW_AT] = (100.0, 101.0)   # +1% beats the ETF price (0%) but not price + 2% distribution
+        value, kind = er.slot_value(path, self.none, etf, etf_paid, review=True)
+        self.assertEqual(kind, "review")
+        self.assertEqual(er.slot_value(path, self.none, etf, self.none, review=True)[1], "hold")

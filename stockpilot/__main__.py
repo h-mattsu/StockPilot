@@ -120,6 +120,8 @@ def main() -> int:
     screen_ledger.add_argument("--root", default="records/screen-ledger", help="Folder for the ranking files (records repo)")
     screen_ledger.add_argument("--data", default="data/screen-ledger", help="Folder for raw inputs (not in git)")
     screen_ledger.add_argument("--date", type=date.fromisoformat, help="Decision date (default: today in JST)")
+    screen_ledger.add_argument("--fins", default="data/supply/fins_summary",
+                               help="score: cached financial summaries used to rebuild candidate-screen-v2")
     forward = commands.add_parser("forward", help="Prospective daily ledger: prepare, context, commit, score")
     forward.add_argument("forward_step", choices=("prepare", "context", "commit", "score"))
     forward.add_argument("--root", default="docs/forward", help="Ledger folder with config.json")
@@ -137,7 +139,10 @@ def main() -> int:
     exits = commands.add_parser("exit-rules", help="Replay sell rules and the regime condition on past screen picks")
     exits.add_argument("--backtest", default="docs/analysis/candidate-screen/backtest-v2.json")
     exits.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
-    exits.add_argument("--out", default="docs/analysis/exit-rules/results.json")
+    exits.add_argument("--out", help="Result JSON (default: docs/analysis/exit-rules/results[-v1.1].json)")
+    exits.add_argument("--version", choices=("v1", "v1.1"), default="v1.1")
+    exits.add_argument("--fins", default="data/supply/fins_summary", help="Cached financial summaries (v1.1 dividends)")
+    exits.add_argument("--no-successors", action="store_true", help="v1.1 sensitivity: cash out delisted issues")
     supply_parser = commands.add_parser("supply-data", help="Cache margin, short-selling and earnings rows per session")
     supply_parser.add_argument("--data", default="data/supply", help="Cache folder (not in git)")
     supply_parser.add_argument("--bars", default="data/swing", help="Daily-bar cache whose sessions are used")
@@ -204,10 +209,21 @@ def main() -> int:
             source = JQuantsMarketData(api_key, retry_rate_limits=True)
             rows = source.records("/indices/bars/daily/topix", {"from": "2021-01-01", "to": "2021-12-31"})
             extra = {date.fromisoformat(r["Date"]): (float(r["O"]), float(r["C"])) for r in rows}
-        backtest, sessions, bars, topix = exit_rules.load_inputs(args.backtest, args.data, extra)
-        report = exit_rules.run(backtest, sessions, bars, topix)
+        if args.version == "v1":
+            backtest, sessions, bars, topix = exit_rules.load_inputs(args.backtest, args.data, extra)
+            report = exit_rules.run(backtest, sessions, bars, topix)
+            out = args.out or "docs/analysis/exit-rules/results.json"
+        else:
+            (backtest, sessions, bars, topix, successors, dividends, estimated,
+             etf_events) = exit_rules.load_inputs_v11(args.backtest, args.data, args.fins, extra,
+                                                     "docs/analysis/exit-rules/successors.json")
+            report = exit_rules.run_v11(backtest, sessions, bars, topix, successors, dividends, etf_events,
+                                        connect=not args.no_successors)
+            report["dividend_forecast_ex_dates"] = sum(len(v) for v in estimated.values())
+            out = args.out or ("docs/analysis/exit-rules/results-v1.1"
+                               + ("-cash-out" if args.no_successors else "") + ".json")
         report["topix_source"] = "J-Quants /indices/bars/daily/topix（2021年はこの実行で取得、以降は data/swing/topix.json）"
-        Path(args.out).write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        Path(out).write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         return write_result(report["summary"])
     if args.command == "holdings":
         from . import holdings as book
@@ -270,11 +286,12 @@ def main() -> int:
                 target, raw_path = ranking.write_day(args.root, args.data, ledger, raw)
                 return write_result(dict(written=str(target), raw=str(raw_path), raw_sha256=ledger["raw_sha256"],
                                          eligible=ledger["eligible"], late=ledger["late"], top=ledger["top"]))
-            report = ranking.score(source, args.root, day)
+            report = ranking.score(source, args.root, day, data=args.data, fins_root=args.fins)
             Path(args.root, "scorecard.json").write_text(
                 json.dumps(report, ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8")
             return write_result(dict(scored_through=report["scored_through"], days=report["days"],
-                                     summary=report["summary"]))
+                                     summary=report["summary"], v2_rebuild=report["v2_rebuild"],
+                                     regime_rule_g={k: v for k, v in report["regime_rule_g"].items()}))
         except (OSError, ValueError, KeyError, MarketDataError) as err:
             screen_ledger.exit(1, f"screen-ledger: {err}\n")
     if args.command in ("screen", "screen-backtest"):

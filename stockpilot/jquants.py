@@ -162,21 +162,27 @@ class JQuantsMarketData:
         """
         found = []
         for row in self._rows("/fins/summary", {"date": str(disclosed_on)}):
-            try:
-                code = row["Code"]
-                if row["DiscDate"] != str(disclosed_on) or not isinstance(code, str) or len(code) != 5:
-                    raise ValueError("Unexpected disclosure date or code")
-                order = (row["DiscDate"], row.get("DiscTime") or "", row.get("DiscNo") or "")
-                for prefix, end, net in (("", "CurFYEn", "FNP"), ("Nx", "NxtFYEn", "NxFNp")):
-                    if not row.get(end):
-                        continue
-                    values = [self._financial_number(row, field)
-                              for field in (prefix + "FOdP", prefix + "FOP", net)]
-                    if all(v is None for v in values):
-                        continue
-                    found.append(ProfitForecast(code, disclosed_on, order, date.fromisoformat(row[end]), *values))
-            except (KeyError, TypeError, InvalidOperation, ValueError) as error:
-                raise MarketDataError("Invalid J-Quants financial summary record") from error
+            found += self.forecasts_from_row(row, disclosed_on)
+        return found
+
+    @classmethod
+    def forecasts_from_row(cls, row: dict, disclosed_on: date) -> list[ProfitForecast]:
+        """The current and next fiscal year's profit forecasts in one summary row (also used on cached rows)."""
+        found = []
+        try:
+            code = row["Code"]
+            if row["DiscDate"] != str(disclosed_on) or not isinstance(code, str) or len(code) != 5:
+                raise ValueError("Unexpected disclosure date or code")
+            order = (row["DiscDate"], row.get("DiscTime") or "", row.get("DiscNo") or "")
+            for prefix, end, net in (("", "CurFYEn", "FNP"), ("Nx", "NxtFYEn", "NxFNp")):
+                if not row.get(end):
+                    continue
+                values = [cls._financial_number(row, field) for field in (prefix + "FOdP", prefix + "FOP", net)]
+                if all(v is None for v in values):
+                    continue
+                found.append(ProfitForecast(code, disclosed_on, order, date.fromisoformat(row[end]), *values))
+        except (KeyError, TypeError, InvalidOperation, ValueError) as error:
+            raise MarketDataError("Invalid J-Quants financial summary record") from error
         return found
 
     def history(
@@ -207,54 +213,60 @@ class JQuantsMarketData:
     def disclosures(self, code: str) -> list[Disclosure]:
         disclosures = []
         for row in self._rows("/fins/summary", {"code": code}):
-            try:
-                if row["Code"] != code:
-                    raise ValueError("Unexpected issue code")
-                published_at = datetime.combine(
-                    date.fromisoformat(row["DiscDate"]), time.fromisoformat(row["DiscTime"]),
-                    JAPAN.timezone,
-                )
-                kind = row["DocType"]
-                base_scope = "nonconsolidated" if "_NonConsolidated_" in kind else "consolidated"
-                forecasts = []
-                for prefix, start, end in (("", "CurFYSt", "CurFYEn"), ("Nx", "NxtFYSt", "NxtFYEn")):
-                    if not row.get(start) or not row.get(end):
-                        continue
-                    fields = (("sales", "FSales", "FNCSales"), ("operating_profit", "FOP", "FNCOP"),
-                              ("net_income", "FNp" if prefix else "FNP", "FNCNP"),
-                              ("eps", "FEPS", "FNCEPS"),
-                              *((f"dividend_{label.lower()}", f"FDiv{label}", None)
-                                for label in (*DIVIDEND_PERIODS, "Ann")))
-                    for metric, standard, individual in fields:
-                        # Dividends are declared by the issuer, not per consolidation scope.
-                        scopes = ((standard, "company" if metric.startswith("dividend_") else base_scope),
-                                  (individual, "nonconsolidated"))
-                        for field, scope in scopes:
-                            if field is None:
-                                continue
-                            amount = self._financial_number(row, prefix + field)
-                            if amount is not None:
-                                forecasts.append(Forecast(date.fromisoformat(row[start]),
-                                                          date.fromisoformat(row[end]), scope,
-                                                          metric, amount))
-                disclosures.append(Disclosure(
-                    row["DiscNo"], published_at, kind,
-                    date.fromisoformat(row["CurPerSt"]) if row.get("CurPerSt") else None,
-                    date.fromisoformat(row["CurPerEn"]) if row.get("CurPerEn") else None,
-                    self._financial_number(row, "Sales"),
-                    self._financial_number(row, "OP"), self._financial_number(row, "NP"),
-                    tuple(forecasts),
-                    row.get("CurPerType") or None,
-                    date.fromisoformat(row["CurFYSt"]) if row.get("CurFYSt") else None,
-                    date.fromisoformat(row["CurFYEn"]) if row.get("CurFYEn") else None,
-                    *(self._financial_number(row, field)
-                      for field in ("EPS", "BPS", "ShEq", "TA", "EqAR", "ShOutFY", "TrShFY")),
-                    tuple((label, amount) for label in DIVIDEND_PERIODS
-                          if (amount := self._financial_number(row, f"Div{label}")) is not None),
-                ))
-            except (KeyError, TypeError, InvalidOperation, ValueError) as error:
-                raise MarketDataError("Invalid J-Quants financial summary record") from error
+            if row.get("Code") != code:
+                raise MarketDataError("Invalid J-Quants financial summary record")
+            disclosures.append(self.parse_summary(row))
         return disclosures
+
+    @classmethod
+    def parse_summary(cls, row: dict) -> Disclosure:
+        """One ``/fins/summary`` row as a ``Disclosure`` (also used on cached rows)."""
+        self = cls
+        try:
+            published_at = datetime.combine(
+                date.fromisoformat(row["DiscDate"]), time.fromisoformat(row["DiscTime"]),
+                JAPAN.timezone,
+            )
+            kind = row["DocType"]
+            base_scope = "nonconsolidated" if "_NonConsolidated_" in kind else "consolidated"
+            forecasts = []
+            for prefix, start, end in (("", "CurFYSt", "CurFYEn"), ("Nx", "NxtFYSt", "NxtFYEn")):
+                if not row.get(start) or not row.get(end):
+                    continue
+                fields = (("sales", "FSales", "FNCSales"), ("operating_profit", "FOP", "FNCOP"),
+                          ("net_income", "FNp" if prefix else "FNP", "FNCNP"),
+                          ("eps", "FEPS", "FNCEPS"),
+                          *((f"dividend_{label.lower()}", f"FDiv{label}", None)
+                            for label in (*DIVIDEND_PERIODS, "Ann")))
+                for metric, standard, individual in fields:
+                    # Dividends are declared by the issuer, not per consolidation scope.
+                    scopes = ((standard, "company" if metric.startswith("dividend_") else base_scope),
+                              (individual, "nonconsolidated"))
+                    for field, scope in scopes:
+                        if field is None:
+                            continue
+                        amount = self._financial_number(row, prefix + field)
+                        if amount is not None:
+                            forecasts.append(Forecast(date.fromisoformat(row[start]),
+                                                      date.fromisoformat(row[end]), scope,
+                                                      metric, amount))
+            return Disclosure(
+                row["DiscNo"], published_at, kind,
+                date.fromisoformat(row["CurPerSt"]) if row.get("CurPerSt") else None,
+                date.fromisoformat(row["CurPerEn"]) if row.get("CurPerEn") else None,
+                self._financial_number(row, "Sales"),
+                self._financial_number(row, "OP"), self._financial_number(row, "NP"),
+                tuple(forecasts),
+                row.get("CurPerType") or None,
+                date.fromisoformat(row["CurFYSt"]) if row.get("CurFYSt") else None,
+                date.fromisoformat(row["CurFYEn"]) if row.get("CurFYEn") else None,
+                *(self._financial_number(row, field)
+                  for field in ("EPS", "BPS", "ShEq", "TA", "EqAR", "ShOutFY", "TrShFY")),
+                tuple((label, amount) for label in DIVIDEND_PERIODS
+                      if (amount := self._financial_number(row, f"Div{label}")) is not None),
+            )
+        except (KeyError, TypeError, InvalidOperation, ValueError) as error:
+            raise MarketDataError("Invalid J-Quants financial summary record") from error
 
     @staticmethod
     def _financial_number(row: dict, field: str) -> Decimal | None:

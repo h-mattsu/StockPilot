@@ -1,0 +1,2746 @@
+{
+ "protocol": "exit-rules-v1.1",
+ "horizon": 60,
+ "fee_one_way": 0.001,
+ "benchmark": "13060 ETF（分配金込み）",
+ "connect_successors": true,
+ "dates": 51,
+ "summary": {
+  "H": {
+   "mean_pct": 5.441,
+   "worst10_mean_pct": -8.298,
+   "beat_topix": "27/51"
+  },
+  "S20": {
+   "mean_pct": 4.68,
+   "worst10_mean_pct": -11.796,
+   "beat_topix": "23/51",
+   "minus_h_mean_pt": -0.761,
+   "minus_h_lower_1pct": -1.914,
+   "vs_h": {
+    "better": 20,
+    "same": 11,
+    "worse": 20
+   },
+   "minus_h_by_year": {
+    "2022": -0.701,
+    "2023": 0.267,
+    "2024": -1.747,
+    "2025": -1.131,
+    "2026": -0.319
+   },
+   "worst10_minus_h_pt": -3.498,
+   "adopted": {
+    "return_improvement": false,
+    "loss_control": false
+   }
+  },
+  "S15": {
+   "mean_pct": 4.552,
+   "worst10_mean_pct": -12.96,
+   "beat_topix": "24/51",
+   "minus_h_mean_pt": -0.889,
+   "minus_h_lower_1pct": -2.353,
+   "vs_h": {
+    "better": 21,
+    "same": 3,
+    "worse": 27
+   },
+   "minus_h_by_year": {
+    "2022": -0.178,
+    "2023": 0.09,
+    "2024": -1.866,
+    "2025": -1.627,
+    "2026": -0.407
+   },
+   "worst10_minus_h_pt": -4.663,
+   "adopted": {
+    "return_improvement": false,
+    "loss_control": false
+   }
+  },
+  "R": {
+   "mean_pct": 5.14,
+   "worst10_mean_pct": -7.881,
+   "beat_topix": "25/51",
+   "minus_h_mean_pt": -0.301,
+   "minus_h_lower_1pct": -1.275,
+   "vs_h": {
+    "better": 22,
+    "same": 0,
+    "worse": 29
+   },
+   "minus_h_by_year": {
+    "2022": -0.991,
+    "2023": 0.272,
+    "2024": -0.415,
+    "2025": -1.436,
+    "2026": 1.321
+   },
+   "worst10_minus_h_pt": 0.417,
+   "adopted": {
+    "return_improvement": false,
+    "loss_control": false
+   }
+  },
+  "SR": {
+   "mean_pct": 4.593,
+   "worst10_mean_pct": -10.363,
+   "beat_topix": "23/51",
+   "minus_h_mean_pt": -0.848,
+   "minus_h_lower_1pct": -2.196,
+   "vs_h": {
+    "better": 23,
+    "same": 0,
+    "worse": 28
+   },
+   "minus_h_by_year": {
+    "2022": -1.179,
+    "2023": 0.298,
+    "2024": -1.571,
+    "2025": -2.15,
+    "2026": 0.762
+   },
+   "worst10_minus_h_pt": -2.066,
+   "adopted": {
+    "return_improvement": false,
+    "loss_control": false
+   }
+  },
+  "G": {
+   "mean_pct": 4.348,
+   "worst10_mean_pct": -8.298,
+   "beat_topix": "22/51",
+   "minus_h_mean_pt": -1.092,
+   "minus_h_lower_1pct": -2.637,
+   "vs_h": {
+    "better": 1,
+    "same": 42,
+    "worse": 8
+   },
+   "minus_h_by_year": {
+    "2022": -2.362,
+    "2023": 0.0,
+    "2024": -1.266,
+    "2025": -1.999,
+    "2026": 0.0
+   },
+   "worst10_minus_h_pt": 0.0,
+   "adopted": {
+    "return_improvement": false,
+    "loss_control": false
+   },
+   "skipped_dates": 9,
+   "skipped_h_mean_pct": 6.19
+  },
+  "ETF": {
+   "mean_pct": 4.697,
+   "worst10_mean_pct": -6.242
+  }
+ },
+ "days": [
+  {
+   "date": "2022-07-01",
+   "picks": 20,
+   "regime_up": false,
+   "returns": {
+    "H": 5.609,
+    "S20": 5.8978,
+    "S15": 6.8202,
+    "R": 5.5114,
+    "SR": 5.5114,
+    "G": 0.0
+   },
+   "topix_pct": 1.448,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2022-08-01",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": -4.5679,
+    "S20": -4.5505,
+    "S15": -3.9753,
+    "R": -3.9151,
+    "SR": -3.4868,
+    "G": -4.5679
+   },
+   "topix_pct": -1.7406,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 16,
+     "stop": 4,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 15,
+     "stop": 0,
+     "review": 5,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 14,
+     "stop": 1,
+     "review": 5,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2022-08-30",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": -1.0466,
+    "S20": -3.1137,
+    "S15": -2.2281,
+    "R": -2.8269,
+    "SR": -3.7511,
+    "G": -1.0466
+   },
+   "topix_pct": 3.0755,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 14,
+     "stop": 6,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 13,
+     "stop": 7,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 6,
+     "stop": 4,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2022-09-29",
+   "picks": 20,
+   "regime_up": false,
+   "returns": {
+    "H": 1.2346,
+    "S20": 0.4603,
+    "S15": 0.2525,
+    "R": 1.3592,
+    "SR": 1.3837,
+    "G": 0.0
+   },
+   "topix_pct": 2.7384,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 1,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2022-10-28",
+   "picks": 20,
+   "regime_up": false,
+   "returns": {
+    "H": 3.4942,
+    "S20": 3.1525,
+    "S15": 3.1525,
+    "R": 2.1919,
+    "SR": 1.8502,
+    "G": 0.0
+   },
+   "topix_pct": 3.1916,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 11,
+     "stop": 1,
+     "review": 8,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2022-11-29",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 1.5983,
+    "S20": -0.2535,
+    "S15": 0.685,
+    "R": -0.5686,
+    "SR": -0.8953,
+    "G": 1.5983
+   },
+   "topix_pct": 0.5243,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 16,
+     "stop": 4,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 13,
+     "stop": 7,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 7,
+     "stop": 0,
+     "review": 13,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 7,
+     "stop": 2,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2022-12-27",
+   "picks": 20,
+   "regime_up": false,
+   "returns": {
+    "H": 6.1987,
+    "S20": 6.0237,
+    "S15": 6.5695,
+    "R": 3.8299,
+    "SR": 3.6549,
+    "G": 0.0
+   },
+   "topix_pct": 3.3177,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 1,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2023-01-27",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 7.2724,
+    "S20": 7.3917,
+    "S15": 8.0545,
+    "R": 10.2119,
+    "SR": 10.2119,
+    "G": 7.2724
+   },
+   "topix_pct": 4.091,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 13,
+     "stop": 0,
+     "review": 7,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 13,
+     "stop": 0,
+     "review": 7,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2023-02-27",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 4.0533,
+    "S20": 4.6967,
+    "S15": 4.9249,
+    "R": 7.5031,
+    "SR": 7.5031,
+    "G": 4.0533
+   },
+   "topix_pct": 8.5075,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2023-03-28",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 13.8259,
+    "S20": 14.298,
+    "S15": 14.2784,
+    "R": 17.4706,
+    "SR": 17.4706,
+    "G": 13.8259
+   },
+   "topix_pct": 15.8844,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2023-04-25",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 14.669,
+    "S20": 14.669,
+    "S15": 14.6255,
+    "R": 11.1618,
+    "SR": 11.1618,
+    "G": 14.669
+   },
+   "topix_pct": 12.2298,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2023-05-26",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 6.0643,
+    "S20": 5.9403,
+    "S15": 6.1461,
+    "R": 7.5514,
+    "SR": 7.4699,
+    "G": 6.0643
+   },
+   "topix_pct": 3.9705,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 16,
+     "stop": 4,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 16,
+     "stop": 0,
+     "review": 4,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 16,
+     "stop": 1,
+     "review": 3,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2023-06-23",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 7.0514,
+    "S20": 7.3865,
+    "S15": 7.6761,
+    "R": 6.6941,
+    "SR": 7.0667,
+    "G": 7.0514
+   },
+   "topix_pct": 6.2425,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 1,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2023-07-24",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": -1.7655,
+    "S20": -1.3355,
+    "S15": -1.9473,
+    "R": -0.9441,
+    "SR": -0.9441,
+    "G": -1.7655
+   },
+   "topix_pct": -0.1999,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2023-08-22",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 3.4352,
+    "S20": 3.4352,
+    "S15": 3.3448,
+    "R": 3.9654,
+    "SR": 3.9654,
+    "G": 3.4352
+   },
+   "topix_pct": 6.7241,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 13,
+     "stop": 0,
+     "review": 7,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 13,
+     "stop": 0,
+     "review": 7,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2023-09-20",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": -6.859,
+    "S20": -5.5527,
+    "S15": -7.724,
+    "R": -7.177,
+    "SR": -7.177,
+    "G": -6.859
+   },
+   "topix_pct": -2.7321,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 11,
+     "stop": 9,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 4,
+     "stop": 0,
+     "review": 16,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 4,
+     "stop": 0,
+     "review": 16,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2023-10-19",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 10.6688,
+    "S20": 10.6688,
+    "S15": 10.1569,
+    "R": 8.4473,
+    "SR": 8.4473,
+    "G": 10.6688
+   },
+   "topix_pct": 11.4314,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2023-11-17",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 13.3204,
+    "S20": 13.3394,
+    "S15": 13.4238,
+    "R": 11.2819,
+    "SR": 11.3009,
+    "G": 13.3204
+   },
+   "topix_pct": 10.4273,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 5,
+     "stop": 1,
+     "review": 14,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2023-12-18",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 26.1914,
+    "S20": 26.1914,
+    "S15": 26.0455,
+    "R": 25.0217,
+    "SR": 25.0217,
+    "G": 26.1914
+   },
+   "topix_pct": 18.7704,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2024-01-19",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 14.0355,
+    "S20": 14.0355,
+    "S15": 12.4423,
+    "R": 11.691,
+    "SR": 11.691,
+    "G": 14.0355
+   },
+   "topix_pct": 6.1414,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 11,
+     "stop": 0,
+     "review": 9,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 11,
+     "stop": 0,
+     "review": 9,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2024-02-19",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 11.7689,
+    "S20": 11.3629,
+    "S15": 11.4493,
+    "R": 8.9911,
+    "SR": 8.5851,
+    "G": 11.7689
+   },
+   "topix_pct": 5.4166,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 1,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2024-03-19",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 16.5755,
+    "S20": 16.5755,
+    "S15": 16.8671,
+    "R": 17.2504,
+    "SR": 17.2504,
+    "G": 16.5755
+   },
+   "topix_pct": -2.5899,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 13,
+     "stop": 0,
+     "review": 7,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 13,
+     "stop": 0,
+     "review": 7,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2024-04-17",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 7.0995,
+    "S20": 7.0995,
+    "S15": 7.1465,
+    "R": 8.5066,
+    "SR": 8.5066,
+    "G": 7.0995
+   },
+   "topix_pct": 9.0716,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 13,
+     "stop": 0,
+     "review": 7,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 13,
+     "stop": 0,
+     "review": 7,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2024-05-20",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": -9.4877,
+    "S20": -14.2788,
+    "S15": -13.3866,
+    "R": -10.2242,
+    "SR": -11.5392,
+    "G": -9.4877
+   },
+   "topix_pct": -7.097,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 5,
+     "stop": 15,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 3,
+     "stop": 17,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 3,
+     "stop": 5,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2024-06-17",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": -8.9086,
+    "S20": -14.0608,
+    "S15": -13.0198,
+    "R": -8.3176,
+    "SR": -10.403,
+    "G": -8.9086
+   },
+   "topix_pct": -6.7946,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 7,
+     "stop": 13,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 2,
+     "stop": 18,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 6,
+     "stop": 4,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2024-07-16",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": -5.8229,
+    "S20": -16.0955,
+    "S15": -18.7283,
+    "R": -6.1379,
+    "SR": -16.0955,
+    "G": -5.8229
+   },
+   "topix_pct": -6.6821,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 4,
+     "stop": 16,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 1,
+     "stop": 19,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 7,
+     "stop": 0,
+     "review": 13,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 4,
+     "stop": 16,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2024-08-14",
+   "picks": 20,
+   "regime_up": false,
+   "returns": {
+    "H": 8.7054,
+    "S20": 8.6922,
+    "S15": 8.2142,
+    "R": 5.8167,
+    "SR": 5.8035,
+    "G": 0.0
+   },
+   "topix_pct": 6.679,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 7,
+     "stop": 1,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2024-09-11",
+   "picks": 20,
+   "regime_up": false,
+   "returns": {
+    "H": 6.4852,
+    "S20": 6.5938,
+    "S15": 6.3639,
+    "R": 8.1262,
+    "SR": 8.1262,
+    "G": 0.0
+   },
+   "topix_pct": 6.6342,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 15,
+     "stop": 0,
+     "review": 5,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 15,
+     "stop": 0,
+     "review": 5,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2024-10-11",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": -6.7983,
+    "S20": -6.9814,
+    "S15": -6.365,
+    "R": -6.6789,
+    "SR": -6.6012,
+    "G": -6.7983
+   },
+   "topix_pct": -2.1118,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 1,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2024-11-12",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": -3.3328,
+    "S20": -3.3382,
+    "S15": -2.9616,
+    "R": -1.6625,
+    "SR": -1.6625,
+    "G": -3.3328
+   },
+   "topix_pct": -0.2694,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 16,
+     "stop": 4,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 5,
+     "stop": 0,
+     "review": 15,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 5,
+     "stop": 0,
+     "review": 15,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2024-12-10",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 4.2396,
+    "S20": 3.994,
+    "S15": 4.1446,
+    "R": 2.2163,
+    "SR": 2.05,
+    "G": 4.2396
+   },
+   "topix_pct": -1.6212,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 16,
+     "stop": 4,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 1,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2025-01-14",
+   "picks": 20,
+   "regime_up": false,
+   "returns": {
+    "H": -3.766,
+    "S20": -2.3112,
+    "S15": -1.5083,
+    "R": -3.7677,
+    "SR": -3.5775,
+    "G": 0.0
+   },
+   "topix_pct": -7.9066,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 14,
+     "stop": 6,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 10,
+     "stop": 1,
+     "review": 9,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2025-02-12",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 0.1355,
+    "S20": -6.6933,
+    "S15": -10.1773,
+    "R": -1.1275,
+    "SR": -2.5661,
+    "G": 0.1355
+   },
+   "topix_pct": 1.426,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 10,
+     "stop": 10,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 6,
+     "stop": 14,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 11,
+     "stop": 0,
+     "review": 9,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 3,
+     "review": 9,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2025-03-13",
+   "picks": 20,
+   "regime_up": false,
+   "returns": {
+    "H": 3.8521,
+    "S20": -5.0589,
+    "S15": -9.49,
+    "R": 2.927,
+    "SR": -4.9073,
+    "G": 0.0
+   },
+   "topix_pct": 4.753,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 11,
+     "stop": 9,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 4,
+     "stop": 16,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 9,
+     "review": 3,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2025-04-11",
+   "picks": 20,
+   "regime_up": false,
+   "returns": {
+    "H": 23.8992,
+    "S20": 23.8992,
+    "S15": 23.8992,
+    "R": 14.0087,
+    "SR": 14.0087,
+    "G": 0.0
+   },
+   "topix_pct": 13.4375,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2025-05-14",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 17.5724,
+    "S20": 18.2305,
+    "S15": 18.5208,
+    "R": 16.2235,
+    "SR": 16.8816,
+    "G": 17.5724
+   },
+   "topix_pct": 8.8394,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 15,
+     "stop": 0,
+     "review": 5,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 14,
+     "stop": 1,
+     "review": 5,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2025-06-11",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 18.2099,
+    "S20": 18.2099,
+    "S15": 18.2099,
+    "R": 13.9365,
+    "SR": 13.9365,
+    "G": 18.2099
+   },
+   "topix_pct": 11.2867,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2025-07-09",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 18.2418,
+    "S20": 18.2418,
+    "S15": 18.2202,
+    "R": 17.4892,
+    "SR": 17.4892,
+    "G": 18.2418
+   },
+   "topix_pct": 15.1121,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2025-08-07",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 15.0386,
+    "S20": 14.9636,
+    "S15": 15.1817,
+    "R": 18.3175,
+    "SR": 18.3175,
+    "G": 15.0386
+   },
+   "topix_pct": 11.2022,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2025-09-05",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 13.6361,
+    "S20": 13.9371,
+    "S15": 14.5292,
+    "R": 13.1569,
+    "SR": 12.9903,
+    "G": 13.6361
+   },
+   "topix_pct": 8.1859,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 10,
+     "stop": 1,
+     "review": 9,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2025-10-07",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 14.494,
+    "S20": 14.298,
+    "S15": 14.1755,
+    "R": 11.0788,
+    "SR": 11.0788,
+    "G": 14.494
+   },
+   "topix_pct": 8.2637,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2025-11-06",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 14.4984,
+    "S20": 14.4984,
+    "S15": 14.4984,
+    "R": 15.8152,
+    "SR": 15.8152,
+    "G": 14.4984
+   },
+   "topix_pct": 10.9983,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 15,
+     "stop": 0,
+     "review": 5,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 15,
+     "stop": 0,
+     "review": 5,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2025-12-05",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 4.0144,
+    "S20": 4.0375,
+    "S15": 4.2433,
+    "R": 4.5321,
+    "SR": 4.5551,
+    "G": 4.0144
+   },
+   "topix_pct": 5.9529,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 9,
+     "stop": 1,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2026-01-07",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 2.5655,
+    "S20": 3.1065,
+    "S15": 2.4721,
+    "R": 4.3593,
+    "SR": 4.103,
+    "G": 2.5655
+   },
+   "topix_pct": 5.2842,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 2,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2026-02-05",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 8.8493,
+    "S20": 9.602,
+    "S15": 8.4565,
+    "R": 10.3478,
+    "SR": 10.3478,
+    "G": 8.8493
+   },
+   "topix_pct": 6.525,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 13,
+     "stop": 7,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2026-03-09",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": -6.3472,
+    "S20": -4.2189,
+    "S15": -6.7721,
+    "R": -3.4842,
+    "SR": -3.5152,
+    "G": -6.3472
+   },
+   "topix_pct": 6.6901,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 13,
+     "stop": 7,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 8,
+     "stop": 12,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 5,
+     "stop": 4,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2026-04-07",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": -7.805,
+    "S20": -6.9402,
+    "S15": -6.6452,
+    "R": -1.7883,
+    "SR": -2.6863,
+    "G": -7.805
+   },
+   "topix_pct": 7.6901,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 12,
+     "stop": 8,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 8,
+     "stop": 12,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 7,
+     "stop": 3,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2026-05-11",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": -8.428,
+    "S20": -7.5618,
+    "S15": -6.7047,
+    "R": -7.0052,
+    "SR": -6.3877,
+    "G": -8.428
+   },
+   "topix_pct": 2.2095,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 11,
+     "stop": 9,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 10,
+     "stop": 10,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 5,
+     "stop": 0,
+     "review": 15,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 5,
+     "stop": 5,
+     "review": 10,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2026-06-08",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 2.7961,
+    "S20": 0.7052,
+    "S15": 0.5581,
+    "R": 1.8688,
+    "SR": 1.8688,
+    "G": 2.7961
+   },
+   "topix_pct": 4.2628,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2026-07-06",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": 4.902,
+    "S20": -2.1483,
+    "S15": -0.9876,
+    "R": 3.7194,
+    "SR": -0.7418,
+    "G": 4.902
+   },
+   "topix_pct": 1.6323,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 14,
+     "stop": 6,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 12,
+     "stop": 5,
+     "review": 3,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  },
+  {
+   "date": "2026-08-04",
+   "picks": 20,
+   "regime_up": true,
+   "returns": {
+    "H": -3.8911,
+    "S20": -2.4577,
+    "S15": -0.9922,
+    "R": -4.8095,
+    "SR": -4.2522,
+    "G": -3.8911
+   },
+   "topix_pct": -0.9654,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S20": {
+     "hold": 16,
+     "stop": 4,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "S15": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "R": {
+     "hold": 7,
+     "stop": 0,
+     "review": 13,
+     "cash": 0,
+     "delisted_cash": 0
+    },
+    "SR": {
+     "hold": 7,
+     "stop": 2,
+     "review": 11,
+     "cash": 0,
+     "delisted_cash": 0
+    }
+   }
+  }
+ ],
+ "dividend_forecast_ex_dates": 21,
+ "topix_source": "J-Quants /indices/bars/daily/topix（2021年はこの実行で取得、以降は data/swing/topix.json）"
+}

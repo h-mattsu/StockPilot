@@ -176,3 +176,162 @@ def load_inputs(backtest_path, cache_root, extra_topix=None):
         kept[day] = {c: (rows[c][0], rows[c][3]) for c in codes if c in rows and rows[c]}
     topix = {**(extra_topix or {}), **topix}
     return backtest, [d for d in sessions if d <= end], kept.__getitem__, topix
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# exit-rules-v1.1 (docs/analysis/exit-rules/protocol-v1.1.md): every slot is followed to the horizon on the same
+# capital, delisted issues continue on their successor, and the benchmark is the buyable ETF with distributions,
+# compared with stocks that receive their dividends.
+
+PARAMS = dict(H={}, S20=dict(stop=0.20), S15=dict(stop=0.15), R=dict(review=True), SR=dict(stop=0.20, review=True))
+
+
+def leg(entry, exit_price, paid):
+    """Value of 1 yen bought at ``entry`` (one-way fee) and sold at ``exit_price`` (one-way fee), plus cash paid."""
+    return (1 - FEE) / entry * (exit_price * (1 - FEE) + paid)
+
+
+def slot_value(path, paid, etf, etf_paid, stop=None, review=False):
+    """Value of 1 yen given to one pick, and how it ended.
+
+    ``path[k]`` is ``(open, close)`` of session i+k on the adjusted basis or ``None``. ``paid(a, b)`` is the cash
+    per share received by a holder bought at session a's open and sold at session b; ``etf``/``etf_paid`` are the
+    same for the ETF. A slot without an entry stays in cash; a path that ends before the horizon (a delisting with
+    no successor) is sold at its last close.
+    """
+    if path[1] is None or path[1][0] is None:
+        return 1.0, "cash"
+    entry = path[1][0]
+    last = max((k for k in range(1, HORIZON + 1) if path[k] is not None and path[k][1] is not None), default=None)
+    if last is None:
+        return 1.0, "cash"
+    for k in range(1, min(last, HORIZON - 1) + 1):
+        bar = path[k]
+        if bar is None or bar[1] is None:
+            continue
+        if stop is not None and bar[1] <= entry * (1 - stop):
+            j = next((j for j in range(k + 1, HORIZON + 1) if path[j] and path[j][0] is not None), None)
+            if j is not None:
+                return leg(entry, path[j][0], paid(1, j)), "stop"
+        if review and k == REVIEW_AT:
+            mine = (bar[1] + paid(1, k)) / entry
+            market = (etf[REVIEW_AT][1] + etf_paid(1, REVIEW_AT)) / etf[1][0]
+            nxt = path[k + 1]
+            if mine < market and nxt is not None and nxt[0] is not None:
+                held = leg(entry, nxt[0], paid(1, k + 1))
+                return held * leg(etf[k + 1][0], etf[HORIZON][1], etf_paid(k + 1, HORIZON)), "review"
+    if last < HORIZON:
+        return leg(entry, path[last][1], paid(1, last)), "delisted_cash"
+    return leg(entry, path[HORIZON][1], paid(1, HORIZON)), "hold"
+
+
+def judgment_day_v11(paths, paids, etf, etf_paid, regime_up):
+    out, exits = {}, {}
+    for rule, kw in PARAMS.items():
+        values = [slot_value(p, pd, etf, etf_paid, **kw) for p, pd in zip(paths, paids)]
+        out[rule] = round(100 * (fmean(v for v, _ in values) - 1), 4)
+        exits[rule] = {kind: sum(1 for _, k in values if k == kind)
+                       for kind in ("hold", "stop", "review", "cash", "delisted_cash")}
+    out["G"] = out["H"] if regime_up else 0.0
+    bench = leg(etf[1][0], etf[HORIZON][1], etf_paid(1, HORIZON))
+    return out, exits, round(100 * (bench - 1), 4)
+
+
+def dividend_events_from_cache(rows_by_code, sessions):
+    """Per code ``{ex_date: yen per share as declared}`` and the ex-dates that used a forecast."""
+    from .jquants import JQuantsMarketData
+    from .valuation import dividend_schedule
+
+    events, estimated = {}, {}
+    for code, rows in rows_by_code.items():
+        disclosures = [JQuantsMarketData.parse_summary(r) for r in rows]
+        events[code], estimated[code] = dividend_schedule(disclosures, sessions)
+    return events, estimated
+
+
+def run_v11(backtest, sessions, bars, topix, successors, dividends, etf_events, connect=True):
+    """``bars(day)`` gives ``{code: (open, close, raw_close)}``; ``dividends[code]`` is ``{ex_date: yen}``."""
+    from . import etf as etfmod
+
+    index = {d: n for n, d in enumerate(sessions)}
+    tdays = sorted(topix)
+    days, used_forecast = [], 0
+    for row in backtest["rows"]:
+        day = date.fromisoformat(row["date"])
+        i = index[day]
+        window = sessions[i:i + HORIZON + 1]
+        per_day = [bars(d) for d in window]
+
+        def bar_of(code, k, ratio=1.0):
+            b = per_day[k].get(code)
+            return None if b is None else (b[0] * ratio if b[0] is not None else None,
+                                           b[1] * ratio if b[1] is not None else None)
+
+        def paid_fn(codes):
+            # cash per original share for ex-dates in (window[a], window[b]], adjusted to today's price basis
+            def paid(a, b):
+                total = 0.0
+                for code, ratio in codes:
+                    for ex, amount in dividends.get(code, {}).items():
+                        if window[a] < ex <= window[b]:
+                            k = window.index(ex) if ex in window else None
+                            cum = per_day[k - 1].get(code) if k else None
+                            if cum and cum[2]:
+                                total += float(amount) * (cum[1] / cum[2]) * ratio
+                return total
+            return paid
+
+        paths, paids = [], []
+        for code in row["picks"]:
+            path = [bar_of(code, k) for k in range(HORIZON + 1)]
+            codes = [(code, 1.0)]
+            nxt = successors.get(code) if connect else None
+            if nxt:
+                ratio = float(nxt["ratio"])
+                path = [path[k] if path[k] is not None else bar_of(nxt["to"], k, ratio) for k in range(HORIZON + 1)]
+                codes.append((nxt["to"], ratio))
+            paths.append(path)
+            paids.append(paid_fn(codes))
+        etf = [bar_of(etfmod.CODE, k) for k in range(HORIZON + 1)]
+        if any(etf[k] is None for k in (1, REVIEW_AT, REVIEW_AT + 1, HORIZON)):
+            raise ValueError(f"{day}: ETF の日足が欠けています")
+        etf_paid = lambda a, b: float(etfmod.paid_between(etf_events, window[a], window[b]))
+        closes = [topix[d][1] for d in tdays if d <= day]
+        regime = above_sma(closes)
+        returns, exits, bench = judgment_day_v11(paths, paids, etf, etf_paid, regime)
+        days.append(dict(date=row["date"], picks=len(row["picks"]), regime_up=regime, returns=returns,
+                         topix_pct=bench, exits=exits))
+    summary = summarize(days)
+    summary["ETF"] = summary.pop("TOPIX")
+    return dict(protocol="exit-rules-v1.1", horizon=HORIZON, fee_one_way=FEE, benchmark="13060 ETF（分配金込み）",
+                connect_successors=connect, dates=len(days), summary=summary, days=days)
+
+
+def load_inputs_v11(backtest_path, cache_root, fins_root, extra_topix=None, successors_path=None):
+    from . import etf as etfmod, swing_data
+    import gzip
+    from pathlib import Path
+
+    backtest = json.loads(open(backtest_path, encoding="utf-8").read())
+    successors = json.loads(Path(successors_path).read_text(encoding="utf-8"))["successors"] if successors_path else {}
+    first = date.fromisoformat(backtest["rows"][0]["date"])
+    sessions, bars, _, topix = swing_data.load(cache_root, first=first)
+    codes = {c for r in backtest["rows"] for c in r["picks"]} | {s["to"] for s in successors.values()} | {etfmod.CODE}
+    last = date.fromisoformat(backtest["rows"][-1]["date"])
+    end = sessions[sessions.index(last) + HORIZON]
+    kept = {}
+    for day, rows in bars():
+        if day > end:
+            break
+        kept[day] = {c: (rows[c][0], rows[c][3], rows[c][6]) for c in codes if c in rows and rows[c]}
+    rows_by_code = {}
+    for path in sorted(Path(fins_root).glob("*.json.gz")):
+        for r in json.loads(gzip.open(path).read()):
+            if r.get("Code") in codes:
+                rows_by_code.setdefault(r["Code"], []).append(r)
+    all_sessions, _, _, _ = swing_data.load(cache_root)
+    dividends, estimated = dividend_events_from_cache(rows_by_code, all_sessions)
+    etf_events = etfmod.ex_dates(etfmod.load_distributions(), all_sessions)
+    topix = {**(extra_topix or {}), **topix}
+    sessions = [d for d in sessions if d <= end]
+    return backtest, sessions, kept.__getitem__, topix, successors, dividends, estimated, etf_events
