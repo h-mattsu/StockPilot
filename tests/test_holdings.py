@@ -71,7 +71,7 @@ class HoldingsTest(TestCase):
         self.assertIn("sell_rule", rows["19610"]["alerts"])
         self.assertEqual(rows["81540"]["entry_basis"], "open_estimate")
         self.assertEqual(rows["81540"]["return_pct"], 5.0)
-        self.assertEqual(rows["81540"]["alerts"], [])
+        self.assertEqual(rows["81540"]["alerts"], ["plan_missing"])
         self.assertEqual(rows["19610"]["sessions_held"], 3)
         self.assertEqual(report["total"]["value_yen"], 2000 * 20 + 5250 * 10)
         self.assertEqual(report["total"]["return_pct"], round((92500 / 100000 - 1) * 100, 2))
@@ -183,6 +183,34 @@ class HoldingsTest(TestCase):
         self.assertTrue(book.relevant_gap("19610 08:59 更新・削除または原本未確認", {"1961"}))
         self.assertTrue(book.relevant_gap("https://www.release.tdnet.info/...: timed out", {"1961"}))
 
+    def test_swing_exit_plan_is_judged_on_the_close(self):
+        rules, positions = book.load(self.file)
+        positions[0].plan = dict(target_pct=8, stop_pct=-5, max_sessions=4, set_on="2026-12-09")
+        positions[1].plan = dict(target_pct=5, stop_pct=-5, max_sessions=3)
+        book.save(self.file, rules, positions)
+        rows = {r["code"]: r for r in self.run_check()["positions"]}
+        sanki, kaga = rows["19610"], rows["81540"]
+        self.assertIn("plan_stop", sanki["alerts"])  # -20% <= -5%
+        self.assertIn("plan_time_soon", sanki["alerts"])  # 3 of 4 sessions
+        self.assertEqual(sanki["sessions_left"], 1)
+        self.assertIn("plan_target", kaga["alerts"])  # +5% >= +5%
+        self.assertIn("plan_time", kaga["alerts"])  # 3 of 3 sessions
+        self.assertNotIn("plan_missing", kaga["alerts"])
+        text = (self.dir / "reports" / f"{DAY}.md").read_text()
+        self.assertIn("損切りの条件に到達", text)
+        self.assertIn("+8%で利益確定", text)
+        self.assertIn("検証していない", text)
+
+    def test_plan_values_are_checked(self):
+        row = dict(code="1961", shares=1, bought_on="2026-12-09")
+        for plan in (dict(target_pct=-1), dict(stop_pct=3), dict(max_sessions=0), dict(max_sessions=2.5),
+                     dict(trail_pct=5)):
+            with self.assertRaises(ValueError):
+                book.Position.from_json(row | dict(plan=plan))
+        position = book.Position.from_json(row | dict(plan=dict(target_pct=8, stop_pct=None)))
+        self.assertEqual(position.plan, dict(target_pct=8))
+        self.assertEqual(book.Position.from_json(position.to_json()).plan, dict(target_pct=8))
+
     def test_refuses_before_prices_and_bad_input(self):
         with self.assertRaises(ValueError):
             self.run_check(now=datetime.combine(DAY, time(12), JAPAN.timezone))
@@ -206,10 +234,34 @@ class HoldingsCliTest(TestCase):
         path = str(folder / "h.json")
         with redirect_stdout(io.StringIO()):
             self.assertEqual(main(["holdings", "add", "--file", path, "--code", "1961", "--shares", "20",
-                                   "--date", "2026-12-09", "--name", "三機工業", "--reason", "上方修正"]), 0)
+                                   "--date", "2026-12-09", "--name", "三機工業", "--reason", "上方修正",
+                                   "--target-pct", "8", "--stop-pct", "-5", "--max-sessions", "15"]), 0)
             self.assertEqual(main(["holdings", "fill", "--file", path, "--code", "1961", "--price", "2518"]), 0)
             self.assertEqual(main(["holdings", "sell", "--file", path, "--code", "19610", "--price", "2700",
                                    "--date", "2026-12-20"]), 0)
         _, positions = book.load(path)
         self.assertEqual((positions[0].code, positions[0].price, positions[0].sold_price, positions[0].sold_on),
                          ("19610", D("2518"), D("2700"), date(2026, 12, 20)))
+        self.assertEqual(positions[0].plan, dict(target_pct=8.0, stop_pct=-5.0, max_sessions=15, set_on="2026-12-09"))
+
+    def test_plan_is_required_when_buying_and_set_once(self):
+        import io
+        from contextlib import redirect_stderr, redirect_stdout
+        from unittest.mock import patch
+        from stockpilot.__main__ import main as cli
+        def main(args):
+            with patch("sys.argv", ["stockpilot", *args]):
+                return cli()
+        path = str(Path(tempfile.mkdtemp()) / "h.json")
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                main(["holdings", "add", "--file", path, "--code", "1961", "--shares", "20", "--date", "2026-12-09"])
+            # A position bought before plans existed gets one later, once.
+            book.save(path, dict(book.DEFAULT_RULES), [book.Position("19610", 20, date(2026, 12, 9))])
+            plan = ["--target-pct", "10", "--stop-pct", "-6", "--max-sessions", "20"]
+            self.assertEqual(main(["holdings", "plan", "--file", path, "--code", "1961", "--date", "2026-12-10", *plan]), 0)
+            with self.assertRaises(SystemExit):
+                main(["holdings", "plan", "--file", path, "--code", "1961", "--target-pct", "20", "--stop-pct", "-6",
+                      "--max-sessions", "20"])
+        _, positions = book.load(path)
+        self.assertEqual(positions[0].plan, dict(target_pct=10.0, stop_pct=-6.0, max_sessions=20, set_on="2026-12-10"))

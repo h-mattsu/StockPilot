@@ -10,6 +10,8 @@ Checks per open position
 - sessions held and the next review milestone (20 and 60 sessions)
 - the estimated next results date
 - new TDnet disclosures of the company since the previous check, with topic tags
+- the swing exit plan set when it was bought (``plan``): a profit target, a stop and a holding limit in sessions.
+  The plan is the user's own and is not validated; the check only says when the close meets it.
 """
 
 import json
@@ -30,6 +32,10 @@ VERDICT_MIN_POSITIONS, VERDICT_MIN_DATES, VERDICT_SESSIONS = 20, 5, 60
 DEFAULT_RULES = dict(review_pct=-15, sell_pct=-20, milestones=[20, 60], earnings_warn_weekdays=5,
                      milestone_warn_sessions=2)
 ALERT_TOPICS = ("risk", "guidance")
+PLAN_KEYS = ("target_pct", "stop_pct", "max_sessions")
+PLAN_NOTE = ("売りの条件（利益確定・損切り・期限）は買うときに利用者が決めたもので、検証していない。過去検証のスイングの型"
+             "（swing-setups-v1）は、決まった手仕舞いで売買しても TOPIX を上回らなかった。条件は引けの値で判定し、"
+             "売るなら翌営業日の寄付きになるため、約定は条件の値からずれる")
 
 
 def code5(code):
@@ -49,6 +55,7 @@ class Position:
     sold_on: date | None = None
     sold_price: Decimal | None = None
     note: str | None = None
+    plan: dict = field(default_factory=dict)  # swing exit plan: target_pct > 0, stop_pct < 0, max_sessions > 0
 
     @classmethod
     def from_json(cls, row):
@@ -62,13 +69,47 @@ class Position:
             raise ValueError(f"{row.get('code')}: 約定価格は正の数にしてください")
         return cls(code5(row["code"]), shares, day(row["bought_on"]), price, row.get("name"),
                    list(row.get("reasons", [])), list(row.get("breaks", [])), day(row.get("sold_on")),
-                   num(row.get("sold_price")), row.get("note"))
+                   num(row.get("sold_price")), row.get("note"), check_plan(row.get("code"), row.get("plan")))
 
     def to_json(self):
         text = lambda v: None if v is None else str(v)
         return dict(code=self.code, name=self.name, shares=self.shares, bought_on=text(self.bought_on),
                     price=text(self.price), reasons=self.reasons, breaks=self.breaks,
-                    sold_on=text(self.sold_on), sold_price=text(self.sold_price), note=self.note)
+                    sold_on=text(self.sold_on), sold_price=text(self.sold_price), note=self.note, plan=self.plan)
+
+
+def check_plan(code, plan):
+    """The exit plan with only the keys that are set; raises on a value that cannot be a plan."""
+    plan = {k: v for k, v in (plan or {}).items() if v is not None}
+    unknown = set(plan) - set(PLAN_KEYS) - {"set_on"}
+    if unknown:
+        raise ValueError(f"{code}: 売りの条件に知らない項目があります: {sorted(unknown)}")
+    number = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+    if "target_pct" in plan and not (number(plan["target_pct"]) and plan["target_pct"] > 0):
+        raise ValueError(f"{code}: 利益確定（target_pct）は正の数にしてください")
+    if "stop_pct" in plan and not (number(plan["stop_pct"]) and plan["stop_pct"] < 0):
+        raise ValueError(f"{code}: 損切り（stop_pct）は負の数にしてください")
+    if "max_sessions" in plan and not (isinstance(plan["max_sessions"], int) and not isinstance(plan["max_sessions"], bool)
+                                       and plan["max_sessions"] > 0):
+        raise ValueError(f"{code}: 期限（max_sessions）は正の整数にしてください")
+    return plan
+
+
+def plan_alerts(plan, ret, held, warn):
+    """Alerts for the swing exit plan, judged on the close; ``ret`` is the price return in %."""
+    if not set(plan) & set(PLAN_KEYS):
+        return ["plan_missing"]
+    alerts = []
+    if ret is not None and "target_pct" in plan and ret >= plan["target_pct"]:
+        alerts.append("plan_target")
+    if ret is not None and "stop_pct" in plan and ret <= plan["stop_pct"]:
+        alerts.append("plan_stop")
+    if "max_sessions" in plan:
+        if held >= plan["max_sessions"]:
+            alerts.append("plan_time")
+        elif plan["max_sessions"] - held <= warn:
+            alerts.append("plan_time_soon")
+    return alerts
 
 
 def load(path):
@@ -154,6 +195,7 @@ def evaluate(position, day, sessions, today, bought, bench_today, bench_bought, 
         alerts.append("sell_rule")
     elif ret <= rules["review_pct"]:
         alerts.append("review_rule")
+    alerts += plan_alerts(position.plan, ret, held, rules["milestone_warn_sessions"])
     step = milestone(held, rules)
     if step and step["due"]:
         alerts.append(f"milestone_{step['sessions']}")
@@ -177,11 +219,15 @@ def evaluate(position, day, sessions, today, bought, bench_today, bench_bought, 
                 sessions_held=held, next_milestone=step,
                 next_earnings=None if estimate is None else dict(estimated_date=str(estimate),
                                                                 basis=earnings.get("basis")),
-                disclosures=news, alerts=alerts, reasons=position.reasons, breaks=position.breaks)
+                disclosures=news, alerts=alerts, reasons=position.reasons, breaks=position.breaks,
+                plan=position.plan or None,
+                sessions_left=(position.plan["max_sessions"] - held) if "max_sessions" in position.plan else None)
 
 
 LABELS = dict(sell_rule="売りのルールに該当", review_rule="見直しのルールに該当", price_missing="株価なし",
-              earnings_soon="決算発表が近い", disclosure_to_read="要確認の開示", new_disclosure="新しい開示")
+              earnings_soon="決算発表が近い", disclosure_to_read="要確認の開示", new_disclosure="新しい開示",
+              plan_target="利益確定の条件に到達", plan_stop="損切りの条件に到達", plan_time="保有の期限に到達",
+              plan_time_soon="保有の期限が近い", plan_missing="売りの条件が未設定（holdings plan で決める）")
 
 
 def summary_lines(report):
@@ -199,6 +245,12 @@ def summary_lines(report):
                   for a in row["alerts"]]
         basis = "（約定価格が未入力のため買付日の始値で計算）" if row["entry_basis"] == "open_estimate" else ""
         plan = []
+        if row.get("plan"):
+            terms = row["plan"]
+            parts = ([f"+{terms['target_pct']}%で利益確定"] if "target_pct" in terms else []) + \
+                    ([f"{terms['stop_pct']}%で損切り"] if "stop_pct" in terms else []) + \
+                    ([f"{terms['max_sessions']}営業日で手仕舞い（残り{row['sessions_left']}）"] if "max_sessions" in terms else [])
+            plan.append("売りの条件 " + "・".join(parts))
         if row["next_milestone"]:
             plan.append(f"{row['next_milestone']['sessions']}営業日の見直しまで{row['next_milestone']['sessions_until']}営業日")
         if row["next_earnings"]:
@@ -218,7 +270,8 @@ def summary_lines(report):
             if reached:
                 lines.append(f"- {s['name'] or s['code']}（{s['bought_on']} 買付）：{'、'.join(reached)}")
         lines.append(f"- 判定：{card['verdict']['status']}")
-    lines += ["", f"注：{report['price_rule_note']}。個別株の上乗せが検証されるまで、国内株の資金は TOPIX 連動 ETF が既定"]
+    lines += ["", f"注：{report.get('plan_note', PLAN_NOTE)}"]
+    lines += [f"注：{report['price_rule_note']}。個別株の上乗せが検証されるまで、国内株の資金は TOPIX 連動 ETF が既定"]
     if report["missing"]:
         lines += ["", "取得できなかったもの：", *[f"- {m}" for m in report["missing"]]]
     return lines
@@ -387,7 +440,7 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
                   disclosure_ids=sorted(ids - seen), missing=missing)
     scores = milestone_scores(reports_dir, day, selection, rules["milestones"])
     report.update(selection=selection, scorecard=dict(milestones=scores, verdict=verdict(scores)),
-                  price_rule_note=PRICE_RULE_NOTE)
+                  price_rule_note=PRICE_RULE_NOTE, plan_note=PLAN_NOTE)
     out = Path(reports_dir)
     out.mkdir(parents=True, exist_ok=True)
     (out / f"{day}.json").write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

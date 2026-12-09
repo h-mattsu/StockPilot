@@ -21,7 +21,7 @@
 | 判断する | `decision` | 新規購入と保有の継続を評価する。`--assessment` で AI の判断 JSON を検証する |
 | | `portfolio` | 現金・費用・集中・下振れを含めて配分案を比べる |
 | | `review` | 保存した材料 JSON を評価する。`--assessment` で AI の評価 JSON を検証する |
-| | `holdings add｜fill｜sell｜check｜show` | 実際の保有銘柄を記録し、毎日のルール確認を出す（[下記](#実際の保有銘柄の確認holdings)） |
+| | `holdings add｜fill｜sell｜plan｜check｜show` | 実際の保有銘柄を記録し、毎日のルール確認を出す（[下記](#実際の保有銘柄の確認holdings)） |
 | | `analyze` | アプリからモデル API を呼んで1銘柄を分析する（任意。現在は OpenAI 用、実キーでは未確認） |
 | 過去で検証する | `backtest-inputs`・`backtest` | 固定した入力と AI 判断で日次売買を再生する |
 | | `backtest-diagnostics freeze｜score` | 5営業日の比較を固定・採点する |
@@ -136,7 +136,10 @@ Python が分析の基準日と数値を揃え、モデルが注目点・反対�
 
 ```bash
 python -m stockpilot holdings add --code 1961 --shares 20 --date 2026-12-09 --name 三機工業 \
-  --reason "工事採算の改善と受注増で上方修正" --break "受注・利益の下方修正"
+  --reason "工事採算の改善と受注増で上方修正" --break "受注・利益の下方修正" \
+  --target-pct 8 --stop-pct -5 --max-sessions 15                  # 売りの条件（必須）
+python -m stockpilot holdings plan --code 8154 --target-pct 8 --stop-pct -5 --max-sessions 15
+                                                                   # 条件のない保有に一度だけ付ける（変更は拒否）
 python -m stockpilot holdings fill --code 1961 --price 2518     # 約定価格（未入力の間は買付日の始値で計算）
 python -m stockpilot holdings sell --code 1961 --price 2700 --date 2027-03-05
 python -m stockpilot holdings check --date 2026-12-09           # 17時以降。data/holdings/reports/<日付>.md に出力
@@ -144,6 +147,7 @@ python -m stockpilot holdings show
 ```
 
 確認する項目
+- 売りの条件（買うときに決めた利益確定・損切り・期限）：引けの損益率が利益確定以上・損切り以下、または保有が期限の営業日数に達したら知らせる（期限の2営業日前から「近い」）。売るなら翌営業日の寄付きになる。条件のない保有は「未設定」と知らせる。条件は利用者が決めたもので、検証していないことを報告に書く
 - 損益率（分割調整後）と、同じ日の始値で TOPIX（1306）を買った場合との差
 - 価格のルール：終値で −15% 以下なら「見直し」、−20% 以下なら「売りのルールに該当」（`rules` で変更可）
 - 保有日数と、20・60営業日の見直しの時期（2営業日前から知らせる）

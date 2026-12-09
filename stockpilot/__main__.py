@@ -104,7 +104,7 @@ def main() -> int:
     screen_check.add_argument("--top", type=int, default=20)
     screen_check.add_argument("--rule", choices=("v1", "v2"), default="v2")
     held = commands.add_parser("holdings", help="Record the user's real holdings and check them once a day")
-    held.add_argument("holdings_step", choices=("add", "fill", "sell", "check", "show"))
+    held.add_argument("holdings_step", choices=("add", "fill", "sell", "plan", "check", "show"))
     held.add_argument("--file", default="data/holdings/holdings.json", help="Holdings file (personal, not in git)")
     held.add_argument("--reports", default="data/holdings/reports")
     held.add_argument("--date", type=date.fromisoformat, help="Purchase, sale or check date (default: today in JST)")
@@ -115,6 +115,9 @@ def main() -> int:
     held.add_argument("--reason", action="append", default=[], help="Why it was bought (repeatable)")
     held.add_argument("--break", dest="breaks", action="append", default=[],
                       help="Event that would break the reason (repeatable)")
+    held.add_argument("--target-pct", type=float, help="Swing exit plan: take profit at this close return, e.g. 8")
+    held.add_argument("--stop-pct", type=float, help="Swing exit plan: cut the loss at this close return, e.g. -5")
+    held.add_argument("--max-sessions", type=int, help="Swing exit plan: exit after this many sessions, e.g. 15")
     screen_ledger = commands.add_parser("screen-ledger", help="Freeze or score the daily full screen ranking")
     screen_ledger.add_argument("ledger_step", choices=("record", "score", "verify"))
     screen_ledger.add_argument("--root", default="records/screen-ledger", help="Folder for the ranking files (records repo)")
@@ -255,13 +258,23 @@ def main() -> int:
             if not args.code:
                 parser.error("--code is required")
             code = book.code5(args.code)
+            plan = dict(target_pct=args.target_pct, stop_pct=args.stop_pct, max_sessions=args.max_sessions)
+            if args.holdings_step in ("add", "plan") and None in plan.values():
+                parser.error("--target-pct, --stop-pct and --max-sessions are required: decide the exit when buying")
             if args.holdings_step == "add":
                 if not args.shares:
                     parser.error("--shares is required")
                 positions.append(book.Position.from_json(dict(
                     code=code, shares=args.shares, bought_on=str(day),
                     price=None if args.price is None else str(args.price), name=args.name,
-                    reasons=args.reason, breaks=args.breaks)))
+                    reasons=args.reason, breaks=args.breaks, plan=plan | dict(set_on=str(day)))))
+            elif args.holdings_step == "plan":
+                matches = [p for p in positions if p.code == code and p.sold_on is None]
+                if len(matches) != 1:
+                    raise ValueError(f"{code} の保有中のポジションが {len(matches)} 件あります")
+                if matches[0].plan:
+                    raise ValueError(f"{code}: 売りの条件は決めた後に変えません（{matches[0].plan}）")
+                matches[0].plan = book.check_plan(code, plan | dict(set_on=str(day)))
             else:
                 matches = [p for p in positions if p.code == code and p.sold_on is None]
                 if len(matches) != 1:
