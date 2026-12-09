@@ -21,7 +21,7 @@ from .candidates import (FACTORS, RULE_VERSION, ScreenRules, Snapshots, gather, 
                          recent_sessions, screen_candidates, sessions_between)
 from .files import publish, sync_folder
 from .forward import SESSION_OPEN
-from .market import JAPAN, Issue, PriceSnapshot, Valuation
+from .market import JAPAN, Issue, MarketDataError, PriceSnapshot, Valuation
 from .quantitative import HORIZONS, digest
 from .review import version_info
 
@@ -211,6 +211,26 @@ def day_outcome(cache, sessions, index, horizon, ledger, benchmark, fee):
         eligible_pct=pct(fmean(r for _, r in pairs)), topix_pct=pct(bench))
 
 
+def topix_regime(source, days, end):
+    """Per decision date, whether the TOPIX close is above its 200-session average (exit-rules-v1 condition G).
+
+    ``None`` for every date when the index cannot be read (a source without ``records``, or an API error), and
+    for a date with fewer than 200 earlier closes. The regime only labels the outcomes; it never changes them.
+    """
+    from .exit_rules import above_sma
+
+    records = getattr(source, "records", None)
+    if records is None or not days:
+        return {}
+    try:
+        rows = list(records("/indices/bars/daily/topix", {"from": str(min(days) - timedelta(days=420)),
+                                                          "to": str(end)}))
+    except MarketDataError:
+        return {}
+    closes = sorted((date.fromisoformat(r["Date"]), float(r["C"])) for r in rows if r.get("C") is not None)
+    return {day: above_sma([c for d, c in closes if d <= day]) for day in days}
+
+
 def score(source, root, end, benchmark="13060", fee_bps=10):
     ledgers = {}
     for path in sorted(Path(root).glob("????-??-??.json")):
@@ -223,6 +243,7 @@ def score(source, root, end, benchmark="13060", fee_bps=10):
     sessions = sessions_between(source, first, end)
     cache, rows = Snapshots(source), []
     fee = 2 * fee_bps / 10_000
+    regimes = topix_regime(source, [date.fromisoformat(d) for d in ledgers], end)
     for day, ledger in ledgers.items():
         index = sessions.index(date.fromisoformat(day))
         for horizon in HORIZONS:
@@ -231,6 +252,7 @@ def score(source, root, end, benchmark="13060", fee_bps=10):
             outcome = day_outcome(cache, sessions, index, horizon, ledger, benchmark, fee)
             if outcome:
                 outcome["rule_version"] = ledger["rule_version"]
+                outcome["topix_above_sma200"] = regimes.get(date.fromisoformat(day))
                 rows.append(outcome)
     return dict(ledger_version=LEDGER_VERSION, scored_through=str(end), **version_info(), fee_bps=fee_bps,
                 benchmark=benchmark, days=len(ledgers), summary=summarize(rows), outcomes=rows)
@@ -253,5 +275,20 @@ def summarize(rows):
                 top_minus_eligible_pct=round(fmean(gap("eligible_pct")), 3) if gap("eligible_pct") else None,
                 top_minus_topix_pct=round(fmean(gap("topix_pct")), 3) if gap("topix_pct") else None,
                 top_beat_eligible=f"{sum(v > 0 for v in gap('eligible_pct'))}/{len(gap('eligible_pct'))}",
-                top_beat_topix=f"{sum(v > 0 for v in gap('topix_pct'))}/{len(gap('topix_pct'))}")
+                top_beat_topix=f"{sum(v > 0 for v in gap('topix_pct'))}/{len(gap('topix_pct'))}",
+                by_regime=by_regime(cells))
     return summary
+
+
+def by_regime(cells):
+    """The top's gap to TOPIX split by the TOPIX 200-session regime of the decision date (forward check of G)."""
+    out = {}
+    for label, flag in (("above_sma200", True), ("at_or_below_sma200", False)):
+        part = [r for r in cells if r.get("topix_above_sma200") is flag
+                and r["top_pct"] is not None and r["topix_pct"] is not None]
+        if part:
+            gaps = [r["top_pct"] - r["topix_pct"] for r in part]
+            out[label] = dict(days=len(part), top_mean_pct=round(fmean(r["top_pct"] for r in part), 3),
+                              top_minus_topix_pct=round(fmean(gaps), 3),
+                              top_beat_topix=f"{sum(g > 0 for g in gaps)}/{len(gaps)}")
+    return out

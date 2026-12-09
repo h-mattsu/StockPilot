@@ -141,6 +141,31 @@ class ScreenLedgerTest(TestCase):
         self.assertEqual(five["topix_pct"], 0.0)
         self.assertEqual(sorted(report["summary"]["candidate-screen-v1"]), ["5"])  # 10 sessions not matured
 
+    def test_score_labels_each_day_with_the_topix_regime(self):
+        ledger, raw = ranking.record(Source(), DAY, evening(DAY), RULES)
+
+        class WithTopix(Source):
+            def records(self, path, params):
+                self.asked = (path, params)
+                start = date.fromisoformat(params["from"])
+                # 250 rising closes ending on DAY: the last close is above its 200-session average
+                return [dict(Date=str(DAY - timedelta(days=249 - k)), C=1000 + k) for k in range(250)
+                        if DAY - timedelta(days=249 - k) >= start]
+
+        source = WithTopix()
+        with TemporaryDirectory() as folder:
+            ranking.write_day(folder, Path(folder, "data"), ledger, raw)
+            report = ranking.score(source, folder, SESSIONS[139], fee_bps=0)
+            plain = ranking.score(Source(), folder, SESSIONS[139], fee_bps=0)
+        self.assertEqual(source.asked[0], "/indices/bars/daily/topix")
+        five = next(r for r in report["outcomes"] if r["horizon"] == 5)
+        self.assertIs(five["topix_above_sma200"], True)
+        regime = report["summary"]["candidate-screen-v1"]["5"]["by_regime"]
+        self.assertEqual(list(regime), ["above_sma200"])
+        self.assertEqual(regime["above_sma200"]["days"], 1)
+        self.assertIsNone(plain["outcomes"][0]["topix_above_sma200"])   # no index source: unlabeled
+        self.assertEqual(plain["summary"]["candidate-screen-v1"]["5"]["by_regime"], {})
+
     def test_due_days_catch_up_recent_unrecorded_sessions_after_the_data_cut(self):
         days = [date(2026, 12, d) for d in (1, 2, 3, 4)]
         self.assertEqual(ranking.LEDGER_START, days[0])
