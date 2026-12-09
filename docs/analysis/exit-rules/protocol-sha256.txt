@@ -1,2 +1,3 @@
 640133c0e3fc71a0725aa2f0dd815de464a5e02bf9d97582adfd33b1a27b6ad3  docs/analysis/exit-rules/protocol.md
 f44646c206adb074db9fd72fb170837d473df72780be7c089db4aace724c4604  docs/analysis/exit-rules/protocol-v1.1.md
+31bf2927a4919b034a64b6be8f95c9ebd200056ab76e2188075d2c41b6e68f48  docs/analysis/exit-rules/protocol-g-forward.md
