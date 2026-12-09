@@ -134,6 +134,10 @@ def main() -> int:
     swing_parser.add_argument("--end", type=date.fromisoformat, default=date(2026, 11, 30))
     swing_parser.add_argument("--backfill", action="store_true",
                               help="Also request missing sessions before the cache's last day (after a plan upgrade)")
+    exits = commands.add_parser("exit-rules", help="Replay sell rules and the regime condition on past screen picks")
+    exits.add_argument("--backtest", default="docs/analysis/candidate-screen/backtest-v2.json")
+    exits.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
+    exits.add_argument("--out", default="docs/analysis/exit-rules/results.json")
     supply_parser = commands.add_parser("supply-data", help="Cache margin, short-selling and earnings rows per session")
     supply_parser.add_argument("--data", default="data/supply", help="Cache folder (not in git)")
     supply_parser.add_argument("--bars", default="data/swing", help="Daily-bar cache whose sessions are used")
@@ -192,6 +196,19 @@ def main() -> int:
         report = swing.run(args.data, args.out)
         return write_result({s: dict(trades=v["trades"], mean_pct=v["return"]["mean_pct"], adopted=v["adopted"])
                              for s, v in report["setups"].items()})
+    if args.command == "exit-rules":
+        from . import exit_rules
+
+        extra = {}
+        if api_key:  # the cache's TOPIX starts 2021-12; the first 200-session average needs earlier closes
+            source = JQuantsMarketData(api_key, retry_rate_limits=True)
+            rows = source.records("/indices/bars/daily/topix", {"from": "2021-01-01", "to": "2021-12-31"})
+            extra = {date.fromisoformat(r["Date"]): (float(r["O"]), float(r["C"])) for r in rows}
+        backtest, sessions, bars, topix = exit_rules.load_inputs(args.backtest, args.data, extra)
+        report = exit_rules.run(backtest, sessions, bars, topix)
+        report["topix_source"] = "J-Quants /indices/bars/daily/topix（2021年はこの実行で取得、以降は data/swing/topix.json）"
+        Path(args.out).write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        return write_result(report["summary"])
     if args.command == "holdings":
         from . import holdings as book
 

@@ -1,0 +1,2998 @@
+{
+ "protocol": "exit-rules-v1",
+ "horizon": 60,
+ "fee_one_way": 0.001,
+ "dates": 51,
+ "summary": {
+  "H": {
+   "mean_pct": 4.687,
+   "worst10_mean_pct": -8.546,
+   "beat_topix": "26/51"
+  },
+  "S20": {
+   "mean_pct": 3.909,
+   "worst10_mean_pct": -12.283,
+   "beat_topix": "23/51",
+   "minus_h_mean_pt": -0.778,
+   "minus_h_lower_1pct": -1.889,
+   "vs_h": {
+    "better": 19,
+    "same": 11,
+    "worse": 21
+   },
+   "minus_h_by_year": {
+    "2022": -0.694,
+    "2023": 0.272,
+    "2024": -1.687,
+    "2025": -1.12,
+    "2026": -0.548
+   },
+   "worst10_minus_h_pt": -3.737,
+   "adopted": {
+    "return_improvement": false,
+    "loss_control": false
+   }
+  },
+  "S15": {
+   "mean_pct": 3.739,
+   "worst10_mean_pct": -13.785,
+   "beat_topix": "25/51",
+   "minus_h_mean_pt": -0.947,
+   "minus_h_lower_1pct": -2.366,
+   "vs_h": {
+    "better": 21,
+    "same": 3,
+    "worse": 27
+   },
+   "minus_h_by_year": {
+    "2022": -0.114,
+    "2023": 0.108,
+    "2024": -1.776,
+    "2025": -1.605,
+    "2026": -1.03
+   },
+   "worst10_minus_h_pt": -5.238,
+   "adopted": {
+    "return_improvement": false,
+    "loss_control": false
+   }
+  },
+  "R": {
+   "mean_pct": 4.436,
+   "worst10_mean_pct": -8.086,
+   "beat_topix": "24/51",
+   "minus_h_mean_pt": -0.251,
+   "minus_h_lower_1pct": -1.186,
+   "vs_h": {
+    "better": 23,
+    "same": 0,
+    "worse": 28
+   },
+   "minus_h_by_year": {
+    "2022": -0.882,
+    "2023": 0.134,
+    "2024": -0.201,
+    "2025": -1.246,
+    "2026": 1.144
+   },
+   "worst10_minus_h_pt": 0.46,
+   "adopted": {
+    "return_improvement": false,
+    "loss_control": false
+   }
+  },
+  "SR": {
+   "mean_pct": 3.912,
+   "worst10_mean_pct": -10.622,
+   "beat_topix": "22/51",
+   "minus_h_mean_pt": -0.774,
+   "minus_h_lower_1pct": -2.022,
+   "vs_h": {
+    "better": 22,
+    "same": 0,
+    "worse": 29
+   },
+   "minus_h_by_year": {
+    "2022": -1.059,
+    "2023": 0.16,
+    "2024": -1.306,
+    "2025": -1.909,
+    "2026": 0.574
+   },
+   "worst10_minus_h_pt": -2.075,
+   "adopted": {
+    "return_improvement": false,
+    "loss_control": false
+   }
+  },
+  "G": {
+   "mean_pct": 3.758,
+   "worst10_mean_pct": -8.546,
+   "beat_topix": "22/51",
+   "minus_h_mean_pt": -0.928,
+   "minus_h_lower_1pct": -2.406,
+   "vs_h": {
+    "better": 1,
+    "same": 42,
+    "worse": 8
+   },
+   "minus_h_by_year": {
+    "2022": -2.051,
+    "2023": 0.0,
+    "2024": -1.052,
+    "2025": -1.697,
+    "2026": 0.0
+   },
+   "worst10_minus_h_pt": 0.0,
+   "adopted": {
+    "return_improvement": false,
+    "loss_control": false
+   },
+   "skipped_dates": 9,
+   "skipped_h_mean_pct": 5.26
+  },
+  "TOPIX": {
+   "mean_pct": 4.203,
+   "worst10_mean_pct": -6.845
+  }
+ },
+ "days": [
+  {
+   "date": "2022-07-01",
+   "picks": 20,
+   "regime_up": false,
+   "topix_close": 1845.04,
+   "topix_sma200": 1947.25,
+   "returns": {
+    "H": 4.0305,
+    "S20": 4.3193,
+    "S15": 5.2416,
+    "R": 3.9944,
+    "SR": 3.9944,
+    "G": 0.0
+   },
+   "topix_pct": 0.2841,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 2,
+   "priced": 20,
+   "backtest_v2_60_pct": 4.039
+  },
+  {
+   "date": "2022-08-01",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 1960.11,
+   "topix_sma200": 1933.22,
+   "returns": {
+    "H": -6.2913,
+    "S20": -6.2604,
+    "S15": -5.2871,
+    "R": -5.252,
+    "SR": -4.8102,
+    "G": -6.2913
+   },
+   "topix_pct": -2.6917,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 16,
+     "stop": 4,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 15,
+     "stop": 0,
+     "review": 5,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 14,
+     "stop": 1,
+     "review": 5,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 4,
+   "priced": 20,
+   "backtest_v2_60_pct": -6.304
+  },
+  {
+   "date": "2022-08-30",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 1968.38,
+   "topix_sma200": 1929.15,
+   "returns": {
+    "H": -2.7985,
+    "S20": -4.8524,
+    "S15": -3.9668,
+    "R": -4.395,
+    "SR": -5.2775,
+    "G": -2.7985
+   },
+   "topix_pct": 1.9418,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 14,
+     "stop": 6,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 13,
+     "stop": 7,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 5,
+     "stop": 0,
+     "review": 15,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 5,
+     "stop": 4,
+     "review": 11,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 2,
+   "priced": 20,
+   "backtest_v2_60_pct": -2.804
+  },
+  {
+   "date": "2022-09-29",
+   "picks": 20,
+   "regime_up": false,
+   "topix_close": 1868.8,
+   "topix_sma200": 1921.28,
+   "returns": {
+    "H": 1.2346,
+    "S20": 0.4603,
+    "S15": 0.2525,
+    "R": 1.5822,
+    "SR": 1.603,
+    "G": 0.0
+   },
+   "topix_pct": 2.614,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 7,
+     "stop": 0,
+     "review": 13,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 7,
+     "stop": 1,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 1,
+   "priced": 20,
+   "backtest_v2_60_pct": 1.237
+  },
+  {
+   "date": "2022-10-28",
+   "picks": 20,
+   "regime_up": false,
+   "topix_close": 1899.05,
+   "topix_sma200": 1911.79,
+   "returns": {
+    "H": 3.0992,
+    "S20": 2.7575,
+    "S15": 2.7575,
+    "R": 1.9954,
+    "SR": 1.6538,
+    "G": 0.0
+   },
+   "topix_pct": 3.268,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 11,
+     "stop": 1,
+     "review": 8,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 3.106
+  },
+  {
+   "date": "2022-11-29",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 1992.97,
+   "topix_sma200": 1913.6,
+   "returns": {
+    "H": 1.4231,
+    "S20": -0.4071,
+    "S15": 0.5315,
+    "R": -0.8062,
+    "SR": -1.1077,
+    "G": 1.4231
+   },
+   "topix_pct": 0.1857,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 16,
+     "stop": 4,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 13,
+     "stop": 7,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 7,
+     "stop": 0,
+     "review": 13,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 7,
+     "stop": 2,
+     "review": 11,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 2,
+   "priced": 20,
+   "backtest_v2_60_pct": 1.426
+  },
+  {
+   "date": "2022-12-27",
+   "picks": 20,
+   "regime_up": false,
+   "topix_close": 1910.15,
+   "topix_sma200": 1917.02,
+   "returns": {
+    "H": 5.9933,
+    "S20": 5.8184,
+    "S15": 6.3641,
+    "R": 3.3957,
+    "SR": 3.2208,
+    "G": 0.0
+   },
+   "topix_pct": 2.9363,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 7,
+     "stop": 1,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 6.006
+  },
+  {
+   "date": "2023-01-27",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 1982.66,
+   "topix_sma200": 1919.18,
+   "returns": {
+    "H": 5.0546,
+    "S20": 5.2377,
+    "S15": 5.9331,
+    "R": 7.3028,
+    "SR": 7.3028,
+    "G": 5.0546
+   },
+   "topix_pct": 2.8325,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 2,
+   "priced": 20,
+   "backtest_v2_60_pct": 5.065
+  },
+  {
+   "date": "2023-02-27",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 1992.78,
+   "topix_sma200": 1927.81,
+   "returns": {
+    "H": 1.8721,
+    "S20": 2.5156,
+    "S15": 2.7437,
+    "R": 6.5005,
+    "SR": 6.5005,
+    "G": 1.8721
+   },
+   "topix_pct": 7.204,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 2,
+   "priced": 20,
+   "backtest_v2_60_pct": 1.876
+  },
+  {
+   "date": "2023-03-28",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 1966.67,
+   "topix_sma200": 1938.28,
+   "returns": {
+    "H": 10.8437,
+    "S20": 11.3158,
+    "S15": 11.2961,
+    "R": 11.7023,
+    "SR": 11.7023,
+    "G": 10.8437
+   },
+   "topix_pct": 14.6589,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 5,
+     "stop": 0,
+     "review": 15,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 5,
+     "stop": 0,
+     "review": 15,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 1,
+   "priced": 20,
+   "backtest_v2_60_pct": 10.866
+  },
+  {
+   "date": "2023-04-25",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2042.15,
+   "topix_sma200": 1950.48,
+   "returns": {
+    "H": 14.1992,
+    "S20": 14.1992,
+    "S15": 14.1557,
+    "R": 10.9823,
+    "SR": 10.9823,
+    "G": 14.1992
+   },
+   "topix_pct": 12.1836,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 14.228
+  },
+  {
+   "date": "2023-05-26",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2145.84,
+   "topix_sma200": 1969.96,
+   "returns": {
+    "H": 5.7874,
+    "S20": 5.6634,
+    "S15": 5.8692,
+    "R": 7.3124,
+    "SR": 7.235,
+    "G": 5.7874
+   },
+   "topix_pct": 4.1409,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 16,
+     "stop": 4,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 16,
+     "stop": 0,
+     "review": 4,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 16,
+     "stop": 1,
+     "review": 3,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 1,
+   "priced": 20,
+   "backtest_v2_60_pct": 5.799
+  },
+  {
+   "date": "2023-06-23",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2264.73,
+   "topix_sma200": 1996.93,
+   "returns": {
+    "H": 6.9381,
+    "S20": 7.2732,
+    "S15": 7.5628,
+    "R": 6.7741,
+    "SR": 7.1466,
+    "G": 6.9381
+   },
+   "topix_pct": 6.2878,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 7,
+     "stop": 1,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 2,
+   "priced": 20,
+   "backtest_v2_60_pct": 6.952
+  },
+  {
+   "date": "2023-07-24",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2281.18,
+   "topix_sma200": 2030.98,
+   "returns": {
+    "H": -3.2553,
+    "S20": -2.8253,
+    "S15": -3.402,
+    "R": -2.3295,
+    "SR": -2.3295,
+    "G": -3.2553
+   },
+   "topix_pct": -1.0465,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 2,
+   "priced": 20,
+   "backtest_v2_60_pct": -3.262
+  },
+  {
+   "date": "2023-08-22",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2265.71,
+   "topix_sma200": 2070.2,
+   "returns": {
+    "H": 2.8305,
+    "S20": 2.8305,
+    "S15": 2.7401,
+    "R": 3.1562,
+    "SR": 3.1562,
+    "G": 2.8305
+   },
+   "topix_pct": 5.8321,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 13,
+     "stop": 0,
+     "review": 7,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 13,
+     "stop": 0,
+     "review": 7,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 2.836
+  },
+  {
+   "date": "2023-09-20",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2406.0,
+   "topix_sma200": 2109.23,
+   "returns": {
+    "H": -7.8843,
+    "S20": -6.578,
+    "S15": -8.7493,
+    "R": -8.0614,
+    "SR": -8.0614,
+    "G": -7.8843
+   },
+   "topix_pct": -3.6668,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 11,
+     "stop": 9,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 3,
+     "stop": 0,
+     "review": 17,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 3,
+     "stop": 0,
+     "review": 17,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 3,
+   "priced": 20,
+   "backtest_v2_60_pct": -7.9
+  },
+  {
+   "date": "2023-10-19",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2264.16,
+   "topix_sma200": 2146.46,
+   "returns": {
+    "H": 10.1131,
+    "S20": 10.1131,
+    "S15": 9.6845,
+    "R": 8.0329,
+    "SR": 8.0329,
+    "G": 10.1131
+   },
+   "topix_pct": 11.4161,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 10.134
+  },
+  {
+   "date": "2023-11-17",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2391.05,
+   "topix_sma200": 2185.18,
+   "returns": {
+    "H": 13.16,
+    "S20": 13.179,
+    "S15": 13.2634,
+    "R": 11.0966,
+    "SR": 11.1157,
+    "G": 13.16
+   },
+   "topix_pct": 10.2228,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 5,
+     "stop": 1,
+     "review": 14,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 1,
+   "priced": 20,
+   "backtest_v2_60_pct": 13.187
+  },
+  {
+   "date": "2023-12-18",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2316.86,
+   "topix_sma200": 2222.75,
+   "returns": {
+    "H": 26.0206,
+    "S20": 26.0206,
+    "S15": 25.8748,
+    "R": 24.8142,
+    "SR": 24.8142,
+    "G": 26.0206
+   },
+   "topix_pct": 18.495,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 26.073
+  },
+  {
+   "date": "2024-01-19",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2510.03,
+   "topix_sma200": 2265.1,
+   "returns": {
+    "H": 12.0765,
+    "S20": 12.0765,
+    "S15": 10.5624,
+    "R": 10.3443,
+    "SR": 10.3443,
+    "G": 12.0765
+   },
+   "topix_pct": 5.1967,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 11,
+     "stop": 0,
+     "review": 9,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 11,
+     "stop": 0,
+     "review": 9,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 12.101
+  },
+  {
+   "date": "2024-02-19",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2639.69,
+   "topix_sma200": 2319.85,
+   "returns": {
+    "H": 10.2026,
+    "S20": 9.7966,
+    "S15": 9.883,
+    "R": 7.8183,
+    "SR": 7.4123,
+    "G": 10.2026
+   },
+   "topix_pct": 4.413,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 1,
+     "review": 11,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 10.223
+  },
+  {
+   "date": "2024-03-19",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2750.97,
+   "topix_sma200": 2377.52,
+   "returns": {
+    "H": 15.2895,
+    "S20": 15.2895,
+    "S15": 15.5811,
+    "R": 16.0204,
+    "SR": 16.0204,
+    "G": 15.2895
+   },
+   "topix_pct": -3.1335,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 13,
+     "stop": 0,
+     "review": 7,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 13,
+     "stop": 0,
+     "review": 7,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 1,
+   "priced": 20,
+   "backtest_v2_60_pct": 15.32
+  },
+  {
+   "date": "2024-04-17",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2663.15,
+   "topix_sma200": 2428.64,
+   "returns": {
+    "H": 6.8666,
+    "S20": 6.8666,
+    "S15": 6.9135,
+    "R": 8.4037,
+    "SR": 8.4037,
+    "G": 6.8666
+   },
+   "topix_pct": 9.2433,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 13,
+     "stop": 0,
+     "review": 7,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 13,
+     "stop": 0,
+     "review": 7,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 6.881
+  },
+  {
+   "date": "2024-05-20",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2768.04,
+   "topix_sma200": 2472.87,
+   "returns": {
+    "H": -9.4877,
+    "S20": -14.2788,
+    "S15": -13.3866,
+    "R": -10.3089,
+    "SR": -11.6239,
+    "G": -9.4877
+   },
+   "topix_pct": -7.0853,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 5,
+     "stop": 15,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 3,
+     "stop": 17,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 3,
+     "stop": 5,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 6,
+   "priced": 20,
+   "backtest_v2_60_pct": -9.506
+  },
+  {
+   "date": "2024-06-17",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2700.01,
+   "topix_sma200": 2520.16,
+   "returns": {
+    "H": -8.9086,
+    "S20": -14.0608,
+    "S15": -13.0198,
+    "R": -8.2938,
+    "SR": -10.3792,
+    "G": -8.9086
+   },
+   "topix_pct": -7.1268,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 7,
+     "stop": 13,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 2,
+     "stop": 18,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 6,
+     "stop": 4,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 6,
+   "priced": 20,
+   "backtest_v2_60_pct": -8.926
+  },
+  {
+   "date": "2024-07-16",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2904.5,
+   "topix_sma200": 2567.47,
+   "returns": {
+    "H": -6.768,
+    "S20": -16.3291,
+    "S15": -18.7995,
+    "R": -6.9732,
+    "SR": -16.3291,
+    "G": -6.768
+   },
+   "topix_pct": -7.4777,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 4,
+     "stop": 16,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 1,
+     "stop": 19,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 7,
+     "stop": 0,
+     "review": 13,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 4,
+     "stop": 16,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 5,
+   "priced": 20,
+   "backtest_v2_60_pct": -6.781
+  },
+  {
+   "date": "2024-08-14",
+   "picks": 20,
+   "regime_up": false,
+   "topix_close": 2581.9,
+   "topix_sma200": 2602.42,
+   "returns": {
+    "H": 7.3595,
+    "S20": 7.3463,
+    "S15": 6.9322,
+    "R": 5.323,
+    "SR": 5.3098,
+    "G": 0.0
+   },
+   "topix_pct": 5.904,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 7,
+     "stop": 1,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 1,
+   "priced": 20,
+   "backtest_v2_60_pct": 7.375
+  },
+  {
+   "date": "2024-09-11",
+   "picks": 20,
+   "regime_up": false,
+   "topix_close": 2530.67,
+   "topix_sma200": 2637.25,
+   "returns": {
+    "H": 5.265,
+    "S20": 5.3736,
+    "S15": 5.1436,
+    "R": 7.001,
+    "SR": 7.001,
+    "G": 0.0
+   },
+   "topix_pct": 6.5231,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 1,
+   "priced": 20,
+   "backtest_v2_60_pct": 5.276
+  },
+  {
+   "date": "2024-10-11",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2706.2,
+   "topix_sma200": 2667.46,
+   "returns": {
+    "H": -7.0756,
+    "S20": -7.2587,
+    "S15": -6.5788,
+    "R": -6.7948,
+    "SR": -6.7143,
+    "G": -7.0756
+   },
+   "topix_pct": -2.0701,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 8,
+     "stop": 0,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 1,
+     "review": 11,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 1,
+   "priced": 20,
+   "backtest_v2_60_pct": -7.089
+  },
+  {
+   "date": "2024-11-12",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2741.52,
+   "topix_sma200": 2694.92,
+   "returns": {
+    "H": -3.5243,
+    "S20": -3.5298,
+    "S15": -3.1531,
+    "R": -1.7767,
+    "SR": -1.7767,
+    "G": -3.5243
+   },
+   "topix_pct": -0.3694,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 16,
+     "stop": 4,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 5,
+     "stop": 0,
+     "review": 15,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 5,
+     "stop": 0,
+     "review": 15,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 1,
+   "priced": 20,
+   "backtest_v2_60_pct": -3.531
+  },
+  {
+   "date": "2024-12-10",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2741.41,
+   "topix_sma200": 2710.16,
+   "returns": {
+    "H": 3.9041,
+    "S20": 3.6585,
+    "S15": 3.8092,
+    "R": 2.0196,
+    "SR": 1.8533,
+    "G": 3.9041
+   },
+   "topix_pct": -1.9424,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 16,
+     "stop": 4,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 1,
+     "review": 11,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 1,
+   "priced": 20,
+   "backtest_v2_60_pct": 3.912
+  },
+  {
+   "date": "2025-01-14",
+   "picks": 20,
+   "regime_up": false,
+   "topix_close": 2682.58,
+   "topix_sma200": 2715.89,
+   "returns": {
+    "H": -5.4454,
+    "S20": -3.8567,
+    "S15": -3.0538,
+    "R": -5.1404,
+    "SR": -4.9096,
+    "G": 0.0
+   },
+   "topix_pct": -8.8669,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 14,
+     "stop": 6,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 10,
+     "stop": 1,
+     "review": 9,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 4,
+   "priced": 20,
+   "backtest_v2_60_pct": -5.456
+  },
+  {
+   "date": "2025-02-12",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2733.33,
+   "topix_sma200": 2715.06,
+   "returns": {
+    "H": -2.2648,
+    "S20": -9.0935,
+    "S15": -12.5776,
+    "R": -2.4869,
+    "SR": -3.4608,
+    "G": -2.2648
+   },
+   "topix_pct": 0.3094,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 10,
+     "stop": 10,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 6,
+     "stop": 14,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 8,
+     "stop": 2,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 1,
+   "priced": 20,
+   "backtest_v2_60_pct": -2.269
+  },
+  {
+   "date": "2025-03-13",
+   "picks": 20,
+   "regime_up": false,
+   "topix_close": 2698.36,
+   "topix_sma200": 2716.67,
+   "returns": {
+    "H": 2.2029,
+    "S20": -6.7081,
+    "S15": -11.1392,
+    "R": 2.3007,
+    "SR": -5.426,
+    "G": 0.0
+   },
+   "topix_pct": 3.4196,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 11,
+     "stop": 9,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 4,
+     "stop": 16,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 7,
+     "stop": 0,
+     "review": 13,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 6,
+     "stop": 9,
+     "review": 5,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 2.208
+  },
+  {
+   "date": "2025-04-11",
+   "picks": 20,
+   "regime_up": false,
+   "topix_close": 2466.91,
+   "topix_sma200": 2705.72,
+   "returns": {
+    "H": 23.6032,
+    "S20": 23.6032,
+    "S15": 23.6032,
+    "R": 13.6255,
+    "SR": 13.6255,
+    "G": 0.0
+   },
+   "topix_pct": 13.0413,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 23.651
+  },
+  {
+   "date": "2025-05-14",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2763.29,
+   "topix_sma200": 2685.63,
+   "returns": {
+    "H": 17.4228,
+    "S20": 18.0808,
+    "S15": 18.3795,
+    "R": 16.1101,
+    "SR": 16.7682,
+    "G": 17.4228
+   },
+   "topix_pct": 8.5248,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 15,
+     "stop": 0,
+     "review": 5,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 14,
+     "stop": 1,
+     "review": 5,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 1,
+   "priced": 20,
+   "backtest_v2_60_pct": 17.458
+  },
+  {
+   "date": "2025-06-11",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2788.72,
+   "topix_sma200": 2695.51,
+   "returns": {
+    "H": 18.133,
+    "S20": 18.133,
+    "S15": 18.133,
+    "R": 13.7784,
+    "SR": 13.7784,
+    "G": 18.133
+   },
+   "topix_pct": 11.0698,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 18.17
+  },
+  {
+   "date": "2025-07-09",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2828.16,
+   "topix_sma200": 2710.66,
+   "returns": {
+    "H": 17.1501,
+    "S20": 17.1501,
+    "S15": 17.1285,
+    "R": 16.2974,
+    "SR": 16.2974,
+    "G": 17.1501
+   },
+   "topix_pct": 14.0282,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 9,
+     "stop": 0,
+     "review": 11,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 17.185
+  },
+  {
+   "date": "2025-08-07",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 2987.92,
+   "topix_sma200": 2734.08,
+   "returns": {
+    "H": 14.112,
+    "S20": 14.0369,
+    "S15": 14.255,
+    "R": 17.3303,
+    "SR": 17.3303,
+    "G": 14.112
+   },
+   "topix_pct": 10.1875,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 14.141
+  },
+  {
+   "date": "2025-09-05",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 3105.31,
+   "topix_sma200": 2773.66,
+   "returns": {
+    "H": 12.6331,
+    "S20": 12.9341,
+    "S15": 13.6006,
+    "R": 12.1562,
+    "SR": 11.9879,
+    "G": 12.6331
+   },
+   "topix_pct": 7.4123,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 17,
+     "stop": 3,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 10,
+     "stop": 1,
+     "review": 9,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 2,
+   "priced": 20,
+   "backtest_v2_60_pct": 12.659
+  },
+  {
+   "date": "2025-10-07",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 3227.91,
+   "topix_sma200": 2818.05,
+   "returns": {
+    "H": 14.1718,
+    "S20": 13.9758,
+    "S15": 13.8533,
+    "R": 10.7848,
+    "SR": 10.7848,
+    "G": 14.1718
+   },
+   "topix_pct": 8.1267,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 14.2
+  },
+  {
+   "date": "2025-11-06",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 3313.45,
+   "topix_sma200": 2869.18,
+   "returns": {
+    "H": 14.1808,
+    "S20": 14.1808,
+    "S15": 14.1808,
+    "R": 15.6315,
+    "SR": 15.6315,
+    "G": 14.1808
+   },
+   "topix_pct": 10.6228,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 15,
+     "stop": 0,
+     "review": 5,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 15,
+     "stop": 0,
+     "review": 5,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 14.21
+  },
+  {
+   "date": "2025-12-05",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 3362.56,
+   "topix_sma200": 2928.7,
+   "returns": {
+    "H": 3.7274,
+    "S20": 3.7504,
+    "S15": 4.0071,
+    "R": 4.2925,
+    "SR": 4.3156,
+    "G": 3.7274
+   },
+   "topix_pct": 5.9207,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 19,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 9,
+     "stop": 1,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 2,
+   "priced": 20,
+   "backtest_v2_60_pct": 3.735
+  },
+  {
+   "date": "2026-01-07",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 3511.34,
+   "topix_sma200": 2997.41,
+   "returns": {
+    "H": 2.1078,
+    "S20": 1.3395,
+    "S15": 0.6717,
+    "R": 2.6224,
+    "SR": 2.4502,
+    "G": 2.1078
+   },
+   "topix_pct": 4.1425,
+   "exits": {
+    "H": {
+     "hold": 18,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 2
+    },
+    "S20": {
+     "hold": 16,
+     "stop": 3,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 1
+    },
+    "S15": {
+     "hold": 14,
+     "stop": 5,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 1
+    },
+    "R": {
+     "hold": 7,
+     "stop": 0,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 1
+    },
+    "SR": {
+     "hold": 7,
+     "stop": 2,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 1
+    }
+   },
+   "below_minus20_at_60": 2,
+   "priced": 18,
+   "backtest_v2_60_pct": 2.112
+  },
+  {
+   "date": "2026-02-05",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 3652.41,
+   "topix_sma200": 3092.52,
+   "returns": {
+    "H": 11.2155,
+    "S20": 11.5127,
+    "S15": 7.1387,
+    "R": 9.3158,
+    "SR": 9.3158,
+    "G": 11.2155
+   },
+   "topix_pct": 5.454,
+   "exits": {
+    "H": {
+     "hold": 18,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 2
+    },
+    "S20": {
+     "hold": 17,
+     "stop": 1,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 2
+    },
+    "S15": {
+     "hold": 13,
+     "stop": 7,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 10,
+     "stop": 0,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 2,
+   "priced": 18,
+   "backtest_v2_60_pct": 11.238
+  },
+  {
+   "date": "2026-03-09",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 3575.84,
+   "topix_sma200": 3208.95,
+   "returns": {
+    "H": -6.474,
+    "S20": -4.6199,
+    "S15": -7.1683,
+    "R": -2.0541,
+    "SR": -2.585,
+    "G": -6.474
+   },
+   "topix_pct": 6.0592,
+   "exits": {
+    "H": {
+     "hold": 19,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 1
+    },
+    "S20": {
+     "hold": 13,
+     "stop": 6,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 1
+    },
+    "S15": {
+     "hold": 8,
+     "stop": 11,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 1
+    },
+    "R": {
+     "hold": 7,
+     "stop": 0,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 1
+    },
+    "SR": {
+     "hold": 5,
+     "stop": 3,
+     "review": 11,
+     "no_entry": 0,
+     "no_exit": 1
+    }
+   },
+   "below_minus20_at_60": 5,
+   "priced": 19,
+   "backtest_v2_60_pct": -6.487
+  },
+  {
+   "date": "2026-04-07",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 3654.02,
+   "topix_sma200": 3294.94,
+   "returns": {
+    "H": -7.9289,
+    "S20": -7.0641,
+    "S15": -6.7692,
+    "R": 0.4682,
+    "SR": -0.3015,
+    "G": -7.9289
+   },
+   "topix_pct": 10.1595,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 12,
+     "stop": 8,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 8,
+     "stop": 12,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 6,
+     "stop": 0,
+     "review": 14,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 6,
+     "stop": 2,
+     "review": 12,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 3,
+   "priced": 20,
+   "backtest_v2_60_pct": -7.944
+  },
+  {
+   "date": "2026-05-11",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 3840.93,
+   "topix_sma200": 3390.99,
+   "returns": {
+    "H": -8.5214,
+    "S20": -7.6552,
+    "S15": -6.7982,
+    "R": -6.7759,
+    "SR": -6.2259,
+    "G": -8.5214
+   },
+   "topix_pct": 2.5334,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 11,
+     "stop": 9,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 10,
+     "stop": 10,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 5,
+     "stop": 0,
+     "review": 15,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 5,
+     "stop": 5,
+     "review": 10,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 7,
+   "priced": 20,
+   "backtest_v2_60_pct": -8.538
+  },
+  {
+   "date": "2026-06-08",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 3852.38,
+   "topix_sma200": 3491.47,
+   "returns": {
+    "H": 2.6973,
+    "S20": 0.6065,
+    "S15": 0.4594,
+    "R": 1.2033,
+    "SR": 1.2033,
+    "G": 2.6973
+   },
+   "topix_pct": 4.7731,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 18,
+     "stop": 2,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 7,
+     "stop": 0,
+     "review": 13,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 7,
+     "stop": 0,
+     "review": 13,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 0,
+   "priced": 20,
+   "backtest_v2_60_pct": 2.703
+  },
+  {
+   "date": "2026-07-06",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 4101.96,
+   "topix_sma200": 3582.03,
+   "returns": {
+    "H": 3.9342,
+    "S20": -2.9588,
+    "S15": -1.7981,
+    "R": 2.7006,
+    "SR": -1.631,
+    "G": 3.9342
+   },
+   "topix_pct": 0.7129,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 14,
+     "stop": 6,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 12,
+     "stop": 0,
+     "review": 8,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 12,
+     "stop": 5,
+     "review": 3,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 1,
+   "priced": 20,
+   "backtest_v2_60_pct": 3.942
+  },
+  {
+   "date": "2026-08-04",
+   "picks": 20,
+   "regime_up": true,
+   "topix_close": 3961.78,
+   "topix_sma200": 3667.69,
+   "returns": {
+    "H": -5.2152,
+    "S20": -3.7293,
+    "S15": -2.1629,
+    "R": -6.5135,
+    "SR": -5.8162,
+    "G": -5.2152
+   },
+   "topix_pct": -2.4598,
+   "exits": {
+    "H": {
+     "hold": 20,
+     "stop": 0,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S20": {
+     "hold": 16,
+     "stop": 4,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "S15": {
+     "hold": 15,
+     "stop": 5,
+     "review": 0,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "R": {
+     "hold": 7,
+     "stop": 0,
+     "review": 13,
+     "no_entry": 0,
+     "no_exit": 0
+    },
+    "SR": {
+     "hold": 7,
+     "stop": 2,
+     "review": 11,
+     "no_entry": 0,
+     "no_exit": 0
+    }
+   },
+   "below_minus20_at_60": 4,
+   "priced": 20,
+   "backtest_v2_60_pct": -5.225
+  }
+ ],
+ "topix_source": "J-Quants /indices/bars/daily/topix（2021年はこの実行で取得、以降は data/swing/topix.json）"
+}
