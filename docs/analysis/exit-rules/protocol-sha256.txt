@@ -1,0 +1,1 @@
+640133c0e3fc71a0725aa2f0dd815de464a5e02bf9d97582adfd33b1a27b6ad3  docs/analysis/exit-rules/protocol.md
