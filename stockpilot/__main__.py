@@ -143,6 +143,10 @@ def main() -> int:
     exits.add_argument("--version", choices=("v1", "v1.1"), default="v1.1")
     exits.add_argument("--fins", default="data/supply/fins_summary", help="Cached financial summaries (v1.1 dividends)")
     exits.add_argument("--no-successors", action="store_true", help="v1.1 sensitivity: cash out delisted issues")
+    revision = commands.add_parser("revision-exit", help="Sell after a large operating-profit forecast cut (unused period)")
+    revision.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
+    revision.add_argument("--fins", default="data/supply/fins_summary")
+    revision.add_argument("--out", default="docs/analysis/revision-exit/results.json")
     supply_parser = commands.add_parser("supply-data", help="Cache margin, short-selling and earnings rows per session")
     supply_parser.add_argument("--data", default="data/supply", help="Cache folder (not in git)")
     supply_parser.add_argument("--bars", default="data/swing", help="Daily-bar cache whose sessions are used")
@@ -201,6 +205,12 @@ def main() -> int:
         report = swing.run(args.data, args.out)
         return write_result({s: dict(trades=v["trades"], mean_pct=v["return"]["mean_pct"], adopted=v["adopted"])
                              for s, v in report["setups"].items()})
+    if args.command == "revision-exit":
+        from . import revision_exit
+
+        report = revision_exit.run(args.data, args.fins)
+        Path(args.out).write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        return write_result({k: v for k, v in report.items() if k != "events"})
     if args.command == "exit-rules":
         from . import exit_rules
 
