@@ -22,6 +22,10 @@ from .company_news import tdnet
 from .market import JAPAN
 
 BENCHMARK = "13060"
+PRICE_RULE_NOTE = ("価格のルール（見直し・売り）は過去検証で効果を示せていない。損切り −20%・−15% はどちらも、"
+                   "60営業日まで持ち続けた場合より平均も下振れも悪かった（exit-rules-v1）。損失の上限として使う")
+# Real-holdings verdict (docs/analysis/real-holdings/protocol.md): needs this many positions at 60 sessions.
+VERDICT_MIN_POSITIONS, VERDICT_MIN_DATES, VERDICT_SESSIONS = 20, 5, 60
 DEFAULT_RULES = dict(review_pct=-15, sell_pct=-20, milestones=[20, 60], earnings_warn_weekdays=5,
                      milestone_warn_sessions=2)
 ALERT_TOPICS = ("risk", "guidance")
@@ -173,9 +177,59 @@ def summary_lines(report):
             lines.append(f"  - {'、'.join(plan)}")
         for news in row["disclosures"]:
             lines.append(f"  - {news['published_at'][:16]} {news['title']} {news['original_url']}")
+    card = report.get("scorecard")
+    if card:
+        lines += ["", "## 見直しの時点の成績（TOPIX 比）"]
+        for s in card["milestones"]:
+            reached = [f"{m}営業日 {s[m]['excess_pct']}pt（{s[m]['checked_on']}）" for m in sorted(s, key=str)
+                       if m.isdigit()]
+            if reached:
+                lines.append(f"- {s['name'] or s['code']}（{s['bought_on']} 買付）：{'、'.join(reached)}")
+        lines.append(f"- 判定：{card['verdict']['status']}")
+    lines += ["", f"注：{report['price_rule_note']}。個別株の上乗せが検証されるまで、残りの資金は TOPIX 連動が既定"]
     if report["missing"]:
         lines += ["", "取得できなかったもの：", *[f"- {m}" for m in report["missing"]]]
     return lines
+
+
+def milestone_scores(reports_dir, day, today_rows, milestones):
+    """Per position, the first checked row at or past each milestone: its return and excess over TOPIX.
+
+    Earlier reports are read as saved, so a score is fixed on the day the milestone is first reached and later
+    price data does not change it. ``today_rows`` are the rows of the check being written.
+    """
+    seen = []
+    for path in sorted(Path(reports_dir).glob("????-??-??.json")):
+        if path.stem < str(day):
+            saved = json.loads(path.read_text(encoding="utf-8"))
+            seen += [(saved["date"], row) for row in saved.get("positions", [])]
+    seen += [(str(day), row) for row in today_rows]
+    scores = {}
+    for checked, row in seen:
+        key = f"{row['code']}@{row['bought_on']}"
+        entry = scores.setdefault(key, dict(code=row["code"], name=row.get("name"), bought_on=row["bought_on"]))
+        for m in milestones:
+            if str(m) not in entry and row["sessions_held"] >= m and row.get("excess_pct") is not None:
+                entry[str(m)] = dict(checked_on=checked, sessions_held=row["sessions_held"],
+                                     return_pct=row["return_pct"], excess_pct=row["excess_pct"])
+    return list(scores.values())
+
+
+def verdict(scores):
+    """The pre-registered judgment on the user's own picks at 60 sessions, or how far it is from being made."""
+    done = [s[str(VERDICT_SESSIONS)] | dict(bought_on=s["bought_on"]) for s in scores if str(VERDICT_SESSIONS) in s]
+    dates = {d["bought_on"] for d in done}
+    out = dict(positions=len(done), purchase_dates=len(dates))
+    if len(done) < VERDICT_MIN_POSITIONS or len(dates) < VERDICT_MIN_DATES:
+        out["status"] = (f"件数不足（60営業日に達した保有 {len(done)}/{VERDICT_MIN_POSITIONS}、"
+                         f"買付日 {len(dates)}/{VERDICT_MIN_DATES}）")
+        return out
+    gaps = [d["excess_pct"] for d in done]
+    mean, share = sum(gaps) / len(gaps), sum(g > 0 for g in gaps) / len(gaps)
+    out.update(mean_excess_pct=round(mean, 2), beat_share=round(share, 2),
+               status="選び方に TOPIX を上回る力があった" if mean > 0 and share >= 0.6
+               else "選び方に TOPIX を上回る力は示せなかった")
+    return out
 
 
 def relevant_gap(gap, wanted):
@@ -249,7 +303,9 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
                  return_pct=round(sum(r["value_yen"] for r in priced) / cost * 100 - 100, 2) if cost else None,
                  topix_pct=round(sum(w * r["topix_pct"] for w, r in zip(weights, priced)
                                      if r["topix_pct"] is not None), 2) if cost else None)
+    scores = milestone_scores(reports_dir, day, rows, rules["milestones"])
     report = dict(date=str(day), checked_at=now.isoformat(), rules=rules, total=total, positions=rows,
+                  scorecard=dict(milestones=scores, verdict=verdict(scores)), price_rule_note=PRICE_RULE_NOTE,
                   closed=[p.to_json() for p in positions if p.sold_on is not None],
                   disclosure_ids=sorted(ids - seen), missing=missing)
     out = Path(reports_dir)

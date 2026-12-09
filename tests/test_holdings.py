@@ -114,6 +114,33 @@ class HoldingsTest(TestCase):
         self.assertIn("milestone_4", row["alerts"])
         self.assertIn("earnings_soon", row["alerts"])
 
+    def test_milestone_score_is_fixed_on_the_first_day_it_is_reached(self):
+        rules, positions = book.load(self.file)
+        rules["milestones"] = [2, 3]
+        book.save(self.file, rules, positions)
+        mid = date(2026, 12, 10)
+        self.prices[mid] = {"19610": snap(2600), "81540": snap(5000), "13060": snap(3000)}
+        self.run_check(day=mid, now=datetime.combine(mid, time(18), JAPAN.timezone))
+        report = self.run_check()   # 12/11: price fell, the 2-session score must not move
+        sanki = next(s for s in report["scorecard"]["milestones"] if s["code"] == "19610")
+        self.assertEqual(sanki["2"], dict(checked_on=str(mid), sessions_held=2, return_pct=4.0, excess_pct=4.0))
+        self.assertEqual(sanki["3"]["excess_pct"], -21.0)
+        self.assertIn("件数不足", report["scorecard"]["verdict"]["status"])
+        text = (self.dir / "reports" / f"{DAY}.md").read_text()
+        self.assertIn("2営業日 4.0pt", text)
+        self.assertIn("exit-rules-v1", text)
+
+    def test_verdict_needs_enough_positions_and_dates(self):
+        def scores(gaps, dates):
+            return [dict(code=str(n), bought_on=f"2027-01-0{n % dates + 1}", **{"60": dict(excess_pct=g)})
+                    for n, g in enumerate(gaps)]
+        self.assertIn("件数不足", book.verdict(scores([1.0] * 20, 4))["status"])
+        good = book.verdict(scores([1.0] * 12 + [-0.5] * 8, 5))
+        self.assertEqual((good["beat_share"], good["mean_excess_pct"]), (0.6, 0.4))
+        self.assertEqual(good["status"], "選び方に TOPIX を上回る力があった")
+        self.assertEqual(book.verdict(scores([1.0] * 11 + [-0.5] * 9, 5))["status"],
+                         "選び方に TOPIX を上回る力は示せなかった")
+
     def test_only_gaps_about_held_companies_are_kept(self):
         self.assertFalse(book.relevant_gap("72010 08:59 更新・削除または原本未確認", {"1961"}))
         self.assertTrue(book.relevant_gap("19610 08:59 更新・削除または原本未確認", {"1961"}))

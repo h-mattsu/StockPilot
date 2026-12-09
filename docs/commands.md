@@ -27,6 +27,7 @@
 | | `backtest-diagnostics freeze｜score` | 5営業日の比較を固定・採点する |
 | | `screen-backtest` | 候補スクリーニングを過去の日付で再生する |
 | | `swing fetch｜run` | スイングの型を全銘柄で再生する |
+| | `exit-rules` | 損切り・20営業日の見直し・地合いの条件を、スクリーニングの過去の上位銘柄で比べる（[結果](analysis/exit-rules/README.md)） |
 
 テストは `python -m unittest discover -s tests` で実行します。
 
@@ -147,5 +148,9 @@ python -m stockpilot holdings show
 - 保有日数と、20・60営業日の見直しの時期（2営業日前から知らせる）
 - 次の決算発表日の推定（5営業日前から知らせる）
 - 前回の確認以降の TDnet の開示。業績修正・特別損失などは「要確認の開示」とする
+
+見直しの時点（20・60営業日）に初めて達した日の損益率と TOPIX 比は、その日の報告に固定して `scorecard` に積み上げる。60営業日の TOPIX 比で、利用者の選び方に TOPIX を上回る力があったかを判定する。判定は、60営業日に達した保有が20件以上・買付日が5日以上になってからで、それまでは「件数不足」と出す（[事前に決めた基準](analysis/real-holdings/protocol.md)）。
+
+価格のルール（−15%・−20%）は、過去検証で効果を示せていない（[売りのルールの検証](analysis/exit-rules/README.md)）。報告の末尾に毎回そのことを書く。損失の上限として残すかどうかは利用者が決める。
 
 毎日の自動実行（`scripts/daily_record.py`）は、`holdings.json` があれば最新の営業日の確認を1回だけ行います。失敗しても台帳の記録には影響せず、次の実行でやり直します。配当は損益率に含めません。
