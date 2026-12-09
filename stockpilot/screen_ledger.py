@@ -17,7 +17,7 @@ from pathlib import Path
 from statistics import fmean
 import tempfile
 
-from .candidates import (FACTORS, RULE_VERSION, ScreenRules, Snapshots, gather, open_to_close, percentile_ranks,
+from .candidates import (FACTORS, FORECAST_DAYS, RULE_VERSION, ScreenRules, Snapshots, gather, open_to_close, percentile_ranks,
                          recent_sessions, screen_candidates, sessions_between)
 from .files import publish, sync_folder
 from .forward import SESSION_OPEN
@@ -75,6 +75,40 @@ def replay(raw, saved_rules):
     """Recompute the frozen screen from its raw inputs."""
     issues, snapshots, valuations = unpack_raw(raw)
     return screen_candidates(date.fromisoformat(raw["date"]), issues, snapshots, valuations, rules_from(saved_rules))
+
+
+V2_REBUILT = "candidate-screen-v2（台帳の生データから再計算）"
+
+
+def cached_forecasts(fins_root, sessions, day):
+    """Profit forecasts disclosed in the ``FORECAST_DAYS`` days up to ``day`` from the per-session cache.
+
+    ``None`` when a session in the range has no cached file, so a partial window never passes for a full one.
+    """
+    from .jquants import JQuantsMarketData
+
+    since = day - timedelta(days=FORECAST_DAYS)
+    found = []
+    for d in sessions:
+        if not since < d <= day:
+            continue
+        path = Path(fins_root) / f"{d}.json.gz"
+        if not path.exists():
+            return None
+        with gzip.open(path, "rb") as stream:
+            rows = json.loads(stream.read())
+        found += [f for r in rows if r.get("DiscDate") == str(d) for f in JQuantsMarketData.forecasts_from_row(r, d)]
+    return found
+
+
+def rebuild_v2(raw, saved_rules, forecasts):
+    """The v2 top codes for a v1 ledger day, from its raw inputs and the cached forecasts."""
+    from dataclasses import replace
+
+    issues, snapshots, valuations = unpack_raw(raw)
+    rules = replace(rules_from(saved_rules), one_off_net_ratio=0.7)
+    result = screen_candidates(date.fromisoformat(raw["date"]), issues, snapshots, valuations, rules, forecasts)
+    return [c["code"] for c in result.get("candidates", [])] if result["status"] == "completed" else None
 
 
 def ledger_rows(result):
@@ -231,7 +265,7 @@ def topix_regime(source, days, end):
     return {day: above_sma([c for d, c in closes if d <= day]) for day in days}
 
 
-def score(source, root, end, benchmark="13060", fee_bps=10):
+def score(source, root, end, benchmark="13060", fee_bps=10, data=None, fins_root=None):
     ledgers = {}
     for path in sorted(Path(root).glob("????-??-??.json")):
         ledger = json.loads(path.read_text(encoding="utf-8"))
@@ -244,6 +278,18 @@ def score(source, root, end, benchmark="13060", fee_bps=10):
     cache, rows = Snapshots(source), []
     fee = 2 * fee_bps / 10_000
     regimes = topix_regime(source, [date.fromisoformat(d) for d in ledgers], end)
+    rebuilt, not_rebuilt = {}, []
+    if data is not None and fins_root is not None:
+        cached_sessions = sessions_between(source, first - timedelta(days=FORECAST_DAYS + 10), end)
+        for day, ledger in ledgers.items():
+            raw_path = Path(data) / f"{day}.json.gz"
+            forecasts = cached_forecasts(fins_root, cached_sessions, date.fromisoformat(day))
+            top = rebuild_v2(read_raw(raw_path), ledger["rules"], forecasts) \
+                if raw_path.exists() and forecasts is not None else None
+            if top is None:
+                not_rebuilt.append(day)
+            else:
+                rebuilt[day] = top
     for day, ledger in ledgers.items():
         index = sessions.index(date.fromisoformat(day))
         for horizon in HORIZONS:
@@ -254,8 +300,75 @@ def score(source, root, end, benchmark="13060", fee_bps=10):
                 outcome["rule_version"] = ledger["rule_version"]
                 outcome["topix_above_sma200"] = regimes.get(date.fromisoformat(day))
                 rows.append(outcome)
+            if outcome and day in rebuilt:
+                v2 = day_outcome(cache, sessions, index, horizon, dict(ledger, top=rebuilt[day]), benchmark, fee)
+                rows.append(dict(date=day, horizon=horizon, end_date=v2["end_date"], rule_version=V2_REBUILT,
+                                 top=rebuilt[day], top_pct=v2["top_pct"], top_missing=v2["top_missing"],
+                                 eligible_pct=v2["eligible_pct"], topix_pct=v2["topix_pct"],
+                                 topix_above_sma200=regimes.get(date.fromisoformat(day))))
+    positions = {d: sessions.index(date.fromisoformat(d)) for d in ledgers}
+    flags = {d: regimes.get(date.fromisoformat(d)) for d in ledgers}
     return dict(ledger_version=LEDGER_VERSION, scored_through=str(end), **version_info(), fee_bps=fee_bps,
-                benchmark=benchmark, days=len(ledgers), summary=summarize(rows), outcomes=rows)
+                benchmark=benchmark, days=len(ledgers), summary=summarize(rows),
+                regime_rule_g=regime_rule_g(rows, flags, positions),
+                v2_rebuild=dict(rebuilt=len(rebuilt), not_rebuilt=not_rebuilt) if data and fins_root else None,
+                outcomes=rows)
+
+
+G_HORIZON, G_SPACING, G_EPISODE_GAP, G_MIN_EPISODES = 60, 20, 20, 3
+
+
+def episodes(flags, positions):
+    """Runs of decision days at or below the 200-session average; 20 sessions above it end a run."""
+    runs, last_down = [], None
+    for day in sorted(flags, key=positions.get):
+        if flags[day] is not False:
+            continue
+        if last_down is None or positions[day] - positions[last_down] > G_EPISODE_GAP:
+            runs.append([])
+        runs[-1].append(day)
+        last_down = day
+    return runs
+
+
+def regime_rule_g(rows, flags, positions):
+    """Condition G scored as in docs/analysis/exit-rules/protocol-g-forward.md (60 sessions, per rule version).
+
+    G − H is −top_pct on a day at or below the average and 0 otherwise. Days are taken every 20 sessions in 20
+    offset series; within a series, down days are averaged per episode and the episodes weigh equally.
+    """
+    runs = episodes(flags, positions)
+    episode_of = {d: n for n, run in enumerate(runs) for d in run}
+    first = min(positions.values()) if positions else 0
+    out = dict(episodes=[dict(start=r[0], end=r[-1], days=len(r)) for r in runs])
+    for version in sorted({r["rule_version"] for r in rows}):
+        cells = {r["date"]: r for r in rows if r["rule_version"] == version and r["horizon"] == G_HORIZON
+                 and r["top_pct"] is not None}
+        series = []
+        for offset in range(G_SPACING):
+            per_episode = {}
+            for day, cell in cells.items():
+                if (positions[day] - first) % G_SPACING == offset and day in episode_of:
+                    per_episode.setdefault(episode_of[day], []).append(-cell["top_pct"])
+            means = [fmean(v) for v in per_episode.values()]
+            series.append(dict(offset=offset, episodes=len(means),
+                               mean_g_minus_h_pct=round(fmean(means), 3) if means else None,
+                               positive_episodes=sum(m > 0 for m in means)))
+        scored = [s for s in series if s["mean_g_minus_h_pct"] is not None]
+        values = sorted(s["mean_g_minus_h_pct"] for s in scored)
+        most = max((s["episodes"] for s in scored), default=0)
+        median = values[len(values) // 2] if values else None
+        result = dict(series=series, scored_series=len(scored), episodes_scored=most,
+                      median_pct=median, min_pct=values[0] if values else None,
+                      max_pct=values[-1] if values else None)
+        if most < G_MIN_EPISODES:
+            result["verdict"] = f"判定前（採点できた局面 {most}/{G_MIN_EPISODES}。期限 2028-12-30）"
+        else:
+            best = max(scored, key=lambda s: s["episodes"])
+            result["adopted"] = bool(median > 0 and best["positive_episodes"] * 3 >= best["episodes"] * 2
+                                     and sum(s["mean_g_minus_h_pct"] > 0 for s in scored) >= 15)
+        out[version] = result
+    return out
 
 
 def summarize(rows):
@@ -265,13 +378,14 @@ def summarize(rows):
             cells = [r for r in rows if r["rule_version"] == version and r["horizon"] == horizon]
             if not cells:
                 continue
-            ics = [r["rank_ic"] for r in cells if r["rank_ic"] is not None]
+            ics = [r["rank_ic"] for r in cells if r.get("rank_ic") is not None]
+            quantile_cells = [r for r in cells if r.get("quantile_mean_pct")]
             gap = lambda key: [r["top_pct"] - r[key] for r in cells if r["top_pct"] is not None and r[key] is not None]
             summary.setdefault(version, {})[str(horizon)] = dict(
                 days=len(cells), mean_rank_ic=round(fmean(ics), 4) if ics else None,
                 positive_ic_days=f"{sum(v > 0 for v in ics)}/{len(ics)}",
-                quantile_mean_pct=[round(fmean(r["quantile_mean_pct"][q] for r in cells), 3)
-                                   for q in range(QUANTILES)],
+                quantile_mean_pct=[round(fmean(r["quantile_mean_pct"][q] for r in quantile_cells), 3)
+                                   for q in range(QUANTILES)] if quantile_cells else None,
                 top_minus_eligible_pct=round(fmean(gap("eligible_pct")), 3) if gap("eligible_pct") else None,
                 top_minus_topix_pct=round(fmean(gap("topix_pct")), 3) if gap("topix_pct") else None,
                 top_beat_eligible=f"{sum(v > 0 for v in gap('eligible_pct'))}/{len(gap('eligible_pct'))}",

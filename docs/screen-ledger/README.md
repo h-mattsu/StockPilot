@@ -26,7 +26,9 @@ python -m stockpilot screen-ledger score      # scorecard.json
 - **順位IC**：点数と実際の騰落率の順位相関（スピアマン）。
 - **5分位の平均**：点数の低い順に5グループに分けた平均騰落率。
 - **上位20銘柄 − 全銘柄 / − TOPIX**：売買費用（往復0.2%）控除後の差と、上回った日数。
-- **地合い別（`by_regime`）**：判断日の TOPIX 終値が200営業日平均より上か（`topix_above_sma200`）で分けた、上位20銘柄の TOPIX との差。地合いの条件の前向き検証に使う（[事前の基準](../analysis/exit-rules/README.md#地合いの条件の前向き検証)）。TOPIX 指数を取得できない場合は `null` になり、採点そのものは変わらない。
+- **地合い別（`by_regime`）**：判断日の TOPIX 終値が200営業日平均より上か（`topix_above_sma200`）で分けた、上位20銘柄の TOPIX との差。参考の集計で、地合いの条件 G の採点ではない。TOPIX 指数を取得できない場合は `null` になり、採点そのものは変わらない。
+- **地合いの条件 G（`regime_rule_g`）**：200日平均以下の日に上位20銘柄を買わず現金で持った場合と、買った場合の差（60営業日）。20営業日ごとにずらした20系列で、局面ごとに同じ重みで平均する。式と判定は [protocol-g-forward.md](../analysis/exit-rules/protocol-g-forward.md)。
+- **v2 の作り直し（`v2_rebuild`）**：台帳は v1 で記録している。生データ（`data/screen-ledger`）と決算サマリーのキャッシュ（`data/supply/fins_summary`、`--fins`）から v2 の上位20銘柄を作り直し、`candidate-screen-v2（台帳の生データから再計算）` として並べて採点する。キャッシュが足りない日は `not_rebuilt` に出す。
 
 ## 結果を見る前に決めた判定基準
 

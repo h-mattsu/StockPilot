@@ -166,6 +166,41 @@ class ScreenLedgerTest(TestCase):
         self.assertIsNone(plain["outcomes"][0]["topix_above_sma200"])   # no index source: unlabeled
         self.assertEqual(plain["summary"]["candidate-screen-v1"]["5"]["by_regime"], {})
 
+    def test_episodes_end_after_twenty_sessions_above_the_average(self):
+        positions = {f"d{n}": n for n in range(60)}
+        flags = {d: (5 <= n <= 8 or 20 <= n <= 22 or 50 <= n <= 51) is False for d, n in positions.items()}
+        runs = ranking.episodes(flags, positions)
+        self.assertEqual([[positions[d] for d in r] for r in runs], [[5, 6, 7, 8, 20, 21, 22], [50, 51]])
+
+    def test_rule_g_scores_minus_top_on_down_days_with_equal_episode_weights(self):
+        positions = {f"d{n:03}": n for n in range(200)}
+        down = {0, 1, 60, 61, 62, 63, 140}          # three episodes
+        flags = {d: n not in down for d, n in positions.items()}
+        rows = [dict(date=d, horizon=60, rule_version="v", top_pct=(-2.0 if n < 60 else 1.0 if n < 140 else -4.0))
+                for d, n in positions.items()]
+        g = ranking.regime_rule_g(rows, flags, positions)
+        self.assertEqual(len(g["episodes"]), 3)
+        zero = g["v"]["series"][0]          # offset 0: days 0, 60, 140 → one per episode
+        self.assertEqual(zero["episodes"], 3)
+        self.assertAlmostEqual(zero["mean_g_minus_h_pct"], round((2.0 - 1.0 + 4.0) / 3, 3))
+        self.assertEqual(g["v"]["series"][2]["episodes"], 1)    # offset 2: only day 62
+        self.assertIn("adopted", g["v"])
+        few = ranking.regime_rule_g(rows, {d: n not in {0, 1} for d, n in positions.items()}, positions)
+        self.assertIn("判定前", few["v"]["verdict"])
+
+    def test_cached_forecasts_refuse_a_window_with_a_missing_session(self):
+        sessions = [DAY - timedelta(days=k) for k in (2, 1, 0)]
+        with TemporaryDirectory() as folder:
+            import gzip
+            row = dict(Code="AAAA0", DiscDate=str(sessions[2]), DiscTime="15:00", DiscNo="1", CurFYEn="2027-03-31",
+                       FOP="100", FOdP="", FNP="80")
+            for d in sessions[1:]:
+                with gzip.open(Path(folder, f"{d}.json.gz"), "wt") as f:
+                    json.dump([row] if d == sessions[2] else [], f)
+            self.assertIsNone(ranking.cached_forecasts(folder, sessions, DAY))
+            found = ranking.cached_forecasts(folder, sessions[1:], DAY)
+        self.assertEqual([f.code for f in found], ["AAAA0"])
+
     def test_due_days_catch_up_recent_unrecorded_sessions_after_the_data_cut(self):
         days = [date(2026, 12, d) for d in (1, 2, 3, 4)]
         self.assertEqual(ranking.LEDGER_START, days[0])
