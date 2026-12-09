@@ -125,21 +125,58 @@ class HoldingsTest(TestCase):
         sanki = next(s for s in report["scorecard"]["milestones"] if s["code"] == "19610")
         self.assertEqual(sanki["2"], dict(checked_on=str(mid), sessions_held=2, return_pct=4.0, excess_pct=4.0))
         self.assertEqual(sanki["3"]["excess_pct"], -21.0)
-        self.assertIn("件数不足", report["scorecard"]["verdict"]["status"])
+        self.assertIn("最初の点検の前", report["scorecard"]["verdict"]["status"])
         text = (self.dir / "reports" / f"{DAY}.md").read_text()
         self.assertIn("2営業日 4.0pt", text)
-        self.assertIn("exit-rules-v1", text)
+        self.assertIn("exit-rules-v1.1", text)
+        self.assertIn("「−15% で見直す」は検証していない", text)
 
     def test_verdict_needs_enough_positions_and_dates(self):
         def scores(gaps, dates):
             return [dict(code=str(n), bought_on=f"2027-01-0{n % dates + 1}", **{"60": dict(excess_pct=g)})
                     for n, g in enumerate(gaps)]
-        self.assertIn("件数不足", book.verdict(scores([1.0] * 20, 4))["status"])
+        self.assertIn("最初の点検の前", book.verdict(scores([1.0] * 20, 4))["status"])
         good = book.verdict(scores([1.0] * 12 + [-0.5] * 8, 5))
         self.assertEqual((good["beat_share"], good["mean_excess_pct"]), (0.6, 0.4))
-        self.assertEqual(good["status"], "選び方に TOPIX を上回る力があった")
+        self.assertEqual(good["status"], "最初の点検：ETF を上回った")
+        self.assertIn("認定しない", good["note"])
         self.assertEqual(book.verdict(scores([1.0] * 11 + [-0.5] * 9, 5))["status"],
-                         "選び方に TOPIX を上回る力は示せなかった")
+                         "最初の点検：ETF を上回れなかった")
+
+    def test_a_sold_purchase_is_still_scored_as_if_held(self):
+        # ALSOK (bought 12/9 at 1500, sold 12/10 at 1400) keeps its selection row at today's price.
+        self.prices[BUY]["23310"] = snap(1500)
+        self.prices[DAY]["23310"] = snap(1650)
+        report = self.run_check()
+        alsok = next(r for r in report["selection"] if r["code"] == "23310")
+        self.assertEqual(alsok["sold_on"], "2026-12-10")
+        self.assertEqual(alsok["return_pct"], 10.0)
+        self.assertNotIn("23310", {r["code"] for r in report["positions"]})
+
+    def test_account_counts_sale_proceeds_and_compares_the_same_yen_in_the_etf(self):
+        self.prices[BUY]["23310"] = snap(1500)
+        self.prices[DAY]["23310"] = snap(1650)
+        report = self.run_check()
+        acct = report["account"]
+        invested = 2500 * 20 + 5000 * 10 + 1500 * 38
+        worth = 2000 * 20 + 5250 * 10 + 1400 * 38
+        self.assertEqual(acct["invested_yen"], invested)
+        self.assertEqual(acct["value_yen"], worth)
+        self.assertEqual(acct["etf_return_pct"], 1.0)
+        self.assertEqual(acct["excess_pct"], round((worth / invested - 1) * 100 - 1.0, 2))
+
+    def test_dividends_and_etf_distributions_count_on_both_sides(self):
+        from stockpilot import etf
+        report = book.check(Source(self.prices), self.file, self.dir / "reports", DAY, NOW, tdnet_page(()),
+                            earnings_for=lambda code: None,
+                            dividends_for=lambda code: {date(2026, 12, 10): D(50)} if code == "19610" else {})
+        sanki = next(r for r in report["positions"] if r["code"] == "19610")
+        self.assertEqual(sanki["dividend_yen"], 50 * 20)
+        self.assertEqual(sanki["total_return_pct"], round(-20.0 + 1000 / 50000 * 100, 2))
+        self.assertEqual(sanki["topix_total_pct"], 1.0)          # no ETF ex-date between 12/9 and 12/11
+        events = {date(2026, 12, 10): D(30)}
+        self.assertEqual(etf.paid_between(events, BUY, DAY), D(30))
+        self.assertEqual(etf.paid_between(events, date(2026, 12, 10), DAY), D(0))   # bought on the ex-date
 
     def test_only_gaps_about_held_companies_are_kept(self):
         self.assertFalse(book.relevant_gap("72010 08:59 更新・削除または原本未確認", {"1961"}))
