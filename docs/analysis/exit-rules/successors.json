@@ -1,0 +1,11 @@
+{
+ "note": "上場廃止になった銘柄の再編先。ratio は旧株1株あたりの新株の数。verified=false は原資料で確認できていない比率",
+ "successors": {
+  "72050": {"name": "日野自動車", "to": "543A0", "to_name": "ARCHION", "ratio": "1", "last_session": "2026-03-27",
+            "first_session": "2026-04-01", "verified": false,
+            "basis": "第三者レビュー（ChatGPT）の記載。最終終値 387円と ARCHION の初値 400円は 1:1 と整合。J-Quants 銘柄一覧で 2026-04-10 にプライム上場を確認"},
+  "85150": {"name": "アイフル", "to": "547A0", "to_name": "ムニノバホールディングス", "ratio": "1", "last_session": "2026-03-27",
+            "first_session": "2026-04-01", "verified": false,
+            "basis": "第三者レビュー（ChatGPT）の記載。最終終値 453円とムニノバの初値 463円は 1:1 と整合。J-Quants 銘柄一覧で 2026-04-10 にプライム上場を確認"}
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "code": "13060",
+ "name": "NEXT FUNDS TOPIX連動型上場投信",
+ "basis": "2026-04-01 の 1口→10口 分割後の口数あたり（J-Quants の調整後株価と同じ基準）。運用会社の公表値は100口あたりで、ここではその 1/100",
+ "record_date_rule": "毎年7月10日（決算日）。権利落ち日は取引所の営業日カレンダーから求める",
+ "source": "https://nextfunds.jp/lineup/1306/detail.html（2026-12-09 取得）",
+ "distributions": [
+  {"record_date": "2016-07-10", "amount_yen": "2.73"},
+  {"record_date": "2017-07-10", "amount_yen": "2.60"},
+  {"record_date": "2018-07-10", "amount_yen": "3.05"},
+  {"record_date": "2019-07-10", "amount_yen": "3.33"},
+  {"record_date": "2020-07-10", "amount_yen": "3.29"},
+  {"record_date": "2021-07-10", "amount_yen": "3.66"},
+  {"record_date": "2022-07-10", "amount_yen": "4.64"},
+  {"record_date": "2023-07-10", "amount_yen": "5.21"},
+  {"record_date": "2024-07-10", "amount_yen": "5.79"},
+  {"record_date": "2025-07-10", "amount_yen": "6.95"},
+  {"record_date": "2026-07-10", "amount_yen": "7.90"}
+ ]
+}
