@@ -56,10 +56,20 @@ class EvaluateTest(TestCase):
         e = entry(dict(at_or_below=4000), max_loss_yen=4000)
         row = watch.evaluate(e, DAY, bars([3500]), 1, set(), dict(estimated_date=date(2027, 1, 5)))
         # 4,000 / (3,500 x 8%) = 14.3 -> 14 shares.
-        self.assertEqual(row["size"], dict(shares=14, yen=49000, loss_at_stop_yen=3920))
+        self.assertEqual(row["size"], dict(shares=14, yen=49000, loss_at_stop_yen=3920, capped=False))
         self.assertTrue(row["earnings_in_plan"])
         later = watch.evaluate(e, DAY, bars([3500]), 1, set(), dict(estimated_date=date(2027, 2, 10)))
         self.assertFalse(later["earnings_in_plan"])
+
+    def test_share_cap(self):
+        row = watch.evaluate(entry(dict(at_or_below=4000)), DAY, bars([3500]), 1, set(), max_shares=100)
+        self.assertEqual(row["size"], dict(shares=100, yen=350000, loss_at_stop_yen=28000, capped=True))
+        # The accepted loss gives fewer shares than the cap: the loss decides.
+        row = watch.evaluate(entry(dict(at_or_below=4000), max_loss_yen=4000), DAY, bars([3500]), 1, set(),
+                             max_shares=100)
+        self.assertEqual(row["size"]["shares"], 14)
+        self.assertFalse(row["size"]["capped"])
+        self.assertNotIn("size", watch.evaluate(entry(dict(at_or_below=4000)), DAY, bars([3500]), 1, set()))
 
     def test_terms_are_checked(self):
         with self.assertRaises(ValueError):  # no price or average condition

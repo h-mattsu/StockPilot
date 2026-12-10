@@ -17,7 +17,7 @@ from decimal import Decimal
 from math import floor
 from pathlib import Path
 
-DEFAULT_RULES = dict(max_names=5, max_entries=10)
+DEFAULT_RULES = dict(max_names=5, max_entries=10, max_shares=100)
 BUY_KEYS = ("at_or_below", "at_or_above", "above_sma", "below_sma", "not_before")
 CANCEL_KEYS = ("below", "until")
 PLAN_KEYS = ("target_pct", "stop_pct", "max_sessions")
@@ -109,6 +109,8 @@ def load(path):
     rules = dict(DEFAULT_RULES, **saved.get("rules", {}))
     if not (isinstance(rules["max_names"], int) and rules["max_names"] > 0):
         raise ValueError("rules: max_names は正の整数にしてください")
+    if rules["max_shares"] is not None and not (isinstance(rules["max_shares"], int) and rules["max_shares"] > 0):
+        raise ValueError("rules: max_shares は正の整数か null にしてください")
     return rules, [Entry.from_json(row) for row in saved.get("entries", [])]
 
 
@@ -151,7 +153,7 @@ def weekdays_between(start, end):
     return sum(1 for k in range(1, (end - start).days + 1) if (start + timedelta(days=k)).weekday() < 5)
 
 
-def evaluate(entry, day, bars, slots_free, held_codes, earnings=None, news=()):
+def evaluate(entry, day, bars, slots_free, held_codes, earnings=None, news=(), max_shares=None):
     """One entry's row: each buy condition on the close of ``day``, the stop to end the watch, and the size."""
     row = dict(code=entry.code, name=entry.name, added_on=str(entry.added_on), reasons=entry.reasons,
                breaks=entry.breaks, plan=entry.plan, conditions=[], cancel=[], disclosures=list(news))
@@ -190,9 +192,13 @@ def evaluate(entry, day, bars, slots_free, held_codes, earnings=None, news=()):
         # Bought at the next open and held for max_sessions: would the results come out while held?
         row["earnings_in_plan"] = 0 <= weekdays_between(day, estimate) <= entry.plan["max_sessions"] + 1
     stop = abs(entry.plan["stop_pct"]) / 100
-    if entry.max_loss_yen:
-        shares = floor(entry.max_loss_yen / (close * stop))
-        row["size"] = dict(shares=shares, yen=round(shares * close), loss_at_stop_yen=round(shares * close * stop))
+    # Shares: the loss the user accepts at the stop, capped at ``max_shares`` per stock; the cap alone when no loss
+    # is set.
+    by_loss = floor(entry.max_loss_yen / (close * stop)) if entry.max_loss_yen else None
+    shares = min(n for n in (by_loss, max_shares) if n is not None) if (by_loss or max_shares) else None
+    if shares is not None:
+        row["size"] = dict(shares=shares, yen=round(shares * close), loss_at_stop_yen=round(shares * close * stop),
+                           capped=max_shares is not None and (by_loss is None or by_loss > max_shares))
     met = [c["met"] for c in conditions]
     if row["cancel"]:
         row["status"] = "cancel"
@@ -226,7 +232,7 @@ def report(source, path, day, held_codes, earnings_for=None, news_for=None):
             except Exception as err:  # noqa: BLE001 - an estimate is optional
                 missing.append(f"監視 {entry.code} 決算日の推定: {err}")
         rows.append(evaluate(entry, day, bars, slots_free, held_codes, earnings,
-                             (news_for or (lambda code: []))(entry.code)))
+                             (news_for or (lambda code: []))(entry.code), rules["max_shares"]))
     return dict(rules=rules, held_names=len(held_codes), slots_free=slots_free, entries=rows, note=NOTE), missing
 
 
@@ -260,7 +266,8 @@ def lines(section):
         extra = []
         if row.get("size"):
             s = row["size"]
-            extra.append(f"買うなら {s['shares']}株・約{s['yen']:,}円（損切りで約{s['loss_at_stop_yen']:,}円の損失）")
+            cap = f"、上限{section['rules']['max_shares']}株" if s.get("capped") else ""
+            extra.append(f"買うなら {s['shares']}株{cap}・約{s['yen']:,}円（損切りで約{s['loss_at_stop_yen']:,}円の損失）")
         plan = row["plan"]
         extra.append(f"買った後 +{plan['target_pct']}%／{plan['stop_pct']}%／{plan['max_sessions']}営業日")
         if row.get("next_earnings"):
