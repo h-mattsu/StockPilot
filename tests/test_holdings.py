@@ -61,6 +61,28 @@ class HoldingsTest(TestCase):
         return book.check(Source(self.prices), self.file, self.dir / "reports", day, now, tdnet_page(rows),
                           earnings_for=earnings or (lambda code: None), market_for=market or (lambda: (None, [])))
 
+    def test_closed_trades_win_rate_against_the_etf(self):
+        sold = date(2026, 12, 10)
+        self.prices[sold] = {"13060": snap(3010, open_=3015)}
+        book.save(self.file, dict(book.DEFAULT_RULES), [
+            book.Position("23310", 38, BUY, D("1500"), "ALSOK", sold_on=sold, sold_price=D("1400")),
+            book.Position("35430", 34, BUY, D("3000"), "コメダ", sold_on=sold, sold_price=D("3150")),
+            book.Position("19610", 20, BUY, D("2500"), "三機工業")])
+        done = self.run_check()["trades"]
+        self.assertEqual(done["count"], 2)
+        self.assertEqual([t["return_pct"] for t in done["trades"]], [-6.67, 5.0])
+        # ETF: bought at 3,000 (the purchase day's open) and sold at 3,015 (the sale day's open).
+        self.assertEqual(done["trades"][0]["etf_pct"], 0.5)
+        self.assertEqual((done["win_rate"], done["avg_win_pct"], done["avg_loss_pct"], done["worst_pct"]),
+                         (50, 5.0, -6.67, -6.67))
+        self.assertEqual(done["profit_yen"], -3800 + 5100)
+        self.assertEqual((done["etf_win_rate"], done["beat_etf_rate"]), (100, 50))
+        self.assertIn("判断できない（2/20）", done["status"])
+        text = (self.dir / "reports" / f"{DAY}.md").read_text(encoding="utf-8")
+        self.assertIn("## 売り終わった取引（目標：勝率60%前後", text)
+        self.assertIn("- 2件：勝率 50%、平均の勝ち +5.00%、平均の負け -6.67%", text)
+        self.assertIn("ALSOK（2026-12-09→2026-12-10）：-6.67%（ETF +0.50%）、-3,800円", text)
+
     def test_returns_rules_and_topix(self):
         report = self.run_check()
         rows = {r["code"]: r for r in report["positions"]}
