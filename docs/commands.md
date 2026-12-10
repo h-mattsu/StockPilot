@@ -153,6 +153,7 @@ python -m stockpilot holdings show
 - 保有日数と、20・60営業日の見直しの時期（2営業日前から知らせる）
 - 次の決算発表日の推定（5営業日前から知らせる）
 - 前回の確認以降の TDnet の開示。業績修正・特別損失などは「要確認の開示」とする
+- 市場の状況（参考）：今後5営業日の日銀・FOMC・米日 CPI・米雇用統計・SQ（[予定の一覧](market-events/events.json)。米国の予定は翌営業日に反映として数える）、TOPIX の終値と25日・200日平均との位置、確認の時点でわかっている直近の S&P500・NASDAQ・VIX・ドル円（FRED。公表が遅れるので各値の日付を併記し、ドル円は1週間ほど遅れることがある）。売りの条件や通知には使わない。これを使うルールは検証で採用されていない（[TOPIX の200日平均](analysis/exit-rules/README.md)・[ドル円](analysis/fx-review/README.md)・[前夜の米国株](analysis/overnight-guard/README.md)）。取得できない部分は「取得できなかったもの」に出し、確認そのものは止めない
 
 比べる相手は TOPIX 連動 ETF（1306）で、ETF の分配金と株の配当を両方とも含める（費用・税は両方とも含めない）。報告には次の2つを分けて出す（[事前に決めた基準](analysis/real-holdings/protocol.md)）。
 

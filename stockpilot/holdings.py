@@ -20,6 +20,7 @@ from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
 
+from . import market_view
 from .company_news import tdnet
 from .market import JAPAN
 
@@ -270,6 +271,8 @@ def summary_lines(report):
             if reached:
                 lines.append(f"- {s['name'] or s['code']}（{s['bought_on']} 買付）：{'、'.join(reached)}")
         lines.append(f"- 判定：{card['verdict']['status']}")
+    if report.get("market"):
+        lines += ["", *market_view.lines(report["market"])]
     lines += ["", f"注：{report.get('plan_note', PLAN_NOTE)}"]
     lines += [f"注：{report['price_rule_note']}。個別株の上乗せが検証されるまで、国内株の資金は TOPIX 連動 ETF が既定"]
     if report["missing"]:
@@ -339,13 +342,14 @@ def seen_ids(reports_dir, before):
     return seen, last
 
 
-def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None, dividends_for=None):
+def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None, dividends_for=None, market_for=None):
     """Write ``reports_dir/<day>.json`` and ``.md`` and return the report.
 
     ``positions`` are the open holdings. ``selection`` follows every purchase, sold or not, until its last
     milestone as if it were still held, so selling early does not change how the choice of stock is scored.
     ``account`` compares the money actually put in (open holdings, sale proceeds and dividends) with the same
-    yen put into the ETF on each purchase day.
+    yen put into the ETF on each purchase day. ``market`` is reference only (``market_view``); it never changes an
+    alert.
     """
     from . import etf
     from .valuation import dividend_schedule, next_earnings
@@ -438,6 +442,13 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
                   account=account(bought_so_far, rows, row_for, missing), positions=rows,
                   closed=[p.to_json() for p in positions if p.sold_on is not None],
                   disclosure_ids=sorted(ids - seen), missing=missing)
+    try:
+        market, gaps = (market_for or (lambda: market_view.view(source, day, now, fetch)))()
+        missing += gaps
+    except Exception as err:  # noqa: BLE001 - the market section is reference only
+        market = None
+        missing.append(f"市場の状況: {err}")
+    report["market"] = market
     scores = milestone_scores(reports_dir, day, selection, rules["milestones"])
     report.update(selection=selection, scorecard=dict(milestones=scores, verdict=verdict(scores)),
                   price_rule_note=PRICE_RULE_NOTE, plan_note=PLAN_NOTE)

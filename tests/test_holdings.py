@@ -57,9 +57,9 @@ class HoldingsTest(TestCase):
             BUY: {"19610": snap(2500), "81540": snap(5000, open_=5000), "13060": snap(3000, open_=3000)},
             DAY: {"19610": snap(2000), "81540": snap(5250), "13060": snap(3030)}}
 
-    def run_check(self, rows=(), day=DAY, now=NOW, earnings=None):
+    def run_check(self, rows=(), day=DAY, now=NOW, earnings=None, market=None):
         return book.check(Source(self.prices), self.file, self.dir / "reports", day, now, tdnet_page(rows),
-                          earnings_for=earnings or (lambda code: None))
+                          earnings_for=earnings or (lambda code: None), market_for=market or (lambda: (None, [])))
 
     def test_returns_rules_and_topix(self):
         report = self.run_check()
