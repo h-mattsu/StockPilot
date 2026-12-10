@@ -285,6 +285,9 @@ def summary_lines(report):
             if reached:
                 lines.append(f"- {s['name'] or s['code']}（{s['bought_on']} 買付）：{'、'.join(reached)}")
         lines.append(f"- 判定：{card['verdict']['status']}")
+    if report.get("watchlist"):
+        from . import watchlist as watch
+        lines += ["", *watch.lines(report["watchlist"])]
     if report.get("market"):
         lines += ["", *market_view.lines(report["market"])]
     lines += ["", f"注：{report.get('plan_note', PLAN_NOTE)}"]
@@ -356,16 +359,18 @@ def seen_ids(reports_dir, before):
     return seen, last
 
 
-def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None, dividends_for=None, market_for=None):
+def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None, dividends_for=None, market_for=None,
+          watchlist_path=None):
     """Write ``reports_dir/<day>.json`` and ``.md`` and return the report.
 
     ``positions`` are the open holdings. ``selection`` follows every purchase, sold or not, until its last
     milestone as if it were still held, so selling early does not change how the choice of stock is scored.
     ``account`` compares the money actually put in (open holdings, sale proceeds and dividends) with the same
     yen put into the ETF on each purchase day. ``market`` is reference only (``market_view``); it never changes an
-    alert.
+    alert. ``watchlist`` checks the watchlist file at ``watchlist_path`` (``stockpilot.watchlist``) when it exists.
     """
     from . import etf
+    from . import watchlist as watch
     from .valuation import dividend_schedule, next_earnings
 
     rules, positions = load(holdings_path)
@@ -385,7 +390,8 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
     seen, last = seen_ids(reports_dir, day)
     start = max([last or day - timedelta(days=30), day - timedelta(days=30),
                  min([p.bought_on for p in open_positions], default=day)])
-    wanted = {p.code[:4] for p in open_positions}
+    watched = [e.code for e in watch.load(watchlist_path)[1] if e.removed_on is None] if watchlist_path else []
+    wanted = {p.code[:4] for p in open_positions} | {c[:4] for c in watched}
     found, ids = {}, set(seen)
     for k in range((day - start).days + 1):
         on = start + timedelta(days=k)
@@ -463,6 +469,16 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
         market = None
         missing.append(f"市場の状況: {err}")
     report["market"] = market
+    if watched:
+        def earnings_of(code):
+            return (earnings_for or (lambda c: next_earnings(source.disclosures(c), day)))(code)
+        news_of = lambda code: sorted(found.get(code[:4], []), key=lambda n: n["published_at"])
+        try:
+            report["watchlist"], gaps = watch.report(source, watchlist_path, day, {p.code for p in open_positions},
+                                                     earnings_of, news_of)
+            missing += gaps
+        except (OSError, ValueError, KeyError) as err:
+            missing.append(f"監視リスト: {err}")
     scores = milestone_scores(reports_dir, day, selection, rules["milestones"])
     report.update(selection=selection, scorecard=dict(milestones=scores, verdict=verdict(scores)),
                   price_rule_note=PRICE_RULE_NOTE, plan_note=PLAN_NOTE)

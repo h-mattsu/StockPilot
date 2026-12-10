@@ -22,6 +22,7 @@
 | | `portfolio` | 現金・費用・集中・下振れを含めて配分案を比べる |
 | | `review` | 保存した材料 JSON を評価する。`--assessment` で AI の評価 JSON を検証する |
 | | `holdings add｜fill｜sell｜plan｜check｜show` | 実際の保有銘柄を記録し、毎日のルール確認を出す（[下記](#実際の保有銘柄の確認holdings)） |
+| | `watchlist add｜remove｜show` | 前もって決めた条件を満たしたときだけ買う監視リスト。保有の確認と一緒に毎日照合する（[下記](#監視リストwatchlist)） |
 | | `analyze` | アプリからモデル API を呼んで1銘柄を分析する（任意。現在は OpenAI 用、実キーでは未確認） |
 | 過去で検証する | `backtest-inputs`・`backtest` | 固定した入力と AI 判断で日次売買を再生する |
 | | `backtest-diagnostics freeze｜score` | 5営業日の比較を固定・採点する |
@@ -164,3 +165,25 @@ python -m stockpilot holdings show
 「−20% で売る」は、過去検証の損切りの試験で効果を示せていない。「−15% で見直す」は検証していない（[売りのルールの検証](analysis/exit-rules/README.md)）。報告の末尾に毎回そのことを書く。損失の上限として残すかどうかは利用者が決める。
 
 毎日の自動実行（`scripts/daily_record.py`）は、`holdings.json` があれば最新の営業日の確認を1回だけ行います。失敗しても台帳の記録には影響せず、次の実行でやり直します。配当は損益率に含めません。
+
+## 監視リスト（watchlist）
+
+買う候補を、買う条件・やめる条件・期限・買った後の売りの条件と一緒に前もって書いておき、毎日の `holdings check` で引けの値と照らします。買うかどうかを当日の値動きで決めないためのものです。記録は `data/holdings/watchlist.json`（個人の情報で、Git には入れない）に置きます。報告だけで、注文はしません。
+
+```bash
+python -m stockpilot watchlist add --code 5857 --name "ARE HD" --date 2026-12-10 \
+  --reason "営業利益の進捗が前年より14pt高い" --break "業績予想の下方修正" \
+  --above-sma 20 --cancel-below 3000 --until 2027-01-29 --max-loss-yen 4000 \
+  --target-pct 10 --stop-pct -8 --max-sessions 20
+python -m stockpilot watchlist remove --code 5857 --reason "下方修正"   # やめる理由は必須
+python -m stockpilot watchlist show
+```
+
+- 買う条件（すべてを同じ日の終値で満たすとき）：`--buy-at-or-below`（この値以下）、`--buy-at-or-above`（この値以上）、`--above-sma`・`--below-sma`（N営業日平均より上・下。平均は分割調整後の値で計算）、`--not-before`（この日以降。決算の後に判断したいとき）。価格か平均の条件を1つ以上決める
+- やめる条件：`--until`（期限。必須）と `--cancel-below`（この値を下回ったら）。該当すると報告で知らせ、`remove` で外す
+- 買った後の売りの条件（`--target-pct`・`--stop-pct`・`--max-sessions`）は必須。買ったら `holdings add` に同じ値を入れる
+- `--max-loss-yen` を決めると、損切りで売った場合の損失がその額に収まる株数（単元未満株）を出す
+- 保有の上限（`rules.max_names`、既定5銘柄）に達している間は、条件を満たしても「枠が空いていないので買わない」と出す。監視は10銘柄まで（`rules.max_entries`）
+- 監視中の銘柄の TDnet の開示と、次の決算の推定日も出す。決算が買った後の保有期間に入りそうなら知らせる
+
+条件は利用者が決めたもので、検証していない（スイングの型・地合いの条件は過去検証で不採用）。報告の末尾に毎回そのことを書く。

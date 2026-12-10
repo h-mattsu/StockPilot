@@ -1,0 +1,138 @@
+import io
+import json
+import tempfile
+from contextlib import redirect_stderr, redirect_stdout
+from datetime import date, timedelta
+from pathlib import Path
+from unittest import TestCase
+from unittest.mock import patch
+
+from stockpilot import holdings as book
+from stockpilot import watchlist as watch
+from tests.test_holdings import BUY, DAY, NOW, Source, snap, tdnet_page
+
+PLAN = dict(target_pct=10, stop_pct=-8, max_sessions=20)
+
+
+def entry(buy, cancel=None, **kw):
+    return watch.Entry("58570", date(2026, 12, 1), buy, cancel or dict(until=date(2027, 1, 31)), PLAN,
+                       "ARE HD", **kw)
+
+
+def bars(closes, day=DAY):
+    """Daily bars ending on ``day``, one per calendar day (enough for averages)."""
+    start = day - timedelta(days=len(closes) - 1)
+    return [(start + timedelta(days=k), c, c) for k, c in enumerate(closes)]
+
+
+class EvaluateTest(TestCase):
+    def test_conditions_on_the_close(self):
+        row = watch.evaluate(entry(dict(at_or_below=3500, above_sma=5)), DAY, bars([3600] * 4 + [3400] * 1),
+                             slots_free=1, held_codes=set())
+        # 5-day average 3560: the close 3400 is under it, so only the price condition holds.
+        self.assertEqual([c["met"] for c in row["conditions"]], [True, False])
+        self.assertEqual(row["conditions"][1]["level"], 3560.0)
+        self.assertEqual(row["status"], "wait")
+
+    def test_all_met_needs_a_free_slot(self):
+        e = entry(dict(at_or_above=3500, not_before=date(2026, 12, 11)))
+        self.assertEqual(watch.evaluate(e, DAY, bars([3500]), 1, set())["status"], "buy")
+        self.assertEqual(watch.evaluate(e, DAY, bars([3500]), 0, set())["status"], "buy_no_slot")
+        self.assertEqual(watch.evaluate(e, DAY - timedelta(days=1), bars([3500], DAY - timedelta(days=1)),
+                                        1, set())["status"], "wait")
+        self.assertEqual(watch.evaluate(e, DAY, bars([3500]), 1, {"58570"})["status"], "held")
+
+    def test_cancel_and_missing_data(self):
+        e = entry(dict(above_sma=25), dict(below=3000, until=date(2026, 12, 10)))
+        row = watch.evaluate(e, DAY, bars([2900] * 30), 1, set())
+        self.assertEqual(row["status"], "cancel")
+        self.assertEqual(len(row["cancel"]), 2)
+        self.assertEqual(watch.evaluate(entry(dict(above_sma=25)), DAY, bars([3000] * 10), 1, set())["status"],
+                         "data_short")
+        self.assertEqual(watch.evaluate(entry(dict(above_sma=25)), DAY, bars([3000] * 10, DAY - timedelta(days=1)),
+                                        1, set())["status"], "price_missing")
+
+    def test_size_from_the_loss_at_the_stop_and_earnings_in_the_plan(self):
+        e = entry(dict(at_or_below=4000), max_loss_yen=4000)
+        row = watch.evaluate(e, DAY, bars([3500]), 1, set(), dict(estimated_date=date(2027, 1, 5)))
+        # 4,000 / (3,500 x 8%) = 14.3 -> 14 shares.
+        self.assertEqual(row["size"], dict(shares=14, yen=49000, loss_at_stop_yen=3920))
+        self.assertTrue(row["earnings_in_plan"])
+        later = watch.evaluate(e, DAY, bars([3500]), 1, set(), dict(estimated_date=date(2027, 2, 10)))
+        self.assertFalse(later["earnings_in_plan"])
+
+    def test_terms_are_checked(self):
+        with self.assertRaises(ValueError):  # no price or average condition
+            watch.check_terms("58570", dict(not_before=DAY), dict(until=DAY), PLAN, None)
+        with self.assertRaises(ValueError):  # no last day
+            watch.check_terms("58570", dict(at_or_below=1), {}, PLAN, None)
+        with self.assertRaises(ValueError):  # no exit plan
+            watch.check_terms("58570", dict(at_or_below=1), dict(until=DAY), dict(target_pct=10), None)
+        with self.assertRaises(ValueError):
+            watch.check_terms("58570", dict(above_sma=1), dict(until=DAY), PLAN, None)
+
+
+class CliTest(TestCase):
+    def main(self, *args):
+        from stockpilot.__main__ import main as cli
+        with patch("sys.argv", ["stockpilot", *args]):
+            return cli()
+
+    def test_add_remove_show(self):
+        path = str(Path(tempfile.mkdtemp()) / "w.json")
+        add = ["watchlist", "add", "--file", path, "--code", "5857", "--name", "ARE HD", "--date", "2026-12-10",
+               "--reason", "進捗が前年より良い", "--break", "下方修正", "--above-sma", "20", "--cancel-below", "3000",
+               "--until", "2027-01-29", "--max-loss-yen", "4000",
+               "--target-pct", "10", "--stop-pct", "-8", "--max-sessions", "20"]
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            self.assertEqual(self.main(*add), 0)
+            with self.assertRaises(SystemExit):  # already watched
+                self.main(*add)
+            with self.assertRaises(SystemExit):  # no plan
+                self.main("watchlist", "add", "--file", path, "--code", "4202", "--above-sma", "20",
+                          "--until", "2027-01-29")
+            with self.assertRaises(SystemExit):  # a reason is needed to stop watching
+                self.main("watchlist", "remove", "--file", path, "--code", "5857")
+            self.assertEqual(self.main("watchlist", "remove", "--file", path, "--code", "5857", "--date",
+                                       "2026-12-20", "--reason", "下方修正"), 0)
+        _, entries = watch.load(path)
+        self.assertEqual(entries[0].buy, dict(above_sma=20))
+        self.assertEqual(entries[0].cancel, dict(below=3000.0, until=date(2027, 1, 29)))
+        self.assertEqual((entries[0].removed_on, entries[0].removed_reason), (date(2026, 12, 20), "下方修正"))
+        saved = json.loads(Path(path).read_text(encoding="utf-8"))
+        self.assertEqual(saved["entries"][0]["plan"]["set_on"], "2026-12-10")
+
+
+class WithHoldingsTest(TestCase):
+    def test_holdings_check_reports_the_watchlist(self):
+        folder = Path(tempfile.mkdtemp())
+        book.save(folder / "h.json", dict(book.DEFAULT_RULES),
+                  [book.Position("19610", 20, BUY, plan=PLAN), book.Position("81540", 10, BUY, plan=PLAN)])
+        watch.save(folder / "w.json", dict(watch.DEFAULT_RULES, max_names=2),
+                   [entry(dict(at_or_above=3000), max_loss_yen=4000),
+                    watch.Entry("42020", date(2026, 12, 1), dict(at_or_below=1000), dict(until=DAY), PLAN, "ダイセル",
+                                removed_on=date(2026, 12, 5), removed_reason="やめた")])
+        prices = {BUY: {"19610": snap(2500), "81540": snap(5000), "13060": snap(3000)},
+                  DAY: {"19610": snap(2550), "81540": snap(5100), "13060": snap(3030)}}
+
+        class WithBars(Source):
+            def records(self, path, params):
+                self.asked = params
+                return [dict(Date=str(d), C=c, AdjC=c) for d, c, _ in bars([3100] * 3)]
+
+        source = WithBars(prices)
+        report = book.check(source, folder / "h.json", folder / "r", DAY, NOW, tdnet_page(
+            [("20261211", "15:30", "58570", "140120261211000001", "業績予想の修正に関するお知らせ")]),
+            earnings_for=lambda code: None, market_for=lambda: (None, []), watchlist_path=folder / "w.json")
+        section = report["watchlist"]
+        self.assertEqual((section["held_names"], section["slots_free"]), (2, 0))
+        self.assertEqual([r["code"] for r in section["entries"]], ["58570"])  # the removed entry is left out
+        row = section["entries"][0]
+        self.assertEqual(row["status"], "buy_no_slot")
+        self.assertEqual(row["disclosures"][0]["title"], "業績予想の修正に関するお知らせ")
+        self.assertEqual(source.asked["code"], "58570")
+        text = (folder / "r" / f"{DAY}.md").read_text(encoding="utf-8")
+        self.assertIn("## 監視リスト（保有 2銘柄／上限 2、空き 0）", text)
+        self.assertIn("買う条件を満たしたが、保有の枠が空いていないので買わない", text)
+        self.assertIn("ARE HD：終値 3,100円", text)
+        self.assertIn("買うなら 16株・約49,600円（損切りで約3,968円の損失）", text)

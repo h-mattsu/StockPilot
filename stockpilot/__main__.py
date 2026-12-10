@@ -107,6 +107,8 @@ def main() -> int:
     held.add_argument("holdings_step", choices=("add", "fill", "sell", "plan", "check", "show"))
     held.add_argument("--file", default="data/holdings/holdings.json", help="Holdings file (personal, not in git)")
     held.add_argument("--reports", default="data/holdings/reports")
+    held.add_argument("--watchlist", default="data/holdings/watchlist.json",
+                      help="Watchlist checked with the holdings when the file exists (personal, not in git)")
     held.add_argument("--date", type=date.fromisoformat, help="Purchase, sale or check date (default: today in JST)")
     held.add_argument("--code")
     held.add_argument("--bought-on", type=date.fromisoformat,
@@ -120,6 +122,27 @@ def main() -> int:
     held.add_argument("--target-pct", type=float, help="Swing exit plan: take profit at this close return, e.g. 8")
     held.add_argument("--stop-pct", type=float, help="Swing exit plan: cut the loss at this close return, e.g. -5")
     held.add_argument("--max-sessions", type=int, help="Swing exit plan: exit after this many sessions, e.g. 15")
+    watch = commands.add_parser("watchlist", help="Stocks to buy only when conditions set in advance are met")
+    watch.add_argument("watch_step", choices=("add", "remove", "show"))
+    watch.add_argument("--file", default="data/holdings/watchlist.json", help="Watchlist file (personal, not in git)")
+    watch.add_argument("--date", type=date.fromisoformat, help="Day the entry is added or removed (default: today)")
+    watch.add_argument("--code")
+    watch.add_argument("--name")
+    watch.add_argument("--reason", action="append", default=[], help="Why it is watched (repeatable)")
+    watch.add_argument("--break", dest="breaks", action="append", default=[],
+                       help="Event that would end the watch (repeatable)")
+    watch.add_argument("--buy-at-or-below", type=float, help="Buy condition: close at or below this price")
+    watch.add_argument("--buy-at-or-above", type=float, help="Buy condition: close at or above this price")
+    watch.add_argument("--above-sma", type=int, help="Buy condition: close above its N-session average")
+    watch.add_argument("--below-sma", type=int, help="Buy condition: close below its N-session average")
+    watch.add_argument("--not-before", type=date.fromisoformat, help="Buy condition: not before this day")
+    watch.add_argument("--cancel-below", type=float, help="End the watch when the close is below this price")
+    watch.add_argument("--until", type=date.fromisoformat, help="Last day of the watch (required for add)")
+    watch.add_argument("--max-loss-yen", type=int, help="Loss accepted at the stop; sets the share count")
+    watch.add_argument("--target-pct", type=float, help="Exit plan once bought: take profit, e.g. 10")
+    watch.add_argument("--stop-pct", type=float, help="Exit plan once bought: stop, e.g. -8")
+    watch.add_argument("--max-sessions", type=int, help="Exit plan once bought: sessions, e.g. 20")
+    watch.add_argument("--note")
     screen_ledger = commands.add_parser("screen-ledger", help="Freeze or score the daily full screen ranking")
     screen_ledger.add_argument("ledger_step", choices=("record", "score", "verify"))
     screen_ledger.add_argument("--root", default="records/screen-ledger", help="Folder for the ranking files (records repo)")
@@ -254,7 +277,7 @@ def main() -> int:
                     parser.error("JQUANTS_API_KEY must be set")
                 from .evidence import download
                 report = book.check(JQuantsMarketData(api_key, retry_rate_limits=True), path, args.reports, day,
-                                    datetime.now(JAPAN.timezone), download)
+                                    datetime.now(JAPAN.timezone), download, watchlist_path=args.watchlist)
                 print("\n".join(book.summary_lines(report)))
                 return 0
             if not args.code:
@@ -287,6 +310,33 @@ def main() -> int:
             return write_result(dict(rules=rules, positions=[p.to_json() for p in positions]))
         except (OSError, ValueError, KeyError, MarketDataError) as err:
             parser.exit(1, f"holdings: {err}\n")
+    if args.command == "watchlist":
+        from . import watchlist as watch
+
+        try:
+            rules, entries = watch.load(args.file)
+            day = args.date or datetime.now(JAPAN.timezone).date()
+            if args.watch_step != "show":
+                if not args.code:
+                    parser.error("--code is required")
+                code = watch.code5(args.code)
+                if args.watch_step == "add":
+                    buy = dict(at_or_below=args.buy_at_or_below, at_or_above=args.buy_at_or_above,
+                               above_sma=args.above_sma, below_sma=args.below_sma, not_before=args.not_before)
+                    cancel = dict(below=args.cancel_below, until=args.until)
+                    plan = dict(target_pct=args.target_pct, stop_pct=args.stop_pct, max_sessions=args.max_sessions)
+                    buy, cancel, plan = watch.check_terms(code, buy, cancel, plan, args.max_loss_yen)
+                    entries = watch.add(rules, entries, watch.Entry(
+                        code, day, buy, cancel, plan | dict(set_on=str(day)), args.name, args.reason, args.breaks,
+                        args.max_loss_yen, args.note))
+                else:
+                    if not args.reason:
+                        parser.error("--reason is required: say why the watch ends")
+                    entries = watch.remove(entries, code, day, "・".join(args.reason))
+                watch.save(args.file, rules, entries)
+            return write_result(dict(rules=rules, entries=[e.to_json() for e in entries]))
+        except (OSError, ValueError, KeyError) as err:
+            parser.exit(1, f"watchlist: {err}\n")
     if args.command == "screen-ledger":
         from . import screen_ledger as ranking
 
