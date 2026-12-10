@@ -244,6 +244,38 @@ class HoldingsCliTest(TestCase):
                          ("19610", D("2518"), D("2700"), date(2026, 12, 20)))
         self.assertEqual(positions[0].plan, dict(target_pct=8.0, stop_pct=-5.0, max_sessions=15, set_on="2026-12-09"))
 
+    def test_fill_and_sell_pick_one_purchase_by_date(self):
+        import io
+        from contextlib import redirect_stderr, redirect_stdout
+        from unittest.mock import patch
+        from stockpilot.__main__ import main as cli
+        def main(args):
+            with patch("sys.argv", ["stockpilot", *args]):
+                return cli()
+        path = str(Path(tempfile.mkdtemp()) / "h.json")
+        plan = ["--target-pct", "10", "--stop-pct", "-8", "--max-sessions", "20"]
+        err = io.StringIO()
+        with redirect_stdout(io.StringIO()), redirect_stderr(err):
+            for day, shares in (("2026-12-09", "10"), ("2026-12-10", "20")):
+                self.assertEqual(main(["holdings", "add", "--file", path, "--code", "8154", "--shares", shares,
+                                       "--date", day, *plan]), 0)
+            # Two open purchases of one code: the command must say which one.
+            with self.assertRaises(SystemExit):
+                main(["holdings", "fill", "--file", path, "--code", "8154", "--price", "5300"])
+            self.assertEqual(main(["holdings", "fill", "--file", path, "--code", "8154", "--price", "5300",
+                                   "--bought-on", "2026-12-10"]), 0)
+            self.assertEqual(main(["holdings", "sell", "--file", path, "--code", "8154", "--price", "5500",
+                                   "--date", "2026-12-20", "--bought-on", "2026-12-09"]), 0)
+            # With one purchase left open, no date is needed.
+            self.assertEqual(main(["holdings", "sell", "--file", path, "--code", "8154", "--price", "5600",
+                                   "--date", "2026-12-21"]), 0)
+            with self.assertRaises(SystemExit):
+                main(["holdings", "fill", "--file", path, "--code", "8154", "--price", "1", "--bought-on", "2026-12-11"])
+        self.assertIn("--bought-on", err.getvalue())
+        _, positions = book.load(path)
+        self.assertEqual([(p.shares, p.price, p.sold_on, p.sold_price) for p in positions],
+                         [(10, None, date(2026, 12, 20), D("5500")), (20, D("5300"), date(2026, 12, 21), D("5600"))])
+
     def test_plan_is_required_when_buying_and_set_once(self):
         import io
         from contextlib import redirect_stderr, redirect_stdout

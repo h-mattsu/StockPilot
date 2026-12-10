@@ -109,6 +109,8 @@ def main() -> int:
     held.add_argument("--reports", default="data/holdings/reports")
     held.add_argument("--date", type=date.fromisoformat, help="Purchase, sale or check date (default: today in JST)")
     held.add_argument("--code")
+    held.add_argument("--bought-on", type=date.fromisoformat,
+                      help="For fill, sell or plan: which purchase, when the code is held from more than one day")
     held.add_argument("--shares", type=int)
     held.add_argument("--price", type=Decimal, help="Fill price in yen")
     held.add_argument("--name")
@@ -269,16 +271,12 @@ def main() -> int:
                     price=None if args.price is None else str(args.price), name=args.name,
                     reasons=args.reason, breaks=args.breaks, plan=plan | dict(set_on=str(day)))))
             elif args.holdings_step == "plan":
-                matches = [p for p in positions if p.code == code and p.sold_on is None]
-                if len(matches) != 1:
-                    raise ValueError(f"{code} の保有中のポジションが {len(matches)} 件あります")
+                matches = book.open_positions(positions, code, args.bought_on)
                 if matches[0].plan:
                     raise ValueError(f"{code}: 売りの条件は決めた後に変えません（{matches[0].plan}）")
                 matches[0].plan = book.check_plan(code, plan | dict(set_on=str(day)))
             else:
-                matches = [p for p in positions if p.code == code and p.sold_on is None]
-                if len(matches) != 1:
-                    raise ValueError(f"{code} の保有中のポジションが {len(matches)} 件あります")
+                matches = book.open_positions(positions, code, args.bought_on)
                 if args.price is None or args.price <= 0:
                     parser.error("--price is required")
                 if args.holdings_step == "fill":

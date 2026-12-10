@@ -142,6 +142,7 @@ python -m stockpilot holdings plan --code 8154 --target-pct 8 --stop-pct -5 --ma
                                                                    # 条件のない保有に一度だけ付ける（変更は拒否）
 python -m stockpilot holdings fill --code 1961 --price 2518     # 約定価格（未入力の間は買付日の始値で計算）
 python -m stockpilot holdings sell --code 1961 --price 2700 --date 2027-03-05
+python -m stockpilot holdings fill --code 1961 --price 2632 --bought-on 2026-12-10   # 同じ銘柄を別の日にも買ったときは、どの買付かを買付日で選ぶ
 python -m stockpilot holdings check --date 2026-12-09           # 17時以降。data/holdings/reports/<日付>.md に出力
 python -m stockpilot holdings show
 ```

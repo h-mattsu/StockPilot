@@ -79,6 +79,20 @@ class Position:
                     sold_on=text(self.sold_on), sold_price=text(self.sold_price), note=self.note, plan=self.plan)
 
 
+def open_positions(positions, code, bought_on=None):
+    """The one open position of ``code`` that fill, sell or plan changes, as a one-item list.
+
+    A code bought on more than one day is held as separate positions, each with its own plan and clock;
+    ``bought_on`` picks one of them. Raises when the choice is not exactly one position."""
+    matches = [p for p in positions if p.code == code and p.sold_on is None
+               and (bought_on is None or p.bought_on == bought_on)]
+    if len(matches) != 1:
+        days = sorted({str(p.bought_on) for p in positions if p.code == code and p.sold_on is None})
+        hint = f"（買付日 {'・'.join(days)}。--bought-on で選ぶ）" if len(days) > 1 or (days and bought_on) else ""
+        raise ValueError(f"{code} の保有中のポジションが {len(matches)} 件あります{hint}")
+    return matches
+
+
 def check_plan(code, plan):
     """The exit plan with only the keys that are set; raises on a value that cannot be a plan."""
     plan = {k: v for k, v in (plan or {}).items() if v is not None}
