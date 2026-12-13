@@ -34,9 +34,9 @@ DEFAULT_RULES = dict(review_pct=-15, sell_pct=-20, milestones=[20, 60], earnings
                      milestone_warn_sessions=2)
 ALERT_TOPICS = ("risk", "guidance")
 PLAN_KEYS = ("target_pct", "stop_pct", "max_sessions")
-PLAN_NOTE = ("売りの条件（利益確定・損切り・期限）は買うときに利用者が決めたもので、検証していない。過去検証のスイングの型"
-             "（swing-setups-v1）は、決まった手仕舞いで売買しても TOPIX を上回らなかった。条件は引けの値で判定し、"
-             "売るなら翌営業日の寄付きになるため、約定は条件の値からずれる")
+PLAN_NOTE = ("売りの条件（利益確定・損切り・期限）は買うときに利用者が決めたもの。スクリーニングの上位20銘柄を "
+             "+10%・−8%・20営業日で売る過去検証（2017〜2022年、plan-test-v1）では、同じ日の ETF との差は平均 +0.27pt で、"
+             "偶然と区別できず不採用。条件は引けの値で判定し、売るなら翌営業日の寄付きになるため、損切りの損失は平均で約 −10% だった")
 
 
 def code5(code):

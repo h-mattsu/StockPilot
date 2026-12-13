@@ -78,7 +78,7 @@ sequenceDiagram
     participant JQ as J-Quants
     participant REC as records/
 
-    U->>PY: forward score（screen-ledger・swing-ledger・picks も同様）
+    U->>PY: forward score など（日次の自動実行が5営業日ごとに行う。picks は手動）
     PY->>REC: 固定済みの台帳を読む
     PY->>JQ: 判断後の株価・配当
     PY->>PY: 満期（5・10・20・60・120営業日）ごとに照合
