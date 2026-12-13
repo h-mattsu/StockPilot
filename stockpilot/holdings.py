@@ -28,8 +28,8 @@ BENCHMARK = "13060"
 PRICE_RULE_NOTE = ("「−20% で売る」は、過去検証の損切りの試験で効果を示せていない（60営業日まで持ち続けた場合より平均が"
                    "低く、−20% は売りを出す条件で損失の上限ではない。exit-rules-v1.1）。「−15% で見直す」は検証していない。"
                    "損失は、1銘柄と個別株の枠の比率、共通の下落要因、必要な現金で限る")
-# Real-holdings verdict (docs/analysis/real-holdings/protocol.md): needs this many positions at 60 sessions.
-VERDICT_MIN_POSITIONS, VERDICT_MIN_DATES, VERDICT_SESSIONS = 20, 5, 60
+# First check of the user's picks (docs/analysis/real-holdings/protocol.md v3): this many purchases at 20 sessions.
+VERDICT_MIN_POSITIONS, VERDICT_MIN_DATES, VERDICT_SESSIONS = 20, 10, 20
 DEFAULT_RULES = dict(review_pct=-15, sell_pct=-20, milestones=[20, 60], earnings_warn_weekdays=5,
                      milestone_warn_sessions=2)
 ALERT_TOPICS = ("risk", "guidance")
@@ -249,15 +249,64 @@ def signed(value):
     return "—" if value is None else f"{value:+.2f}%"
 
 
+ACTIONS = dict(plan_target="利益確定の条件に到達。次の寄付きで売る", plan_stop="損切りの条件に到達。次の寄付きで売る",
+               plan_time="保有の期限に到達。次の寄付きで売る", sell_rule="売りのルール（−20%）に該当",
+               price_missing="株価がなく、売りの条件を判定できない")
+
+
+def action_lines(report):
+    """What the user has to act on: sale conditions met, and watchlist entries to buy or to drop."""
+    out = []
+    for row in report["positions"]:
+        hit = [a for a in row["alerts"] if a in ACTIONS]
+        if hit:
+            change = "" if row["return_pct"] is None else f"（{signed(row['return_pct'])}）"
+            out.append(f"{row['name'] or row['code']} {row['shares']}株・{row['bought_on']} 買付{change}："
+                       + "／".join(ACTIONS[a] for a in hit))
+        if "disclosure_to_read" in row["alerts"]:
+            out.append(f"{row['name'] or row['code']}：確認が必要な開示がある")
+    for row in (report.get("watchlist") or {}).get("entries", []):
+        name = row["name"] or row["code"]
+        if row["status"] == "buy":
+            stop = f"。ただし先に「{'・'.join(row['breaks'])}」が起きていないか確かめる" if row["breaks"] else ""
+            out.append(f"監視の{name}：買う条件を満たした{stop}")
+        elif row["status"] == "cancel":
+            out.append(f"監視の{name}：監視をやめる条件に該当（{'・'.join(row['cancel'])}）")
+    return out
+
+
+def pending_alerts(reports_dir):
+    """The newest report's actions as short texts, once per report: a marker file keeps later runs silent."""
+    out, folder = [], Path(reports_dir)
+    failed = folder / "check-failed"
+    if failed.exists():
+        out.append(f"保有の確認に失敗しました（{failed.read_text(encoding='utf-8').strip()}）。売りの条件を判定できていません")
+        failed.unlink()
+    paths = sorted(folder.glob("????-??-??.json"))
+    if paths:
+        marker = folder / f"{paths[-1].stem}.notified"
+        if not marker.exists():
+            out += action_lines(json.loads(paths[-1].read_text(encoding="utf-8")))
+            marker.write_text("", encoding="utf-8")
+    return out
+
+
 def summary_lines(report):
     lines = [f"# 保有銘柄の確認 {report['date']}（{report['checked_at'][:16]}）", ""]
     total = report["total"]
     lines.append(f"評価額 {total['value_yen']:,.0f}円 / 損益 {total['return_pct']}%（同じ日に TOPIX 連動 ETF（1306）を買った場合"
                  f" {total['topix_pct']}%）" if total["return_pct"] is not None else "評価額を計算できません")
+    todo = action_lines(report)
+    if todo:
+        lines += ["", "## 対応が必要", *[f"- {t}" for t in todo]]
     acct = report.get("account")
     if acct:
-        lines.append(f"口座全体（売却代金・配当を含む）：入れた額 {acct['invested_yen']:,}円 → {acct['value_yen']:,}円"
-                     f"（{acct['return_pct']}%）、同じ額を ETF に入れた場合 {acct['etf_return_pct']}%（差 {acct['excess_pct']}pt）")
+        ahead = "上回る" if acct["excess_yen"] >= 0 else "下回る"
+        lines += ["", f"## ETF との比較（{acct['since']} から、売ったものも含む）",
+                  f"- 個別株の損益 {acct['profit_yen']:+,}円（うち売却済み {acct['realized_yen']:+,}円）。同じ日に同じ金額で"
+                  f" ETF（1306）を売買した場合 {acct['etf_profit_yen']:+,}円。ETF を {abs(acct['excess_yen']):,}円{ahead}",
+                  f"- 同時に入れた金額は最大 {acct['peak_yen']:,}円。それに対して {signed(acct['profit_pct_of_peak'])}"
+                  f"（ETF {signed(acct['etf_pct_of_peak'])}）"]
     lines.append("")
     for row in report["positions"]:
         alerts = [LABELS.get(a, f"{a.split('_')[1]}営業日の見直し" if a.startswith("milestone_") else a)
@@ -278,6 +327,8 @@ def summary_lines(report):
                      f"{row['sessions_held']}営業日目{basis}" + (f" → {'・'.join(alerts)}" if alerts else ""))
         if plan:
             lines.append(f"  - {'、'.join(plan)}")
+        if row.get("breaks"):
+            lines.append(f"  - 買った理由が崩れる条件：{'・'.join(row['breaks'])}（自動では判定しない）")
         for news in row["disclosures"]:
             lines.append(f"  - {news['published_at'][:16]} {news['title']} {news['original_url']}")
     card = report.get("scorecard")
@@ -297,10 +348,16 @@ def summary_lines(report):
                   f"最悪 {signed(done['worst_pct'])}、損益 {done['profit_yen']:+,}円",
                   f"- 同じ日に ETF（1306）を売買した場合：勝率 {done['etf_win_rate']}%、1回の平均 "
                   f"{signed(done['etf_mean_pct'])}。ETF を上回った取引 {done['beat_etf_rate']}%",
-                  f"- {done['status']}"]
+                  ]
+        if len(done["by_exit"]) > 1 or "plan" not in done["by_exit"]:
+            for kind, part in done["by_exit"].items():
+                lines.append(f"- {EXITS[kind]} {part['count']}件：勝率 {part['win_rate']}%、1回の平均 "
+                             f"{signed(part['mean_pct'])}（ETF {signed(part['etf_mean_pct'])}）")
         for t in done["trades"]:
-            lines.append(f"  - {t['name'] or t['code']}（{t['bought_on']}→{t['sold_on']}）：{signed(t['return_pct'])}"
-                         f"（ETF {signed(t['etf_pct'])}）、{t['profit_yen']:+,}円")
+            more = f"、{t['purchases']}回の買付の合計" if t["purchases"] > 1 else ""
+            lines.append(f"  - {t['name'] or t['code']}（{t['bought_on']}→{t['sold_on']}{more}）：{signed(t['return_pct'])}"
+                         f"（ETF {signed(t['etf_pct'])}）、{t['profit_yen']:+,}円、{EXITS[t['exit']]}")
+        lines.append(f"- 注：{done['note']}")
     if report.get("watchlist"):
         from . import watchlist as watch
         lines += ["", *watch.lines(report["watchlist"])]
@@ -340,13 +397,13 @@ def milestone_scores(reports_dir, day, today_rows, milestones):
 
 
 def verdict(scores):
-    """The pre-registered judgment on the user's own picks at 60 sessions, or how far it is from being made."""
+    """The pre-registered judgment on the user's own picks at ``VERDICT_SESSIONS``, or how far it is from being made."""
     done = [s[str(VERDICT_SESSIONS)] | dict(bought_on=s["bought_on"]) for s in scores if str(VERDICT_SESSIONS) in s]
     dates = {d["bought_on"] for d in done}
     out = dict(positions=len(done), purchase_dates=len(dates),
                note="最初の点検。同じ日の買付や重なる期間は独立でないので、満たしても選び方の力を認定しない")
     if len(done) < VERDICT_MIN_POSITIONS or len(dates) < VERDICT_MIN_DATES:
-        out["status"] = (f"最初の点検の前（60営業日に達した買付 {len(done)}/{VERDICT_MIN_POSITIONS}、"
+        out["status"] = (f"最初の点検の前（{VERDICT_SESSIONS}営業日に達した買付 {len(done)}/{VERDICT_MIN_POSITIONS}、"
                          f"買付日 {len(dates)}/{VERDICT_MIN_DATES}）")
         return out
     gaps = [d["excess_pct"] for d in done]
@@ -381,8 +438,7 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
 
     ``positions`` are the open holdings. ``selection`` follows every purchase, sold or not, until its last
     milestone as if it were still held, so selling early does not change how the choice of stock is scored.
-    ``account`` compares the money actually put in (open holdings, sale proceeds and dividends) with the same
-    yen put into the ETF on each purchase day. ``market`` is reference only (``market_view``); it never changes an
+    ``account`` compares the yen gained by every purchase with the same yen in the ETF over the same days. ``market`` is reference only (``market_view``); it never changes an
     alert. ``watchlist`` checks the watchlist file at ``watchlist_path`` (``stockpilot.watchlist``) when it exists.
     """
     from . import etf
@@ -404,6 +460,10 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
             snapshots[p.bought_on] = source.price_snapshot(p.bought_on)
         if p.sold_on is not None and p.sold_on <= day and p.sold_on not in snapshots and calendar.get(p.sold_on):
             snapshots[p.sold_on] = source.price_snapshot(p.sold_on)
+        if p.sold_on is not None and p.sold_on <= day:  # the close that decides whether the sale followed the plan
+            earlier = [d for d in sessions if p.bought_on <= d < p.sold_on]
+            if earlier and earlier[-1] not in snapshots:
+                snapshots[earlier[-1]] = source.price_snapshot(earlier[-1])
     missing = []
     seen, last = seen_ids(reports_dir, day)
     start = max([last or day - timedelta(days=30), day - timedelta(days=30),
@@ -476,9 +536,9 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
                  return_pct=round(sum(r["value_yen"] for r in priced) / cost * 100 - 100, 2) if cost else None,
                  topix_pct=round(sum(w * r["topix_pct"] for w, r in zip(weights, priced)
                                      if r["topix_pct"] is not None), 2) if cost else None)
+    lots = sold_lots(bought_so_far, sessions, snapshots, dividends, etf_events, missing)
     report = dict(date=str(day), checked_at=now.isoformat(), rules=rules, total=total,
-                  account=account(bought_so_far, rows, row_for, missing),
-                  trades=trades(bought_so_far, snapshots, dividends, etf_events, missing), positions=rows,
+                  account=account(bought_so_far, rows, lots, missing), trades=trades(lots), positions=rows,
                   closed=[p.to_json() for p in positions if p.sold_on is not None],
                   disclosure_ids=sorted(ids - seen), missing=missing)
     try:
@@ -508,16 +568,32 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
     return report
 
 
-TRADE_GOAL = "勝率60%前後で、負けを小さくする（2026-12-10 に利用者が決定）"
-TRADE_MIN = 20
+TRADE_GOAL = "勝率60%前後で負けを小さくし、最低でも同じ日の ETF に負けない（2026-12-13 に利用者が確認）"
+TRADE_NOTE = ("件数が増えても、ここの数字だけで腕や方法の良し悪しは決められない（1回ごとのぶれが大きく、数銘柄ずつでは何年もかかる）。"
+              "方法の良し悪しは plan-test（docs/analysis/plan-test）で見る")
+EXITS = dict(plan="売りの条件どおり", other="条件に達する前の売り", unknown="条件を確かめられない売り")
 
 
-def trades(bought_so_far, snapshots, dividends, etf_events, missing):
-    """Closed trades: the realized return of each sale and the ETF over the same days, and the win rate.
+def exit_kind(p, sessions, before, bought):
+    """Whether the sale followed the plan: one of its conditions held at the close of the session before the sale."""
+    if not set(p.plan or {}) & set(PLAN_KEYS):
+        return "unknown"
+    earlier = [d for d in sessions if p.bought_on <= d < p.sold_on]
+    if not earlier:
+        return "other"  # sold on the purchase day
+    entry, _ = entry_level(p, bought)
+    ret = pct(before.adjusted_close if before else None, entry)
+    if set(plan_alerts(p.plan, ret, len(earlier), 0)) & {"plan_target", "plan_stop", "plan_time"}:
+        return "plan"
+    return "unknown" if ret is None else "other"
 
-    A trade's return is the sale against the fill (or the purchase day's open) with dividends; the ETF leg is 1306
-    bought at the purchase day's open and sold at the sale day's open with its distributions, since sales are
-    entered at the open. Fees and taxes are left out on both sides.
+
+def sold_lots(bought_so_far, sessions, snapshots, dividends, etf_events, missing):
+    """Each sold purchase: the realized return and yen, and the same yen in the ETF over the same days.
+
+    The return is the sale against the fill (or the purchase day's open) with dividends; the ETF leg is 1306 bought at
+    the purchase day's open and sold at the sale day's open with its distributions, since sales are entered at the
+    open. Fees and taxes are left out on both sides.
     """
     from . import etf
 
@@ -532,55 +608,73 @@ def trades(bought_so_far, snapshots, dividends, etf_events, missing):
             missing.append(f"{p.code} 売り終わった取引: 取得額・売却価格・ETF の始値のどれかがない")
             continue
         income = float(paid_per_share(dividends.get(p.code), p.bought_on, p.sold_on) * p.shares)
-        ret = round((float(p.sold_price * p.shares) + income) / cost * 100 - 100, 2)
-        bench = round((float(b.adjusted_open + etf.paid_between(etf_events, p.bought_on, p.sold_on))
-                       / float(a.adjusted_open)) * 100 - 100, 2)
-        done.append(dict(code=p.code, name=p.name, bought_on=str(p.bought_on), sold_on=str(p.sold_on),
-                         return_pct=ret, etf_pct=bench, excess_pct=round(ret - bench, 2),
-                         profit_yen=round(float(p.sold_price * p.shares) + income - cost)))
+        bench = float((b.adjusted_open + etf.paid_between(etf_events, p.bought_on, p.sold_on)) / a.adjusted_open) - 1
+        earlier = [d for d in sessions if d < p.sold_on]
+        before = snapshots.get(earlier[-1], {}).get(p.code) if earlier else None
+        done.append(dict(code=p.code, name=p.name, bought_on=str(p.bought_on), sold_on=str(p.sold_on), cost_yen=cost,
+                         profit_yen=float(p.sold_price * p.shares) + income - cost, etf_profit_yen=cost * bench,
+                         exit=exit_kind(p, sessions, before, bought.get(p.code))))
+    return done
+
+
+def trades(lots):
+    """Closed trades and the win rate. Purchases of one stock sold on the same day are one trade."""
+    groups = {}
+    for lot in lots:
+        groups.setdefault((lot["code"], lot["sold_on"]), []).append(lot)
+    done = []
+    for (code, sold_on), part in sorted(groups.items(), key=lambda g: (g[0][1], g[1][0]["bought_on"], g[0][0])):
+        cost, gain, bench = (sum(x[k] for x in part) for k in ("cost_yen", "profit_yen", "etf_profit_yen"))
+        kinds = {x["exit"] for x in part}
+        ret, etf_pct = round(100 * gain / cost, 2), round(100 * bench / cost, 2)
+        done.append(dict(code=code, name=part[0]["name"], bought_on=min(x["bought_on"] for x in part), sold_on=sold_on,
+                         purchases=len(part), return_pct=ret, etf_pct=etf_pct, excess_pct=round(ret - etf_pct, 2),
+                         profit_yen=round(gain), exit=kinds.pop() if len(kinds) == 1 else "other"))
     out = dict(goal=TRADE_GOAL, count=len(done), trades=done)
     if not done:
         return out
-    wins = [t["return_pct"] for t in done if t["return_pct"] > 0]
-    losses = [t["return_pct"] for t in done if t["return_pct"] <= 0]
     mean = lambda xs: round(sum(xs) / len(xs), 2) if xs else None
-    out.update(win_rate=round(len(wins) / len(done) * 100), avg_win_pct=mean(wins), avg_loss_pct=mean(losses),
-               mean_pct=mean([t["return_pct"] for t in done]), worst_pct=min(t["return_pct"] for t in done),
-               profit_yen=sum(t["profit_yen"] for t in done),
-               etf_win_rate=round(sum(t["etf_pct"] > 0 for t in done) / len(done) * 100),
-               etf_mean_pct=mean([t["etf_pct"] for t in done]),
-               beat_etf_rate=round(sum(t["excess_pct"] > 0 for t in done) / len(done) * 100),
-               status="判断できる件数" if len(done) >= TRADE_MIN else f"件数が少なく判断できない（{len(done)}/{TRADE_MIN}）")
+
+    def stats(part):
+        rets = [t["return_pct"] for t in part]
+        return dict(count=len(part), win_rate=round(100 * sum(r > 0 for r in rets) / len(part)),
+                    avg_win_pct=mean([r for r in rets if r > 0]), avg_loss_pct=mean([r for r in rets if r <= 0]),
+                    mean_pct=mean(rets), worst_pct=min(rets), profit_yen=sum(t["profit_yen"] for t in part),
+                    etf_win_rate=round(100 * sum(t["etf_pct"] > 0 for t in part) / len(part)),
+                    etf_mean_pct=mean([t["etf_pct"] for t in part]),
+                    beat_etf_rate=round(100 * sum(t["excess_pct"] > 0 for t in part) / len(part)))
+
+    out.update(stats(done), note=TRADE_NOTE, by_exit={
+        kind: stats(part) for kind in EXITS if (part := [t for t in done if t["exit"] == kind])})
     return out
 
 
-def account(bought_so_far, rows, row_for, missing):
-    """Money put in versus what it is worth now (open holdings, sale proceeds, dividends), and the same yen in the ETF.
+def account(bought_so_far, rows, done, missing):
+    """Yen gained by every purchase, sold or open, against the same yen in the ETF over exactly the same days.
 
-    Fees and taxes are left out on both sides.
+    An open purchase runs from its purchase day's open to today's close, a sold one to the sale (``done``, the lots
+    from ``sold_lots``). Money that is sold and invested again is therefore never counted as new capital, and idle
+    cash is on neither side. ``peak_yen`` is the largest amount that was in stocks at the same time; the percentages
+    use it, so no starting capital has to be given. Fees and taxes are left out on both sides.
     """
-    invested = value = etf_value = 0.0
+    lots = [(t["bought_on"], t["sold_on"], t["cost_yen"], t["profit_yen"], t["etf_profit_yen"]) for t in done]
     for p in bought_so_far:
-        if p.sold_on is None:
-            row = next((r for r in rows if r["code"] == p.code and r["bought_on"] == str(p.bought_on)), None)
-            if row is None or row["cost_yen"] is None or row["value_yen"] is None:
-                missing.append(f"{p.code} 口座の集計: 株価なし")
-                continue
-            worth = row["value_yen"] + row["dividend_yen"]
-        else:
-            row = row_for(p, until=p.sold_on)
-            if row["cost_yen"] is None or p.sold_price is None:
-                missing.append(f"{p.code} 口座の集計: 取得額または売却価格なし")
-                continue
-            worth = float(p.sold_price * p.shares) + row["dividend_yen"]
-        if row["topix_total_pct"] is None:
-            missing.append(f"{p.code} 口座の集計: ETF の株価なし")
+        if p.sold_on is not None:
             continue
-        invested += row["cost_yen"]
-        value += worth
-        etf_value += row["cost_yen"] * (1 + row["topix_total_pct"] / 100)
-    if not invested:
+        row = next((r for r in rows if r["code"] == p.code and r["bought_on"] == str(p.bought_on)
+                    and r["shares"] == p.shares), None)
+        if row is None or row["cost_yen"] is None or row["value_yen"] is None or row["topix_total_pct"] is None:
+            missing.append(f"{p.code} 損益の集計: 株価または ETF の株価なし")
+            continue
+        lots.append((str(p.bought_on), None, row["cost_yen"], row["value_yen"] + row["dividend_yen"] - row["cost_yen"],
+                     row["cost_yen"] * row["topix_total_pct"] / 100))
+    if not lots:
         return None
-    mine, bench = value / invested * 100 - 100, etf_value / invested * 100 - 100
-    return dict(invested_yen=round(invested), value_yen=round(value), return_pct=round(mine, 2),
-                etf_value_yen=round(etf_value), etf_return_pct=round(bench, 2), excess_pct=round(mine - bench, 2))
+    # Sales and purchases both happen at the open, so money sold in the morning can buy that morning.
+    peak = max(sum(cost for start, end, cost, _, _ in lots if start <= day and (end is None or day < end))
+               for day in {start for start, *_ in lots})
+    mine, bench = sum(x[3] for x in lots), sum(x[4] for x in lots)
+    return dict(profit_yen=round(mine), etf_profit_yen=round(bench), excess_yen=round(mine - bench),
+                realized_yen=round(sum(x[3] for x in lots if x[1])), open_cost_yen=round(sum(x[2] for x in lots if not x[1])),
+                peak_yen=round(peak), profit_pct_of_peak=round(100 * mine / peak, 2) if peak else None,
+                etf_pct_of_peak=round(100 * bench / peak, 2) if peak else None, since=min(x[0] for x in lots))

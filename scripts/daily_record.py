@@ -14,7 +14,11 @@
    repository gets no daily commits.
 7. When the user keeps a holdings file (``data/holdings/holdings.json``, personal, not in git), ``holdings check``
    for the latest ready session writes ``data/holdings/reports/<date>.md``. It is outside the ledgers: a failure
-   is logged and retried by the next run, and never changes the exit code.
+   is logged and retried by the next run, and never changes the exit code. ``run-daily.sh`` then shows what needs
+   action (``holdings alerts``) as a macOS notification.
+8. About once a week (``SCORE_EVERY`` sessions after the last one) score every ledger again and commit the
+   scorecards. They are interim figures computed from the fixed files: a failure is logged and retried by the next
+   run, and never changes the exit code.
 
 Only one run works at a time (a lock in the records repository's git folder, shared by every checkout); a second
 one started meanwhile exits at once. A fixed ledger file that git already holds and that was changed, deleted or
@@ -59,6 +63,13 @@ SWING = RECORDS / "swing-ledger"
 SUPPLY_LAG = 2  # sessions: short reports come out at 18:00 on the day, margin balances at 16:30 the next session
 SUPPLY_SPAN = 10  # sessions looked back, so a missed run is filled in
 HOLDINGS = REPO / "data" / "holdings"
+SCORE_EVERY = 5  # sessions between scorings
+SCORECARDS = [  # (folder in records/, key of the last session scored, command)
+    ("screen-ledger", "scored_through", ("screen-ledger", "score")),
+    ("swing-ledger", "data_through", ("swing-ledger", "score")),
+    ("forward", "scored_through", ("forward", "score", "--root", "docs/forward")),
+    ("forward-v2", "scored_through", ("forward", "score", "--root", "docs/forward-v2")),
+    ("plan-test", "prices_through", ("plan-test", "forward"))]
 
 
 def log(message):
@@ -77,7 +88,36 @@ def check_holdings(latest):
         return
     if (HOLDINGS / "reports" / f"{latest}.json").exists():
         return
-    cli("holdings", "check", "--date", str(latest))
+    failed = HOLDINGS / "reports" / "check-failed"  # read by ``holdings alerts``
+    if cli("holdings", "check", "--date", str(latest)):
+        failed.unlink(missing_ok=True)
+    else:
+        failed.parent.mkdir(parents=True, exist_ok=True)
+        failed.write_text(str(latest), encoding="utf-8")
+
+
+def scoring_due(folder, key, ready):
+    """Whether ``SCORE_EVERY`` sessions have passed since the scorecard in ``records/<folder>`` was computed."""
+    path = RECORDS / folder / "scorecard.json"
+    try:
+        last = date.fromisoformat(json.loads(path.read_text(encoding="utf-8"))[key])
+    except (OSError, ValueError, KeyError, TypeError):
+        return True
+    return sum(d > last for d in ready) >= SCORE_EVERY
+
+
+def update_scorecards(ready):
+    """Score the ledgers whose scorecard is old, and commit only the scorecards and their market data."""
+    done = []
+    for folder, key, command in SCORECARDS:
+        if scoring_due(folder, key, ready):
+            dated = () if command[0] == "plan-test" else ("--date", str(ready[-1]))
+            if cli(*command, *dated):
+                done.append(folder)
+    base = RECORDS.resolve()
+    files = [p for p in records_status() for f in done
+             if p == base / f / "scorecard.json" or p.parent == base / f / "scores"]
+    return commit(files, [f"採点 {ready[-1]}"]) if files else True
 
 
 def supply_window(sessions, lag=SUPPLY_LAG, span=SUPPLY_SPAN):
@@ -485,6 +525,8 @@ def record():
             days.add(str(latest))
         ok = ok and done
     committed = commit(written, sorted(days), checked) if written else True
+    if committed and ready:
+        update_scorecards(ready)
     pushed = push() if committed and unpushed() else True
     return int(not (committed and ok and pushed))
 

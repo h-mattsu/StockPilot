@@ -42,6 +42,13 @@ class EvaluateTest(TestCase):
                                         1, set())["status"], "wait")
         self.assertEqual(watch.evaluate(e, DAY, bars([3500]), 1, {"58570"})["status"], "held")
 
+    def test_the_reasons_to_stop_are_shown_before_buying(self):
+        row = watch.evaluate(entry(dict(at_or_above=3500), breaks=["下方修正"]), DAY, bars([3500]), 1, set())
+        section = dict(rules=dict(max_names=5, max_shares=100), held_names=1, slots_free=4, entries=[row], note="")
+        self.assertIn("  - やめる理由：下方修正（買う前に必ず確かめる。自動では判定しない）", watch.lines(section))
+        self.assertIn("先に「下方修正」が起きていないか確かめる",
+                      book.action_lines(dict(positions=[], watchlist=section))[0])
+
     def test_cancel_and_missing_data(self):
         e = entry(dict(above_sma=25), dict(below=3000, until=date(2026, 12, 10)))
         row = watch.evaluate(e, DAY, bars([2900] * 30), 1, set())

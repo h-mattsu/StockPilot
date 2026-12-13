@@ -272,6 +272,29 @@ class CommitCheckTests(Run):
         self.assertIn(f"forward/ledger/{DAY}/decision.json", self.committed())
         self.assertNotIn(f"forward-v2/ledger/{DAY}/decision.json", self.committed())
 
+    def scored(self, folder, key, day):
+        path = self.records / folder / "scorecard.json"
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(json.dumps({key: day}))
+
+    def test_only_old_scorecards_are_scored_and_only_they_are_committed(self):
+        ready = [date(2024, 6, d) for d in (3, 4, 5, 6, 7, 10)]
+        for folder, key, _ in dr.SCORECARDS:
+            self.scored(folder, key, "2024-06-04")  # 4 sessions ago
+        self.scored("screen-ledger", "scored_through", "2024-06-03")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "cards")
+        (self.records / "forward" / "ledger" / "other.json").write_text("{}")
+
+        def cli(*args):
+            self.scored("screen-ledger", "scored_through", args[-1])
+            return True
+        with mock.patch.multiple(dr, REPO=self.repo, RECORDS=self.records, cli=mock.Mock(side_effect=cli)):
+            self.assertTrue(dr.update_scorecards(ready))
+            dr.cli.assert_called_once_with("screen-ledger", "score", "--date", "2024-06-10")
+        self.assertEqual(self.pending(), {"forward/ledger/other.json"})
+        self.assertIn("採点 2024-06-10", self.git("log", "-1", "--format=%s").stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
@@ -292,7 +315,17 @@ class HoldingsHookTests(unittest.TestCase):
             daily.check_holdings(None)
             daily.check_holdings(date(2026, 12, 9))
             cli.assert_called_once_with("holdings", "check", "--date", "2026-12-09")
-            (folder / "reports").mkdir()
+            (folder / "reports").mkdir(exist_ok=True)
             (folder / "reports" / "2026-12-09.json").write_text("{}")
             daily.check_holdings(date(2026, 12, 9))
             self.assertEqual(cli.call_count, 1)
+
+    def test_a_failed_check_is_left_for_the_notification(self):
+        folder = Path(tempfile.mkdtemp())
+        (folder / "holdings.json").write_text("{}")
+        with mock.patch.object(dr, "HOLDINGS", folder), mock.patch.object(dr, "cli", return_value=False) as cli:
+            dr.check_holdings(date(2026, 12, 14))
+            self.assertEqual((folder / "reports" / "check-failed").read_text(), "2026-12-14")
+            cli.return_value = True
+            dr.check_holdings(date(2026, 12, 14))
+            self.assertFalse((folder / "reports" / "check-failed").exists())

@@ -77,11 +77,42 @@ class HoldingsTest(TestCase):
                          (50, 5.0, -6.67, -6.67))
         self.assertEqual(done["profit_yen"], -3800 + 5100)
         self.assertEqual((done["etf_win_rate"], done["beat_etf_rate"]), (100, 50))
-        self.assertIn("判断できない（2/20）", done["status"])
+        self.assertIn("plan-test", done["note"])
         text = (self.dir / "reports" / f"{DAY}.md").read_text(encoding="utf-8")
         self.assertIn("## 売り終わった取引（目標：勝率60%前後", text)
         self.assertIn("- 2件：勝率 50%、平均の勝ち +5.00%、平均の負け -6.67%", text)
-        self.assertIn("ALSOK（2026-12-09→2026-12-10）：-6.67%（ETF +0.50%）、-3,800円", text)
+        self.assertIn("ALSOK（2026-12-09→2026-12-10）：-6.67%（ETF +0.50%）、-3,800円、条件を確かめられない売り", text)
+
+    def test_purchases_sold_together_are_one_trade_and_plan_sales_are_told_apart(self):
+        first, second, sold = date(2026, 12, 8), BUY, date(2026, 12, 10)
+        plan = dict(target_pct=10, stop_pct=-8, max_sessions=20)
+        self.prices[first] = {"13060": snap(3000, open_=3000), "23310": snap(1500), "35430": snap(3000)}
+        self.prices[BUY].update({"23310": snap(1380), "35430": snap(3000)})  # the closes before the sale
+        self.prices[sold] = {"13060": snap(3000, open_=3000)}
+        book.save(self.file, dict(book.DEFAULT_RULES), [
+            book.Position("23310", 10, first, D("1500"), "ALSOK", sold_on=sold, sold_price=D("1400"), plan=plan),
+            book.Position("35430", 10, first, D("3000"), "コメダ", sold_on=sold, sold_price=D("3150"), plan=plan),
+            book.Position("35430", 20, second, D("3300"), "コメダ", sold_on=sold, sold_price=D("3150"), plan=plan)])
+        done = self.run_check()["trades"]
+        self.assertEqual([(t["code"], t["purchases"], t["exit"], t["profit_yen"]) for t in done["trades"]],
+                         [("23310", 1, "plan", -1000), ("35430", 2, "other", 1500 - 3000)])  # -8% met / -9.1% on one only
+        self.assertEqual(done["by_exit"]["plan"]["count"], 1)
+
+    def test_actions_are_printed_once(self):
+        rules, positions = book.load(self.file)
+        positions[0].plan = dict(target_pct=10, stop_pct=-8, max_sessions=20)
+        book.save(self.file, rules, positions)
+        report = self.run_check()
+        text = (self.dir / "reports" / f"{DAY}.md").read_text(encoding="utf-8")
+        self.assertIn("## 対応が必要", text)
+        self.assertIn("買った理由が崩れる条件：下方修正", text)
+        first = book.pending_alerts(self.dir / "reports")
+        self.assertEqual(first, book.action_lines(report))
+        self.assertIn("損切りの条件に到達。次の寄付きで売る", first[0])
+        self.assertEqual(book.pending_alerts(self.dir / "reports"), [])
+        (self.dir / "reports" / "check-failed").write_text("2026-12-14")
+        self.assertIn("2026-12-14", book.pending_alerts(self.dir / "reports")[0])
+        self.assertEqual(book.pending_alerts(self.dir / "reports"), [])
 
     def test_returns_rules_and_topix(self):
         report = self.run_check()
@@ -155,14 +186,14 @@ class HoldingsTest(TestCase):
 
     def test_verdict_needs_enough_positions_and_dates(self):
         def scores(gaps, dates):
-            return [dict(code=str(n), bought_on=f"2027-01-0{n % dates + 1}", **{"60": dict(excess_pct=g)})
+            return [dict(code=str(n), bought_on=f"2027-01-{n % dates + 1:02d}", **{"20": dict(excess_pct=g)})
                     for n, g in enumerate(gaps)]
-        self.assertIn("最初の点検の前", book.verdict(scores([1.0] * 20, 4))["status"])
-        good = book.verdict(scores([1.0] * 12 + [-0.5] * 8, 5))
+        self.assertIn("最初の点検の前", book.verdict(scores([1.0] * 20, 9))["status"])
+        good = book.verdict(scores([1.0] * 12 + [-0.5] * 8, 10))
         self.assertEqual((good["beat_share"], good["mean_excess_pct"]), (0.6, 0.4))
         self.assertEqual(good["status"], "最初の点検：ETF を上回った")
         self.assertIn("認定しない", good["note"])
-        self.assertEqual(book.verdict(scores([1.0] * 11 + [-0.5] * 9, 5))["status"],
+        self.assertEqual(book.verdict(scores([1.0] * 11 + [-0.5] * 9, 10))["status"],
                          "最初の点検：ETF を上回れなかった")
 
     def test_a_sold_purchase_is_still_scored_as_if_held(self):
@@ -175,17 +206,22 @@ class HoldingsTest(TestCase):
         self.assertEqual(alsok["return_pct"], 10.0)
         self.assertNotIn("23310", {r["code"] for r in report["positions"]})
 
-    def test_account_counts_sale_proceeds_and_compares_the_same_yen_in_the_etf(self):
-        self.prices[BUY]["23310"] = snap(1500)
-        self.prices[DAY]["23310"] = snap(1650)
-        report = self.run_check()
-        acct = report["account"]
-        invested = 2500 * 20 + 5000 * 10 + 1500 * 38
-        worth = 2000 * 20 + 5250 * 10 + 1400 * 38
-        self.assertEqual(acct["invested_yen"], invested)
-        self.assertEqual(acct["value_yen"], worth)
-        self.assertEqual(acct["etf_return_pct"], 1.0)
-        self.assertEqual(acct["excess_pct"], round((worth / invested - 1) * 100 - 1.0, 2))
+    def test_account_compares_yen_over_the_same_days(self):
+        sold = date(2026, 12, 10)
+        self.prices[sold] = {"13060": snap(3010, open_=3015)}
+        acct = self.run_check()["account"]
+        mine = (2000 - 2500) * 20 + (5250 - 5000) * 10 + (1400 - 1500) * 38
+        bench = 50000 * 0.01 + 50000 * 0.01 + 57000 * 0.005  # ALSOK's yen leave the ETF on the sale day
+        self.assertEqual((acct["profit_yen"], acct["etf_profit_yen"]), (mine, round(bench)))
+        self.assertEqual(acct["excess_yen"], round(mine - bench))
+        self.assertEqual((acct["realized_yen"], acct["open_cost_yen"], acct["peak_yen"]), (-3800, 100000, 157000))
+
+    def test_money_sold_and_invested_again_is_not_new_capital(self):
+        lot = lambda n: dict(bought_on=f"2027-{n:02d}-01", sold_on=f"2027-{n + 1:02d}-01", cost_yen=1_000_000,
+                             profit_yen=20_000, etf_profit_yen=7_500)
+        acct = book.account([], [], [lot(n) for n in range(1, 12)], [])
+        self.assertEqual((acct["peak_yen"], acct["profit_yen"], acct["excess_yen"]), (1_000_000, 220_000, 137_500))
+        self.assertEqual((acct["profit_pct_of_peak"], acct["etf_pct_of_peak"]), (22.0, 8.25))
 
     def test_dividends_and_etf_distributions_count_on_both_sides(self):
         from stockpilot import etf

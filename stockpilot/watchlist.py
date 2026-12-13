@@ -261,6 +261,9 @@ def lines(section):
         out.append(f"{head} → {STATUS[row['status']]}")
         if marks:
             out.append(f"  - 買う条件：{marks}")
+        if row["breaks"]:
+            first = "買う前に必ず確かめる。" if row["status"] == "buy" else ""
+            out.append(f"  - やめる理由：{'・'.join(row['breaks'])}（{first}自動では判定しない）")
         for reason in row["cancel"]:
             out.append(f"  - {reason}")
         extra = []

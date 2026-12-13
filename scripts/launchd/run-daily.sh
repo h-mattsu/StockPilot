@@ -11,8 +11,9 @@ LOG="$LOG_DIR/daily-$(date +%Y-%m-%d).log"
 exec >>"$LOG" 2>&1
 echo "=== $(date '+%Y-%m-%d %H:%M:%S') run-daily"
 
-notify() {  # macOS notification; the log has the details
-  osascript -e "display notification \"$1\" with title \"StockPilot\" sound name \"Basso\"" || true
+notify() {  # macOS notification; the log has the details. The text is passed as an argument, never as script.
+  osascript -e 'on run argv' -e 'display notification (item 1 of argv) with title "StockPilot" sound name "Basso"' \
+    -e 'end run' "$1" || true
 }
 
 CONTAINER="$(docker ps -a -q \
@@ -31,6 +32,14 @@ fi
 
 docker exec -u vscode -w /workspaces/StockPilot "$CONTAINER" /opt/venv/bin/python scripts/daily_record.py
 STATUS=$?
+
+# What the holdings check asks the user to act on (a sale condition met, a watched stock to buy), once per check.
+docker exec -u vscode -w /workspaces/StockPilot "$CONTAINER" /opt/venv/bin/python -m stockpilot holdings alerts |
+  while IFS= read -r LINE; do
+    [ -n "$LINE" ] || continue
+    echo "通知: $LINE"
+    notify "$LINE"
+  done
 
 if [ "$WAS_RUNNING" != "true" ]; then
   docker stop "$CONTAINER" >/dev/null

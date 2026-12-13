@@ -104,7 +104,8 @@ def main() -> int:
     screen_check.add_argument("--top", type=int, default=20)
     screen_check.add_argument("--rule", choices=("v1", "v2"), default="v2")
     held = commands.add_parser("holdings", help="Record the user's real holdings and check them once a day")
-    held.add_argument("holdings_step", choices=("add", "fill", "sell", "plan", "check", "show"))
+    held.add_argument("holdings_step", choices=("add", "fill", "sell", "plan", "check", "alerts", "show"),
+                      help="alerts: print what the newest check asks the user to act on, once (for the notification)")
     held.add_argument("--file", default="data/holdings/holdings.json", help="Holdings file (personal, not in git)")
     held.add_argument("--reports", default="data/holdings/reports")
     held.add_argument("--watchlist", default="data/holdings/watchlist.json",
@@ -297,6 +298,9 @@ def main() -> int:
             day = args.date or datetime.now(JAPAN.timezone).date()
             if args.holdings_step == "show":
                 return write_result(dict(rules=rules, positions=[p.to_json() for p in positions]))
+            if args.holdings_step == "alerts":
+                print("\n".join(book.pending_alerts(args.reports)))
+                return 0
             if args.holdings_step == "check":
                 if not api_key:
                     parser.error("JQUANTS_API_KEY must be set")
