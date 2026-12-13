@@ -157,6 +157,18 @@ class HoldingsTest(TestCase):
         self.assertEqual([n["id"] for n in sanki["disclosures"]], ["tdnet:113"])  # 19:00 is after the check
         self.assertIn("new_disclosure", sanki["alerts"])
 
+    def test_weekend_disclosures_are_read_on_monday(self):
+        monday = date(2026, 12, 14)
+        self.prices[monday] = self.prices[DAY]
+        rows = [("20261212", "10:00", "19610", "121", "業績予想の修正に関するお知らせ"),
+                ("20261213", "15:00", "81540", "122", "お知らせ")]
+        self.run_check(rows)
+        report = self.run_check(rows, day=monday, now=datetime.combine(monday, time(18), JAPAN.timezone))
+        found = {r["code"]: [n["id"] for n in r["disclosures"]] for r in report["positions"]}
+        self.assertEqual((found["19610"], found["81540"]), (["tdnet:121"], ["tdnet:122"]))
+        self.assertEqual(report["disclosures_read"]["start"], "2026-12-11")
+        self.assertIn("開示の確認：2026-12-11〜2026-12-14", "\n".join(book.summary_lines(report)))
+
     def test_milestone_and_earnings_flags(self):
         rules, positions = book.load(self.file)
         rules["milestones"] = [4]

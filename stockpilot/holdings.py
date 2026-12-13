@@ -307,6 +307,10 @@ def summary_lines(report):
                   f" ETF（1306）を売買した場合 {acct['etf_profit_yen']:+,}円。ETF を {abs(acct['excess_yen']):,}円{ahead}",
                   f"- 同時に入れた金額は最大 {acct['peak_yen']:,}円。それに対して {signed(acct['profit_pct_of_peak'])}"
                   f"（ETF {signed(acct['etf_pct_of_peak'])}）"]
+    read = report.get("disclosures_read")
+    if read:
+        lines += ["", f"開示の確認：{read['start']}〜{read['end']} の TDnet の一覧（土日・休日を含む。"
+                      f"{read['end']} は {read['until'][11:16]} まで）"]
     lines.append("")
     for row in report["positions"]:
         alerts = [LABELS.get(a, f"{a.split('_')[1]}営業日の見直し" if a.startswith("milestone_") else a)
@@ -473,8 +477,8 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
     found, ids = {}, set(seen)
     for k in range((day - start).days + 1):
         on = start + timedelta(days=k)
-        if on.weekday() >= 5 or not wanted:
-            continue
+        if not wanted:
+            continue  # TDnet also lists weekend and holiday disclosures, so every calendar day is read
         cutoff = now if on == day else datetime.combine(on, time(23, 59), JAPAN.timezone)
         rows, gaps = tdnet(cutoff, fetch)
         missing += [f"TDnet {on}: {g}" for g in gaps if relevant_gap(g, wanted)]
@@ -540,7 +544,8 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
     report = dict(date=str(day), checked_at=now.isoformat(), rules=rules, total=total,
                   account=account(bought_so_far, rows, lots, missing), trades=trades(lots), positions=rows,
                   closed=[p.to_json() for p in positions if p.sold_on is not None],
-                  disclosure_ids=sorted(ids - seen), missing=missing)
+                  disclosure_ids=sorted(ids - seen), missing=missing,
+                  disclosures_read=dict(start=str(start), end=str(day), until=now.isoformat()) if wanted else None)
     try:
         market, gaps = (market_for or (lambda: market_view.view(source, day, now, fetch)))()
         missing += gaps

@@ -108,6 +108,20 @@ class HolidayTest(TestCase):
         out = acct.report(entries, [], self.SESSIONS, self.CLOSES.__getitem__, [])
         self.assertEqual(out["periods"][0]["etf_return_pct"], 10.0)
 
+    def test_a_withdrawal_is_paid_from_cash_first(self):
+        closes = {d: Decimal(100) for d in self.SESSIONS}
+        entries = [entry(self.THU, 1000, 0), entry(self.TUE, 50, 50)]
+        # Record date Monday: the ex-date is Friday, so the 10 units are paid 100 yen in cash.
+        out = acct.report(entries, [acct.Flow(self.MON, Decimal(-1050))], self.SESSIONS, closes.__getitem__,
+                          [(self.MON, Decimal(10))])
+        self.assertEqual(out["periods"][0]["etf_account_yen"], 50)
+
+    def test_the_goal_is_judged_before_rounding(self):
+        entries = [entry(D0, 1_000_000, 0), entry(D1, 1_014_960, 0)]
+        out = acct.report(entries, [], SESSIONS, CLOSES.__getitem__, [])
+        self.assertEqual(out["periods"][0]["return_pct"], 1.5)  # shown rounded
+        self.assertEqual(out["months_at_goal"], 0)  # +1.496% is below +1.5%
+
     def test_a_skipped_month_is_not_a_month(self):
         entries = [entry(D0, 1000, 0), entry(D2, 1100, 0)]
         out = acct.report(entries, [], SESSIONS, CLOSES.__getitem__, [])

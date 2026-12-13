@@ -103,13 +103,17 @@ def first_session(sessions, day):
     return after[0] if after else None
 
 
+def r2(value):
+    return None if value is None else round(value, 2)
+
+
 def dietz(start, end, flows, first, last):
     """Return in % over (first, last] with ``flows`` as (day, yen) weighted by the part of the period left."""
     days = (last - first).days
     weighted = sum(float(y) * (last - d).days / days for d, y in flows) if days else 0.0
     base = float(start) + weighted
     gain = float(end) - float(start) - sum(float(y) for _, y in flows)
-    return None if base <= 0 else round(100 * gain / base, 2)
+    return None if base <= 0 else 100 * gain / base
 
 
 def report(entries, flows, sessions, etf_close, distributions=None):
@@ -146,10 +150,16 @@ def report(entries, flows, sessions, etf_close, distributions=None):
         for on, money, day in due:
             cash += float(etf.paid_between(events, held_from, on)) * units
             held_from = on
-            units += money / float(etf_close(on))
-            cash -= money
-            if units < 0:
+            price = float(etf_close(on))
+            if money > 0:  # the deposit, waiting as cash, buys the ETF
+                units += money / price
+                cash -= money
+            elif cash < 0:  # the withdrawal left ``cash`` when it was made: sell only what the cash does not cover
+                units += cash / price
+                cash = 0.0
+            if units < -1e-9:
                 raise ValueError(f"{day}: 出金が ETF の口座の残高を超えます")
+            units = max(units, 0.0)
         cash += float(etf.paid_between(events, held_from, end_session)) * units
         held_from = end_session
         etf_end = units * float(etf_close(end_session)) + cash
@@ -170,9 +180,10 @@ def report(entries, flows, sessions, etf_close, distributions=None):
         periods.append(dict(start=str(before.day), end=str(after.day), days=days, monthly=monthly,
                             total_yen=int(after.total_yen), cash_yen=int(after.cash_yen),
                             cash_share_pct=round(100 * float(after.cash_yen / after.total_yen), 1), flows_yen=flows_yen,
-                            gain_yen=int(after.total_yen - before.total_yen) - flows_yen, return_pct=ret,
-                            etf_gain_yen=round(etf_end - etf_start - flows_yen), etf_return_pct=etf_ret,
+                            gain_yen=int(after.total_yen - before.total_yen) - flows_yen, return_pct=r2(ret),
+                            etf_gain_yen=round(etf_end - etf_start - flows_yen), etf_return_pct=r2(etf_ret),
                             excess_pt=None if ret is None or etf_ret is None else round(ret - etf_ret, 2),
+                            raw=(ret, etf_ret),
                             etf_account_yen=round(etf_end), difference_yen=round(float(after.total_yen) - etf_end),
                             drawdown_pct=round(100 * (index / peak - 1), 2)))
     last = entries[-1]
@@ -181,7 +192,10 @@ def report(entries, flows, sessions, etf_close, distributions=None):
         missing.append(f"最後の記録（{last.day}）より後の入出金 {len(pending)}件は次の記録から数える")
     if queued:
         missing.append(f"ETF の口座では、{len(queued)}件の入出金が次の取引日まで現金のまま")
-    months = [p for p in periods if p["monthly"] and p["return_pct"] is not None]
+    # Counts and averages use the unrounded returns, so +1.496% is not a month at +1.5%.
+    months = [p.pop("raw") for p in periods if p["monthly"] and p["raw"][0] is not None]
+    for p in periods:
+        p.pop("raw", None)
     out = dict(since=str(start.day), until=str(last.day), periods=periods, note=GOAL_NOTE, missing=missing,
                goal_pct=GOAL_PCT, deposits_yen=int(sum(f.yen for f in flows if start.day < f.day <= last.day)))
     if periods:
@@ -190,10 +204,10 @@ def report(entries, flows, sessions, etf_close, distributions=None):
                    gain_yen=sum(p["gain_yen"] for p in periods), etf_gain_yen=sum(p["etf_gain_yen"] for p in periods),
                    etf_cumulative_pct=round(100 * (etf_index - 1), 2), worst_drawdown_pct=round(100 * worst, 2),
                    months=len(months),
-                   mean_month_pct=round(sum(p["return_pct"] for p in months) / len(months), 2) if months else None,
-                   months_up=sum(p["return_pct"] > 0 for p in months),
-                   months_at_goal=sum(p["return_pct"] >= GOAL_PCT for p in months),
-                   months_beat_etf=sum(p["excess_pt"] is not None and p["excess_pt"] > 0 for p in months))
+                   mean_month_pct=round(sum(r for r, _ in months) / len(months), 2) if months else None,
+                   months_up=sum(r > 0 for r, _ in months),
+                   months_at_goal=sum(r >= GOAL_PCT for r, _ in months),
+                   months_beat_etf=sum(e is not None and r > e for r, e in months))
     return out
 
 
