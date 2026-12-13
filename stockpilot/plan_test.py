@@ -26,6 +26,7 @@ LAST = MAX_SESSIONS + 1  # the session whose open ends every trade that met no c
 WAIT = 10  # sessions looked past LAST for an open when the issue did not trade
 MARKETS = ("0101", "0111")  # First Section, then Prime from 2022-04
 FIRST, LAST_EXIT, STEP = date(2017, 7, 3), date(2022, 6, 30), 5
+HALTED = date(2020, 10, 1)  # the exchange was down all day: no prices
 BLOCK, REPS = 8, 10_000
 MIN_DATES, MIN_PICKS, MIN_GAIN, MIN_YEARS = 200, 10, 0.5, 4
 FORWARD_FIRST, FORWARD_LAST, FORWARD_BLOCK = date(2026, 12, 14), date(2027, 11, 30), 40
@@ -237,13 +238,17 @@ def history(api, cache_root, fins_root, store="data/plan-test", log=print):
     """Part A: the unused years. Prices past the last exit are loaded only for issues whose sale day had no open."""
     prices = Prices(cache_root, last=date(2022, 7, 29))
     cache, rules = Snapshots(CachedSource(prices, api, fins_root, store)), v2_rules(markets=MARKETS)
-    screens = []
+    screens, skipped = [], []
     for n in judgment_indices(prices.sessions):
         issues, snapshots, valuations, _ = gather(cache, prices.sessions, n, rules)
         result = screen_candidates(prices.sessions[n], issues, snapshots, valuations, rules,
                                    gather_forecasts(cache, prices.sessions, n))
         if result["status"] != "completed":
-            raise ValueError(f"{prices.sessions[n]}: スクリーニングを計算できません（{result.get('reason')}）")
+            # Only the day the exchange was down (2020-10-01) and the days that look back to it may be left out.
+            if not any(k <= n and prices.sessions[n - k] == HALTED for k in (0, *rules.lookbacks)):
+                raise ValueError(f"{prices.sessions[n]}: スクリーニングを計算できません（{result.get('reason')}）")
+            skipped.append(str(prices.sessions[n]))
+            continue
         screens.append((n, [c["code"] for c in result["candidates"]], result["eligible_codes"]))
         if len(screens) % 25 == 0:
             log(f"{prices.sessions[n]} まで（{len(screens)}判断日）")
@@ -251,7 +256,7 @@ def history(api, cache_root, fins_root, store="data/plan-test", log=print):
     rows = [r for n, picks, codes in screens if (r := score_date(prices, n, picks, codes)) is not None]
     summary = summarize(rows, BLOCK)
     return dict(protocol=PROTOCOL, part="A", rules=rules.to_json(), summary=summary, verdict=history_verdict(summary),
-                rows=rows)
+                skipped=skipped, rows=rows)
 
 
 def forward_verdict(summary, finished):
