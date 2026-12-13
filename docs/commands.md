@@ -21,7 +21,8 @@
 | 判断する | `decision` | 新規購入と保有の継続を評価する。`--assessment` で AI の判断 JSON を検証する |
 | | `portfolio` | 現金・費用・集中・下振れを含めて配分案を比べる |
 | | `review` | 保存した材料 JSON を評価する。`--assessment` で AI の評価 JSON を検証する |
-| | `holdings add｜fill｜sell｜plan｜check｜alerts｜show` | 実際の保有銘柄を記録し、毎日のルール確認を出す（[下記](#実際の保有銘柄の確認holdings)） |
+| | `holdings add｜fill｜sell｜plan｜check｜alerts｜show｜precheck` | 実際の保有銘柄を記録し、毎日のルール確認を出す。買う前の確認（[下記](#実際の保有銘柄の確認holdings)） |
+| | `account record｜flow｜report｜show` | 月末の口座の総額と入出金から、口座全体の成績と ETF を持ち続けた場合を比べる（[下記](#口座全体の成績account)） |
 | | `watchlist add｜remove｜show` | 前もって決めた条件を満たしたときだけ買う監視リスト。保有の確認と一緒に毎日照合する（[下記](#監視リストwatchlist)） |
 | | `analyze` | アプリからモデル API を呼んで1銘柄を分析する（任意。現在は OpenAI 用、実キーでは未確認） |
 | 過去で検証する | `backtest-inputs`・`backtest` | 固定した入力と AI 判断で日次売買を再生する |
@@ -148,6 +149,7 @@ python -m stockpilot holdings fill --code 1961 --price 2632 --bought-on 2026-12-
 python -m stockpilot holdings check --date 2026-12-09           # 17時以降。data/holdings/reports/<日付>.md に出力
 python -m stockpilot holdings alerts                            # 最新の確認のうち、対応が必要なことだけを1回だけ出す（通知用）
 python -m stockpilot holdings show
+python -m stockpilot holdings precheck --code 5857 --shares 30 --price 3400 --cash 400000   # 買う前の確認（注文はしない）
 ```
 
 確認する項目
@@ -168,6 +170,31 @@ python -m stockpilot holdings show
 「−20% で売る」は、過去検証の損切りの試験で効果を示せていない。「−15% で見直す」は検証していない（[売りのルールの検証](analysis/exit-rules/README.md)）。報告の末尾に毎回そのことを書く。損失の上限として残すかどうかは利用者が決める。
 
 毎日の自動実行（`scripts/daily_record.py`）は、`holdings.json` があれば最新の営業日の確認を1回だけ行います。失敗しても台帳の記録には影響せず、次の実行でやり直します。対応が必要なことと確認の失敗は、Mac の通知で知らせます（[設定](../scripts/launchd/README.md)）。銘柄ごとの損益率は配当を含まず、ETF との比較と売り終わった取引は含みます。
+
+### 買う前の確認（precheck）
+
+買う株数・想定の価格・いまの口座の現金を入れると、計算だけをして次を出します。保有の時価は最新の `holdings check` の終値を使い（その後に買った分は約定額）、API は呼びません。
+
+- 買う額、残る現金、口座（現金＋保有の時価）に対する株全体・この銘柄・いちばん大きい銘柄の割合、買った後の銘柄数と株数
+- この買いの損失（円と口座に対する％）：損切りの条件どおりに売れた場合と、翌朝の急落で −10%・−20%・−33% になった場合。保有する株がすべて同じ日に −10% になった場合も出す。損切りは監視リストの売りの条件（なければ `--stop-pct`、既定 −8%）。−10%・−33% は、過去検証（plan-test-v1）で損切りで売った取引の平均（−10.0%）と最悪（−32.6%）
+- 注意：現金が足りない、銘柄数・株数の上限（監視リストの `rules`）を超える、この銘柄が口座の30%を超える（検証した上限ではない）、監視リストにない、監視リストで「買う条件を満たした」ではない
+
+## 口座全体の成績（account）
+
+月末ごろに1回、証券口座の総額（株の時価と現金の合計）と現金を、入金・出金があればその日と額を記録します。記録は `data/holdings/account.json`（個人の情報で、Git には入れない）に置きます。自動では取れないので、利用者が入れます。
+
+```bash
+python -m stockpilot account record --date 2026-12-30 --total 1050000 --cash 400000   # 月末の総額と現金
+python -m stockpilot account flow --date 2027-01-10 --yen 100000 --note 追加入金      # 入金は正、出金は負
+python -m stockpilot account report                                                  # 2回目の記録から成績を出す
+python -m stockpilot account show
+```
+
+- **口座の収益**：記録と記録の間ごとに、入出金を除いた増え方（修正ディーツ法。入金はその日から数え、元手の増加を利益にしない）
+- **ETF を持ち続けた場合**：最初の総額を、その日の終値で1306にすべて入れ、入金は1306を買い、出金は1306を売ったとする（入出金の日以降の最初の取引日の終値。分配金は現金で受け取る。費用・税は含めない）。最後の記録の日の差を円で出す。株の選び方と、現金で待った期間の両方を含んだ差になる
+- **最大の下落**：期間の収益をつないだ値の、それまでの最高からの下落。月末の記録だけで測るので、月の途中で戻った下落は入らない
+- 月ごとの成績は数銘柄の値動きで大きくぶれるので、数か月〜1年の月次成績では方法の良し悪しを決めない（方法は [plan-test](analysis/plan-test/README.md) で見る）
+- 最初の記録以前の入出金は最初の総額に含まれるとして数えず、最後の記録より後の入出金は次の記録から数える。記録の日が休日なら、その前の取引日の終値を使う
 
 ## 監視リスト（watchlist）
 

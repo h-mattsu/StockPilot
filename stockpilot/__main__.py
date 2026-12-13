@@ -104,8 +104,9 @@ def main() -> int:
     screen_check.add_argument("--top", type=int, default=20)
     screen_check.add_argument("--rule", choices=("v1", "v2"), default="v2")
     held = commands.add_parser("holdings", help="Record the user's real holdings and check them once a day")
-    held.add_argument("holdings_step", choices=("add", "fill", "sell", "plan", "check", "alerts", "show"),
-                      help="alerts: print what the newest check asks the user to act on, once (for the notification)")
+    held.add_argument("holdings_step", choices=("add", "fill", "sell", "plan", "check", "alerts", "show", "precheck"),
+                      help="alerts: print what the newest check asks the user to act on, once (for the notification); "
+                           "precheck: cost, cash left, concentration and loss in yen before buying --shares at --price")
     held.add_argument("--file", default="data/holdings/holdings.json", help="Holdings file (personal, not in git)")
     held.add_argument("--reports", default="data/holdings/reports")
     held.add_argument("--watchlist", default="data/holdings/watchlist.json",
@@ -123,6 +124,16 @@ def main() -> int:
     held.add_argument("--target-pct", type=float, help="Swing exit plan: take profit at this close return, e.g. 8")
     held.add_argument("--stop-pct", type=float, help="Swing exit plan: cut the loss at this close return, e.g. -5")
     held.add_argument("--max-sessions", type=int, help="Swing exit plan: exit after this many sessions, e.g. 15")
+    held.add_argument("--cash", type=Decimal, help="For precheck: cash in the account now, in yen")
+    acct = commands.add_parser("account", help="Month-end account total and deposits: the whole account against 1306")
+    acct.add_argument("account_step", choices=("record", "flow", "report", "show"),
+                      help="record: the account total and cash on --date; flow: a deposit (+) or withdrawal (-)")
+    acct.add_argument("--file", default="data/holdings/account.json", help="Account file (personal, not in git)")
+    acct.add_argument("--date", type=date.fromisoformat, help="Day of the total or the flow (default: today in JST)")
+    acct.add_argument("--total", type=Decimal, help="Account total in yen (stocks at the close and cash)")
+    acct.add_argument("--cash", type=Decimal, help="Cash in the account in yen")
+    acct.add_argument("--yen", type=Decimal, help="Deposit (positive) or withdrawal (negative) in yen")
+    acct.add_argument("--note")
     watch = commands.add_parser("watchlist", help="Stocks to buy only when conditions set in advance are met")
     watch.add_argument("watch_step", choices=("add", "remove", "show"))
     watch.add_argument("--file", default="data/holdings/watchlist.json", help="Watchlist file (personal, not in git)")
@@ -301,6 +312,29 @@ def main() -> int:
             if args.holdings_step == "alerts":
                 print("\n".join(book.pending_alerts(args.reports)))
                 return 0
+            if args.holdings_step == "precheck":
+                from . import buy_check
+                from . import watchlist as watch
+
+                if not args.code or not args.shares or args.price is None or args.cash is None:
+                    parser.error("precheck needs --code, --shares, --price and --cash")
+                code = book.code5(args.code)
+                watch_rules, entries = watch.load(args.watchlist) if Path(args.watchlist).exists() else \
+                    (dict(watch.DEFAULT_RULES), [])
+                entry = next((e for e in entries if e.code == code and e.removed_on is None), None)
+                status = None
+                if entry is not None:
+                    reports = sorted(Path(args.reports).glob("????-??-??.json"))
+                    saved = json.loads(reports[-1].read_text(encoding="utf-8")) if reports else {}
+                    status = next((r["status"] for r in (saved.get("watchlist") or {}).get("entries", [])
+                                   if r["code"] == code), "unknown")
+                stop = args.stop_pct if args.stop_pct is not None else (entry.plan["stop_pct"] if entry else -8.0)
+                held, valued_on, missing = buy_check.latest_values(
+                    args.reports, [p for p in positions if p.sold_on is None])
+                result = buy_check.check(code, args.name or (entry.name if entry else None), args.shares, args.price,
+                                         args.cash, held, stop, watch_rules, status)
+                print("\n".join(buy_check.lines(result, valued_on, missing)))
+                return 0
             if args.holdings_step == "check":
                 if not api_key:
                     parser.error("JQUANTS_API_KEY must be set")
@@ -339,6 +373,44 @@ def main() -> int:
             return write_result(dict(rules=rules, positions=[p.to_json() for p in positions]))
         except (OSError, ValueError, KeyError, MarketDataError) as err:
             parser.exit(1, f"holdings: {err}\n")
+    if args.command == "account":
+        from . import account_book as acct
+
+        try:
+            entries, flows = acct.load(args.file)
+            day = args.date or datetime.now(JAPAN.timezone).date()
+            if args.account_step == "record":
+                if args.total is None or args.cash is None:
+                    parser.error("record needs --total and --cash")
+                acct.save(args.file, acct.record(entries, acct.Entry(day, args.total, args.cash)), flows)
+            elif args.account_step == "flow":
+                if args.yen is None:
+                    parser.error("flow needs --yen (deposit positive, withdrawal negative)")
+                acct.save(args.file, entries, acct.add_flow(flows, acct.Flow(day, args.yen, args.note)))
+            elif args.account_step == "report":
+                if not api_key:
+                    parser.error("JQUANTS_API_KEY must be set")
+                from . import etf
+
+                source = JQuantsMarketData(api_key, retry_rate_limits=True)
+                sessions = [] if not entries else sorted(
+                    d for d, trading in source.calendar(entries[0].day, max(entries[-1].day, entries[0].day)).items()
+                    if trading)
+                closes = {}
+
+                def etf_close(on):
+                    if on not in closes:
+                        closes[on] = source.price_snapshot(on)[etf.CODE].adjusted_close
+                    return closes[on]
+
+                print("\n".join(acct.lines(acct.report(entries, flows, sessions, etf_close))))
+                return 0
+            entries, flows = acct.load(args.file)
+            return write_result(dict(entries=[dict(date=str(e.day), total_yen=int(e.total_yen), cash_yen=int(e.cash_yen))
+                                              for e in entries],
+                                     flows=[dict(date=str(f.day), yen=int(f.yen), note=f.note) for f in flows]))
+        except (OSError, ValueError, KeyError, MarketDataError) as err:
+            parser.exit(1, f"account: {err}\n")
     if args.command == "watchlist":
         from . import watchlist as watch
 
