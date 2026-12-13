@@ -101,13 +101,18 @@ def cached_forecasts(fins_root, sessions, day):
     return found
 
 
-def rebuild_v2(raw, saved_rules, forecasts):
-    """The v2 top codes for a v1 ledger day, from its raw inputs and the cached forecasts."""
+def rebuild(raw, saved_rules, forecasts):
+    """The full v2 screen for a v1 ledger day, from its raw inputs and the cached forecasts."""
     from dataclasses import replace
 
     issues, snapshots, valuations = unpack_raw(raw)
     rules = replace(rules_from(saved_rules), one_off_net_ratio=0.7)
-    result = screen_candidates(date.fromisoformat(raw["date"]), issues, snapshots, valuations, rules, forecasts)
+    return screen_candidates(date.fromisoformat(raw["date"]), issues, snapshots, valuations, rules, forecasts)
+
+
+def rebuild_v2(raw, saved_rules, forecasts):
+    """The v2 top codes for a v1 ledger day."""
+    result = rebuild(raw, saved_rules, forecasts)
     return [c["code"] for c in result.get("candidates", [])] if result["status"] == "completed" else None
 
 

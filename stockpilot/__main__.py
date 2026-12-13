@@ -175,6 +175,14 @@ def main() -> int:
     revision.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
     revision.add_argument("--fins", default="data/supply/fins_summary")
     revision.add_argument("--out", default="docs/analysis/revision-exit/results.json")
+    plan = commands.add_parser("plan-test", help="The traded plan (v2 top 20, +10/-8/20 sessions) against the TOPIX ETF")
+    plan.add_argument("plan_step", choices=("history", "forward"))
+    plan.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
+    plan.add_argument("--fins", default="data/supply/fins_summary")
+    plan.add_argument("--root", default="records/screen-ledger", help="forward: frozen rankings")
+    plan.add_argument("--raw", default="data/screen-ledger", help="forward: raw inputs of the rankings")
+    plan.add_argument("--out", help="Result JSON (history: docs/analysis/plan-test/results.json, "
+                                    "forward: records/plan-test/scorecard.json)")
     supply_parser = commands.add_parser("supply-data", help="Cache margin, short-selling and earnings rows per session")
     supply_parser.add_argument("--data", default="data/supply", help="Cache folder (not in git)")
     supply_parser.add_argument("--bars", default="data/swing", help="Daily-bar cache whose sessions are used")
@@ -239,6 +247,23 @@ def main() -> int:
         report = revision_exit.run(args.data, args.fins)
         Path(args.out).write_text(json.dumps(report, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         return write_result({k: v for k, v in report.items() if k != "events"})
+    if args.command == "plan-test":
+        from . import plan_test
+
+        if args.plan_step == "history":
+            if not api_key:
+                parser.error("JQUANTS_API_KEY must be set")
+            report = plan_test.history(JQuantsMarketData(api_key, retry_rate_limits=True), args.data, args.fins)
+            out = Path(args.out or "docs/analysis/plan-test/results.json")
+        else:
+            report = plan_test.forward(args.root, args.raw, args.data, args.fins)
+            out = Path(args.out or "records/plan-test/scorecard.json")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        body = {k: v for k, v in report.items() if k != "rows"}
+        rows = ",\n  ".join(json.dumps(r, ensure_ascii=False, separators=(",", ":")) for r in report["rows"])
+        out.write_text(json.dumps(body, ensure_ascii=False, indent=1)[:-2] + ',\n "rows": [\n  ' + rows + "\n ]\n}\n",
+                       encoding="utf-8")
+        return write_result(body)
     if args.command == "exit-rules":
         from . import exit_rules
 
