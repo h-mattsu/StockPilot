@@ -2,7 +2,7 @@
 
 import argparse
 from dataclasses import asdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 import json
@@ -394,7 +394,7 @@ def main() -> int:
 
                 source = JQuantsMarketData(api_key, retry_rate_limits=True)
                 sessions = [] if not entries else sorted(
-                    d for d, trading in source.calendar(entries[0].day, max(entries[-1].day, entries[0].day)).items()
+                    d for d, trading in source.calendar(entries[0].day - timedelta(days=14), entries[-1].day).items()
                     if trading)
                 closes = {}
 

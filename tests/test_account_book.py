@@ -42,7 +42,10 @@ class ReportTest(TestCase):
         self.assertEqual(second["etf_account_yen"], 1_197_900)
         self.assertEqual(second["drawdown_pct"], -20.0)
         self.assertEqual((out["cumulative_pct"], out["etf_cumulative_pct"]), (-9.45, 8.74))
-        self.assertEqual((out["worst_drawdown_pct"], out["periods_up"], out["periods_beat_etf"]), (-20.0, 1, 0))
+        self.assertEqual((first["gain_yen"], first["etf_gain_yen"], second["gain_yen"]), (140_000, 221_000, -250_000))
+        self.assertEqual((out["gain_yen"], out["etf_gain_yen"]), (-110_000, 87_900))
+        self.assertEqual((out["worst_drawdown_pct"], out["months"], out["months_up"], out["months_beat_etf"],
+                          out["months_at_goal"], out["mean_month_pct"]), (-20.0, 2, 1, 0, 1, -3.41))
         self.assertEqual(out["deposits_yen"], 110_000)
         self.assertIn("口座 1,000,000円", "\n".join(acct.lines(out)))
 
@@ -81,6 +84,37 @@ def held(code, value, shares=10):
     return dict(code=code, name=None, shares=shares, value_yen=value)
 
 
+class HolidayTest(TestCase):
+    FRI, SUN, MON, TUE = date(2027, 1, 8), date(2027, 1, 10), date(2027, 1, 11), date(2027, 1, 12)
+    THU = date(2027, 1, 7)
+    SESSIONS = [THU, FRI, MON, TUE]
+    CLOSES = {THU: Decimal(100), FRI: Decimal(100), MON: Decimal(110), TUE: Decimal(110)}
+
+    def test_a_weekend_deposit_buys_at_the_next_close_not_the_friday_close(self):
+        entries = [entry(self.THU, 1000, 0), entry(self.SUN, 2000, 1000), entry(self.TUE, 2100, 0)]
+        out = acct.report(entries, [acct.Flow(self.SUN, Decimal(1000))], self.SESSIONS, self.CLOSES.__getitem__, [])
+        # On Sunday the deposit is still cash; it buys at Monday's 110, so on Tuesday 10 × 110 + 1,000 = 2,100.
+        self.assertEqual([p["etf_account_yen"] for p in out["periods"]], [2000, 2100])
+        self.assertEqual(out["periods"][1]["difference_yen"], 0)
+
+    def test_deposit_after_the_last_session_stays_cash(self):
+        entries = [entry(self.THU, 1000, 0), entry(self.SUN, 2000, 1000)]
+        out = acct.report(entries, [acct.Flow(self.SUN, Decimal(1000))], self.SESSIONS[:2], self.CLOSES.__getitem__, [])
+        self.assertEqual(out["periods"][0]["etf_account_yen"], 2000)
+        self.assertTrue(any("現金のまま" in m for m in out["missing"]))
+
+    def test_first_record_on_a_holiday_uses_the_previous_close(self):
+        entries = [entry(date(2027, 1, 9), 1000, 0), entry(self.TUE, 1100, 0)]
+        out = acct.report(entries, [], self.SESSIONS, self.CLOSES.__getitem__, [])
+        self.assertEqual(out["periods"][0]["etf_return_pct"], 10.0)
+
+    def test_a_skipped_month_is_not_a_month(self):
+        entries = [entry(D0, 1000, 0), entry(D2, 1100, 0)]
+        out = acct.report(entries, [], SESSIONS, CLOSES.__getitem__, [])
+        self.assertEqual((out["periods"][0]["monthly"], out["months"], out["mean_month_pct"]), (False, 0, None))
+        self.assertTrue(any("1か月とみなせない" in m for m in out["missing"]))
+
+
 class BuyCheckTest(TestCase):
     RULES = dict(max_names=5, max_shares=100)
 
@@ -88,11 +122,14 @@ class BuyCheckTest(TestCase):
         out = buy_check.check("58570", "ARE HD", 30, Decimal(3400), Decimal(400_000),
                               [held("40440", 300_000), held("19610", 100_000)], -8.0, self.RULES, "buy")
         self.assertEqual((out["cost_yen"], out["cash_after_yen"], out["account_yen"]), (102_000, 298_000, 800_000))
-        self.assertEqual((out["this_stock_pct"], out["stocks_after_pct"], out["largest_pct"]), (12.8, 62.8, 37.5))
+        self.assertEqual((out["this_stock_pct"], out["stocks_after_pct"]), (12.8, 62.8))
+        self.assertEqual(out["largest"], dict(code="40440", name="40440", yen=300_000, pct=37.5))
         self.assertEqual([(x["pct"], x["yen"]) for x in out["losses"]],
                          [(-8.0, -8160), (-10, -10_200), (-20, -20_400), (-33, -33_660)])
         self.assertEqual(out["common_drop"]["yen"], -50_200)
-        self.assertEqual(out["warnings"], [])
+        # The stock already held above 30% is pointed out even though another stock is bought.
+        self.assertEqual(len(out["warnings"]), 1)
+        self.assertIn("保有中の40440（4044）が口座の 37.5%", out["warnings"][0])
 
     def test_warnings(self):
         out = buy_check.check("72030", None, 100, Decimal(3000), Decimal(200_000), [held("72030", 30_000, shares=10)],
@@ -106,6 +143,15 @@ class BuyCheckTest(TestCase):
                               -8.0, self.RULES, "wait")
         self.assertIn("6銘柄", "\n".join(out["warnings"]))
         self.assertIn("wait", "\n".join(out["warnings"]))
+
+    def test_a_holding_without_a_value_still_counts(self):
+        rows = [held("72030", None, shares=80), held("40440", 100_000)]
+        out = buy_check.check("72030", None, 30, Decimal(1000), Decimal(100_000), rows, -8.0, self.RULES, "held")
+        self.assertEqual((out["shares_after"], out["names_after"], out["partial"]), (110, 2, ["72030"]))
+        text = "\n".join(out["warnings"])
+        self.assertIn("110株", text)
+        self.assertIn("判明分だけ", text)
+        self.assertIn("判明分のみ", "\n".join(buy_check.lines(out, "2026-12-11", [])))
 
     def test_a_wider_stop_drops_the_smaller_gaps(self):
         out = buy_check.check("58570", None, 1, Decimal(100), Decimal(100), [], -15.0, self.RULES, "buy")
@@ -121,7 +167,7 @@ class BuyCheckTest(TestCase):
                      book.Position("81540", 20, date(2026, 12, 14))]
         rows, day, missing = buy_check.latest_values(folder, positions)
         self.assertEqual(day, "2026-12-11")
-        self.assertEqual([r["value_yen"] for r in rows], [101_850.0, 104_000.0])
+        self.assertEqual([r["value_yen"] for r in rows], [101_850.0, 104_000.0, None])
         self.assertEqual(len(missing), 2)
 
 

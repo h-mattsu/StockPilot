@@ -19,6 +19,8 @@ from pathlib import Path
 
 from . import etf
 
+GOAL_PCT = 1.5  # the lower end of the monthly return the user hopes for; a count of months, never a verdict
+MONTH_DAYS = (25, 38)  # a period between records this long counts as a month
 GOAL_NOTE = ("月ごとの成績は数銘柄の値動きで大きくぶれる。数か月〜1年の月次成績では方法の良し悪しを決められない"
              "（方法は plan-test で見る）。口座全体の月の収益と、ETF に置いた場合との差を記録するためのもの")
 
@@ -111,9 +113,12 @@ def dietz(start, end, flows, first, last):
 
 
 def report(entries, flows, sessions, etf_close, distributions=None):
-    """Per period: the account return, the ETF account's return and value, and the running worst drop.
+    """Per period: the account return and gain, the ETF account's return and value, and the running worst drop.
 
-    ``sessions`` are the trading days from the first entry, ``etf_close(day)`` the 1306 adjusted close on a session.
+    ``sessions`` are the trading days from before the first entry, ``etf_close(day)`` the 1306 adjusted close on a
+    session. A total recorded on a holiday is valued at the previous session's close. A deposit or withdrawal is
+    traded at the close of the first session on or after its day; until then it is cash in the ETF account, so money
+    deposited on a weekend never buys at the Friday close.
     """
     if not entries:
         return dict(periods=[], note=GOAL_NOTE, missing=["口座の記録がありません（stockpilot account record）"])
@@ -123,8 +128,8 @@ def report(entries, flows, sessions, etf_close, distributions=None):
     start = entries[0]
     day0 = priced_on(start.day)
     if day0 is None:
-        return dict(periods=[], note=GOAL_NOTE, missing=[f"{start.day} 以前の取引日がない"])
-    units, cash, held_from = float(start.total_yen) / float(etf_close(day0)), 0.0, day0
+        return dict(periods=[], note=GOAL_NOTE, missing=[f"{start.day} 以前の取引日がない（カレンダーが足りない）"])
+    units, cash, held_from, queued = float(start.total_yen) / float(etf_close(day0)), 0.0, day0, []
     periods, index, etf_index, peak, worst = [], 1.0, 1.0, 1.0, 0.0
     ignored = [f for f in flows if f.day <= start.day]
     if ignored:
@@ -134,12 +139,17 @@ def report(entries, flows, sessions, etf_close, distributions=None):
         end_session = priced_on(after.day)
         etf_start = units * float(etf_close(priced_on(before.day))) + cash
         for f in inside:
-            on = min(first_session(sessions, f.day) or end_session, end_session)
+            cash += float(f.yen)
+            queued.append((first_session(sessions, f.day), float(f.yen), f.day))
+        due = sorted((q for q in queued if q[0] is not None and q[0] <= end_session), key=lambda q: q[0])
+        queued = [q for q in queued if q not in due]
+        for on, money, day in due:
             cash += float(etf.paid_between(events, held_from, on)) * units
             held_from = on
-            units += float(f.yen) / float(etf_close(on))
+            units += money / float(etf_close(on))
+            cash -= money
             if units < 0:
-                raise ValueError(f"{f.day}: 出金が ETF の口座の残高を超えます")
+                raise ValueError(f"{day}: 出金が ETF の口座の残高を超えます")
         cash += float(etf.paid_between(events, held_from, end_session)) * units
         held_from = end_session
         etf_end = units * float(etf_close(end_session)) + cash
@@ -152,9 +162,16 @@ def report(entries, flows, sessions, etf_close, distributions=None):
             worst = min(worst, index / peak - 1)
         if etf_ret is not None:
             etf_index *= 1 + etf_ret / 100
-        periods.append(dict(start=str(before.day), end=str(after.day), total_yen=int(after.total_yen),
-                            cash_yen=int(after.cash_yen), cash_share_pct=round(100 * float(after.cash_yen / after.total_yen), 1),
-                            flows_yen=int(sum(y for _, y in moved)), return_pct=ret, etf_return_pct=etf_ret,
+        days = (after.day - before.day).days
+        monthly = MONTH_DAYS[0] <= days <= MONTH_DAYS[1]
+        if not monthly:
+            missing.append(f"{before.day}→{after.day} は {days}日で1か月とみなせないため、月の平均と目標の数に入れない")
+        flows_yen = int(sum(y for _, y in moved))
+        periods.append(dict(start=str(before.day), end=str(after.day), days=days, monthly=monthly,
+                            total_yen=int(after.total_yen), cash_yen=int(after.cash_yen),
+                            cash_share_pct=round(100 * float(after.cash_yen / after.total_yen), 1), flows_yen=flows_yen,
+                            gain_yen=int(after.total_yen - before.total_yen) - flows_yen, return_pct=ret,
+                            etf_gain_yen=round(etf_end - etf_start - flows_yen), etf_return_pct=etf_ret,
                             excess_pt=None if ret is None or etf_ret is None else round(ret - etf_ret, 2),
                             etf_account_yen=round(etf_end), difference_yen=round(float(after.total_yen) - etf_end),
                             drawdown_pct=round(100 * (index / peak - 1), 2)))
@@ -162,16 +179,21 @@ def report(entries, flows, sessions, etf_close, distributions=None):
     pending = [f for f in flows if f.day > last.day]
     if pending:
         missing.append(f"最後の記録（{last.day}）より後の入出金 {len(pending)}件は次の記録から数える")
-    rets = [p["return_pct"] for p in periods if p["return_pct"] is not None]
+    if queued:
+        missing.append(f"ETF の口座では、{len(queued)}件の入出金が次の取引日まで現金のまま")
+    months = [p for p in periods if p["monthly"] and p["return_pct"] is not None]
     out = dict(since=str(start.day), until=str(last.day), periods=periods, note=GOAL_NOTE, missing=missing,
-               deposits_yen=int(sum(f.yen for f in flows if start.day < f.day <= last.day)))
+               goal_pct=GOAL_PCT, deposits_yen=int(sum(f.yen for f in flows if start.day < f.day <= last.day)))
     if periods:
         out.update(total_yen=int(last.total_yen), etf_account_yen=periods[-1]["etf_account_yen"],
                    difference_yen=periods[-1]["difference_yen"], cumulative_pct=round(100 * (index - 1), 2),
+                   gain_yen=sum(p["gain_yen"] for p in periods), etf_gain_yen=sum(p["etf_gain_yen"] for p in periods),
                    etf_cumulative_pct=round(100 * (etf_index - 1), 2), worst_drawdown_pct=round(100 * worst, 2),
-                   mean_period_pct=round(sum(rets) / len(rets), 2) if rets else None,
-                   periods_up=sum(r > 0 for r in rets), periods_beat_etf=sum(
-                       p["excess_pt"] > 0 for p in periods if p["excess_pt"] is not None))
+                   months=len(months),
+                   mean_month_pct=round(sum(p["return_pct"] for p in months) / len(months), 2) if months else None,
+                   months_up=sum(p["return_pct"] > 0 for p in months),
+                   months_at_goal=sum(p["return_pct"] >= GOAL_PCT for p in months),
+                   months_beat_etf=sum(p["excess_pt"] is not None and p["excess_pt"] > 0 for p in months))
     return out
 
 
@@ -181,23 +203,27 @@ def yen(value):
 
 def lines(result):
     out = ["# 口座全体の成績（月末の記録から）", ""]
+    show = lambda v, unit="%": "—" if v is None else f"{v:+.2f}{unit}"
     if not result["periods"]:
         out.append("2回目の記録があると、月ごとの成績を出せます。")
     else:
-        out += [f"- {result['since']} → {result['until']}：口座 {result['total_yen']:,}円、同じ入出金で ETF（1306）を"
-                f"持ち続けた場合 {result['etf_account_yen']:,}円。差 {yen(result['difference_yen'])}",
+        out += [f"- {result['since']} → {result['until']}：運用の損益 {yen(result['gain_yen'])}（入出金を除く）、"
+                f"同じ入出金で ETF（1306）を持ち続けた場合 {yen(result['etf_gain_yen'])}",
+                f"- 口座 {result['total_yen']:,}円、ETF の場合 {result['etf_account_yen']:,}円。差 {yen(result['difference_yen'])}",
                 f"- 入出金を除いた増え方：口座 {result['cumulative_pct']:+.2f}%、ETF {result['etf_cumulative_pct']:+.2f}%。"
-                f"月末の記録での最大の下落 {result['worst_drawdown_pct']:.2f}%",
-                f"- {len(result['periods'])}期間のうち、増えた期間 {result['periods_up']}、ETF を上回った期間 "
-                f"{result['periods_beat_etf']}。1期間の平均 {result['mean_period_pct']:+.2f}%", "",
-                "| 期間 | 口座 | 現金の割合 | 入出金 | 口座の収益 | ETF | 差 | ピークからの下落 |",
-                "|---|---:|---:|---:|---:|---:|---:|---:|"]
-        show = lambda v, unit="%": "—" if v is None else f"{v:+.2f}{unit}"
+                f"月末の記録での最大の下落 {result['worst_drawdown_pct']:.2f}%"]
+        if result["months"]:
+            out.append(f"- 1か月の期間 {result['months']}回：月の平均 {show(result['mean_month_pct'])}、増えた月 "
+                       f"{result['months_up']}回、ETF を上回った月 {result['months_beat_etf']}回、"
+                       f"目標の下限（月 +{result['goal_pct']}%）に届いた月 {result['months_at_goal']}回")
+        out += ["", "| 期間 | 日数 | 口座 | 現金の割合 | 入出金 | 運用の損益 | 口座の収益 | ETF | 差 | ピークからの下落 |",
+                "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
         for p in result["periods"]:
-            out.append(f"| {p['start']}→{p['end']} | {p['total_yen']:,}円 | {p['cash_share_pct']}% | {yen(p['flows_yen'])} | "
-                       f"{show(p['return_pct'])} | {show(p['etf_return_pct'])} | {show(p['excess_pt'], 'pt')} | "
-                       f"{p['drawdown_pct']:.2f}% |")
-    out += ["", f"注：{result['note']}。手数料・税は ETF 側に入れていない（口座の総額には含まれる）"]
+            out.append(f"| {p['start']}→{p['end']} | {p['days']} | {p['total_yen']:,}円 | {p['cash_share_pct']}% | "
+                       f"{yen(p['flows_yen'])} | {yen(p['gain_yen'])} | {show(p['return_pct'])} | "
+                       f"{show(p['etf_return_pct'])} | {show(p['excess_pt'], 'pt')} | {p['drawdown_pct']:.2f}% |")
+    out += ["", f"注：{result['note']}。目標に届いた月の数は記録で、方法の判定には使わない。"
+                "手数料・税は ETF 側に入れていない（口座の総額には含まれる）"]
     if result["missing"]:
         out += ["", *[f"- {m}" for m in result["missing"]]]
     return out
