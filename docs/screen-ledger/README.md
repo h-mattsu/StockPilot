@@ -15,7 +15,9 @@ python -m stockpilot screen-ledger verify     # 元データのハッシュ照�
 - 翌営業日の寄付き（9:00）以降に記録した場合は `late: true` になる。日付で区切ったデータから計算するので順位は変わらない。ただし J-Quants が後から値を直していると、当日と違う値になる可能性がある。
 - 元データ（約200KB/日）は git に入れない。消えると `verify` はできなくなるが、採点はできる。
 
-## 採点（週1回程度）
+## 採点（5営業日ごとに自動）
+
+日次の自動実行が、前回の採点から5営業日たつと採点し直し、`scorecard.json` をコミットする。同じ順位を使った、+10%・−8%・20営業日の仮想売買の採点は [plan-test](../analysis/plan-test/README.md)（`records/plan-test/scorecard.json`）。
 
 ```bash
 python -m stockpilot screen-ledger score      # scorecard.json
