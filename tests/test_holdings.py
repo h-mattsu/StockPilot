@@ -365,5 +365,11 @@ class HoldingsCliTest(TestCase):
             with self.assertRaises(SystemExit):
                 main(["holdings", "plan", "--file", path, "--code", "1961", "--target-pct", "20", "--stop-pct", "-6",
                       "--max-sessions", "20"])
+            no_target = ["holdings", "add", "--file", path, "--code", "1306", "--shares", "100", "--date", "2026-12-15",
+                         "--stop-pct", "-3", "--max-sessions", "20"]
+            with self.assertRaises(SystemExit):  # leaving out the take-profit must be said
+                main(no_target)
+            self.assertEqual(main([*no_target, "--no-target"]), 0)
         _, positions = book.load(path)
         self.assertEqual(positions[0].plan, dict(target_pct=10.0, stop_pct=-6.0, max_sessions=20, set_on="2026-12-10"))
+        self.assertEqual(positions[1].plan, dict(stop_pct=-3.0, max_sessions=20, set_on="2026-12-15"))

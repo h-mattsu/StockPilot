@@ -49,6 +49,13 @@ class EvaluateTest(TestCase):
         self.assertIn("先に「下方修正」が起きていないか確かめる",
                       book.action_lines(dict(positions=[], watchlist=section))[0])
 
+    def test_a_plan_without_a_take_profit_is_shown(self):
+        e = entry(dict(at_or_above=3500))
+        e.plan = dict(stop_pct=-3.0, max_sessions=20, set_on="2026-12-14")
+        row = watch.evaluate(e, DAY, bars([3500]), 1, set(), max_shares=100)
+        section = dict(rules=dict(max_names=5, max_shares=100), held_names=1, slots_free=4, entries=[row], note="")
+        self.assertTrue(any("買った後 利益確定なし／-3.0%／20営業日" in line for line in watch.lines(section)))
+
     def test_cancel_and_missing_data(self):
         e = entry(dict(above_sma=25), dict(below=3000, until=date(2026, 12, 10)))
         row = watch.evaluate(e, DAY, bars([2900] * 30), 1, set())
@@ -83,6 +90,9 @@ class EvaluateTest(TestCase):
             watch.check_terms("58570", dict(not_before=DAY), dict(until=DAY), PLAN, None)
         with self.assertRaises(ValueError):  # no last day
             watch.check_terms("58570", dict(at_or_below=1), {}, PLAN, None)
+        self.assertEqual(watch.check_terms("13060", dict(below_sma=20), dict(until=DAY),
+                                           dict(stop_pct=-3, max_sessions=20), None)[2],
+                         dict(stop_pct=-3, max_sessions=20))  # no take-profit: the deadline sells
         with self.assertRaises(ValueError):  # no exit plan
             watch.check_terms("58570", dict(at_or_below=1), dict(until=DAY), dict(target_pct=10), None)
         with self.assertRaises(ValueError):
@@ -108,6 +118,13 @@ class CliTest(TestCase):
             with self.assertRaises(SystemExit):  # no plan
                 self.main("watchlist", "add", "--file", path, "--code", "4202", "--above-sma", "20",
                           "--until", "2027-01-29")
+            no_target = ["watchlist", "add", "--file", path, "--code", "1306", "--below-sma", "20",
+                         "--until", "2027-03-31", "--stop-pct", "-3", "--max-sessions", "20"]
+            with self.assertRaises(SystemExit):  # leaving out the take-profit must be said
+                self.main(*no_target)
+            with self.assertRaises(SystemExit):  # not both
+                self.main(*no_target, "--no-target", "--target-pct", "2")
+            self.assertEqual(self.main(*no_target, "--no-target"), 0)
             with self.assertRaises(SystemExit):  # a reason is needed to stop watching
                 self.main("watchlist", "remove", "--file", path, "--code", "5857")
             self.assertEqual(self.main("watchlist", "remove", "--file", path, "--code", "5857", "--date",
@@ -116,6 +133,7 @@ class CliTest(TestCase):
         self.assertEqual(entries[0].buy, dict(above_sma=20))
         self.assertEqual(entries[0].cancel, dict(below=3000.0, until=date(2027, 1, 29)))
         self.assertEqual((entries[0].removed_on, entries[0].removed_reason), (date(2026, 12, 20), "下方修正"))
+        self.assertEqual(entries[1].plan, dict(stop_pct=-3.0, max_sessions=20, set_on=str(entries[1].added_on)))
         saved = json.loads(Path(path).read_text(encoding="utf-8"))
         self.assertEqual(saved["entries"][0]["plan"]["set_on"], "2026-12-10")
 

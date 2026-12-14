@@ -53,7 +53,8 @@ def check_terms(code, buy, cancel, plan, max_loss_yen):
         raise ValueError(f"{code}: 監視をやめる価格は正の数にしてください")
     if "until" not in cancel:
         raise ValueError(f"{code}: 監視の期限（until）を決めてください")
-    if not (positive(plan.get("target_pct")) and isinstance(plan.get("stop_pct"), (int, float))
+    # The take-profit may be left out on purpose (sell at the stop or the deadline only); stop and deadline are required.
+    if not (("target_pct" not in plan or positive(plan["target_pct"])) and isinstance(plan.get("stop_pct"), (int, float))
             and plan["stop_pct"] < 0 and isinstance(plan.get("max_sessions"), int) and plan["max_sessions"] > 0):
         raise ValueError(f"{code}: 買った後の売りの条件（利益確定・損切り・期限）を決めてください")
     if max_loss_yen is not None and not positive(max_loss_yen):
@@ -272,7 +273,8 @@ def lines(section):
             cap = f"、上限{section['rules']['max_shares']}株" if s.get("capped") else ""
             extra.append(f"買うなら {s['shares']}株{cap}・約{s['yen']:,}円（損切りで約{s['loss_at_stop_yen']:,}円の損失）")
         plan = row["plan"]
-        extra.append(f"買った後 +{plan['target_pct']}%／{plan['stop_pct']}%／{plan['max_sessions']}営業日")
+        target = f"+{plan['target_pct']}%" if "target_pct" in plan else "利益確定なし"
+        extra.append(f"買った後 {target}／{plan['stop_pct']}%／{plan['max_sessions']}営業日")
         if row.get("next_earnings"):
             extra.append(f"次の決算 {row['next_earnings']}ごろ" + ("（保有期間中に来る）" if row.get("earnings_in_plan") else ""))
         out.append(f"  - {'、'.join(extra)}")

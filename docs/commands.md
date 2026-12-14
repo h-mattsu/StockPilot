@@ -141,6 +141,7 @@ Python が分析の基準日と数値を揃え、モデルが注目点・反対�
 python -m stockpilot holdings add --code 1961 --shares 20 --date 2026-12-09 --name 三機工業 \
   --reason "工事採算の改善と受注増で上方修正" --break "受注・利益の下方修正" \
   --target-pct 8 --stop-pct -5 --max-sessions 15                  # 売りの条件（必須）
+                                       # 利益確定を置かないときは --target-pct の代わりに --no-target（損切りと期限だけで売る）
 python -m stockpilot holdings plan --code 8154 --target-pct 8 --stop-pct -5 --max-sessions 15
                                                                    # 条件のない保有に一度だけ付ける（変更は拒否）
 python -m stockpilot holdings fill --code 1961 --price 2518     # 約定価格（未入力の間は買付日の始値で計算）
@@ -213,7 +214,7 @@ python -m stockpilot watchlist show
 
 - 買う条件（すべてを同じ日の終値で満たすとき）：`--buy-at-or-below`（この値以下）、`--buy-at-or-above`（この値以上）、`--above-sma`・`--below-sma`（N営業日平均より上・下。平均は分割調整後の値で計算）、`--not-before`（この日以降。決算の後に判断したいとき）。価格か平均の条件を1つ以上決める
 - やめる条件：`--until`（期限。必須）と `--cancel-below`（この値を下回ったら）。該当すると報告で知らせ、`remove` で外す
-- 買った後の売りの条件（`--target-pct`・`--stop-pct`・`--max-sessions`）は必須。買ったら `holdings add` に同じ値を入れる
+- 買った後の売りの条件（`--target-pct`・`--stop-pct`・`--max-sessions`）は必須。利益確定を置かず、損切りと期限だけで売るときは `--target-pct` の代わりに `--no-target` と明示する（書き忘れと区別するため）。買ったら `holdings add` に同じ値を入れる
 - 買う株数は、1銘柄の上限（`rules.max_shares`、既定100株）で出す。`--max-loss-yen` を決めると、損切りで売った場合の損失がその額に収まる株数（単元未満株）と上限の少ない方を出す。どちらの場合も、損切りで売ったときの損失額を併記する
 - 保有の上限（`rules.max_names`、既定5銘柄）に達している間は、条件を満たしても「枠が空いていないので買わない」と出す。監視は10銘柄まで（`rules.max_entries`）
 - やめる理由（`--break`）を毎回出す。下方修正や材料の値動きなど、自動では判定できないので、買う条件を満たしたときは先に人が確かめる

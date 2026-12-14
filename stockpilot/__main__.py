@@ -25,6 +25,15 @@ def watchlist_code(value: str) -> str:
         raise argparse.ArgumentTypeError(str(error)) from error
 
 
+def exit_plan_error(parser, args):
+    """The exit plan is decided when buying: stop and deadline always, the take-profit unless --no-target says so."""
+    if args.no_target and args.target_pct is not None:
+        parser.error("--no-target and --target-pct cannot be used together")
+    if args.stop_pct is None or args.max_sessions is None or (args.target_pct is None and not args.no_target):
+        parser.error("--target-pct (or --no-target), --stop-pct and --max-sessions are required: "
+                     "decide the exit when buying")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(prog="python -m stockpilot")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -122,6 +131,8 @@ def main() -> int:
     held.add_argument("--break", dest="breaks", action="append", default=[],
                       help="Event that would break the reason (repeatable)")
     held.add_argument("--target-pct", type=float, help="Swing exit plan: take profit at this close return, e.g. 8")
+    held.add_argument("--no-target", action="store_true",
+                      help="Swing exit plan without a take-profit: sell at the stop or the deadline only")
     held.add_argument("--stop-pct", type=float, help="Swing exit plan: cut the loss at this close return, e.g. -5")
     held.add_argument("--max-sessions", type=int, help="Swing exit plan: exit after this many sessions, e.g. 15")
     held.add_argument("--cash", type=Decimal, help="For precheck: cash in the account now, in yen")
@@ -152,6 +163,8 @@ def main() -> int:
     watch.add_argument("--until", type=date.fromisoformat, help="Last day of the watch (required for add)")
     watch.add_argument("--max-loss-yen", type=int, help="Loss accepted at the stop; sets the share count")
     watch.add_argument("--target-pct", type=float, help="Exit plan once bought: take profit, e.g. 10")
+    watch.add_argument("--no-target", action="store_true",
+                       help="Exit plan without a take-profit: sell at the stop or the deadline only")
     watch.add_argument("--stop-pct", type=float, help="Exit plan once bought: stop, e.g. -8")
     watch.add_argument("--max-sessions", type=int, help="Exit plan once bought: sessions, e.g. 20")
     watch.add_argument("--note")
@@ -347,8 +360,8 @@ def main() -> int:
                 parser.error("--code is required")
             code = book.code5(args.code)
             plan = dict(target_pct=args.target_pct, stop_pct=args.stop_pct, max_sessions=args.max_sessions)
-            if args.holdings_step in ("add", "plan") and None in plan.values():
-                parser.error("--target-pct, --stop-pct and --max-sessions are required: decide the exit when buying")
+            if args.holdings_step in ("add", "plan"):
+                exit_plan_error(parser, args)
             if args.holdings_step == "add":
                 if not args.shares:
                     parser.error("--shares is required")
@@ -425,6 +438,7 @@ def main() -> int:
                     buy = dict(at_or_below=args.buy_at_or_below, at_or_above=args.buy_at_or_above,
                                above_sma=args.above_sma, below_sma=args.below_sma, not_before=args.not_before)
                     cancel = dict(below=args.cancel_below, until=args.until)
+                    exit_plan_error(parser, args)
                     plan = dict(target_pct=args.target_pct, stop_pct=args.stop_pct, max_sessions=args.max_sessions)
                     buy, cancel, plan = watch.check_terms(code, buy, cancel, plan, args.max_loss_yen)
                     entries = watch.add(rules, entries, watch.Entry(
