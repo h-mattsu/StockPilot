@@ -297,15 +297,16 @@ def pending_alerts(reports_dir):
     return out
 
 
-def preopen(reports_dir, today, now, fetch):
-    """The morning check before the open of ``today``: last night's US session and what the latest check (made
-    the evening before) asks to do at this open. Written once a day as ``<today>-preopen.md``/``.json``."""
+def preopen(reports_dir, today, now, fetch, previous):
+    """The morning check before the open of ``today``: last night's US session and what the check of the previous
+    session ``previous`` (made the evening before) asks to do at this open. Only that check counts: an older one
+    would show conditions judged on an older close, so without it the orders are reported as undecided.
+    Written once a day as ``<today>-preopen.md``/``.json``."""
     folder = Path(reports_dir)
-    earlier = [p for p in sorted(folder.glob("????-??-??.json")) if p.stem < str(today)]
-    actions = action_lines(json.loads(earlier[-1].read_text(encoding="utf-8"))) if earlier else []
+    path = folder / f"{previous}.json"
+    actions = action_lines(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else None
     view = market_view.preopen(fetch, today, now)
-    view.update(actions=actions, based_on=earlier[-1].stem if earlier else None,
-                summary=market_view.preopen_summary(view))
+    view.update(actions=actions, previous_session=str(previous), summary=market_view.preopen_summary(view, actions))
     lines = market_view.preopen_lines(view, actions)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{today}-preopen.json").write_text(json.dumps(view, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

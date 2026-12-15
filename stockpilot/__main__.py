@@ -325,8 +325,14 @@ def main() -> int:
             if args.holdings_step == "show":
                 return write_result(dict(rules=rules, positions=[p.to_json() for p in positions]))
             if args.holdings_step == "preopen":
+                if not api_key:
+                    parser.error("JQUANTS_API_KEY must be set")
                 from .evidence import download
-                print("\n".join(book.preopen(args.reports, day, datetime.now(JAPAN.timezone), download)))
+                calendar = JQuantsMarketData(api_key, retry_rate_limits=True).calendar(day - timedelta(days=14), day)
+                earlier = sorted(d for d, trading in calendar.items() if trading and d < day)
+                if not earlier:
+                    parser.error("no session before --date in the calendar")
+                print("\n".join(book.preopen(args.reports, day, datetime.now(JAPAN.timezone), download, earlier[-1])))
                 return 0
             if args.holdings_step == "alerts":
                 print("\n".join(book.pending_alerts(args.reports)))

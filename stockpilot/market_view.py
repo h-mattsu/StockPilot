@@ -75,7 +75,8 @@ def us_markets(fetch, day, now):
     """The latest S&P 500, NASDAQ, Dow, VIX and yen fixing that were known at ``now``.
 
     S&P 500, Dow and VIX come from Cboe (same evening); NASDAQ and the yen only from FRED, so they can be a day
-    older. Each row carries its own date and source, and FRED fills in when Cboe cannot be read."""
+    older. For S&P 500 and VIX the newer of the two is kept (Cboe on the same day); the Dow has no FRED series and
+    is left out when Cboe cannot be read. Each row carries its own date and source."""
     rows, missing = {}, []
     for key, (name, label, scale) in CBOE.items():
         try:
@@ -95,7 +96,7 @@ def us_markets(fetch, day, now):
             raise
         items, gaps = {}, [f"FRED: {err}"]
     for key, v in items.items():
-        if key not in rows:
+        if key not in rows or rows[key]["date"] < str(v["date"]):   # the newer close wins; Cboe on a tie
             rows[key] = dict(label=v["label"], date=str(v["date"]), value=float(v["value"]), source="FRED",
                              change_1_obs_pct=float(v["change_1_obs_pct"]))
     missing += [g for g in gaps if g.split(":")[0] not in rows]
@@ -183,6 +184,7 @@ def preopen(fetch, today, now):
 
 
 def preopen_lines(view, actions):
+    """``actions`` is None when the previous session's check is missing: the orders are then undecided."""
     out = [f"# 寄付前の確認 {view['date']}（{view['checked_at'][11:16]}）", ""]
     if view["us"]:
         out.append("- 前夜の米国：" + us_line(view["us"]))
@@ -190,18 +192,27 @@ def preopen_lines(view, actions):
         out.append(f"- 米国 {view['expected_us_session'][5:]} の値がまだない：{'・'.join(view['stale'])}"
                    "（米国が休場なら問題ない）")
     out += [f"- 取得できない：{m}" for m in view["missing"]]
-    out += ["", "## 前日の確認で対応が必要なこと（寄付きの注文）"]
-    out += [f"- {a}" for a in actions] or ["- なし"]
+    out += ["", f"## 前営業日（{view['previous_session'][5:]}）の確認で対応が必要なこと（寄付きの注文）"]
+    if actions is None:
+        out.append(f"- 前営業日（{view['previous_session']}）の確認がないため、寄付きの注文を判定できない。"
+                   "古い確認の候補では注文しない（先に holdings check を実行する）")
+    else:
+        out += [f"- {a}" for a in actions] or ["- なし"]
     out += ["", f"注：{view['note']}"]
     return out
 
 
-def preopen_summary(view):
-    """One line for the notification."""
-    parts = [f"{short(v['label']).replace('（概算）', '')} {v['change_1_obs_pct']:+.2f}%"
+def preopen_summary(view, actions=()):
+    """One line for the notification; every value carries its US date, so an old one shows as old."""
+    day = lambda v: f"{int(v['date'][5:7])}/{int(v['date'][8:])}"
+    parts = [f"{short(v['label']).replace('（概算）', '')} {v['change_1_obs_pct']:+.2f}%（{day(v)}）"
              for k, v in view["us"].items() if k in ("SP500", "NASDAQCOM", "DOW")]
     vix = view["us"].get("VIXCLS")
     if vix:
-        parts.append(f"VIX {vix['value']:.1f}")
-    head = f"寄付前：前夜の米国 {'、'.join(parts)}" if parts else "寄付前：前夜の米国の値を取得できない"
-    return head + ("（一部はまだ前日の値）" if view["stale"] else "")
+        parts.append(f"VIX {vix['value']:.1f}（{day(vix)}）")
+    head = f"寄付前：米国 {'、'.join(parts)}" if parts else "寄付前：米国の値を取得できない"
+    if view["stale"]:
+        head += f"。{'・'.join(view['stale'])} は {view['expected_us_session'][5:]} の値がまだない"
+    if actions is None:
+        head += "。前営業日の確認がなく、寄付きの注文は判定できない"
+    return head

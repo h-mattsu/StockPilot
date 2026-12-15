@@ -119,13 +119,17 @@ class HoldingsTest(TestCase):
         nights = [DAY - timedelta(days=k) for k in range(10, -1, -1)]
         values = {k: [(d, 100 + i) for i, d in enumerate(nights)] for k in ("SP500", "NASDAQCOM", "VIXCLS", "DEXJPUS")}
         morning = DAY + timedelta(days=1)
-        lines = book.preopen(self.dir / "reports", morning, datetime.combine(morning, time(8), JAPAN.timezone),
-                             fred(values))
+        at = datetime.combine(morning, time(8), JAPAN.timezone)
+        # Only the previous session's check counts: an older one is not shown as today's orders.
+        lines = book.preopen(self.dir / "reports", morning, at, fred(values), DAY + timedelta(days=-1))
+        self.assertNotIn(f"- {first[0]}", lines)
+        self.assertTrue(any("寄付きの注文を判定できない" in line for line in lines))
+        lines = book.preopen(self.dir / "reports", morning, at, fred(values), DAY)
         self.assertIn(f"- {first[0]}", lines)
         self.assertTrue((self.dir / "reports" / f"{morning}-preopen.md").exists())
         alerts = book.pending_alerts(self.dir / "reports")
         self.assertEqual(len(alerts), 1)
-        self.assertTrue(alerts[0].startswith("寄付前：前夜の米国 S&P 500 +"))
+        self.assertTrue(alerts[0].startswith("寄付前：米国 S&P 500 +"))
         self.assertEqual(book.pending_alerts(self.dir / "reports"), [])
 
     def test_returns_rules_and_topix(self):

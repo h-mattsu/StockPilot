@@ -99,6 +99,14 @@ class MarketViewTest(TestCase):
         self.assertEqual((rows["DOW"]["value"], rows["VIXCLS"]["value"]), (49149.0, 26.23))
         self.assertEqual(rows["NASDAQCOM"]["source"], "FRED")
         self.assertEqual(missing, [])
+        # A newer FRED close wins over an old Cboe file; the Dow has no FRED series.
+        old = dict(cboe, SPX="DATE,SPX\n12/07/2026,1\n12/08/2026,2\n")
+        values["SP500"] = [(d, 100 + i) for i, d in enumerate(days)]
+        rows, _ = mv.us_markets(fred(values, old), DAY + timedelta(days=1), morning)
+        self.assertEqual((rows["SP500"]["date"], rows["SP500"]["source"]), ("2026-12-10", "FRED"))
+        rows, missing = mv.us_markets(fred(values), DAY + timedelta(days=1), morning)
+        self.assertNotIn("DOW", rows)
+        self.assertIn("Cboe DJX: 403", missing)
         # Before the New York close of 12/10 the 12/10 row is not known yet.
         rows, _ = mv.us_markets(fred(values, cboe), DAY, NOW)
         self.assertEqual(rows["SP500"]["date"], "2026-12-09")
@@ -112,8 +120,16 @@ class MarketViewTest(TestCase):
         view = mv.preopen(fred(values), friday, datetime.combine(friday, time(8), JAPAN.timezone))
         self.assertEqual(view["expected_us_session"], "2026-12-10")
         self.assertEqual(view["stale"], ["NASDAQ総合"])
-        self.assertIn("（一部はまだ前日の値）", view["summary"] if "summary" in view else mv.preopen_summary(view))
+        summary = mv.preopen_summary(view, None)
+        self.assertIn("S&P 500 +", summary)
+        self.assertIn("（12/10）", summary)
+        self.assertRegex(summary, r"NASDAQ総合 [+-][0-9.]+%（12/9）")
+        self.assertIn("NASDAQ総合 は 12-10 の値がまだない", summary)
+        self.assertIn("前営業日の確認がなく、寄付きの注文は判定できない", summary)
         self.assertEqual(mv.last_us_session(monday), friday)
+        view["previous_session"] = "2026-12-10"
+        undecided = "\n".join(mv.preopen_lines(view, None))
+        self.assertIn("前営業日（2026-12-10）の確認がないため、寄付きの注文を判定できない", undecided)
         text = "\n".join(mv.preopen_lines(view, ["監視のETF：買う条件を満たした"]))
         self.assertIn("- 米国 12-10 の値がまだない：NASDAQ総合", text)
         self.assertIn("- 監視のETF：買う条件を満たした", text)
