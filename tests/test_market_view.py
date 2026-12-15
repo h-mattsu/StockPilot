@@ -33,9 +33,15 @@ def events_file(rows):
     return path
 
 
-def fred(series_values):
-    """Fake fetch for overseas.read_series: {series: [(date, value), ...]}."""
+def fred(series_values, cboe=None):
+    """Fake fetch for overseas.read_series: {series: [(date, value), ...]}; Cboe files from ``cboe`` ({name: text})
+    or unreadable."""
     def fetch(url):
+        if "cboe.com" in url:
+            name = url.rsplit("/", 1)[1].split("_")[0]
+            if not cboe or name not in cboe:
+                raise OSError("403")
+            return cboe[name].encode()
         series = url.split("id=")[1].split("&")[0]
         rows = "".join(f"{d},{v}\n" for d, v in series_values.get(series, []))
         return f"observation_date,{series}\n{rows}".encode()
@@ -70,10 +76,48 @@ class MarketViewTest(TestCase):
         days = [DAY - timedelta(days=k) for k in range(10, -1, -1)]
         values = {s: [(d, 100 + i) for i, d in enumerate(days)] for s in ("SP500", "NASDAQCOM", "VIXCLS", "DEXJPUS")}
         rows, missing = mv.us_markets(fred(values), DAY, NOW)
-        self.assertEqual(missing, [])
+        # Cboe cannot be read here: it is named, and FRED fills in.
+        self.assertEqual(missing, ["Cboe SPX: 403", "Cboe DJX: 403", "Cboe VIX: 403"])
+        self.assertEqual(rows["SP500"]["source"], "FRED")
         # 18:00 Tokyo on 12/10 is before the New York close of 12/10, so 12/9 is the latest known close
         self.assertEqual(rows["SP500"]["date"], str(DAY - timedelta(days=1)))
         self.assertEqual(rows["SP500"]["value"], 109.0)
+
+    def test_cboe_gives_the_closes_of_the_same_evening_and_fred_fills_the_rest(self):
+        days = [DAY - timedelta(days=k) for k in range(10, -1, -1)]
+        values = {s: [(d, 100 + i) for i, d in enumerate(days)] for s in ("SP500", "NASDAQCOM", "VIXCLS", "DEXJPUS")}
+        values["SP500"] = values["SP500"][:-3]   # FRED is late
+        cboe = dict(SPX="DATE,SPX\n12/08/2026,7257.08\n12/09/2026,7258.07\n12/10/2026,7046.57\n",
+                    DJX="DATE,DJX\n12/09/2026,507.35\n12/10/2026,491.49\n",
+                    VIX="DATE,OPEN,HIGH,LOW,CLOSE\n12/09/2026,1,1,1,20.73\n12/10/2026,1,1,1,26.23\n")
+        morning = datetime.combine(DAY + timedelta(days=1), time(8), JAPAN.timezone)
+        rows, missing = mv.us_markets(fred(values, cboe), DAY + timedelta(days=1), morning)
+        self.assertEqual(list(rows), ["SP500", "NASDAQCOM", "DOW", "VIXCLS", "DEXJPUS"])
+        self.assertEqual((rows["SP500"]["date"], rows["SP500"]["value"], rows["SP500"]["source"]),
+                         ("2026-12-10", 7046.57, "Cboe"))
+        self.assertEqual(rows["SP500"]["change_1_obs_pct"], -2.91)
+        self.assertEqual((rows["DOW"]["value"], rows["VIXCLS"]["value"]), (49149.0, 26.23))
+        self.assertEqual(rows["NASDAQCOM"]["source"], "FRED")
+        self.assertEqual(missing, [])
+        # Before the New York close of 12/10 the 12/10 row is not known yet.
+        rows, _ = mv.us_markets(fred(values, cboe), DAY, NOW)
+        self.assertEqual(rows["SP500"]["date"], "2026-12-09")
+
+    def test_preopen_names_what_has_not_arrived(self):
+        days = [DAY - timedelta(days=k) for k in range(10, -1, -1)]
+        values = {s: [(d, 100 + i) for i, d in enumerate(days)] for s in ("SP500", "NASDAQCOM", "VIXCLS", "DEXJPUS")}
+        values["NASDAQCOM"] = values["NASDAQCOM"][:-1]
+        friday = DAY + timedelta(days=1)
+        monday = friday + timedelta(days=3)
+        view = mv.preopen(fred(values), friday, datetime.combine(friday, time(8), JAPAN.timezone))
+        self.assertEqual(view["expected_us_session"], "2026-12-10")
+        self.assertEqual(view["stale"], ["NASDAQ総合"])
+        self.assertIn("（一部はまだ前日の値）", view["summary"] if "summary" in view else mv.preopen_summary(view))
+        self.assertEqual(mv.last_us_session(monday), friday)
+        text = "\n".join(mv.preopen_lines(view, ["監視のETF：買う条件を満たした"]))
+        self.assertIn("- 米国 12-10 の値がまだない：NASDAQ総合", text)
+        self.assertIn("- 監視のETF：買う条件を満たした", text)
+        self.assertIn("買う・売るの条件には使っていない", text)
 
     def test_a_part_that_fails_is_named_and_the_rest_is_kept(self):
         market, missing = mv.view(Source(fail=True), DAY, NOW, fred({}),

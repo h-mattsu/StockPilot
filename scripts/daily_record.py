@@ -15,7 +15,9 @@
 7. When the user keeps a holdings file (``data/holdings/holdings.json``, personal, not in git), ``holdings check``
    for the latest ready session writes ``data/holdings/reports/<date>.md``. It is outside the ledgers: a failure
    is logged and retried by the next run, and never changes the exit code. ``run-daily.sh`` then shows what needs
-   action (``holdings alerts``) as a macOS notification.
+   action (``holdings alerts``) as a macOS notification. Before the open of a session day (06:00-09:00 JST),
+   ``holdings preopen`` writes last night's US session next to the evening's actions, once a day, for the same
+   notification.
 8. About once a week (``SCORE_EVERY`` sessions after the last one) score every ledger again and commit the
    scorecards. They are interim figures computed from the fixed files: a failure is logged and retried by the next
    run, and never changes the exit code.
@@ -94,6 +96,15 @@ def check_holdings(latest):
     else:
         failed.parent.mkdir(parents=True, exist_ok=True)
         failed.write_text(str(latest), encoding="utf-8")
+
+
+def check_preopen(now, sessions):
+    """Before the open of a session day (06:00-09:00 JST): last night's US session for the morning, once a day."""
+    if now.date() not in sessions or not (time(6) <= now.time() < SESSION_OPEN):
+        return
+    if not (HOLDINGS / "holdings.json").exists() or (HOLDINGS / "reports" / f"{now.date()}-preopen.json").exists():
+        return
+    cli("holdings", "preopen", "--date", str(now.date()))
 
 
 def scoring_due(folder, key, ready):
@@ -478,6 +489,7 @@ def record():
     decision_due = [r for r, f in folders.items() if not (f / "decision.json").exists()]
     swing_due = [d for d in sorted(ready) if d >= SWING_START and not (SWING / f"{d}.json").exists()][-5:]
     check_holdings(latest)
+    check_preopen(now, calendar_sessions)
     if not (pending or forward_due or context_due or swing_due or decision_due or recovered):
         log("記録済み。することはありません")
         return 0 if ok and (not unpushed() or push()) else 1

@@ -1,6 +1,6 @@
 import json
 import tempfile
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 from pathlib import Path
 from unittest import TestCase
@@ -112,6 +112,20 @@ class HoldingsTest(TestCase):
         self.assertEqual(book.pending_alerts(self.dir / "reports"), [])
         (self.dir / "reports" / "check-failed").write_text("2026-12-14")
         self.assertIn("2026-12-14", book.pending_alerts(self.dir / "reports")[0])
+        self.assertEqual(book.pending_alerts(self.dir / "reports"), [])
+        # The morning: last night's US session and the actions of the evening check, notified once.
+        from tests.test_market_view import fred
+        from stockpilot.market import JAPAN
+        nights = [DAY - timedelta(days=k) for k in range(10, -1, -1)]
+        values = {k: [(d, 100 + i) for i, d in enumerate(nights)] for k in ("SP500", "NASDAQCOM", "VIXCLS", "DEXJPUS")}
+        morning = DAY + timedelta(days=1)
+        lines = book.preopen(self.dir / "reports", morning, datetime.combine(morning, time(8), JAPAN.timezone),
+                             fred(values))
+        self.assertIn(f"- {first[0]}", lines)
+        self.assertTrue((self.dir / "reports" / f"{morning}-preopen.md").exists())
+        alerts = book.pending_alerts(self.dir / "reports")
+        self.assertEqual(len(alerts), 1)
+        self.assertTrue(alerts[0].startswith("寄付前：前夜の米国 S&P 500 +"))
         self.assertEqual(book.pending_alerts(self.dir / "reports"), [])
 
     def test_returns_rules_and_topix(self):

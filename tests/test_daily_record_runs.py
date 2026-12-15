@@ -329,3 +329,22 @@ class HoldingsHookTests(unittest.TestCase):
             cli.return_value = True
             dr.check_holdings(date(2026, 12, 14))
             self.assertFalse((folder / "reports" / "check-failed").exists())
+
+    def test_the_preopen_check_runs_once_before_the_open_of_a_session(self):
+        from datetime import datetime, time
+        from stockpilot.market import JAPAN
+        folder = Path(tempfile.mkdtemp())
+        (folder / "holdings.json").write_text("{}")
+        day = date(2026, 12, 16)
+        at = lambda h, m=0: datetime.combine(day, time(h, m), JAPAN.timezone)
+        with mock.patch.object(dr, "HOLDINGS", folder), mock.patch.object(dr, "cli") as cli:
+            dr.check_preopen(at(8), [date(2026, 12, 15)])      # not a session day
+            dr.check_preopen(at(5, 59), [day])                 # before the US close is in
+            dr.check_preopen(at(9), [day])                     # the open has passed
+            cli.assert_not_called()
+            dr.check_preopen(at(8), [day])
+            cli.assert_called_once_with("holdings", "preopen", "--date", "2026-12-16")
+            (folder / "reports").mkdir()
+            (folder / "reports" / "2026-12-16-preopen.json").write_text("{}")
+            dr.check_preopen(at(8, 30), [day])
+            self.assertEqual(cli.call_count, 1)

@@ -288,7 +288,29 @@ def pending_alerts(reports_dir):
         if not marker.exists():
             out += action_lines(json.loads(paths[-1].read_text(encoding="utf-8")))
             marker.write_text("", encoding="utf-8")
+    morning = sorted(folder.glob("????-??-??-preopen.json"))
+    if morning:
+        marker = folder / f"{morning[-1].stem}.notified"
+        if not marker.exists():
+            out.append(json.loads(morning[-1].read_text(encoding="utf-8"))["summary"])
+            marker.write_text("", encoding="utf-8")
     return out
+
+
+def preopen(reports_dir, today, now, fetch):
+    """The morning check before the open of ``today``: last night's US session and what the latest check (made
+    the evening before) asks to do at this open. Written once a day as ``<today>-preopen.md``/``.json``."""
+    folder = Path(reports_dir)
+    earlier = [p for p in sorted(folder.glob("????-??-??.json")) if p.stem < str(today)]
+    actions = action_lines(json.loads(earlier[-1].read_text(encoding="utf-8"))) if earlier else []
+    view = market_view.preopen(fetch, today, now)
+    view.update(actions=actions, based_on=earlier[-1].stem if earlier else None,
+                summary=market_view.preopen_summary(view))
+    lines = market_view.preopen_lines(view, actions)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / f"{today}-preopen.json").write_text(json.dumps(view, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (folder / f"{today}-preopen.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return lines
 
 
 def summary_lines(report):

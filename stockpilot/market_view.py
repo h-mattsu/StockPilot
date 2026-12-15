@@ -5,7 +5,9 @@ these inputs were either not adopted (TOPIX below its 200-session average, exit-
 fx-review) or could not be judged (the overnight S&P 500 / VIX guard), see ``NOTE``.
 """
 
-from datetime import timedelta
+import csv
+from datetime import date, datetime, time, timedelta
+from io import StringIO
 
 from . import market_calendar, overseas
 from .market import MarketDataError
@@ -44,12 +46,77 @@ def topix_trend(source, day):
     return out
 
 
+# Cboe's own daily index files are updated the US evening after the close; FRED republishes the same closes a day
+# or more later, too late for the Tokyo pre-open. DJX is the Dow Jones Industrial Average divided by 100.
+CBOE_CSV = "https://cdn.cboe.com/api/global/us_indices/daily_prices/{}_History.csv"
+CBOE = {"SP500": ("SPX", "S&P 500", 1), "DOW": ("DJX", "NYダウ（概算）", 100), "VIXCLS": ("VIX", "VIX", 1)}
+US_ORDER = ("SP500", "NASDAQCOM", "DOW", "VIXCLS", "DEXJPUS")
+US_CLOSE = time(16, 15)
+
+
+def cboe_series(fetch, name, scale):
+    """{day: close} from a Cboe daily price file (the close is the last column)."""
+    rows = list(csv.reader(StringIO(fetch(CBOE_CSV.format(name)).decode("utf-8-sig"))))
+    if not rows or rows[0][0] != "DATE" or rows[0][-1] not in (name, "CLOSE"):
+        raise ValueError(f"{name}: Cboe のCSV形式を確認できません")
+    out = {}
+    for row in rows[1:]:
+        if not row or not row[-1]:
+            continue
+        month, day_, year = (int(x) for x in row[0].split("/"))
+        value = float(row[-1]) * scale
+        if value <= 0:
+            raise ValueError(f"{name}: 不正な観測値")
+        out[date(year, month, day_)] = value
+    return out
+
+
 def us_markets(fetch, day, now):
-    """The latest S&P 500, NASDAQ, VIX and yen fixing that were known at ``now``."""
-    items, missing = overseas.context(overseas.dataset(fetch, day - timedelta(days=21), day), now)
-    rows = {k: dict(label=v["label"], date=str(v["date"]), value=float(v["value"]),
-                    change_1_obs_pct=float(v["change_1_obs_pct"])) for k, v in items.items()}
-    return rows, missing
+    """The latest S&P 500, NASDAQ, Dow, VIX and yen fixing that were known at ``now``.
+
+    S&P 500, Dow and VIX come from Cboe (same evening); NASDAQ and the yen only from FRED, so they can be a day
+    older. Each row carries its own date and source, and FRED fills in when Cboe cannot be read."""
+    rows, missing = {}, []
+    for key, (name, label, scale) in CBOE.items():
+        try:
+            values = cboe_series(fetch, name, scale)
+        except (OSError, ValueError, KeyError) as err:
+            missing.append(f"Cboe {name}: {err}")
+            continue
+        known = sorted((d, v) for d, v in values.items()
+                       if day - timedelta(days=21) <= d and datetime.combine(d, US_CLOSE, overseas.NEW_YORK) <= now)
+        if len(known) >= 2:
+            rows[key] = dict(label=label, date=str(known[-1][0]), value=round(known[-1][1], 2), source="Cboe",
+                             change_1_obs_pct=round(100 * (known[-1][1] / known[-2][1] - 1), 2))
+    try:
+        items, gaps = overseas.context(overseas.dataset(fetch, day - timedelta(days=21), day), now)
+    except (OSError, ValueError, KeyError) as err:
+        if not rows:
+            raise
+        items, gaps = {}, [f"FRED: {err}"]
+    for key, v in items.items():
+        if key not in rows:
+            rows[key] = dict(label=v["label"], date=str(v["date"]), value=float(v["value"]), source="FRED",
+                             change_1_obs_pct=float(v["change_1_obs_pct"]))
+    missing += [g for g in gaps if g.split(":")[0] not in rows]
+    return {k: rows[k] for k in US_ORDER if k in rows}, missing
+
+
+def last_us_session(today):
+    """The US weekday before the Tokyo date ``today`` (US holidays are not known here)."""
+    day = today - timedelta(days=1)
+    while day.weekday() >= 5:
+        day -= timedelta(days=1)
+    return day
+
+
+def short(label):
+    return label.replace(" 終値", "").replace(" NY正午レート", "")
+
+
+def us_line(us):
+    return "、".join(f"{short(v['label'])} {v['value']:,.2f}"
+                    f"（{v['change_1_obs_pct']:+.2f}%、{v['date'][5:]}）" for v in us.values())
 
 
 def view(source, day, now, fetch, events_path=None):
@@ -93,8 +160,48 @@ def lines(market):
         out.append(f"- TOPIX {t['close']:,.2f}{day_move}" + (f"：{'、'.join(place)}" if place else ""))
     us = market.get("us")
     if us:
-        out.append("- 米国（直近の取引日）：" + "、".join(
-            f"{v['label'].replace(' 終値', '').replace(' NY正午レート', '')} {v['value']:,.2f}（{v['change_1_obs_pct']:+.2f}%、{v['date'][5:]}）"
-            for v in us.values()))
+        out.append("- 米国（直近の取引日）：" + us_line(us))
     out.append(f"- 注：{market['note']}")
     return out
+
+
+PREOPEN_NOTE = ("前夜の米国は参考情報で、買う・売るの条件には使っていない。注文の条件は前日の終値で決まっている。"
+                "前夜の S&P500・VIX で購入を取り消すルールは検証で発動0日のため評価できていない。1306 の過去（2017〜2026年、"
+                "すでに見たデータ）では、前夜の S&P500 が −1% 以下の翌朝は寄付きが平均 −1.1% で始まり、その後20営業日の成績は"
+                "平均より低くなかった")
+
+
+def preopen(fetch, today, now):
+    """Before the Tokyo open of ``today``: the US session that ended overnight, for the morning check.
+
+    Reference only, like the rest of this module: it changes no buy or sell condition."""
+    us, missing = us_markets(fetch, today, now)
+    expected = last_us_session(today)
+    stale = [short(v["label"]) for v in us.values() if date.fromisoformat(v["date"]) < expected]
+    return dict(date=str(today), checked_at=now.isoformat(), us=us, expected_us_session=str(expected),
+                stale=stale, missing=missing, note=PREOPEN_NOTE)
+
+
+def preopen_lines(view, actions):
+    out = [f"# 寄付前の確認 {view['date']}（{view['checked_at'][11:16]}）", ""]
+    if view["us"]:
+        out.append("- 前夜の米国：" + us_line(view["us"]))
+    if view["stale"]:
+        out.append(f"- 米国 {view['expected_us_session'][5:]} の値がまだない：{'・'.join(view['stale'])}"
+                   "（米国が休場なら問題ない）")
+    out += [f"- 取得できない：{m}" for m in view["missing"]]
+    out += ["", "## 前日の確認で対応が必要なこと（寄付きの注文）"]
+    out += [f"- {a}" for a in actions] or ["- なし"]
+    out += ["", f"注：{view['note']}"]
+    return out
+
+
+def preopen_summary(view):
+    """One line for the notification."""
+    parts = [f"{short(v['label']).replace('（概算）', '')} {v['change_1_obs_pct']:+.2f}%"
+             for k, v in view["us"].items() if k in ("SP500", "NASDAQCOM", "DOW")]
+    vix = view["us"].get("VIXCLS")
+    if vix:
+        parts.append(f"VIX {vix['value']:.1f}")
+    head = f"寄付前：前夜の米国 {'、'.join(parts)}" if parts else "寄付前：前夜の米国の値を取得できない"
+    return head + ("（一部はまだ前日の値）" if view["stale"] else "")
