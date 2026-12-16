@@ -201,6 +201,8 @@ def main() -> int:
     mini = commands.add_parser("mini-swing", help="Replay the mini swing and the limit-buy day trade (mini-swing-v1)")
     mini.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
     mini.add_argument("--out", default="docs/analysis/mini-swing")
+    mini.add_argument("--version", default="v1", choices=("v1", "v1.1"),
+                      help="v1.1: the +3%%/-5%%/3rd-session plan as actually ordered (protocol-v1.1.md)")
     swing_parser = commands.add_parser("swing", help="Replay the swing setups over every TSE common stock")
     swing_parser.add_argument("swing_step", choices=("fetch", "run"))
     swing_parser.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
@@ -312,6 +314,9 @@ def main() -> int:
     if args.command == "mini-swing":
         from . import mini_swing
 
+        if args.version == "v1.1":
+            result = mini_swing.run_v11(args.data, args.out)
+            return write_result(result["verdicts"])
         result = mini_swing.run(args.data, args.out)
         return write_result(result["chosen"])
     if args.command == "exit-rules":

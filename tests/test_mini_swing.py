@@ -45,3 +45,48 @@ class SimulateTest(TestCase):
         self.assertEqual(len(table), 180)
         self.assertEqual(chosen["day_trade"]["verdict"], "差を確認できない（採用しない）")
         self.assertLess(chosen["mini_swing"]["B"]["mean_pct"], 0)
+
+
+class PlanTest(TestCase):
+    def test_orders_stop_before_the_close_only_day(self):
+        # Day 3 (index 2) falls through the stop, but P1's orders are cancelled: it sells at the close.
+        path = [bar(100, 101, 99, 100), bar(100, 101, 99, 100), bar(99, 99, 90, 91)]
+        self.assertEqual(ms.simulate_plan(path, 0.03, -0.05, 2, 2), (100, 91, "close"))
+        self.assertEqual(ms.simulate_plan(path, 0.03, -0.05, 3, 2), (100, 95, "stop"))
+        # Target on day 2, stop on the open gap, a limit-down close sells the next open.
+        path = [bar(100, 101, 99, 100), bar(101, 104, 100, 102), bar(100, 100, 100, 100)]
+        self.assertEqual(ms.simulate_plan(path, 0.03, -0.05, 2, 2), (100, 103, "target"))
+        path = [bar(100, 101, 99, 100), bar(93, 94, 92, 93), bar(100, 100, 100, 100)]
+        self.assertEqual(ms.simulate_plan(path, 0.03, -0.05, 2, 2), (100, 93, "stop"))
+        path = [bar(100, 100, 90, 90, ll=1), bar(85, 86, 80, 82), bar(80, 80, 80, 80)]
+        self.assertEqual(ms.simulate_plan(path, 0.03, -0.05, 2, 2), (100, 85, "stop"))
+        self.assertIsNone(ms.simulate_plan([bar(100, 101, 99, 100), None, bar(1, 1, 1, 1)], 0.03, -0.05, 2, 2))
+        self.assertEqual(ms.simulate_plan(path, 0.03, -0.05, 0, 2), (100, 80, "close"))
+
+    def test_p4_is_v1(self):
+        import random
+        rng = random.Random(3)
+        for _ in range(500):
+            path, price = [], 100.0
+            for _ in range(5):
+                o = price * (1 + rng.uniform(-0.06, 0.06))
+                h, l = o * (1 + rng.uniform(0, 0.05)), o * (1 - rng.uniform(0, 0.05))
+                c = rng.uniform(l, h)
+                path.append(bar(o, h, l, c, ll=int(rng.random() < 0.05)))
+                price = c
+            v1 = ms.simulate(100, path, 0, 0.03, -0.05, 3)
+            mine = ms.simulate_plan(path, 0.03, -0.05, *ms.PLANS["P4"])
+            self.assertEqual(v1, None if mine is None else mine[:2])
+
+    def test_verdicts(self):
+        good = [(date(y, m, 1), 100, 101, "close") for y in (2018, 2023, 2024, 2025) for m in range(1, 13)]
+        bad = [(date(y, m, 1), 100, 99, "stop") for y in (2018, 2023) for m in range(1, 13)]
+        trades = {p: bad for p in ms.PLANS}
+        trades["P1"] = good
+        verdicts, table = ms.score_plans(trades)
+        self.assertEqual(verdicts["P1"], "使える")
+        self.assertEqual(verdicts["deadline"], "3日目のまま")
+        self.assertEqual(table["P1"]["B"]["exits_pct"]["close"], 100.0)
+        trades["P3"] = trades["P2"] = good + good
+        verdicts, _ = ms.score_plans(trades)
+        self.assertEqual(verdicts["deadline"], "3日目のまま")  # equal means are not above

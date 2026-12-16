@@ -175,3 +175,123 @@ def run(root, out):
     Path(out).mkdir(parents=True, exist_ok=True)
     (Path(out) / "results.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return result
+
+
+# mini-swing-v1.1 (docs/analysis/mini-swing/protocol-v1.1.md): the plan as actually ordered.
+V11 = "mini-swing-v1.1"
+V11_TARGET, V11_STOP = 0.03, -0.05
+# name: (days the orders stand, counted from the buy day; index of the day sold at the close)
+PLANS = {
+    "P1": (2, 2),  # the user's steps: orders on days 1-2, market-on-close on day 3
+    "P2": (3, 2),  # orders kept on day 3 too
+    "P3": (3, 3),  # one more day: orders on days 1-3, market-on-close on day 4
+    "P4": (4, 3),  # v1's d0_t0.03_s-0.05_h3
+    "P5": (0, 2),  # no orders, day 3's close
+    "P6": (0, 3),  # no orders, day 4's close
+}
+
+
+def simulate_plan(path, target, stop, order_days, hold):
+    """``(buy, sell, why)`` of one trade bought at day 1's open, ``why`` in target/stop/close; ``None`` on a gap.
+
+    The orders stand on the first ``order_days`` days (index 0 is the buy day); the rest sell at ``path[hold]``'s
+    close. The rules inside a day are v1's (the stop first, a limit-down close sells the next open).
+    """
+    if not path or path[0] is None:
+        return None
+    buy = path[0][O]
+    up, down = buy * (1 + target), buy * (1 + stop)
+    for k in range(hold + 1):
+        bar = path[k] if k < len(path) else None
+        if bar is None:
+            return None
+        if k >= order_days:
+            continue
+        if k > 0 and bar[O] <= down:
+            return buy, bar[O], "stop"
+        if k > 0 and bar[O] >= up:
+            return buy, bar[O], "target"
+        if bar[L] <= down:
+            if bar[LL]:
+                after = path[k + 1] if k + 1 < len(path) else None
+                return None if after is None else (buy, after[O], "stop")
+            return buy, down, "stop"
+        if bar[H] >= up:
+            return buy, up, "target"
+    return buy, path[hold][C], "close"
+
+
+def replay_plans(root):
+    """``{plan: [(day, buy, sell, why), ...]}`` over v1's daily sample."""
+    from .swing_data import load
+
+    sessions, bars, masters, _ = load(root)
+    window, out = [], {p: [] for p in PLANS}
+    reach = max(h for _, h in PLANS.values()) + 2
+    for day, rows in bars():
+        window.append((day, rows))
+        if len(window) < reach + 1:
+            continue
+        window = window[-(reach + 1):]
+        (decided, prev), (trade_day, _) = window[0], window[1]
+        if not (PERIOD_A[0] <= trade_day <= PERIOD_B[1]):
+            continue
+        common = masters.get(f"{decided:%Y-%m}", {})
+        eligible = [c for c, b in prev.items() if c in common and b[C] and b[5] and b[6]
+                    and b[5] >= MIN_TURNOVER and b[6] <= MAX_PRICE]
+        for code in sample(eligible, decided):
+            path = [r.get(code) for _, r in window[1:]]
+            path = [None if b is None or None in b[:4] else b for b in path]
+            for name, (orders, hold) in PLANS.items():
+                done = simulate_plan(path, V11_TARGET, V11_STOP, orders, hold)
+                if done is not None:
+                    out[name].append((trade_day, *done))
+    return out
+
+
+def score_plans(trades, v1_reference=None):
+    """Each plan's summary on A and B and the protocol's verdicts."""
+    in_a = lambda x: PERIOD_A[0] <= x[0] <= PERIOD_A[1]
+    in_b = lambda x: PERIOD_B[0] <= x[0] <= PERIOD_B[1]
+    table = {}
+    for name, rows in trades.items():
+        entry = {}
+        for label, part in (("A", [x for x in rows if in_a(x)]), ("B", [x for x in rows if in_b(x)])):
+            plain = [x[:3] for x in part]
+            entry[label] = {str(c): summarize(plain, c) for c in COSTS}
+            entry[label]["exits_pct"] = {w: round(100 * sum(x[3] == w for x in part) / len(part), 1) if part else None
+                                         for w in ("target", "stop", "close")}
+        table[name] = entry
+    mean = lambda p, period: table[p][period]["0.0005"].get("mean_pct")
+    b1 = table["P1"]["B"]["0.0005"]
+    usable = (b1.get("n") and mean("P1", "A") > 0 and mean("P1", "B") > 0 and b1["month_low_pct"] is not None
+              and b1["month_low_pct"] > 0 and b1["years_positive"] >= 3)
+    verdicts = dict(
+        P1="使える" if usable else "差を確認できない（採用しない）",
+        deadline="4日目に延ばす方がよい" if all(mean("P3", x) > mean("P1", x) for x in "AB") else "3日目のまま",
+        last_day_orders=("最終日も注文を残す方がよい" if all(mean("P2", x) > mean("P1", x) for x in "AB")
+                         else "最終日は引けだけ（今の手順のまま）"),
+    )
+    if v1_reference is not None:
+        mine = {x: table["P4"][x]["0.0005"] for x in "AB"}
+        verdicts["v1_match"] = all(mine[x]["n"] == v1_reference[x]["0.0005"]["n"]
+                                   and mine[x]["mean_pct"] == v1_reference[x]["0.0005"]["mean_pct"] for x in "AB")
+    return verdicts, table
+
+
+def run_v11(root, out):
+    trades = replay_plans(root)
+    v1_file = Path("docs/analysis/mini-swing/results.json")
+    reference = (json.loads(v1_file.read_text(encoding="utf-8"))["combinations"].get("d0_t0.03_s-0.05_h3")
+                 if v1_file.exists() else None)
+    verdicts, table = score_plans(trades, reference)
+    sha = Path("docs/analysis/mini-swing/protocol-v1.1-sha256.txt")
+    result = dict(version=V11, protocol_sha256=sha.read_text().strip() if sha.exists() else None,
+                  period_a=[str(d) for d in PERIOD_A], period_b=[str(d) for d in PERIOD_B], per_day=PER_DAY,
+                  target=V11_TARGET, stop=V11_STOP,
+                  plans={k: dict(order_days=o, close_day=h + 1) for k, (o, h) in PLANS.items()},
+                  verdicts=verdicts, results=table)
+    Path(out).mkdir(parents=True, exist_ok=True)
+    (Path(out) / "results-v1.1.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
+                                                 encoding="utf-8")
+    return result
