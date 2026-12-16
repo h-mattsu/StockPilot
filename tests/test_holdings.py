@@ -328,6 +328,26 @@ class HoldingsTest(TestCase):
                                              sold_on="2026-12-16", sold_price="3460", plan=plan))
         self.assertEqual(book.exit_kind(early, [date(2026, 12, 16)], None, None), "other")
 
+    def test_stop_order_and_close_deadline(self):
+        plan = dict(target_pct=3, target_limit=True, stop_pct=-5, stop_order=True, max_sessions=3, exit_close=True)
+        self.assertEqual(book.plan_alerts(plan, -6.0, 1, 0, 0.0, -4.0), [])  # the close alone does not count
+        self.assertEqual(book.plan_alerts(plan, 0.0, 1, 0, 1.0, -5.2), ["plan_stop_order"])
+        self.assertEqual(book.plan_alerts(plan, 0.0, 2, 0, 1.0, -1.0), ["plan_time_tomorrow"])
+        self.assertEqual(book.plan_alerts(plan, 0.0, 3, 0, 1.0, -1.0), ["plan_time_close"])
+        self.assertEqual(book.plan_alerts(plan, 0.0, 4, 0, 1.0, -1.0), ["plan_time"])
+        for bad in (dict(stop_order=True, max_sessions=3), dict(stop_pct=-5, exit_close=True), dict(stop_pct=-5, stop_order=1)):
+            with self.assertRaises(ValueError):
+                book.Position.from_json(dict(code="8020", shares=1, bought_on="2026-12-17", plan=bad))
+        row = dict(code="8020", shares=100, bought_on="2026-12-17", price="2500", plan=plan)
+        self.assertEqual(book.stop_price(book.Position.from_json(row)), 2375.0)
+        days = [date(2026, 12, 17), date(2026, 12, 18), date(2026, 12, 21)]
+        stopped = book.Position.from_json(row | dict(sold_on="2026-12-18", sold_price="2370"))
+        self.assertEqual(book.exit_kind(stopped, days, None, None), "plan")
+        deadline = book.Position.from_json(row | dict(sold_on="2026-12-21", sold_price="2510"))
+        self.assertEqual(book.exit_kind(deadline, days, None, None), "plan")
+        early = book.Position.from_json(row | dict(sold_on="2026-12-18", sold_price="2510"))
+        self.assertEqual(book.exit_kind(early, days, None, None), "unknown")  # no close to judge on
+
     def test_limit_take_profit_in_the_check(self):
         rules, positions = book.load(self.file)
         positions[1].plan = dict(target_pct=8, stop_pct=-5, max_sessions=20, target_limit=True)

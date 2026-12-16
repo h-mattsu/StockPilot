@@ -15,9 +15,11 @@ import json
 from pathlib import Path
 
 TOP = 20
-DEFAULT_PLAN = dict(target_pct=5.0, target_limit=True, stop_pct=-5.0, max_sessions=20)
+# The mini swing chosen by the user on 2026-12-16 after mini-swing-v1 (no combination met the adoption rule; this one
+# was among the least negative: -0.06% per trade in 2022-2026 at 0.05% cost each way).
+DEFAULT_PLAN = dict(target_pct=3.0, target_limit=True, stop_pct=-5.0, stop_order=True, max_sessions=3, exit_close=True)
 NOTE = ("自動の上位20は毎日の候補スクリーニング（v2、100株が1銘柄の上限以内、1業種2銘柄まで）。上位20を翌日の寄付きで買う過去検証"
-        "（plan-test-v1、2017〜2022年）は同じ日の ETF を平均 +0.27pt 上回ったが、偶然と区別できず不採用。枠を埋めるための候補で、"
+        "（plan-test-v1、2017〜2022年）は同じ日の ETF を平均 +0.27pt 上回ったが、偶然と区別できず不採用。売りの条件（+3% の指値・−5% の逆指値・3営業日目の引け）も、ミニスイングの過去検証（mini-swing-v1）で採用基準を満たした組み合わせはなく、負けの小さい部類から利用者が選んだもの。枠を埋めるための候補で、"
         "買う前に悪い材料（業績予想の下方修正など）がないかを確かめる")
 
 
@@ -71,7 +73,9 @@ TAGS = dict(held="保有中", watched="監視リストにある（自分の条�
 def plan_text(plan):
     target = (f"+{plan['target_pct']}%" + ("（指値）" if plan.get("target_limit") else "")) \
         if "target_pct" in plan else "利益確定なし"
-    return f"{target}／{plan['stop_pct']}%／{plan['max_sessions']}営業日"
+    stop = f"{plan['stop_pct']}%" + ("（逆指値）" if plan.get("stop_order") else "")
+    days = f"{plan['max_sessions']}営業日" + ("目の引け" if plan.get("exit_close") else "")
+    return f"{target}／{stop}／{days}"
 
 
 def lines(sec):

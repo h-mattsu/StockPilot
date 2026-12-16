@@ -39,7 +39,7 @@ def check_terms(code, buy, cancel, plan, max_loss_yen):
     buy = {k: v for k, v in (buy or {}).items() if v is not None}
     cancel = {k: v for k, v in (cancel or {}).items() if v is not None}
     plan = {k: v for k, v in (plan or {}).items() if v is not None}
-    if set(buy) - set(BUY_KEYS) or set(cancel) - set(CANCEL_KEYS) or set(plan) - set(PLAN_KEYS) - {"set_on", "target_limit"}:
+    if set(buy) - set(BUY_KEYS) or set(cancel) - set(CANCEL_KEYS) or set(plan) - set(PLAN_KEYS) - {"set_on", "target_limit", "stop_order", "exit_close"}:
         raise ValueError(f"{code}: 未知の条件があります")
     if not set(buy) - {"not_before"}:
         raise ValueError(f"{code}: 買う条件（価格か移動平均）を1つ以上決めてください")
@@ -283,9 +283,8 @@ def lines(section):
             if s.get("over_yen"):
                 extra.append(f"1銘柄の上限（約{yen(section['rules']['max_yen'])}円）を超えるので買わない")
         plan = row["plan"]
-        target = (f"+{plan['target_pct']}%" + ("（指値）" if plan.get("target_limit") else "")) \
-            if "target_pct" in plan else "利益確定なし"
-        extra.append(f"買った後 {target}／{plan['stop_pct']}%／{plan['max_sessions']}営業日")
+        from .daily_picks import plan_text
+        extra.append(f"買った後 {plan_text(plan)}")
         if row.get("next_earnings"):
             extra.append(f"次の決算 {row['next_earnings']}ごろ" + ("（保有期間中に来る）" if row.get("earnings_in_plan") else ""))
         out.append(f"  - {'、'.join(extra)}")

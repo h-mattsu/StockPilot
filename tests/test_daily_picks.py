@@ -37,7 +37,7 @@ class DailyPicksTest(TestCase):
         self.assertEqual(sec["picks"][1]["plan"], picks.DEFAULT_PLAN)
         text = "\n".join(picks.lines(sec))
         self.assertIn("空き 3枠", text)
-        self.assertIn("自動の上位20の3位。100株、買った後 +5.0%（指値）／-5.0%／20営業日", text)
+        self.assertIn("自動の上位20の3位。100株、買った後 +3.0%（指値）／-5.0%（逆指値）／3営業日目の引け", text)
         self.assertIn("← 保有中", text)
         self.assertEqual(len(picks.action_lines(sec)), 2)  # the watchlist pick is told by its own line
 
