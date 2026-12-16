@@ -13,9 +13,10 @@ BUY, DAY = date(2026, 12, 9), date(2026, 12, 11)
 NOW = datetime.combine(DAY, time(18), JAPAN.timezone)
 
 
-def snap(close, adjusted=None, open_=None):
+def snap(close, adjusted=None, open_=None, high=None):
     adjusted = close if adjusted is None else adjusted
-    return PriceSnapshot(D(close), D(adjusted), D(1), D(open_ if open_ is not None else adjusted))
+    return PriceSnapshot(D(close), D(adjusted), D(1), D(open_ if open_ is not None else adjusted),
+                         None if high is None else D(high))
 
 
 class Source:
@@ -289,6 +290,43 @@ class HoldingsTest(TestCase):
         self.assertIn("+8%で利益確定", text)
         self.assertIn("検証していない", text)
 
+    def test_limit_take_profit_is_judged_on_the_high(self):
+        plan = dict(target_pct=5, stop_pct=-5, max_sessions=20, target_limit=True)
+        self.assertEqual(book.plan_alerts(plan, 2.0, 1, 0, 5.1), ["plan_target_limit"])
+        self.assertEqual(book.plan_alerts(plan, 6.0, 1, 0, 4.9), [])  # the close alone does not count
+        self.assertEqual(book.plan_alerts(plan, 6.0, 1, 0, None), [])
+        self.assertEqual(book.plan_alerts(dict(plan, target_limit=None) | dict(target_pct=5), 6.0, 1, 0, 4.0),
+                         ["plan_target"])
+        position = book.Position.from_json(dict(code="5857", shares=100, bought_on="2026-12-16", price="3375",
+                                                plan=plan))
+        self.assertEqual(book.limit_price(position), 3543.8)
+        self.assertEqual(book.Position.from_json(position.to_json()).plan["target_limit"], True)
+        for bad in (dict(target_limit=True, stop_pct=-5), dict(target_pct=5, target_limit="yes")):
+            with self.assertRaises(ValueError):
+                book.Position.from_json(dict(code="5857", shares=1, bought_on="2026-12-16", plan=bad))
+        # A sale at the limit follows the plan, even on the purchase day.
+        sold = book.Position.from_json(dict(code="5857", shares=100, bought_on="2026-12-16", price="3375",
+                                            sold_on="2026-12-16", sold_price="3544", plan=plan))
+        self.assertEqual(book.exit_kind(sold, [date(2026, 12, 16)], None, None), "plan")
+        early = book.Position.from_json(dict(code="5857", shares=100, bought_on="2026-12-16", price="3375",
+                                             sold_on="2026-12-16", sold_price="3460", plan=plan))
+        self.assertEqual(book.exit_kind(early, [date(2026, 12, 16)], None, None), "other")
+
+    def test_limit_take_profit_in_the_check(self):
+        rules, positions = book.load(self.file)
+        positions[1].plan = dict(target_pct=8, stop_pct=-5, max_sessions=20, target_limit=True)
+        book.save(self.file, rules, positions)
+        code = positions[1].code
+        close = self.prices[DAY][code]
+        self.prices[DAY][code] = snap(close.close, close.adjusted_close, close.adjusted_open,
+                                      high=close.adjusted_close * D("1.2"))
+        row = next(r for r in self.run_check()["positions"] if r["code"] == code)
+        self.assertIn("plan_target_limit", row["alerts"])
+        self.assertNotIn("plan_target", row["alerts"])
+        text = (self.dir / "reports" / f"{DAY}.md").read_text()
+        self.assertIn("+8%の指値", text)
+        self.assertIn("指値の売りが約定したか確かめ", "\n".join(book.action_lines(self.run_check())))
+
     def test_plan_values_are_checked(self):
         row = dict(code="1961", shares=1, bought_on="2026-12-09")
         for plan in (dict(target_pct=-1), dict(stop_pct=3), dict(max_sessions=0), dict(max_sessions=2.5),
@@ -388,6 +426,13 @@ class HoldingsCliTest(TestCase):
             with self.assertRaises(SystemExit):  # leaving out the take-profit must be said
                 main(no_target)
             self.assertEqual(main([*no_target, "--no-target"]), 0)
+            with self.assertRaises(SystemExit):  # a limit needs the target it is placed at
+                main([*no_target, "--no-target", "--target-limit"])
+            limit = ["holdings", "add", "--file", path, "--code", "8020", "--shares", "100", "--date", "2026-12-17",
+                     "--price", "2500", "--target-pct", "5", "--target-limit", "--stop-pct", "-5", "--max-sessions", "20"]
+            self.assertEqual(main(limit), 0)
         _, positions = book.load(path)
+        self.assertEqual(positions[2].plan, dict(target_pct=5.0, stop_pct=-5.0, max_sessions=20, target_limit=True,
+                                                 set_on="2026-12-17"))
         self.assertEqual(positions[0].plan, dict(target_pct=10.0, stop_pct=-6.0, max_sessions=20, set_on="2026-12-10"))
         self.assertEqual(positions[1].plan, dict(stop_pct=-3.0, max_sessions=20, set_on="2026-12-15"))

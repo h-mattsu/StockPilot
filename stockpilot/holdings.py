@@ -96,12 +96,14 @@ def open_positions(positions, code, bought_on=None):
 def check_plan(code, plan):
     """The exit plan with only the keys that are set; raises on a value that cannot be a plan."""
     plan = {k: v for k, v in (plan or {}).items() if v is not None}
-    unknown = set(plan) - set(PLAN_KEYS) - {"set_on"}
+    unknown = set(plan) - set(PLAN_KEYS) - {"set_on", "target_limit"}
     if unknown:
         raise ValueError(f"{code}: 売りの条件に知らない項目があります: {sorted(unknown)}")
     number = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
     if "target_pct" in plan and not (number(plan["target_pct"]) and plan["target_pct"] > 0):
         raise ValueError(f"{code}: 利益確定（target_pct）は正の数にしてください")
+    if "target_limit" in plan and not (plan["target_limit"] is True and "target_pct" in plan):
+        raise ValueError(f"{code}: 指値の利益確定（target_limit）は true で、利益確定（target_pct）と一緒に決めてください")
     if "stop_pct" in plan and not (number(plan["stop_pct"]) and plan["stop_pct"] < 0):
         raise ValueError(f"{code}: 損切り（stop_pct）は負の数にしてください")
     if "max_sessions" in plan and not (isinstance(plan["max_sessions"], int) and not isinstance(plan["max_sessions"], bool)
@@ -110,12 +112,19 @@ def check_plan(code, plan):
     return plan
 
 
-def plan_alerts(plan, ret, held, warn):
-    """Alerts for the swing exit plan, judged on the close; ``ret`` is the price return in %."""
+def plan_alerts(plan, ret, held, warn, high_ret=None):
+    """Alerts for the swing exit plan; ``ret`` is the close's return in %, ``high_ret`` the session high's.
+
+    The stop and the deadline are judged on the close. The take-profit too, unless ``target_limit`` says a limit sell
+    order sits at the target from the purchase day: then the session high reaching it means the order filled.
+    """
     if not set(plan) & set(PLAN_KEYS):
         return ["plan_missing"]
     alerts = []
-    if ret is not None and "target_pct" in plan and ret >= plan["target_pct"]:
+    if plan.get("target_limit"):
+        if high_ret is not None and high_ret >= plan["target_pct"]:
+            alerts.append("plan_target_limit")
+    elif ret is not None and "target_pct" in plan and ret >= plan["target_pct"]:
         alerts.append("plan_target")
     if ret is not None and "stop_pct" in plan and ret <= plan["stop_pct"]:
         alerts.append("plan_stop")
@@ -210,7 +219,8 @@ def evaluate(position, day, sessions, today, bought, bench_today, bench_bought, 
         alerts.append("sell_rule")
     elif ret <= rules["review_pct"]:
         alerts.append("review_rule")
-    alerts += plan_alerts(position.plan, ret, held, rules["milestone_warn_sessions"])
+    high = pct(today.adjusted_high if today else None, entry)
+    alerts += plan_alerts(position.plan, ret, held, rules["milestone_warn_sessions"], high)
     step = milestone(held, rules)
     if step and step["due"]:
         alerts.append(f"milestone_{step['sessions']}")
@@ -235,13 +245,21 @@ def evaluate(position, day, sessions, today, bought, bench_today, bench_bought, 
                 next_earnings=None if estimate is None else dict(estimated_date=str(estimate),
                                                                 basis=earnings.get("basis")),
                 disclosures=news, alerts=alerts, reasons=position.reasons, breaks=position.breaks,
-                plan=position.plan or None,
+                plan=position.plan or None, target_limit_yen=limit_price(position),
                 sessions_left=(position.plan["max_sessions"] - held) if "max_sessions" in position.plan else None)
+
+
+def limit_price(position):
+    """The take-profit limit sell price in yen (the fill times the target), when the plan places one."""
+    plan = position.plan or {}
+    if not plan.get("target_limit") or position.price is None:
+        return None
+    return round(float(position.price) * (1 + plan["target_pct"] / 100), 1)
 
 
 LABELS = dict(sell_rule="売りのルールに該当", review_rule="見直しのルールに該当", price_missing="株価なし",
               earnings_soon="決算発表が近い", disclosure_to_read="要確認の開示", new_disclosure="新しい開示",
-              plan_target="利益確定の条件に到達", plan_stop="損切りの条件に到達", plan_time="保有の期限に到達",
+              plan_target="利益確定の条件に到達", plan_target_limit="利益確定の指値に到達", plan_stop="損切りの条件に到達", plan_time="保有の期限に到達",
               plan_time_soon="保有の期限が近い", plan_missing="売りの条件が未設定（holdings plan で決める）")
 
 
@@ -249,7 +267,9 @@ def signed(value):
     return "—" if value is None else f"{value:+.2f}%"
 
 
-ACTIONS = dict(plan_target="利益確定の条件に到達。次の寄付きで売る", plan_stop="損切りの条件に到達。次の寄付きで売る",
+ACTIONS = dict(plan_target="利益確定の条件に到達。次の寄付きで売る",
+               plan_target_limit="高値が利益確定の指値に届いた。指値の売りが約定したか確かめ、holdings sell で記録する",
+               plan_stop="損切りの条件に到達。次の寄付きで売る",
                plan_time="保有の期限に到達。次の寄付きで売る", sell_rule="売りのルール（−20%）に該当",
                price_missing="株価がなく、売りの条件を判定できない")
 
@@ -342,7 +362,9 @@ def summary_lines(report):
         plan = []
         if row.get("plan"):
             terms = row["plan"]
-            parts = ([f"+{terms['target_pct']}%で利益確定"] if "target_pct" in terms else []) + \
+            limit = f"の指値（{row['target_limit_yen']:,.0f}円）" if row.get("target_limit_yen") else \
+                "の指値" if terms.get("target_limit") else ""
+            parts = ([f"+{terms['target_pct']}%{limit}で利益確定"] if "target_pct" in terms else []) + \
                     ([f"{terms['stop_pct']}%で損切り"] if "stop_pct" in terms else []) + \
                     ([f"{terms['max_sessions']}営業日で手仕舞い（残り{row['sessions_left']}）"] if "max_sessions" in terms else [])
             plan.append("売りの条件 " + "・".join(parts))
@@ -606,6 +628,9 @@ def exit_kind(p, sessions, before, bought):
     """Whether the sale followed the plan: one of its conditions held at the close of the session before the sale."""
     if not set(p.plan or {}) & set(PLAN_KEYS):
         return "unknown"
+    if p.plan.get("target_limit") and p.price is not None and p.sold_price is not None \
+            and float(p.sold_price) >= float(p.price) * (1 + p.plan["target_pct"] / 100) * 0.999:
+        return "plan"  # the limit sell at the target filled, possibly on the purchase day
     earlier = [d for d in sessions if p.bought_on <= d < p.sold_on]
     if not earlier:
         return "other"  # sold on the purchase day

@@ -110,6 +110,18 @@ class EvaluateTest(TestCase):
                         encoding="utf-8")
         self.assertEqual(watch.load(path)[0]["max_yen"], 300_000)
 
+    def test_limit_take_profit_in_the_plan(self):
+        plan = dict(PLAN, target_pct=5, target_limit=True)
+        _, _, cleaned = watch.check_terms("80200", dict(above_sma=20), dict(until=DAY), plan, None)
+        self.assertTrue(cleaned["target_limit"])
+        with self.assertRaises(ValueError):
+            watch.check_terms("80200", dict(above_sma=20), dict(until=DAY),
+                              {k: v for k, v in plan.items() if k != "target_pct"}, None)
+        e = watch.Entry("58570", date(2026, 12, 1), dict(at_or_below=4000), dict(until=date(2027, 1, 31)), plan, "ARE HD")
+        row = watch.evaluate(e, DAY, bars([3500]), 1, set(), max_shares=100)
+        section = dict(rules=dict(max_names=5, max_shares=100), held_names=0, slots_free=5, entries=[row], note="")
+        self.assertIn("買った後 +5%（指値）", "\n".join(watch.lines(section)))
+
     def test_terms_are_checked(self):
         with self.assertRaises(ValueError):  # no price or average condition
             watch.check_terms("58570", dict(not_before=DAY), dict(until=DAY), PLAN, None)

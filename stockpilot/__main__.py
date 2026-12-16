@@ -29,6 +29,8 @@ def exit_plan_error(parser, args):
     """The exit plan is decided when buying: stop and deadline always, the take-profit unless --no-target says so."""
     if args.no_target and args.target_pct is not None:
         parser.error("--no-target and --target-pct cannot be used together")
+    if args.target_limit and args.target_pct is None:
+        parser.error("--target-limit needs --target-pct: the limit sell is placed at that return")
     if args.stop_pct is None or args.max_sessions is None or (args.target_pct is None and not args.no_target):
         parser.error("--target-pct (or --no-target), --stop-pct and --max-sessions are required: "
                      "decide the exit when buying")
@@ -135,6 +137,9 @@ def main() -> int:
     held.add_argument("--target-pct", type=float, help="Swing exit plan: take profit at this close return, e.g. 8")
     held.add_argument("--no-target", action="store_true",
                       help="Swing exit plan without a take-profit: sell at the stop or the deadline only")
+    held.add_argument("--target-limit", action="store_true",
+                      help="The take-profit is a limit sell order placed on the purchase day at --target-pct; "
+                           "the check reports when the session high reaches it")
     held.add_argument("--stop-pct", type=float, help="Swing exit plan: cut the loss at this close return, e.g. -5")
     held.add_argument("--max-sessions", type=int, help="Swing exit plan: exit after this many sessions, e.g. 15")
     held.add_argument("--cash", type=Decimal, help="For precheck: cash in the account now, in yen")
@@ -167,6 +172,8 @@ def main() -> int:
     watch.add_argument("--target-pct", type=float, help="Exit plan once bought: take profit, e.g. 10")
     watch.add_argument("--no-target", action="store_true",
                        help="Exit plan without a take-profit: sell at the stop or the deadline only")
+    watch.add_argument("--target-limit", action="store_true",
+                       help="Once bought, the take-profit is a limit sell order at --target-pct")
     watch.add_argument("--stop-pct", type=float, help="Exit plan once bought: stop, e.g. -8")
     watch.add_argument("--max-sessions", type=int, help="Exit plan once bought: sessions, e.g. 20")
     watch.add_argument("--note")
@@ -371,7 +378,8 @@ def main() -> int:
             if not args.code:
                 parser.error("--code is required")
             code = book.code5(args.code)
-            plan = dict(target_pct=args.target_pct, stop_pct=args.stop_pct, max_sessions=args.max_sessions)
+            plan = dict(target_pct=args.target_pct, stop_pct=args.stop_pct, max_sessions=args.max_sessions,
+                        target_limit=True if args.target_limit else None)
             if args.holdings_step in ("add", "plan"):
                 exit_plan_error(parser, args)
             if args.holdings_step == "add":
@@ -451,7 +459,8 @@ def main() -> int:
                                above_sma=args.above_sma, below_sma=args.below_sma, not_before=args.not_before)
                     cancel = dict(below=args.cancel_below, until=args.until)
                     exit_plan_error(parser, args)
-                    plan = dict(target_pct=args.target_pct, stop_pct=args.stop_pct, max_sessions=args.max_sessions)
+                    plan = dict(target_pct=args.target_pct, stop_pct=args.stop_pct, max_sessions=args.max_sessions,
+                        target_limit=True if args.target_limit else None)
                     buy, cancel, plan = watch.check_terms(code, buy, cancel, plan, args.max_loss_yen)
                     entries = watch.add(rules, entries, watch.Entry(
                         code, day, buy, cancel, plan | dict(set_on=str(day)), args.name, args.reason, args.breaks,

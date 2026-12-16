@@ -72,6 +72,7 @@ class PriceSnapshot:
     adjusted_close: Decimal | None
     turnover: Decimal | None
     adjusted_open: Decimal | None = None
+    adjusted_high: Decimal | None = None
 
 
 @dataclass(frozen=True)

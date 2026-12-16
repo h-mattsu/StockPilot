@@ -137,7 +137,8 @@ class JQuantsMarketData:
             code = self._read_code(row, trade_date, snapshot)
             try:
                 snapshot[code] = PriceSnapshot(read_number(row["C"]), read_number(row["AdjC"]),
-                                               read_number(row["Va"]), read_number(row.get("AdjO")))
+                                               read_number(row["Va"]), read_number(row.get("AdjO")),
+                                               read_number(row.get("AdjH")))
             except (KeyError, InvalidOperation, ValueError) as error:
                 raise MarketDataError("Invalid J-Quants daily price record") from error
         return snapshot
