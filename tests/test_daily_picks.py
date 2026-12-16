@@ -1,0 +1,48 @@
+import json
+import tempfile
+from pathlib import Path
+from unittest import TestCase
+
+from stockpilot import daily_picks as picks
+
+
+def screen(codes):
+    return dict(status="completed", as_of="2026-12-16", rule_version="candidate-screen-v2", rules={}, eligible=500,
+                candidates=[dict(place=i + 1, code=c, name=f"N{c}", close=1000.0 + i, lot_cost_yen=100000.0 + i,
+                                 forward_per=9.5, pbr=1.0, returns_pct={"20": 2.0}, score=0.9 - i / 100)
+                            for i, c in enumerate(codes)])
+
+
+class DailyPicksTest(TestCase):
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+
+    def test_saved_and_loaded(self):
+        body = picks.save(self.dir, "2026-12-16", screen([f"{1000 + i}0" for i in range(25)]))
+        self.assertEqual(len(body["entries"]), 20)
+        self.assertEqual(picks.load(self.dir, "2026-12-16"), json.loads(picks.path(self.dir, "2026-12-16").read_text()))
+        self.assertIsNone(picks.load(self.dir, "2026-12-17"))
+        with self.assertRaises(ValueError):
+            picks.save(self.dir, "2026-12-16", dict(status="data_error", reason="x"))
+
+    def test_picks_fill_the_free_slots_watchlist_first(self):
+        top = picks.save(self.dir, "2026-12-16", screen(["10000", "20000", "30000", "40000", "50000"]))
+        watch = dict(entries=[dict(code="90000", name="W", status="buy", plan=dict(stop_pct=-5.0, max_sessions=20)),
+                              dict(code="20000", name="N20000", status="wait", plan={})])
+        sec = picks.section(top, {"10000", "60000"}, watch, 5)  # 2 held -> 3 free
+        self.assertEqual(sec["free_slots"], 3)
+        self.assertEqual([(p["code"], p["source"]) for p in sec["picks"]],
+                         [("90000", "watchlist"), ("30000", "top20"), ("40000", "top20")])
+        self.assertEqual([e["tag"] for e in sec["entries"]], ["held", "watched", "pick", "pick", None])
+        self.assertEqual(sec["picks"][1]["plan"], picks.DEFAULT_PLAN)
+        text = "\n".join(picks.lines(sec))
+        self.assertIn("空き 3枠", text)
+        self.assertIn("自動の上位20の3位。100株、買った後 +5.0%（指値）／-5.0%／20営業日", text)
+        self.assertIn("← 保有中", text)
+        self.assertEqual(len(picks.action_lines(sec)), 2)  # the watchlist pick is told by its own line
+
+    def test_no_free_slot(self):
+        top = picks.save(self.dir, "2026-12-16", screen(["10000", "20000"]))
+        sec = picks.section(top, {f"{k}0000" for k in range(3, 8)}, None, 5)
+        self.assertEqual((sec["free_slots"], sec["picks"]), (0, []))
+        self.assertIn("枠が空いていない", "\n".join(picks.lines(sec)))

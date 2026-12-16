@@ -12,7 +12,8 @@
    under ``docs/`` are symlinks into it), then push it when it has an ``origin`` (``STOCKPILOT_GITHUB_TOKEN`` in
    ``.env`` when VS Code's credential bridge is not attached). A failed push is retried by the next run. The code
    repository gets no daily commits.
-7. When the user keeps a holdings file (``data/holdings/holdings.json``, personal, not in git), ``holdings check``
+7. When the user keeps a holdings file (``data/holdings/holdings.json``, personal, not in git), ``holdings top20``
+   saves the evening's candidate screen (the automatic top 20 and the next open's picks), then ``holdings check``
    for the latest ready session writes ``data/holdings/reports/<date>.md``. It is outside the ledgers: a failure
    is logged and retried by the next run, and never changes the exit code. ``run-daily.sh`` then shows what needs
    action (``holdings alerts``) as a macOS notification. Before the open of a session day (06:00-09:00 JST),
@@ -82,6 +83,15 @@ def cli(*args):
     run = subprocess.run([sys.executable, "-m", "stockpilot", *args], cwd=REPO, capture_output=True, text=True)
     log(f"$ stockpilot {' '.join(args)} -> {run.returncode}\n{(run.stdout + run.stderr).strip()[:2000]}")
     return run.returncode == 0
+
+
+def check_top20(latest):
+    """The evening's automatic top 20 for the holdings check (the candidate screen, run once per session)."""
+    if latest is None or not (HOLDINGS / "holdings.json").exists():
+        return
+    if (HOLDINGS / "reports" / f"{latest}-top20.json").exists() or (HOLDINGS / "reports" / f"{latest}.json").exists():
+        return
+    cli("holdings", "top20", "--date", str(latest))
 
 
 def check_holdings(latest):
@@ -488,6 +498,7 @@ def record():
                    and not (f / "decision.json").exists()]
     decision_due = [r for r, f in folders.items() if not (f / "decision.json").exists()]
     swing_due = [d for d in sorted(ready) if d >= SWING_START and not (SWING / f"{d}.json").exists()][-5:]
+    check_top20(latest)
     check_holdings(latest)
     check_preopen(now, calendar_sessions)
     if not (pending or forward_due or context_due or swing_due or decision_due or recovered):

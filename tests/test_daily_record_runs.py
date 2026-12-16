@@ -320,6 +320,20 @@ class HoldingsHookTests(unittest.TestCase):
             daily.check_holdings(date(2026, 12, 9))
             self.assertEqual(cli.call_count, 1)
 
+    def test_the_top20_runs_before_the_check_once(self):
+        folder = Path(tempfile.mkdtemp())
+        with mock.patch.object(dr, "HOLDINGS", folder), mock.patch.object(dr, "cli") as cli:
+            dr.check_top20(date(2026, 12, 16))
+            cli.assert_not_called()  # no holdings file
+            (folder / "holdings.json").write_text("{}")
+            dr.check_top20(None)
+            dr.check_top20(date(2026, 12, 16))
+            cli.assert_called_once_with("holdings", "top20", "--date", "2026-12-16")
+            (folder / "reports").mkdir()
+            (folder / "reports" / "2026-12-16-top20.json").write_text("{}")
+            dr.check_top20(date(2026, 12, 16))
+            self.assertEqual(cli.call_count, 1)
+
     def test_a_failed_check_is_left_for_the_notification(self):
         folder = Path(tempfile.mkdtemp())
         (folder / "holdings.json").write_text("{}")

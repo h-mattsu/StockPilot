@@ -62,6 +62,22 @@ class HoldingsTest(TestCase):
         return book.check(Source(self.prices), self.file, self.dir / "reports", day, now, tdnet_page(rows),
                           earnings_for=earnings or (lambda code: None), market_for=market or (lambda: (None, [])))
 
+    def test_the_automatic_top20_and_the_picks(self):
+        from stockpilot import daily_picks
+        from tests.test_daily_picks import screen
+        report = self.run_check()
+        self.assertNotIn("top20", report)
+        self.assertTrue(any("自動の上位20" in m for m in report["missing"]))
+        held = {p.code for p in book.load(self.file)[1] if p.sold_on is None}
+        daily_picks.save(self.dir / "reports", DAY, screen([*sorted(held)[:1], "99990", "99980"]))
+        report = self.run_check()
+        self.assertEqual(report["top20"]["entries"][0]["tag"], "held")
+        self.assertEqual([p["code"] for p in report["top20"]["picks"]], ["99990", "99980"][:report["top20"]["free_slots"]])
+        text = (self.dir / "reports" / f"{DAY}.md").read_text()
+        self.assertIn("## 自動の上位20", text)
+        self.assertIn("## 明日の寄付きの候補", text)
+        self.assertTrue(any("自動の上位20から明日の寄付きの候補" in a for a in book.action_lines(report)))
+
     def test_closed_trades_win_rate_against_the_etf(self):
         sold = date(2026, 12, 10)
         self.prices[sold] = {"13060": snap(3010, open_=3015)}

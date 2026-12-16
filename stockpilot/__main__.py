@@ -115,11 +115,12 @@ def main() -> int:
     screen_check.add_argument("--top", type=int, default=20)
     screen_check.add_argument("--rule", choices=("v1", "v2"), default="v2")
     held = commands.add_parser("holdings", help="Record the user's real holdings and check them once a day")
-    held.add_argument("holdings_step", choices=("add", "fill", "sell", "plan", "check", "alerts", "show", "precheck",
+    held.add_argument("holdings_step", choices=("add", "fill", "sell", "plan", "check", "alerts", "show", "precheck", "top20",
                                                 "preopen"),
                       help="alerts: print what the newest check asks the user to act on, once (for the notification); "
                            "precheck: cost, cash left, concentration and loss in yen before buying --shares at --price; "
-                           "preopen: before the open, last night's US session and the actions of the latest check")
+                           "preopen: before the open, last night's US session and the actions of the latest check; "
+                           "top20: the evening's candidate screen saved for the check (stockpilot.daily_picks)")
     held.add_argument("--file", default="data/holdings/holdings.json", help="Holdings file (personal, not in git)")
     held.add_argument("--reports", default="data/holdings/reports")
     held.add_argument("--watchlist", default="data/holdings/watchlist.json",
@@ -366,6 +367,20 @@ def main() -> int:
                 result = buy_check.check(code, args.name or (entry.name if entry else None), args.shares, args.price,
                                          args.cash, held, stop, watch_rules, status)
                 print("\n".join(buy_check.lines(result, valued_on, missing)))
+                return 0
+            if args.holdings_step == "top20":
+                from . import candidates, daily_picks
+                from . import watchlist as watch
+
+                if not api_key:
+                    parser.error("JQUANTS_API_KEY must be set")
+                watch_rules = watch.load(args.watchlist)[0] if Path(args.watchlist).exists() else dict(watch.DEFAULT_RULES)
+                limit = Decimal(str(watch_rules["max_yen"])) if watch_rules.get("max_yen") else None
+                rules = candidates.v2_rules(max_lot_cost_yen=limit, top=daily_picks.TOP, max_per_sector=2)
+                day = args.date or datetime.now(JAPAN.timezone).date()
+                body = daily_picks.save(args.reports, day,
+                                        candidates.run_screen(JQuantsMarketData(api_key, retry_rate_limits=True), day, rules))
+                print(f"{daily_picks.path(args.reports, day)}：{len(body['entries'])}銘柄")
                 return 0
             if args.holdings_step == "check":
                 if not api_key:

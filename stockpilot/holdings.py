@@ -292,6 +292,9 @@ def action_lines(report):
             out.append(f"監視の{name}：買う条件を満たした{stop}")
         elif row["status"] == "cancel":
             out.append(f"監視の{name}：監視をやめる条件に該当（{'・'.join(row['cancel'])}）")
+    if report.get("top20"):
+        from . import daily_picks
+        out += daily_picks.action_lines(report["top20"])
     return out
 
 
@@ -410,6 +413,9 @@ def summary_lines(report):
     if report.get("watchlist"):
         from . import watchlist as watch
         lines += ["", *watch.lines(report["watchlist"])]
+    if report.get("top20"):
+        from . import daily_picks
+        lines += ["", *daily_picks.lines(report["top20"])]
     if report.get("market"):
         lines += ["", *market_view.lines(report["market"])]
     lines += ["", f"注：{report.get('plan_note', PLAN_NOTE)}"]
@@ -608,6 +614,16 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
             missing += gaps
         except (OSError, ValueError, KeyError) as err:
             missing.append(f"監視リスト: {err}")
+    from . import daily_picks
+    try:
+        top = daily_picks.load(reports_dir, day)
+        if top is None:
+            missing.append(f"自動の上位20: {day} のスクリーニングがない（holdings top20 で作る）")
+        else:
+            limit = (report.get("watchlist") or {}).get("rules", {}).get("max_names") or watch.DEFAULT_RULES["max_names"]
+            report["top20"] = daily_picks.section(top, {p.code for p in open_positions}, report.get("watchlist"), limit)
+    except (OSError, ValueError, KeyError) as err:
+        missing.append(f"自動の上位20: {err}")
     scores = milestone_scores(reports_dir, day, selection, rules["milestones"])
     report.update(selection=selection, scorecard=dict(milestones=scores, verdict=verdict(scores)),
                   price_rule_note=PRICE_RULE_NOTE, plan_note=PLAN_NOTE)
