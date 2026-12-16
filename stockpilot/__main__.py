@@ -191,6 +191,9 @@ def main() -> int:
     forward.add_argument("--date", type=date.fromisoformat, help="Decision date (default: today in JST)")
     forward.add_argument("--ai-missing", action="store_true",
                          help="commit: fix the day without AI views (from 21:00 JST, with no news.json or ai.json)")
+    mini = commands.add_parser("mini-swing", help="Replay the mini swing and the limit-buy day trade (mini-swing-v1)")
+    mini.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
+    mini.add_argument("--out", default="docs/analysis/mini-swing")
     swing_parser = commands.add_parser("swing", help="Replay the swing setups over every TSE common stock")
     swing_parser.add_argument("swing_step", choices=("fetch", "run"))
     swing_parser.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
@@ -299,6 +302,11 @@ def main() -> int:
         out.write_text(json.dumps(body, ensure_ascii=False, indent=1)[:-2] + ',\n "rows": [\n  ' + rows + "\n ]\n}\n",
                        encoding="utf-8")
         return write_result(body)
+    if args.command == "mini-swing":
+        from . import mini_swing
+
+        result = mini_swing.run(args.data, args.out)
+        return write_result(result["chosen"])
     if args.command == "exit-rules":
         from . import exit_rules
 
