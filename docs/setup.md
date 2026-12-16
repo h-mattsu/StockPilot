@@ -92,3 +92,48 @@ Dev Container をリビルドすると、Docker CLI と Compose が利用でき�
 docker version
 docker compose version
 ```
+
+## Mac の Codex アプリから SSH でつなぐ
+
+Dev Container の中で SSH サーバーが動き、Mac の `127.0.0.1:2222` からだけ接続できます。公開鍵認証のみで、パスワードと root のログインは拒否します。`codex` はイメージに入っています（版は [Dockerfile](../.devcontainer/Dockerfile) で固定）。
+
+この鍵を持つ人は、コンテナ内の sudo と Mac の Docker を使えます。秘密鍵は Mac の外に出さず、パスフレーズを付けてください。
+
+1. Mac のターミナルで鍵を作り、**公開鍵だけ**を共有フォルダに置きます。
+
+   ```bash
+   ssh-keygen -t ed25519 -f ~/.ssh/stockpilot_devcontainer
+   mkdir -p ~/.config/stockpilot-ssh
+   cp ~/.ssh/stockpilot_devcontainer.pub ~/.config/stockpilot-ssh/authorized_keys
+   lsof -nP -iTCP:2222 -sTCP:LISTEN   # 何も出なければ 2222 番は空いている
+   ```
+
+2. Mac の `~/.ssh/config` に追加します。
+
+   ```
+   Host stockpilot-dev
+     HostName 127.0.0.1
+     Port 2222
+     User vscode
+     IdentityFile ~/.ssh/stockpilot_devcontainer
+     IdentitiesOnly yes
+     AddKeysToAgent yes
+     UseKeychain yes
+     ForwardAgent no
+   ```
+
+3. VS Code で **Dev Containers: Rebuild Container** を実行します。日次の自動実行（平日 8:00・17:30・21:00）と重ならない時間に行います。
+4. Mac のターミナルで確認します。
+
+   ```bash
+   ssh stockpilot-dev 'bash -lc "command -v codex python; codex --version; codex login status"'
+   docker port stockpilot_devcontainer-app-1   # 22/tcp -> 127.0.0.1:2222 だけならよい
+   ```
+
+   `Not logged in` と出たら、`ssh -t stockpilot-dev codex login --device-auth` でログインします。
+5. Codex アプリの **Settings > Connections** で `stockpilot-dev` を有効にし、フォルダに `/workspaces/StockPilot` を選びます。[公式の説明](https://learn.chatgpt.com/docs/remote-connections)
+
+- **再構築後**：ホスト鍵は Docker ボリューム `ssh-host-keys`、公開鍵は Mac の `~/.config/stockpilot-ssh` にあるので、設定し直す必要はありません。
+- **公開鍵を変えたとき**：コンテナ内で `sudo start-sshd` を実行します。
+- **つながらないとき**：`docker logs stockpilot_devcontainer-app-1` に `start-sshd` や `sshd` のエラーが出ていないか見ます。
+- **VS Code を閉じたとき**：`app` と `db` は動き続けます（`shutdownAction: none`）。Mac や OrbStack の再起動後に止まっていたら `docker start stockpilot_devcontainer-db-1 stockpilot_devcontainer-app-1` で起動します。止めるときは同じ名前で `docker stop` を使います。`docker compose down -v` は PostgreSQL のデータも消すので使いません。

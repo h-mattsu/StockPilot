@@ -4,8 +4,8 @@
   "service": "app",
   "workspaceFolder": "/workspaces/StockPilot",
   "remoteUser": "vscode",
-  "initializeCommand": ["sh", "-c", "umask 077 && mkdir -p \"$HOME/.codex/sessions\" \"$HOME/.codex/archived_sessions\" \"$HOME/.claude/projects/-workspaces-StockPilot\""],
-  "shutdownAction": "stopCompose",
+  "initializeCommand": ["sh", "-c", "umask 077 && mkdir -p \"$HOME/.codex/sessions\" \"$HOME/.codex/archived_sessions\" \"$HOME/.claude/projects/-workspaces-StockPilot\" \"$HOME/.config/stockpilot-ssh\""],
+  "shutdownAction": "none",
   "features": {
     "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
       "dockerDashComposeVersion": "v2"

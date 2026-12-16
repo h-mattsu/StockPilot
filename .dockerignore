@@ -1,2 +1,4 @@
 **
 !requirements.txt
+!.devcontainer/sshd.conf
+!.devcontainer/start-sshd.sh

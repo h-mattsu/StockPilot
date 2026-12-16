@@ -3,7 +3,10 @@ services:
     build:
       context: ..
       dockerfile: .devcontainer/Dockerfile
-    command: sleep infinity
+    command: ["sh", "-c", "/usr/local/sbin/start-sshd || echo 'sshd failed to start' >&2; exec sleep infinity"]
+    ports:
+      # SSH from this Mac only. Keep 127.0.0.1: without it the port is open to the network.
+      - "127.0.0.1:2222:22"
     volumes:
       - ..:/workspaces/StockPilot
       - codex-data:/home/vscode/.codex
@@ -11,6 +14,9 @@ services:
       - ${HOME}/.codex/archived_sessions:/home/vscode/.codex/archived_sessions
       - claude-data:/home/vscode/.claude
       - ${HOME}/.claude/projects/-workspaces-StockPilot:/home/vscode/.claude/projects/-workspaces-StockPilot
+      - ssh-host-keys:/etc/ssh/host_keys
+      # Public keys only. Never put a private key in this folder.
+      - ${HOME}/.config/stockpilot-ssh:/mnt/ssh-authorized:ro
     working_dir: /workspaces/StockPilot
     env_file:
       - path: ../.env
@@ -41,3 +47,4 @@ volumes:
   codex-data:
   claude-data:
   postgres-data:
+  ssh-host-keys:
