@@ -158,6 +158,18 @@ class BuyCheckTest(TestCase):
         self.assertIn("6銘柄", "\n".join(out["warnings"]))
         self.assertIn("wait", "\n".join(out["warnings"]))
 
+    def test_yen_cap_and_cash_to_keep(self):
+        rules = dict(self.RULES, max_yen=300_000, min_cash_pct=20)
+        out = buy_check.check("58570", None, 100, Decimal(3400), Decimal(400_000), [held("40440", 300_000)], -5.0,
+                              rules, "buy")
+        text = "\n".join(out["warnings"])
+        self.assertIn("340,000円になり、1銘柄の上限 300,000円を超える", text)
+        # Cash after: 60,000 of 700,000 = 8.6%.
+        self.assertIn("口座の 8.6% で、残すと決めた 20% を下回る", text)
+        out = buy_check.check("58570", None, 50, Decimal(3400), Decimal(400_000), [held("40440", 100_000)], -5.0,
+                              rules, "buy")
+        self.assertFalse([w for w in out["warnings"] if "1銘柄の上限" in w or "残すと決めた" in w])
+
     def test_a_holding_without_a_value_still_counts(self):
         rows = [held("72030", None, shares=80), held("40440", 100_000)]
         out = buy_check.check("72030", None, 30, Decimal(1000), Decimal(100_000), rows, -8.0, self.RULES, "held")

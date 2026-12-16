@@ -48,7 +48,8 @@ def check(code, name, shares, price, cash, held, stop_pct, rules, entry_status=N
 
     ``held`` are the open purchases with ``value_yen`` (None when unknown). Counts of stocks and shares use every
     purchase; amounts use those with a value, and ``partial`` says when some were left out.
-    ``rules`` are the watchlist's ``max_names`` and ``max_shares``. ``entry_status`` is the stock's watchlist status
+    ``rules`` are the watchlist's ``max_names``, ``max_shares`` and, when set, ``max_yen`` (per stock) and
+    ``min_cash_pct`` (cash to keep). ``entry_status`` is the stock's watchlist status
     (None when it is not on the watchlist).
     """
     if shares <= 0 or price <= 0 or cash < 0:
@@ -83,6 +84,12 @@ def check(code, name, shares, price, cash, held, stop_pct, rules, entry_status=N
         warnings.append(f"現金が {-out['cash_after_yen']:,}円 足りない")
     if len(names) > rules["max_names"]:
         warnings.append(f"買うと {len(names)}銘柄になり、上限 {rules['max_names']}銘柄を超える")
+    this_yen = round(by_name[code])
+    if rules.get("max_yen") and this_yen > rules["max_yen"]:
+        warnings.append(f"買った後、この銘柄が {this_yen:,}円になり、1銘柄の上限 {round(rules['max_yen']):,}円を超える")
+    cash_pct = share(max(out["cash_after_yen"], 0))
+    if rules.get("min_cash_pct") and cash_pct is not None and cash_pct < rules["min_cash_pct"]:
+        warnings.append(f"買った後の現金が口座の {cash_pct}% で、残すと決めた {rules['min_cash_pct']}% を下回る")
     if out["shares_after"] > rules["max_shares"]:
         warnings.append(f"この銘柄が {out['shares_after']}株になり、上限 {rules['max_shares']}株を超える")
     for c, label, value, pct in weights:

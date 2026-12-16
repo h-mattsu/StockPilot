@@ -85,6 +85,31 @@ class EvaluateTest(TestCase):
         self.assertFalse(row["size"]["capped"])
         self.assertNotIn("size", watch.evaluate(entry(dict(at_or_below=4000)), DAY, bars([3500]), 1, set()))
 
+    def test_yen_cap_marks_but_does_not_cut_the_shares(self):
+        row = watch.evaluate(entry(dict(at_or_below=4000)), DAY, bars([3500]), 1, set(), max_shares=100,
+                             max_yen=300_000)
+        self.assertEqual(row["size"], dict(shares=100, yen=350000, loss_at_stop_yen=28000, capped=True,
+                                           over_yen=True))
+        section = dict(rules=dict(max_names=5, max_shares=100, max_yen=300_000), held_names=1, slots_free=4,
+                       entries=[row], note="")
+        self.assertIn("1銘柄の上限（約300,000円）を超えるので買わない", "\n".join(watch.lines(section)))
+        row = watch.evaluate(entry(dict(at_or_below=4000)), DAY, bars([2500]), 1, set(), max_shares=100,
+                             max_yen=300_000)
+        self.assertFalse(row["size"]["over_yen"])
+        section["entries"] = [row]
+        self.assertNotIn("上限（約", "\n".join(watch.lines(section)))
+
+    def test_rules_are_checked(self):
+        folder = Path(tempfile.mkdtemp())
+        for bad in (dict(max_yen=0), dict(max_yen="30万"), dict(min_cash_pct=100), dict(min_cash_pct=-1)):
+            path = folder / "w.json"
+            path.write_text(json.dumps(dict(rules=bad, entries=[])), encoding="utf-8")
+            with self.assertRaises(ValueError):
+                watch.load(path)
+        path.write_text(json.dumps(dict(rules=dict(max_names=8, max_yen=300_000, min_cash_pct=20), entries=[])),
+                        encoding="utf-8")
+        self.assertEqual(watch.load(path)[0]["max_yen"], 300_000)
+
     def test_terms_are_checked(self):
         with self.assertRaises(ValueError):  # no price or average condition
             watch.check_terms("58570", dict(not_before=DAY), dict(until=DAY), PLAN, None)
