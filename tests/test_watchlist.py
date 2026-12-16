@@ -206,5 +206,5 @@ class WithHoldingsTest(TestCase):
         text = (folder / "r" / f"{DAY}.md").read_text(encoding="utf-8")
         self.assertIn("## 監視リスト（保有 2銘柄／上限 2、空き 0）", text)
         self.assertIn("買う条件を満たしたが、保有の枠が空いていないので買わない", text)
-        self.assertIn("ARE HD：終値 3,100円", text)
+        self.assertIn("ARE HD（5857）：終値 3,100円", text)
         self.assertIn("買うなら 16株・約49,600円（損切りで約3,968円の損失）", text)

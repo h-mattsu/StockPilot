@@ -17,6 +17,8 @@ from decimal import Decimal
 from math import floor
 from pathlib import Path
 
+from .names import label
+
 DEFAULT_RULES = dict(max_names=5, max_entries=10, max_shares=100, max_yen=None, min_cash_pct=None)
 BUY_KEYS = ("at_or_below", "at_or_above", "above_sma", "below_sma", "not_before")
 CANCEL_KEYS = ("below", "until")
@@ -263,8 +265,8 @@ def lines(section):
     for row in section["entries"]:
         marks = "・".join(f"{c['label']} {'○' if c['met'] else '×' if c['met'] is False else '？'}"
                           for c in row["conditions"])
-        head = f"- {row['name'] or row['code']}：終値 {yen(row['close'])}円" if row.get("close") is not None \
-            else f"- {row['name'] or row['code']}"
+        head = f"- {label(row['name'], row['code'])}：終値 {yen(row['close'])}円" if row.get("close") is not None \
+            else f"- {label(row['name'], row['code'])}"
         if row.get("change_20_pct") is not None:
             head += f"（20日 {row['change_20_pct']:+}%）"
         out.append(f"{head} → {STATUS[row['status']]}")

@@ -98,7 +98,7 @@ class HoldingsTest(TestCase):
         text = (self.dir / "reports" / f"{DAY}.md").read_text(encoding="utf-8")
         self.assertIn("## 売り終わった取引（目標：勝率60%前後", text)
         self.assertIn("- 2件：勝率 50%、平均の勝ち +5.00%、平均の負け -6.67%", text)
-        self.assertIn("ALSOK（2026-12-09→2026-12-10）：-6.67%（ETF +0.50%）、-3,800円、条件を確かめられない売り", text)
+        self.assertIn("ALSOK（2331、2026-12-09→2026-12-10）：-6.67%（ETF +0.50%）、-3,800円、条件を確かめられない売り", text)
 
     def test_purchases_sold_together_are_one_trade_and_plan_sales_are_told_apart(self):
         first, second, sold = date(2026, 12, 8), BUY, date(2026, 12, 10)

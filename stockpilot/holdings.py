@@ -23,6 +23,7 @@ from pathlib import Path
 from . import market_view
 from .company_news import tdnet
 from .market import JAPAN
+from .names import label
 
 BENCHMARK = "13060"
 PRICE_RULE_NOTE = ("「−20% で売る」は、過去検証の損切りの試験で効果を示せていない（60営業日まで持ち続けた場合より平均が"
@@ -307,12 +308,12 @@ def action_lines(report):
         hit = [a for a in row["alerts"] if a in ACTIONS]
         if hit:
             change = "" if row["return_pct"] is None else f"（{signed(row['return_pct'])}）"
-            out.append(f"{row['name'] or row['code']} {row['shares']}株・{row['bought_on']} 買付{change}："
+            out.append(f"{label(row['name'], row['code'])} {row['shares']}株・{row['bought_on']} 買付{change}："
                        + "／".join(ACTIONS[a] for a in hit))
         if "disclosure_to_read" in row["alerts"]:
-            out.append(f"{row['name'] or row['code']}：確認が必要な開示がある")
+            out.append(f"{label(row['name'], row['code'])}：確認が必要な開示がある")
     for row in (report.get("watchlist") or {}).get("entries", []):
-        name = row["name"] or row["code"]
+        name = label(row["name"], row["code"])
         if row["status"] == "buy":
             stop = f"。ただし先に「{'・'.join(row['breaks'])}」が起きていないか確かめる" if row["breaks"] else ""
             out.append(f"監視の{name}：買う条件を満たした{stop}")
@@ -404,7 +405,7 @@ def summary_lines(report):
             plan.append(f"{row['next_milestone']['sessions']}営業日の見直しまで{row['next_milestone']['sessions_until']}営業日")
         if row["next_earnings"]:
             plan.append(f"次の決算 {row['next_earnings']['estimated_date']}ごろ")
-        lines.append(f"- {row['name'] or row['code']}：{row['return_pct']}%、ETF比 {row['excess_pct']}pt、"
+        lines.append(f"- {label(row['name'], row['code'])}：{row['return_pct']}%、ETF比 {row['excess_pct']}pt、"
                      f"{row['sessions_held']}営業日目{basis}" + (f" → {'・'.join(alerts)}" if alerts else ""))
         if plan:
             lines.append(f"  - {'、'.join(plan)}")
@@ -419,7 +420,7 @@ def summary_lines(report):
             reached = [f"{m}営業日 {s[m]['excess_pct']}pt（{s[m]['checked_on']}）" for m in sorted(s, key=str)
                        if m.isdigit()]
             if reached:
-                lines.append(f"- {s['name'] or s['code']}（{s['bought_on']} 買付）：{'、'.join(reached)}")
+                lines.append(f"- {label(s['name'], s['code'], s['bought_on'] + ' 買付')}：{'、'.join(reached)}")
         lines.append(f"- 判定：{card['verdict']['status']}")
     done = report.get("trades")
     if done and done["count"]:
@@ -436,7 +437,7 @@ def summary_lines(report):
                              f"{signed(part['mean_pct'])}（ETF {signed(part['etf_mean_pct'])}）")
         for t in done["trades"]:
             more = f"、{t['purchases']}回の買付の合計" if t["purchases"] > 1 else ""
-            lines.append(f"  - {t['name'] or t['code']}（{t['bought_on']}→{t['sold_on']}{more}）：{signed(t['return_pct'])}"
+            lines.append(f"  - {label(t['name'], t['code'], t['bought_on'] + '→' + t['sold_on'] + more)}：{signed(t['return_pct'])}"
                          f"（ETF {signed(t['etf_pct'])}）、{t['profit_yen']:+,}円、{EXITS[t['exit']]}")
         lines.append(f"- 注：{done['note']}")
     if report.get("watchlist"):

@@ -9,6 +9,7 @@ gaps of −10%, −20% and −33%, and for every stock held falling −10% on th
 
 import json
 from pathlib import Path
+from .names import label as named
 
 GAPS = (-10, -20, -33)
 COMMON_DROP = -10
@@ -108,7 +109,7 @@ def check(code, name, shares, price, cash, held, stop_pct, rules, entry_status=N
 
 
 def lines(result, valued_on, missing):
-    who = result["name"] or result["code"]
+    who = named(result["name"], result["code"])
     out = [f"# 買う前の確認：{who} {result['shares']}株 × {result['price']:,.0f}円", ""]
     if result["warnings"]:
         out += ["## 注意", *[f"- {w}" for w in result["warnings"]], ""]
@@ -117,7 +118,7 @@ def lines(result, valued_on, missing):
     out += [f"- 買う額 {result['cost_yen']:,}円。残る現金 {result['cash_after_yen']:,}円",
             f"- 口座（現金＋保有の時価{f'、{valued_on} の終値' if valued_on else ''}）{result['account_yen']:,}円{part}のうち、"
             f"買った後の株は {result['stocks_after_pct']}%、この銘柄は {result['this_stock_pct']}%（{result['shares_after']}株）",
-            f"- 買った後は {result['names_after']}銘柄。いちばん大きいのは {top['name']}（{top['code'][:4]}）"
+            f"- 買った後は {result['names_after']}銘柄。いちばん大きいのは {named(top['name'], top['code'])}"
             f"{top['yen']:,}円で、口座の {top['pct']}%", "",
             "## この買いで出うる損失"]
     for i, loss in enumerate(result["losses"]):
