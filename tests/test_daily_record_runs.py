@@ -295,6 +295,15 @@ class CommitCheckTests(Run):
         self.assertEqual(self.pending(), {"forward/ledger/other.json"})
         self.assertIn("採点 2024-06-10", self.git("log", "-1", "--format=%s").stdout)
 
+    def test_the_forward_order_check_is_scored_without_a_date(self):
+        ready = [date(2024, 6, d) for d in (3, 4, 5, 6, 7, 10)]
+        for folder, key, _ in dr.SCORECARDS:
+            self.scored(folder, key, "2024-06-10")
+        self.scored("mini-swing-f1", "data_through", "2024-06-03")
+        with mock.patch.multiple(dr, REPO=self.repo, RECORDS=self.records, cli=mock.Mock(return_value=True)):
+            dr.update_scorecards(ready)
+            dr.cli.assert_called_once_with("mini-swing", "--version", "f1", "--out", "records/mini-swing-f1")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -223,11 +223,12 @@ def main() -> int:
     mini = commands.add_parser("mini-swing", help="Replay the mini swing and the limit-buy day trade (mini-swing-v1)")
     mini.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
     mini.add_argument("--out", default="docs/analysis/mini-swing")
-    mini.add_argument("--version", default="v1", choices=("v1", "v1.1", "v2", "v3", "v4", "v5", "v6"),
+    mini.add_argument("--version", default="v1", choices=("v1", "v1.1", "v2", "v3", "v4", "v5", "v6", "f1"),
                       help="v1.1: the +3%%/-5%%/3rd-session plan as actually ordered (protocol-v1.1.md); "
                            "v2: a buy limit above a lower wick and leaving out reported short positions (protocol-v2.md); "
                            "v3: leaving out stocks whose results are expected while held (protocol-v3.md); "
-                           "v4: only the stocks of the five strongest sectors (protocol-v4.md)")
+                           "v4: only the stocks of the five strongest sectors (protocol-v4.md); "
+                           "f1: the forward check of the smallest-gap order (protocol-f1.md), writes scorecard.json")
     mini.add_argument("--supply", default="data/supply", help="v2: margin and short-selling cache (not in git)")
     swing_parser = commands.add_parser("swing", help="Replay the swing setups over every TSE common stock")
     swing_parser.add_argument("swing_step", choices=("fetch", "run"))
@@ -389,6 +390,9 @@ def main() -> int:
         if args.version == "v1.1":
             result = mini_swing.run_v11(args.data, args.out)
             return write_result(result["verdicts"])
+        if args.version == "f1":
+            result = mini_swing.run_f1(args.data, args.out, args.supply)
+            return write_result({k: result[k] for k in ("data_through", "buy_days", "complete", "verdict")})
         if args.version == "v6":
             result = mini_swing.run_v6(args.data, args.out, args.supply)
             return write_result(result["verdicts"])

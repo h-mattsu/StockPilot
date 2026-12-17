@@ -1026,8 +1026,8 @@ def boj_dates(path="docs/analysis/mini-swing/boj-dates-2017-2026.json"):
     return {date.fromisoformat(d) for d in json.loads(Path(path).read_text(encoding="utf-8"))["dates"]}
 
 
-def replay_v6(root, supply_root, boj):
-    """Rows for the three parts.
+def replay_v6(root, supply_root, boj, first=PERIOD_A[0], last=PERIOD_B[1]):
+    """Rows for the three parts, for trades bought from ``first`` to ``last`` (v6's periods by default).
 
     ``limit``: ``(day, kind, page result, fixed result, depth)`` per below-average stock, a result being
     ``(buy, sell, why)`` or None when the limit did not fill. ``order``: per day, ``[(code, gap, P1, day)]`` of the
@@ -1054,7 +1054,7 @@ def replay_v6(root, supply_root, boj):
         decided, prev = frames[back - 1]
         trade_days = [d for d, _ in frames[back:]]
         trade_day = trade_days[0]
-        if not (PERIOD_A[0] <= trade_day <= PERIOD_B[1]):
+        if not (first <= trade_day <= last):
             continue
         reported = shorts.totals(decided)
         common = masters.get(f"{decided:%Y-%m}", {})
@@ -1227,4 +1227,105 @@ def run_v6(root, out, supply_root="data/supply"):
     Path(out).mkdir(parents=True, exist_ok=True)
     (Path(out) / "results-v6.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
                                                encoding="utf-8")
+    return result
+
+
+# The forward check of "the smallest gap first" (mini-swing-f1, docs/analysis/mini-swing/protocol-f1.md).
+F1 = "mini-swing-f1"
+F1_FIRST = date(2026, 12, 18)
+F1_LAST = date(2027, 11, 30)
+F1_MONTHS_MIN = 7
+F1_ORDERS = (("least", lambda p: -p[1]), ("hash", None), ("page", lambda p: p[1]))
+
+
+def f1_picks(order, days, cost):
+    """``{form: [(buy day, net), ...]}``: the first four of each day's pool in each form's order (v6's part 2, P1)."""
+    picks = {}
+    for name, key in F1_ORDERS:
+        rows = []
+        for day in sorted(order):
+            if day not in days:
+                continue
+            pool = order[day]
+            chosen = pool[:] if key is None else sorted(pool, key=key)
+            rows += [(day, net(*p[2][:2], cost)) for p in chosen[:V6_PICK] if p[2] is not None]
+        picks[name] = rows
+    return picks
+
+
+def f1_stats(rows):
+    if not rows:
+        return dict(n=0)
+    values = [v for _, v in rows]
+    return dict(n=len(values), mean_pct=round(100 * fmean(values), 3),
+                win_pct=round(100 * sum(v > 0 for v in values) / len(values), 1), worst_pct=round(100 * min(values), 2))
+
+
+def f1_difference(mine, theirs):
+    """Monthly ``mean(mine) − mean(theirs)`` over months with both: mean, bootstrap low, months above zero."""
+    m = {k: fmean(v) for k, v in _group(mine, lambda d: d.strftime("%Y-%m")).items()}
+    t = {k: fmean(v) for k, v in _group(theirs, lambda d: d.strftime("%Y-%m")).items()}
+    diffs = {k: m[k] - t[k] for k in sorted(m) if k in t}
+    if not diffs:
+        return dict(months=0)
+    low = bootstrap_low(diffs)
+    return dict(months=len(diffs), mean_pct=round(100 * fmean(diffs.values()), 3),
+                month_low_pct=None if low is None else round(100 * low, 3),
+                months_positive=sum(v > 0 for v in diffs.values()),
+                by_month_pct={k: round(100 * v, 3) for k, v in diffs.items()})
+
+
+def f1_verdict(picks):
+    """The protocol's verdict at cost 0 from complete picks."""
+    mean = lambda rows: fmean(v for _, v in rows) if rows else None
+    least, other = picks["least"], picks["hash"]
+    if not (least and other):
+        return "差を確認できない"
+    up, down = f1_difference(least, other), f1_difference(other, least)
+    holds = lambda a, b, d: (mean(a) > mean(b) and d.get("month_low_pct") is not None and d["month_low_pct"] > 0
+                             and d["months_positive"] >= F1_MONTHS_MIN)
+    if holds(least, other, up):
+        return "離れ方が小さい順の方が良い"
+    if holds(other, least, down):
+        return "順番なしの方が良い"
+    return "差を確認できない"
+
+
+def score_f1(order, sessions, supply_ready):
+    """Scorecard of the forward check. ``order`` is ``replay_v6(...)["order"]`` for the forward buy days,
+    ``sessions`` every cached session, ``supply_ready(day)`` whether that session's short reports were fetched."""
+    period = [d for d in sessions if F1_FIRST <= d <= F1_LAST]
+    before = {d: sessions[i - 2] for i, d in enumerate(sessions) if i >= 2}
+    waiting = [d for d in sorted(order) if not supply_ready(before[d])]
+    days = {d for d in order if d not in waiting}
+    complete = bool(period) and sessions[-1] >= F1_LAST and all(d in order for d in period)
+    out = {}
+    for cost in (0.0, 0.0005):
+        picks = f1_picks(order, days, cost)
+        out[str(cost)] = dict({name: f1_stats(rows) for name, rows in picks.items()},
+                              least_minus_hash=f1_difference(picks["least"], picks["hash"]),
+                              least_minus_page=f1_difference(picks["least"], picks["page"]))
+    verdict = f1_verdict(f1_picks(order, days, 0.0)) if complete else None
+    scored = sorted(days)
+    return dict(buy_days=len(scored), first_buy_day=str(scored[0]) if scored else None,
+                last_buy_day=str(scored[-1]) if scored else None,
+                waiting_for_short_reports=[str(d) for d in waiting], complete=complete,
+                verdict=verdict or "途中経過（判定は 2027-11-30 までの買いがすべて売り終わった後の最初の採点で1回だけ）",
+                results=out)
+
+
+def run_f1(root, out, supply_root="data/supply"):
+    from . import supply_data
+
+    sessions = [date.fromisoformat(d) for d in json.loads((Path(root) / "sessions.json").read_text())]
+    trades = replay_v6(root, supply_root, set(), first=F1_FIRST, last=F1_LAST)
+    ready = lambda day: supply_data.path_for(supply_root, "short_positions", day).exists()
+    card = score_f1(trades["order"], sessions, ready)
+    sha = Path("docs/analysis/mini-swing/protocol-f1-sha256.txt")
+    result = dict(version=F1, protocol_sha256=sha.read_text().strip() if sha.exists() else None,
+                  data_through=str(sessions[-1]), period=[str(F1_FIRST), str(F1_LAST)], per_day=PER_DAY,
+                  pick=V6_PICK, **card)
+    Path(out).mkdir(parents=True, exist_ok=True)
+    (Path(out) / "scorecard.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
+                                              encoding="utf-8")
     return result

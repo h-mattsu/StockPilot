@@ -78,7 +78,8 @@ SCORECARDS = [  # (folder in records/, key of the last session scored, command)
     ("swing-ledger", "data_through", ("swing-ledger", "score")),
     ("forward", "scored_through", ("forward", "score", "--root", "docs/forward")),
     ("forward-v2", "scored_through", ("forward", "score", "--root", "docs/forward-v2")),
-    ("plan-test", "prices_through", ("plan-test", "forward"))]
+    ("plan-test", "prices_through", ("plan-test", "forward")),
+    ("mini-swing-f1", "data_through", ("mini-swing", "--version", "f1", "--out", "records/mini-swing-f1"))]
 
 
 def log(message):
@@ -166,7 +167,7 @@ def update_scorecards(ready):
     done = []
     for folder, key, command in SCORECARDS:
         if scoring_due(folder, key, ready):
-            dated = () if command[0] == "plan-test" else ("--date", str(ready[-1]))
+            dated = () if command[0] in ("plan-test", "mini-swing") else ("--date", str(ready[-1]))
             if cli(*command, *dated):
                 done.append(folder)
     base = RECORDS.resolve()
