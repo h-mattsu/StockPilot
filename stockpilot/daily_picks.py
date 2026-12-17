@@ -9,8 +9,14 @@ their own conditions). The exit plan of such a purchase is the default below, fi
 Buying the screen's top 20 at the next open was replayed on unused past data (plan-test-v1, 2017-2022): +0.27pt per
 decision day against the same day's ETF, not distinguishable from chance. It is a way to keep slots filled under the
 user's goal (small losses first, beating the ETF not required), not a validated edge.
+
+Since 2026-12-17 the stocks whose reported short positions (S3, ``stockpilot.supply_backtest.ShortReports``) are in
+the top 20% of the screen's eligible stocks are left out before the 20 are taken, and the next stocks in the
+screen's order fill their places (mini-swing-v2, docs/analysis/mini-swing: +0.02pt per trade in 2017-2021 and
++0.03pt in 2022-2026 for the +3%/-5%/3rd-session plan, every year of 2022-2026 better, still below zero after).
 """
 
+from datetime import timedelta
 import json
 from pathlib import Path
 
@@ -20,14 +26,52 @@ TOP = 20
 DEFAULT_PLAN = dict(target_pct=3.0, target_limit=True, stop_pct=-5.0, stop_order=True, max_sessions=3, exit_close=True)
 NOTE = ("自動の上位20は毎日の候補スクリーニング（v2、100株が1銘柄の上限以内、1業種2銘柄まで）。上位20を翌日の寄付きで買う過去検証"
         "（plan-test-v1、2017〜2022年）は同じ日の ETF を平均 +0.27pt 上回ったが、偶然と区別できず不採用。売りの条件（+3% の指値・−5% の逆指値・3営業日目の引け）も、ミニスイングの過去検証（mini-swing-v1）で採用基準を満たした組み合わせはなく、負けの小さい部類から利用者が選んだもの。枠を埋めるための候補で、"
-        "買う前に悪い材料（業績予想の下方修正など）がないかを確かめる")
+        "買う前に悪い材料（業績予想の下方修正など）がないかを確かめる。空売りの大口報告が対象の上位20%の銘柄は外している（mini-swing-v2：外すと1回平均 +0.03pt 良くなったが、外した後も費用込みでマイナス）")
+SHORT_RULE = "mini-swing-v2"
+SHORT_DAYS = 90
+SHORT_ENDPOINT = "/markets/short-sale-report"
+
+
+def short_totals(source, sessions, day, cache_root="data/supply"):
+    """S3 per code usable on the evening of ``day``: reports disclosed before ``day`` within 90 days.
+
+    Sessions saved in ``cache_root`` (the daily record's copy, two sessions behind) are read from it, the rest from
+    J-Quants; the definition is ``ShortReports(strict=True)``, the one measured in mini-swing-v2.
+    """
+    from . import supply_data
+    from .supply_backtest import ShortReports
+
+    reports = ShortReports(strict=True)
+    for d in sorted(sessions):
+        if not day - timedelta(days=SHORT_DAYS + 1) <= d < day:
+            continue
+        rows = supply_data.read(cache_root, "short_positions", d)
+        reports.add(rows if rows is not None else list(source.records(SHORT_ENDPOINT, {"disc_date": str(d)})))
+    return reports.totals(day)
+
+
+def leave_out_short_sellers(screen, totals, rules):
+    """``screen`` with its candidates taken again without the top 20% by S3, and what was left out."""
+    from .candidates import pick
+    from .mini_swing import short_flags
+
+    codes = screen.get("eligible_codes", [])
+    left = short_flags(codes, totals)[0]
+    values = sorted(totals.get(c, 0.0) for c in codes)
+    cut = values[min(int(0.8 * len(values)), len(values) - 1)] if values else None
+    ordered = sorted(screen.get("scored", {}).values(), key=lambda r: r["place"])
+    dropped = [dict(place=r["place"], code=r["code"], name=r["name"], short_pct=round(100 * totals[r["code"]], 2))
+               for r in screen.get("candidates", []) if r["code"] in left]
+    out = dict(screen, candidates=pick(ordered, rules, left))
+    return out, dict(rule=SHORT_RULE, status="applied", eligible=len(codes), left_out_count=len(left),
+                     cut_pct=None if cut is None else round(100 * cut, 2), left_out_of_top=dropped)
 
 
 def path(reports_dir, day):
     return Path(reports_dir) / f"{day}-top20.json"
 
 
-def save(reports_dir, day, screen):
+def save(reports_dir, day, screen, short_filter=None):
     """Keep the fields the evening check reads; raises when the screen did not complete."""
     if screen.get("status") not in ("completed", "no_candidates"):
         raise ValueError(f"スクリーニングが完了していない（{screen.get('status')}: {screen.get('reason', '')}）")
@@ -37,6 +81,8 @@ def save(reports_dir, day, screen):
             for c in screen.get("candidates", [])[:TOP]]
     body = dict(as_of=screen["as_of"], rule_version=screen.get("rule_version"), rules=screen.get("rules"),
                 eligible=screen.get("eligible"), entries=rows)
+    if short_filter is not None:
+        body["short_filter"] = short_filter
     target = path(reports_dir, day)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(body, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -64,7 +110,8 @@ def section(top, held_codes, watch_section, max_names):
                               lot_cost_yen=row["lot_cost_yen"], plan=DEFAULT_PLAN))
             tag = "pick"
         entries.append(dict(row, tag=tag))
-    return dict(as_of=top["as_of"], entries=entries, free_slots=free, picks=picks, note=NOTE)
+    return dict(as_of=top["as_of"], entries=entries, free_slots=free, picks=picks, note=NOTE,
+                short_filter=top.get("short_filter"))
 
 
 TAGS = dict(held="保有中", watched="監視リストにある（自分の条件で判定）", pick="明日の寄付きの候補")
@@ -92,7 +139,22 @@ def lines(sec):
         tag = f" ← {TAGS[r['tag']]}" if r["tag"] else ""
         out.append(f"- {r['place']}. {r['name']}（{r['code'][:4]}）{r['close']:,.0f}円・100株 約{r['lot_cost_yen']:,}円・"
                    f"予想PER {per}・20日 {change}{tag}")
+    out += short_lines(sec.get("short_filter"))
     return out + ["", f"注：{sec['note']}"]
+
+
+def short_lines(short):
+    if short is None:
+        return []
+    if short.get("status") != "applied":
+        return ["", f"空売りの大口報告で外す処理ができなかった（{short.get('reason', '')}）。上位20は外さずに並べている"]
+    head = (f"空売りの大口報告で外した銘柄：対象{short['eligible']}銘柄のうち、報告の合計が {short['cut_pct']}% 以上の"
+            f"{short['left_out_count']}銘柄")
+    if not short["left_out_of_top"]:
+        return ["", head + "（元の上位20には入っていなかった）"]
+    return ["", head + "。元の上位20から外したもの："] + [
+        f"- 元の{r['place']}位 {r['name']}（{r['code'][:4]}）：空売りの大口報告 計{r['short_pct']}%"
+        for r in short["left_out_of_top"]]
 
 
 def action_lines(sec):

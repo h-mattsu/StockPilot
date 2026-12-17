@@ -201,14 +201,7 @@ def screen_candidates(day, issues, snapshots, valuations, rules=ScreenRules(), f
     ordered = sorted(rows.values(), key=lambda r: (-r["score"], r["code"]))
     for place, row in enumerate(ordered, 1):
         row["place"] = place
-    picked, per_sector = [], {}
-    for row in ordered:
-        if len(picked) >= rules.top:
-            break
-        if per_sector.get(row["sector"], 0) >= rules.max_per_sector:
-            continue
-        per_sector[row["sector"]] = per_sector.get(row["sector"], 0) + 1
-        picked.append(row)
+    picked = pick(ordered, rules)
     extra = {}
     if rules.one_off_net_ratio is not None:
         extra["one_off_adjusted"] = sorted(c for c, r in rows.items() if "one_off" in r)
@@ -216,6 +209,19 @@ def screen_candidates(day, issues, snapshots, valuations, rules=ScreenRules(), f
     return dict(status="completed", as_of=str(day), rule_version=rules.version, rules=rules.to_json(),
                 eligible=len(rows), excluded=excluded, candidates=picked, **extra,
                 eligible_codes=sorted(rows), scored=rows, dropped=dropped)
+
+
+def pick(ordered, rules, skip=frozenset()):
+    """The first ``rules.top`` rows in ``ordered``, at most ``rules.max_per_sector`` a sector, leaving out ``skip``."""
+    picked, per_sector = [], {}
+    for row in ordered:
+        if len(picked) >= rules.top:
+            break
+        if row["code"] in skip or per_sector.get(row["sector"], 0) >= rules.max_per_sector:
+            continue
+        per_sector[row["sector"]] = per_sector.get(row["sector"], 0) + 1
+        picked.append(row)
+    return picked
 
 
 def lookup(result, codes):

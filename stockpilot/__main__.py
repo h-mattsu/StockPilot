@@ -403,8 +403,15 @@ def main() -> int:
                 limit = Decimal(str(watch_rules["max_yen"])) if watch_rules.get("max_yen") else None
                 rules = candidates.v2_rules(max_lot_cost_yen=limit, top=daily_picks.TOP, max_per_sector=2)
                 day = args.date or datetime.now(JAPAN.timezone).date()
-                body = daily_picks.save(args.reports, day,
-                                        candidates.run_screen(JQuantsMarketData(api_key, retry_rate_limits=True), day, rules))
+                source = JQuantsMarketData(api_key, retry_rate_limits=True)
+                screen, short = candidates.run_screen(source, day, rules), None
+                if screen.get("status") == "completed":
+                    try:
+                        totals = daily_picks.short_totals(source, candidates.recent_sessions(source, day), day)
+                        screen, short = daily_picks.leave_out_short_sellers(screen, totals, rules)
+                    except Exception as err:  # e.g. the plan no longer covers short selling: keep the screen as is
+                        short = dict(rule=daily_picks.SHORT_RULE, status="missing", reason=str(err))
+                body = daily_picks.save(args.reports, day, screen, short)
                 print(f"{daily_picks.path(args.reports, day)}：{len(body['entries'])}銘柄")
                 return 0
             if args.holdings_step == "check":
