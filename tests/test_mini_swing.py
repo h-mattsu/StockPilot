@@ -156,3 +156,59 @@ class WickTest(TestCase):
         self.assertEqual(anyone, {"0", "1", "2"})
         self.assertEqual(ms.short_flags(codes, {"0": 0.5}), ({"0"}, {"0"}))
         self.assertEqual(ms.short_flags(codes, {}), (set(), set()))
+
+
+def summary_row(disc, per_type, start, end, fy_start, fy_end, time="15:00:00"):
+    return dict(DiscDate=disc, DiscTime=time, Code="10000", DiscNo=disc.replace("-", "") + per_type,
+                DocType=f"{'FY' if per_type == 'FY' else per_type}FinancialStatements_Consolidated_JP",
+                CurPerType=per_type, CurPerSt=start, CurPerEn=end, CurFYSt=fy_start, CurFYEn=fy_end)
+
+
+class EarningsFlagsTest(TestCase):
+    def reports(self, *rows):
+        from stockpilot.jquants import JQuantsMarketData
+
+        return [JQuantsMarketData.parse_summary(r) for r in rows]
+
+    def setUp(self):
+        # A March year-end company: 2Q of FY2024 out on 2024-11-08, 3Q on 2025-02-07; the next 2Q is due ~2025-11-08.
+        self.rows = self.reports(
+            summary_row("2024-11-08", "2Q", "2024-04-01", "2024-09-30", "2024-04-01", "2025-03-31"),
+            summary_row("2025-08-08", "1Q", "2025-04-01", "2025-06-30", "2025-04-01", "2026-03-31"),
+            summary_row("2025-11-10", "2Q", "2025-04-01", "2025-09-30", "2025-04-01", "2026-03-31"))
+
+    def test_estimate_inside_the_holding(self):
+        # Decided Thu 2025-11-06, held Fri 11-07 to Tue 11-11: the estimate (Sat 11-08 -> Fri 11-07) falls inside.
+        main, scheduled, actual, when = ms.earnings_flags(self.rows, date(2025, 11, 6), date(2025, 11, 7),
+                                                         date(2025, 11, 11))
+        self.assertEqual((main, scheduled, actual, when), (True, True, True, date(2025, 11, 7)))
+
+    def test_overdue_estimate_still_leaves_out(self):
+        main, scheduled, actual, when = ms.earnings_flags(self.rows, date(2025, 11, 7), date(2025, 11, 10),
+                                                         date(2025, 11, 12))
+        self.assertEqual((main, scheduled, actual), (True, False, True))  # due 11-07, not out by the cut
+        # Once the 2Q is out, the next estimate is the 3Q's (a year after nothing: period end + 45 days).
+        main, _, actual, when = ms.earnings_flags(self.rows, date(2025, 11, 11), date(2025, 11, 12),
+                                                  date(2025, 11, 14))
+        self.assertEqual((main, actual), (False, False))
+        self.assertGreater(when, date(2025, 12, 1))
+
+    def test_report_after_the_cut_is_not_known(self):
+        rows = self.rows[:2] + self.reports(
+            summary_row("2025-11-06", "2Q", "2025-04-01", "2025-09-30", "2025-04-01", "2026-03-31", time="17:30:00"))
+        main, _, actual, _ = ms.earnings_flags(rows, date(2025, 11, 6), date(2025, 11, 7), date(2025, 11, 11))
+        self.assertTrue(main)  # the 17:30 statement is unknown at the decision: still due
+        self.assertTrue(actual)
+
+    def test_no_reports(self):
+        self.assertEqual(ms.earnings_flags([], date(2025, 11, 6), date(2025, 11, 7), date(2025, 11, 11)),
+                         (False, False, False, None))
+
+
+class WeekdaysTest(TestCase):
+    def test_same_day_is_zero(self):
+        from stockpilot.valuation import weekdays_between
+
+        self.assertEqual(weekdays_between(date(2025, 11, 7), date(2025, 11, 7)), 0)
+        self.assertEqual(weekdays_between(date(2025, 11, 7), date(2025, 11, 10)), 1)
+        self.assertEqual(weekdays_between(date(2025, 11, 10), date(2025, 11, 7)), -1)

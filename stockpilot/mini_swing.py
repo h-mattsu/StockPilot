@@ -608,3 +608,150 @@ def run_v2(root, out, supply_root="data/supply"):
     (Path(out) / "results-v2.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
                                                encoding="utf-8")
     return result
+
+
+# mini-swing-v3 (docs/analysis/mini-swing/protocol-v3.md): leaving out the candidates whose results are expected
+# while held, on top of v2's S3 exclusion.
+V3 = "mini-swing-v3"
+V3_A_FIRST = date(2018, 1, 1)
+DECISION_CUT = (17, 0)
+LAST_SALE = (15, 30)
+OVERDUE_DAYS = 30
+
+
+def earnings_flags(reports, decided, first, last, estimate=None):
+    """``(main, scheduled_only, actual, estimated_date)`` for a stock bought on ``first`` and held until ``last``.
+
+    ``reports`` are the stock's parsed financial summaries (any publication time); only those out by 17:00 on
+    ``decided`` feed the estimate (``stockpilot.valuation.next_earnings``). ``actual`` (hindsight) says whether a
+    statement came out after that cut and by 15:30 on ``last``.
+    """
+    from datetime import datetime, time, timedelta
+
+    from .market import JAPAN
+    from .valuation import next_earnings, statements
+
+    zone = JAPAN.timezone
+    cut = datetime.combine(decided, time(*DECISION_CUT), zone)
+    end = datetime.combine(last, time(*LAST_SALE), zone)
+    known = [r for r in reports if r.published_at <= cut]
+    actual = any(cut < r.published_at <= end for r in statements(reports))
+    if estimate is None:
+        estimate = next_earnings(known, decided).get("estimated_date") if known else None
+    if estimate is None:
+        return False, False, actual, None
+    scheduled = first <= estimate <= last
+    overdue = decided - timedelta(days=OVERDUE_DAYS) <= estimate <= decided
+    return scheduled or overdue, scheduled, actual, estimate
+
+
+def replay_v3(root, supply_root):
+    """``{"P1_open": [...], "day_open": [...]}`` rows ``(day, buy, sell, why, s3_top, main, scheduled, actual)``.
+
+    For the day trade the holding is day 1 only, so the flags use day 1 as the last day (and no overdue estimate
+    leaves it out: only ``scheduled``).
+    """
+    from collections import deque
+
+    from . import supply_data
+    from .jquants import JQuantsMarketData
+    from .market import MarketDataError
+    from .supply_backtest import ShortReports
+    from .swing_data import load
+
+    sessions, bars, masters, _ = load(root)
+    shorts = ShortReports(strict=True)
+    reports = {}
+    out = {"P1_open": [], "day_open": []}
+    order_days, hold = PLANS["P1"]
+    reach = hold + 2
+    window = deque(maxlen=AVERAGE_DAYS + reach)
+    for day, rows in bars():
+        window.append((day, rows))
+        shorts.add(supply_data.read(supply_root, "short_positions", day))
+        for row in supply_data.read(supply_root, "fins_summary", day) or []:
+            if "FinancialStatements" not in (row.get("DocType") or ""):
+                continue
+            try:
+                reports.setdefault(row["Code"], []).append(JQuantsMarketData.parse_summary(row))
+            except (MarketDataError, KeyError):
+                continue
+        if len(window) < window.maxlen:
+            continue
+        decided, prev = window[AVERAGE_DAYS - 1]
+        held = [d for d, _ in list(window)[AVERAGE_DAYS:AVERAGE_DAYS + hold + 1]]
+        trade_day = held[0]
+        reported = shorts.totals(decided)
+        if not (V3_A_FIRST <= trade_day <= PERIOD_B[1]):
+            continue
+        common = masters.get(f"{decided:%Y-%m}", {})
+        eligible = [c for c, b in prev.items() if c in common and b[C] and b[5] and b[6]
+                    and b[5] >= MIN_TURNOVER and b[6] <= MAX_PRICE]
+        top, _ = short_flags(eligible, reported)
+        for code in sample(eligible, decided):
+            path = [r.get(code) for _, r in list(window)[AVERAGE_DAYS:]]
+            path = [None if b is None or None in b[:4] else b for b in path]
+            mine = reports.get(code, [])
+            swing = earnings_flags(mine, decided, held[0], held[-1])
+            done = simulate_order(path, None, order_days, hold)
+            if done is not None:
+                out["P1_open"].append((trade_day, *done, code in top, *swing[:3]))
+            one = earnings_flags(mine, decided, held[0], held[0], estimate=swing[3])
+            done = simulate_order(path, None, 0, 0)
+            if done is not None:
+                out["day_open"].append((trade_day, *done, code in top, one[1], one[1], one[2]))
+    return out
+
+
+def score_v3(trades, v2_reference=None):
+    cost = "0.0005"
+    c = float(cost)
+    result = {}
+    for name, s3_first in (("P1_open_s3", True), ("P1_open", False), ("day_open", False)):
+        rows = trades["day_open" if name == "day_open" else "P1_open"]
+        if s3_first:
+            rows = [r for r in rows if not r[4]]
+        a, b = periods(rows, V3_A_FIRST)
+        entry = dict(before_A=describe(a), before_B=describe(b))
+        for form, flag in (("main", 5), ("scheduled", 6), ("actual_hindsight", 7)):
+            ka, kb = [r for r in a if not r[flag]], [r for r in b if not r[flag]]
+            xa, xb = [r for r in a if r[flag]], [r for r in b if r[flag]]
+            entry[form] = dict(kept_A=describe(ka), kept_B=describe(kb), left_out_A=describe(xa),
+                               left_out_B=describe(xb), vs_before_A=difference(ka, a, c),
+                               vs_before_B=difference(kb, b, c))
+        flagged = [r for r in a + b if r[5]]
+        actual = [r for r in a + b if r[7]]
+        entry["estimate_check"] = dict(
+            main_flagged=len(flagged), actual=len(actual),
+            flagged_with_actual_pct=round(100 * sum(r[7] for r in flagged) / len(flagged), 1) if flagged else None,
+            actual_caught_pct=round(100 * sum(r[5] for r in actual) / len(actual), 1) if actual else None)
+        result[name] = entry
+    main = result["P1_open_s3"]
+    mean = lambda part: main["main"][f"kept_{part}"][cost]["mean_pct"]
+    base = lambda part: main[f"before_{part}"][cost]["mean_pct"]
+    vs = main["main"]["vs_before_B"]
+    better = (all(mean(x) > base(x) for x in "AB") and vs.get("month_low_pct") is not None
+              and vs["month_low_pct"] > 0 and vs["years_positive"] >= 3)
+    verdicts = dict(earnings_exclusion="外すと良くなる" if better else "差を確認できない（採用しない）")
+    if v2_reference is not None:
+        b_all = summarize([r[:3] for r in periods(trades["P1_open"], V3_A_FIRST)[1]], c)
+        b_s3 = summarize([r[:3] for r in periods(trades["P1_open"], V3_A_FIRST)[1] if not r[4]], c)
+        ref_all, ref_s3 = v2_reference["all_B"][cost], v2_reference["top20"]["kept_B"][cost]
+        verdicts["v2_match"] = (b_all["n"], b_all["mean_pct"], b_s3["n"], b_s3["mean_pct"]) == \
+            (ref_all["n"], ref_all["mean_pct"], ref_s3["n"], ref_s3["mean_pct"])
+    return verdicts, result
+
+
+def run_v3(root, out, supply_root="data/supply"):
+    trades = replay_v3(root, supply_root)
+    v2 = Path("docs/analysis/mini-swing/results-v2.json")
+    reference = json.loads(v2.read_text(encoding="utf-8"))["short_exclusion"]["P1_open"] if v2.exists() else None
+    verdicts, table = score_v3(trades, reference)
+    sha = Path("docs/analysis/mini-swing/protocol-v3-sha256.txt")
+    result = dict(version=V3, protocol_sha256=sha.read_text().strip() if sha.exists() else None,
+                  period_a=[str(V3_A_FIRST), str(PERIOD_A[1])], period_b=[str(d) for d in PERIOD_B],
+                  per_day=PER_DAY, overdue_days=OVERDUE_DAYS, verdicts=verdicts, results=table)
+    Path(out).mkdir(parents=True, exist_ok=True)
+    (Path(out) / "results-v3.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
+                                               encoding="utf-8")
+    return result

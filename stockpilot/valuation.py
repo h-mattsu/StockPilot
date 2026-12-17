@@ -57,7 +57,7 @@ def nearest_weekday(day: date) -> date:
 
 def weekdays_between(start: date, end: date) -> int:
     """Weekdays in (start, end]. Exchange holidays are not removed."""
-    if end <= start:
+    if end < start:
         return -weekdays_between(end, start)
     return sum((start + timedelta(days=n)).weekday() < 5 for n in range(1, (end - start).days + 1))
 
