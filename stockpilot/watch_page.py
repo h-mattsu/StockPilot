@@ -251,7 +251,8 @@ def summary_row(n, row):
         hits = None if pick.get("fill_pct") is None else round(pick["fill_pct"] * row["fill_days"] / 100)
         fill = "—" if hits is None else f"{pick['fill_pct']}%（{hits}/{row['fill_days']}日）"
         up = row.get("raised")
-        raised = "—" if up is None else (f"{yen(up['price'])}円（−{up['depth_pct']:.1f}%・"
+        raised = "—" if up is None else (f"{yen(up['price'])}円（"
+                                         + ("終値" if up["depth_pct"] < 0.05 else f"−{up['depth_pct']:.1f}%") + "・"
                                          + ("—" if up["fill_pct"] is None else f"{up['fill_pct']}%") + "）")
         lot = f"{row['lot_yen'] / 10000:.1f}万円" + ("（上限超え）" if row["over_yen"] else "")
         tp, sl = row["plan_prices"]

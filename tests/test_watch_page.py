@@ -85,6 +85,10 @@ class WatchPageTest(TestCase):
         self.assertEqual((up["price"], up["fill_pct"], round(up["depth_pct"], 6)), (995, 100, 0.5))
         self.assertEqual(wp.raised_limit(1000.0, dict(price=995), history)["price"], 1000)  # the close, no higher
         self.assertIsNone(wp.raised_limit(1000.0, dict(price=1000), history))
+        self.assertIn("| 1,439円（終値・", wp.summary_row(1, dict(
+            code="23310", name="N", group=0, status="buy", close=1439.5, earnings_in_plan=False, cancel=[],
+            pick=dict(price=1432, depth_pct=0.5, fill_pct=67), fill_days=60, lot_yen=143200, over_yen=False,
+            plan_prices=(1474, 1360), raised=dict(price=1439, depth_pct=0.03, fill_pct=78))))
         self.assertIsNone(wp.raised_limit(1000.0, dict(price=990), history, ceiling=992))  # the user's own price
 
     def test_touching_the_limit_is_not_a_fill(self):
