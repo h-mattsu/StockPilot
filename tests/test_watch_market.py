@@ -23,10 +23,12 @@ MARKET = dict(events=[dict(name="日銀 金融政策決定会合", kind="boj", d
 
 class WatchMarketTest(TestCase):
     def test_before_the_morning_check(self):
-        text = "\n".join(wm.lines(MARKET, None, ROWS, SECTORS.get, LABEL))
-        self.assertIn("**日銀 金融政策決定会合**（12/18）：結果は昼ごろ", text)
-        self.assertIn("注文はこれを見てから置く", text)
-        self.assertNotIn("つられやすいか", text)  # nothing measured: no table
+        text = "\n".join(wm.lines(MARKET, None, date(2026, 12, 18)))
+        self.assertIn("**日銀 金融政策決定会合（12/18）**　結果は昼ごろ", text)
+        self.assertIn("**米国現地の対象日** 2026-12-17", text)
+        self.assertIn("朝7:00 JSTに確認開始", text)
+        self.assertIn("| S&P 500 | — | — | 確認待ち |", text)
+        self.assertEqual(text.count("| 確認待ち |"), 5)
 
     def test_measured_table(self):
         measured = dict(first="2017-01-05", last="2026-12-17", big_drop_pct=-2.0,
@@ -36,7 +38,7 @@ class WatchMarketTest(TestCase):
                                  "7050": dict(name="銀行", gap_per_pct=0.49, after_drop=None),
                                  "5050": dict(name="陸運", gap_per_pct=0.29,
                                               after_drop=dict(gap_pct=-1.08, intraday_pct=0.35))})
-        text = "\n".join(wm.lines(MARKET, None, ROWS, SECTORS.get, LABEL, measured))
+        text = "\n".join(wm.sensitivity(measured, ROWS, SECTORS.get, LABEL))
         self.assertIn("| 石油・石炭 | 0.48% | -1.8%／+0.3% | 1.出光興産（5019） |", text)
         self.assertIn("| 銀行 | 0.49% | — | 2.スルガ銀行（8358） |", text)
         self.assertTrue(text.index("| 銀行") < text.index("| 石油") < text.index("| 陸運"))
@@ -44,17 +46,35 @@ class WatchMarketTest(TestCase):
 
     def test_big_drop_marked(self):
         pre = dict(checked_at="2026-12-18T07:30:00+09:00", us=us(-2.3, -3.1, 31.0), stale=[])
-        text = "\n".join(wm.lines(MARKET, pre, ROWS, SECTORS.get, LABEL))
-        self.assertIn("前夜の米国（07:30 時点）", text)
-        self.assertIn("**大きく下げた**（S&P 500 -2.30%、NASDAQ総合 -3.10%、VIX 31.0）", text)
+        text = "\n".join(wm.lines(MARKET, pre))
+        self.assertIn("07:30 JST時点・3/5指標を確認", text)
+        self.assertIn("基準に該当（S&P 500 -2.30%、NASDAQ総合 -3.10%、VIX 31.0）", text)
         calm = dict(pre, us=us(-1.0, -1.5, 25.0))
-        self.assertIn("大きな下げはない", "\n".join(wm.lines(MARKET, calm, ROWS, SECTORS.get, LABEL)))
+        self.assertIn("基準に該当なし", "\n".join(wm.lines(MARKET, calm)))
         old = dict(pre, us={k: dict(v, date="2026-12-16") for k, v in pre["us"].items()},
                    expected_us_session="2026-12-17", stale=["S&P 500", "NASDAQ総合", "VIX"])
-        text = "\n".join(wm.lines(MARKET, old, ROWS, SECTORS.get, LABEL))
-        self.assertIn("12/16・古い値", text)
-        self.assertIn("大きな下げの判定は未確認", text)
-        self.assertNotIn("**大きく下げた**", text)
+        text = "\n".join(wm.lines(MARKET, old))
+        self.assertIn("旧値（12/16）", text)
+        self.assertIn("**急変の目安** 未確認", text)
+        self.assertNotIn("基準に該当", text)
+
+    def test_editions_keep_five_market_rows_and_distinguish_sources(self):
+        quotes = us(1.17, 1.48, 23.77)
+        quotes["SP500"].update(value=6974.08, source="apnews.com", source_url="https://apnews.com/article/example")
+        quotes["DEXJPUS"] = dict(label="ドル円", date="2026-12-17", value=162.12, change_1_obs_pct=None,
+                               observed_at="2026-12-18T06:20:00+09:00", source="reuters.com",
+                               source_url="https://www.reuters.com/example")
+        pre = dict(checked_at="2026-12-18T07:00:00+09:00", expected_us_session="2026-12-17", us=quotes)
+        evening, morning = wm.lines(MARKET, None, date(2026, 12, 18)), wm.lines(MARKET, pre)
+
+        def table_labels(lines):
+            return [line.split("|")[1].strip() for line in lines if line.startswith("|")][2:]
+
+        self.assertEqual(table_labels(evening), table_labels(morning))
+        self.assertEqual(table_labels(morning), ["S&P 500", "NASDAQ総合", "NYダウ", "VIX", "ドル円"])
+        self.assertIn("| S&P 500 | 6,974.08 | +1.17% | 確認済み・[apnews.com](<https://apnews.com/article/example>) |", morning)
+        self.assertIn("| NYダウ | — | — | 未確認 |", morning)
+        self.assertIn("参考値 12/18 06:20 JST", "\n".join(morning))
 
     def test_next_preopen_and_sectors(self):
         root = Path(tempfile.mkdtemp())

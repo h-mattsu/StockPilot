@@ -14,7 +14,8 @@ import gzip
 import json
 from pathlib import Path
 
-from .market_view import last_us_session, short, us_line, web_sources
+from .market_view import US_ORDER, last_us_session, short
+from .market_web import LABELS
 
 DROP_PCT = -2.0
 VIX_HIGH = 30.0
@@ -81,48 +82,80 @@ def us_text(us, expected=None):
     return "、".join(parts)
 
 
-def lines(market, preopen, order, sector_of, label, measured=None):
-    """The page's market section; ``order`` are the page rows in table order, ``sector_of`` maps a code to its
-    sector and ``label`` a row to its name with code."""
-    out = ["## 予定と米国の流れ（参考）", ""]
-    events = (market or {}).get("events")
-    if events:
-        for e in events:
-            out.append(f"- **{e['name']}**（{e['date'][5:].replace('-', '/')}）：{WHEN.get(e['kind'], '')}")
-    elif events is not None:
-        out.append("- 今後5営業日に、市場全体の大きな予定はない")
-    us = (market or {}).get("us")
-    if us:
-        out.append(f"- 引けの時点で分かっていた米国：{us_text(us)}")
+def us_row(key, row, expected, checked):
+    name = LABELS[key]
+    if row is None or (expected and row["date"] > expected):
+        state = "未確認" if checked else "確認待ち"
+        return f"| {name} | — | — | {state} |"
+
+    value = f"{row['value']:,.2f}"
+    change = row["change_1_obs_pct"]
+    change = f"{change:+.2f}%" if change is not None else "—"
+    state = "確認済み" if row["date"] == expected else f"旧値（{row['date'][5:].replace('-', '/')}）"
+    if row.get("observed_at"):
+        observed = row["observed_at"][5:16].replace("-", "/").replace("T", " ")
+        state += f"・参考値 {observed} JST"
+    if "（概算）" in row["label"]:
+        state += "・概算"
+    if (source := row.get("source")):
+        url = row.get("source_url")
+        state += f"・[{source}](<{url}>)" if url else f"・{source}"
+    return f"| {name} | {value} | {change} | {state} |"
+
+
+def lines(market, preopen, target=None):
+    """Render the same market and events blocks for the evening and morning editions."""
+    market = market or {}
     if preopen is None:
-        out.append("- 前夜の米国：確認待ち（取引日の朝7時に確認を開始）。**注文はこれを見てから置く**")
+        us = {}
+        expected = str(last_us_session(target)) if target else None
+        status = "確認待ち（取引日の朝7:00 JSTに確認開始）"
+        move = "朝の確認待ち"
     else:
         us = preopen.get("us", {})
         checked = preopen["checked_at"]
         expected = preopen.get("expected_us_session") or str(last_us_session(date.fromisoformat(checked[:10])))
-        current = {k: v for k, v in us.items() if v["date"] == expected}
-        drop = big_drop(current)
-        out.append(f"- 前夜の米国（{checked[11:16]} 時点）：{us_text(us, expected) or '取得できない'}")
-        if (sources := web_sources(us)):
-            out.append(f"  - ウェブで確認した値の出典　{sources}")
-        if (unconfirmed := preopen.get("stale", []) + preopen.get("unavailable", [])):
-            out.append(f"  - {'・'.join(unconfirmed)} は {expected[5:]} の値がまだない"
-                       "（米国が休場なら問題ない）")
-        if drop:
-            out.append("  - **大きく下げた**（" + "、".join(drop) + "）：寄付きが安く始まりやすい（下の表）。過去の検証（mini-swing-v5）では、"
-                       "その朝に買った取引が他の朝より悪かったことはなく、見送る根拠はない。損切りの逆指値は必ず置く")
+        current = {k: us[k] for k in US_ORDER if k in us and us[k]["date"] == expected}
+        status = f"{checked[11:16]} JST時点・{len(current)}/{len(US_ORDER)}指標を確認"
+        if (drop := big_drop(current)):
+            move = "基準に該当（" + "、".join(drop) + "）"
         elif {"SP500", "NASDAQCOM", "VIXCLS"} <= current.keys():
-            out.append("  - 大きな下げはない（S&P500・ナスダック −2% 以下、VIX 30 以上のどれにも当たらない）")
+            move = "基準に該当なし"
         else:
-            out.append("  - 大きな下げの判定は未確認（対象日の指標が不足）")
-    if measured:
-        out += sensitivity(measured, order, sector_of, label)
-    out.append("")
-    return out
+            move = "未確認（対象日の指標が不足）"
+    out = [
+        "## 前夜の米国市場", "",
+        f"- **米国現地の対象日** {expected or '—'}",
+        f"- **確認状況** {status}",
+        f"- **急変の目安** {move}",
+        "",
+        "| 指標 | 終値・参考値 | 前日比 | 確認状況・出典 |",
+        "| --- | ---: | ---: | --- |",
+    ]
+    out.extend(us_row(key, us.get(key), expected, preopen is not None) for key in US_ORDER)
+    out += ["", "急変の目安はS&P 500かNASDAQ総合が−2%以下、またはVIXが30以上。寄付き前の確認に使う参考情報です。"]
+    if (evening_us := market.get("us")):
+        out += ["", f"東京引け時点で分かっていた米国（参考）　{us_text(evening_us)}"]
+
+    out += ["", "## 主な予定", ""]
+    events = market.get("events")
+    if events:
+        for event in events:
+            day = event["date"][5:].replace("-", "/")
+            when = WHEN.get(event["kind"])
+            out.append(f"- **{event['name']}（{day}）**" + (f"　{when}" if when else ""))
+    elif events is not None:
+        out.append("今後5営業日に、市場全体の大きな予定はありません。")
+    else:
+        out.append("今後の予定は未確認です。")
+    return out + [""]
 
 
 def sensitivity(measured, order, sector_of, label):
     """The table of how each watched stock's sector followed last night's S&P 500, most sensitive first."""
+    out = ["## 米国市場と業種の関係（過去実績）", ""]
+    if not measured:
+        return out + ["集計データは未取得です。"]
     sectors, market = measured["sectors"], measured["market"]
     drop = market.get(f"≤{int(measured['big_drop_pct'])}%")
     groups = {}
@@ -142,7 +175,7 @@ def sensitivity(measured, order, sector_of, label):
             v = sectors[key]
             after = v["after_drop"] and (v["after_drop"]["gap_pct"], v["after_drop"]["intraday_pct"])
             rows.append((v["gap_per_pct"], v["name"], after, names))
-    out = ["", f"### 前夜の米国にどれだけつられやすいか（{measured['first'][:4]}〜{measured['last'][:4]}年の実績）", "",
+    out += [f"集計期間 {measured['first'][:4]}〜{measured['last'][:4]}年", "",
            "| 業種 | 前夜の S&P500 が1%動いたときの寄付き | S&P500 −2%以下の翌日（寄付き／日中） | 銘柄（一覧の順） |",
            "| --- | --- | --- | --- |"]
     for per, name, after, names in sorted(rows, key=lambda x: -x[0]):

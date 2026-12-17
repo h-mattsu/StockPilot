@@ -1,12 +1,13 @@
 import json
 import subprocess
 import tempfile
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest import TestCase
 
 from stockpilot import watch_page as wp
 from stockpilot import watch_publish as pub
+from stockpilot import watch_market
 
 
 def bars(closes, low_gap=0.02):
@@ -46,12 +47,12 @@ class WatchPageTest(TestCase):
         self.assertTrue(rows[2]["pick"]["own"])  # never above the user's own price
         self.assertEqual(rows[2]["pick"]["price"], 960)
         text = "\n".join(wp.lines("2026-12-17", rows, 3))
-        self.assertIn("買ってもいいのはN20000（2000）の1銘柄", text)
+        self.assertIn("**終値条件達成** 1銘柄", text)
         self.assertIn("| 1 | N20000（2000） | **買ってもいい** | 1,000円 | **990円**（−1.0%） | 100%（60/60日） | 9.9万円 | "
                       "1,019円 | 940円 |", text)
         self.assertIn("| 3 | N10000（1000） | 待つ | 1,000円 | 960円・条件を満たしてから（−4.0%） |", text)
-        self.assertIn("指値を置くのは空き枠の数（3）まで", text)
-        self.assertIn("監視は5銘柄", text)
+        self.assertIn("**空き枠までの上位候補** N20000（2000）", text)
+        self.assertIn("**監視** 5銘柄", text)
 
     def test_buyable_in_screen_order(self):
         met = [dict(key="above_sma", label="20日平均", met=True)]
@@ -73,20 +74,28 @@ class WatchPageTest(TestCase):
         rows = wp.build(report, [dict(code="10000", buy=dict(above_sma=20))],
                         {"10000": bars([3540.0] * 61, low_gap=0.015)})
         text = wp.lead("2026-12-17", rows, 1, [date(2026, 12, 18), date(2026, 12, 21), date(2026, 12, 22)])
-        self.assertIn("12/18（金）に買うと、売りの期限は12/22（火）の引け", text)
+        self.assertIn("**注文対象日** 12/18（金）", text)
+        self.assertIn("**注文対象日に買った場合の売却期限** 12/22（火）の引け", text)
         self.assertIn("（上限超え）", "\n".join(wp.body(rows)))
 
-    def test_stamp_says_before_or_after_the_us_session(self):
-        from datetime import datetime
-
+    def test_evening_and_morning_keep_the_same_page_sections_and_orders(self):
+        day = date(2026, 12, 17)
+        target = date(2026, 12, 18)
         made = datetime(2026, 12, 17, 18, 5)
-        self.assertIn("**作成 2026-12-17 18:05（米国の取引の前の版）**", wp.stamp(made))
-        pre = dict(checked_at="2026-12-18T07:40:00+09:00", stale=[],
-                   us=dict(SP500=dict(date="2026-12-17"), DEXJPUS=dict(date="2026-12-16")))
-        text = wp.stamp(datetime(2026, 12, 18, 7, 41), pre)
-        self.assertIn("**作成 2026-12-18 07:41（米国の取引の後の版）**：前夜の米国（12/17の終値、07:40 取得）を反映", text)
-        late = dict(pre, stale=["ドル円"], expected_us_session="2026-12-17")
-        self.assertIn("ドル円 は 12/17 の値がまだない", wp.stamp(made, late))
+        pre = dict(checked_at="2026-12-18T07:00:00+09:00", expected_us_session="2026-12-17",
+                   us=dict(SP500=dict(date="2026-12-17", label="S&P 500", value=6974.08,
+                                      change_1_obs_pct=1.17, source="Cboe")))
+        report = dict(watchlist=dict(entries=[row("10000", "buy", 1000.0, [])]))
+        rows = wp.build(report, [], {"10000": bars([1000.0] * 61)})
+        history = watch_market.sensitivity(None, [], {}.get, str)
+        evening = wp.lines(day, rows, 1, watch_market.lines({}, None, target), wp.stamp(made), [target], history)
+        morning = wp.lines(day, rows, 1, watch_market.lines({}, pre, target),
+                           wp.stamp(datetime(2026, 12, 18, 7, 2), pre), [target], history)
+        self.assertEqual(evening[2], "**夕方版** ／ 更新 2026-12-17 18:05 JST")
+        self.assertEqual(morning[2], "**朝版** ／ 更新 2026-12-18 07:02 JST")
+        sections = [line for line in evening if line.startswith("## ")]
+        self.assertEqual(sections, [line for line in morning if line.startswith("## ")])
+        self.assertEqual(evening[evening.index("## 監視銘柄と指値"):], morning[morning.index("## 監視銘柄と指値"):])
 
     def test_waiting_for_a_rise_still_has_a_limit(self):
         report = dict(watchlist=dict(slots_free=3, entries=[
