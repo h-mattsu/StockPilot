@@ -352,8 +352,6 @@ def main() -> int:
                 print(f"監視に追加：{e.name}（{e.code[:4]}）{e.reasons[0]}")
         following = None
         try:  # the sessions after ``day`` for the sell deadline; the page is made without it when unavailable
-            from .jquants import JQuantsMarketData
-
             ahead = JQuantsMarketData(os.environ["JQUANTS_API_KEY"].strip()).calendar(day + timedelta(days=1),
                                                                                       day + timedelta(days=20))
             following = sorted(d for d, trading in ahead.items() if trading)

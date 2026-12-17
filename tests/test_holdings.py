@@ -406,6 +406,35 @@ class HoldingsCliTest(TestCase):
                          ("19610", D("2518"), D("2700"), date(2026, 12, 20)))
         self.assertEqual(positions[0].plan, dict(target_pct=8.0, stop_pct=-5.0, max_sessions=15, set_on="2026-12-09"))
 
+    def test_preopen_reaches_the_market_data(self):
+        # A function-local import of JQuantsMarketData elsewhere in main() once made this name unbound here.
+        import io
+        from contextlib import redirect_stdout
+        from unittest.mock import patch
+        from stockpilot.__main__ import main as cli
+
+        class Calendar:
+            def __init__(self, *args, **kwargs):
+                pass
+
+            def calendar(self, start, end):
+                return {date(2026, 12, 17): True, date(2026, 12, 18): True}
+
+        seen = {}
+
+        def preopen(reports, day, now, download, previous, search=None):
+            seen.update(day=day, previous=previous)
+            return ["ok"]
+
+        folder = Path(tempfile.mkdtemp())
+        args = ["stockpilot", "holdings", "preopen", "--file", str(folder / "h.json"), "--reports", str(folder),
+                "--date", "2026-12-18"]
+        with patch("sys.argv", args), patch.dict("os.environ", {"JQUANTS_API_KEY": "k"}), \
+                patch("stockpilot.__main__.JQuantsMarketData", Calendar), patch.object(book, "preopen", preopen), \
+                redirect_stdout(io.StringIO()):
+            self.assertEqual(cli(), 0)
+        self.assertEqual(seen, dict(day=date(2026, 12, 18), previous=date(2026, 12, 17)))
+
     def test_fill_and_sell_pick_one_purchase_by_date(self):
         import io
         from contextlib import redirect_stderr, redirect_stdout
