@@ -7,8 +7,11 @@ the user's Docs artifact (``publish``).
 The order and the prices are arithmetic, not a validated method:
 
 - Order: first the stocks whose own buy conditions were met on the close (not held, no results expected while held,
-  no reason to stop watching), the one furthest below its 20-day average first; then those still waiting, the one
-  closest to its condition first; then the rest.
+  no reason to stop watching), in the day's candidate screen order (its top 20, then its reserve; the others after
+  them, by code); then those still waiting, the one closest to its condition first; then the rest. Until
+  2026-12-17 the first group went furthest below its 20-day average first; mini-swing-v6 found that order worse
+  than no order at all (2017-2026, every year of 2022-2026), and the user chose the screen order, itself not tested
+  as an order.
 - Limit prices: below the close by 0.5%, 1%, 2% and 3%, each with the share of the last 60 sessions in which the
   next day's low went below that depth (so a limit there would have filled). The suggested limit is the deepest one
   that filled on at least ``FILL_MIN`` of those days, never above the user's own "at or below" price. Buying lower
@@ -25,7 +28,10 @@ DEPTHS = (0.005, 0.01, 0.02, 0.03)
 LOOKBACK = 60
 FILL_MIN = 0.4
 TICKS = ((3000, 1), (5000, 5), (30000, 10), (50000, 50), (300000, 100))  # TSE standard; finer ones also accept these
-NOTE = ("並び順と指値は計算で出した目安で、検証して効果を確かめたものではない。安い指値ほど約定したときの値段は良いが、"
+NOTE = ("「買ってもいい」の並び順は、その日の候補スクリーニングの順位（上位20・控えの順、入っていない銘柄はその後）。"
+        "以前の「20日平均から下に大きく離れている順」は、過去の検証（mini-swing-v6）で順番なしより悪かったためやめた。"
+        "スクリーニングの順位も、並び順としては検証していない。指値は計算で出した目安で、"
+        "過去の検証（mini-swing-v6）では、いつも −1% で置く場合と差を確認できなかった。安い指値ほど約定したときの値段は良いが、"
         "約定しない日が増える（買わない日があってよい）。過去の検証（mini-swing-v1）では、前日の終値より1〜2%下の指値で買っても、"
         "寄付きで買う場合と1回あたりの平均はほぼ同じだった。売りの条件は監視リストに決めた値（利益確定の指値・損切りの逆指値・期限）を、"
         "指値で買えた値段から計算したもの")
@@ -91,7 +97,7 @@ def plan_prices(price, plan):
     return target, stop
 
 
-def build(report, watch_entries, bars):
+def build(report, watch_entries, bars, screen_rank=None):
     """Rows in page order with their prices; ``watch_entries`` are the watchlist file's entries (for buy limits)."""
     by_code = {e["code"]: e for e in watch_entries}
     rows = []
@@ -138,7 +144,10 @@ def build(report, watch_entries, bars):
         else:
             row["group"] = 2
         rows.append(row)
-    key = {0: lambda x: x.get("below_sma_pct") if x.get("below_sma_pct") is not None else 99,
+    rank = screen_rank or {}
+    for row in rows:
+        row["screen_place"] = rank.get(row["code"])
+    key = {0: lambda x: x["screen_place"] if x["screen_place"] is not None else 10 ** 6,
            1: lambda x: x.get("gap_pct") if x.get("gap_pct") is not None else 99,
            2: lambda x: 0, 3: lambda x: 0}
     return sorted(rows, key=lambda x: (x["group"], key[x["group"]](x), x["code"]))
@@ -325,7 +334,10 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
     live = dict(report, watchlist=dict(report["watchlist"], entries=current_rows(report, watchlist_path, bars, day,
                                                                                  supply_root)))
     active = [e for e in entries if not e.get("removed_on")]
-    rows = build(live, active, bars)
+    from . import daily_picks
+
+    top = daily_picks.load(reports_dir, day) or {}
+    rows = build(live, active, bars, {r["code"]: r["place"] for r in top.get("entries", []) + top.get("reserve", [])})
     slots = report["watchlist"].get("slots_free")
     from . import watch_market
 

@@ -53,6 +53,13 @@ class WatchPageTest(TestCase):
         self.assertIn("指値を置くのは空き枠の数（3）まで", text)
         self.assertIn("監視は5銘柄", text)
 
+    def test_buyable_in_screen_order(self):
+        met = [dict(key="above_sma", label="20日平均", met=True)]
+        report = dict(watchlist=dict(slots_free=3, entries=[row(c, "buy", 1000.0, met) for c in ("10000", "20000", "30000")]))
+        history = {c: bars([1000.0] * 61) for c in ("10000", "20000", "30000")}
+        rows = wp.build(report, [], history, {"30000": 2, "10000": 25})
+        self.assertEqual([r["code"] for r in rows], ["30000", "10000", "20000"])  # not in the screen: last
+
     def test_touching_the_limit_is_not_a_fill(self):
         # Lows exactly 1% under each close: the -1% limit (990) is touched, never gone through.
         rates = wp.fill_rates(bars([1000.0] * 61, low_gap=0.01))
