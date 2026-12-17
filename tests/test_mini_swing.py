@@ -90,3 +90,69 @@ class PlanTest(TestCase):
         trades["P3"] = trades["P2"] = good + good
         verdicts, _ = ms.score_plans(trades)
         self.assertEqual(verdicts["deadline"], "3日目のまま")  # equal means are not above
+
+
+def wick_bar(o, h, l, c, turnover=1e9):
+    return [o, h, l, c, 1, turnover, c, 0, 0]
+
+
+class WickTest(TestCase):
+    def history(self, *days):
+        flat = [wick_bar(100, 101, 99.5, 100)] * (ms.AVERAGE_DAYS - len(days))
+        return flat + list(days)
+
+    def test_support_is_the_nearest_wick_below_the_close(self):
+        far = wick_bar(100, 101, 92, 100)  # wick 8 > body 0, 8% below
+        near = wick_bar(100, 101, 96, 99)  # wick 3 > body 1
+        self.assertEqual(ms.support(self.history(far, near, wick_bar(100, 101, 99.8, 100)), 10, False), 96)
+        # A long body is not a wick day; a wick too close to the close is ignored.
+        self.assertIsNone(ms.support(self.history(wick_bar(104, 105, 96, 98), wick_bar(100, 101, 99.6, 100)), 10, False))
+        # Outside the last 10 days only the 20-day window sees it.
+        old = self.history(near, *[wick_bar(100, 101, 99.5, 100)] * 10)
+        self.assertIsNone(ms.support(old, 10, False))
+        self.assertEqual(ms.support(old, 20, False), 96)
+
+    def test_volume_condition(self):
+        quiet = wick_bar(100, 101, 96, 99, turnover=1e9)
+        loud = wick_bar(100, 101, 95, 99, turnover=5e9)
+        h = self.history(loud, quiet)
+        self.assertEqual(ms.support(h, 10, False), 96)
+        self.assertEqual(ms.support(h, 10, True), 95)
+
+    def test_limit_orders(self):
+        path = [wick_bar(99, 100, 95.5, 97), wick_bar(97, 99, 96, 98), wick_bar(98, 99, 97, 98.5), wick_bar(98, 98, 98, 98)]
+        # Limit 96 × 1.005 = 96.48 fills; day trade sells the close.
+        buy, sell, why = ms.wick_trade(path, 100, 96, 0.005, "day")
+        self.assertAlmostEqual(buy, 96.48)
+        self.assertEqual((sell, why), (97, "close"))
+        # The mini swing sells day 3's close when nothing is hit.
+        self.assertEqual(ms.wick_trade(path, 100, 96, 0.005, "swing")[1:], (98.5, "close"))
+        # The wick stop at 96 × 0.99 = 95.04 is not hit; one at 96.5 × 0.99 is hit on the fill day.
+        self.assertEqual(ms.wick_trade(path, 100, 96, 0.005, "swing_wick")[2], "close")
+        self.assertEqual(ms.wick_trade(path, 100, 96.5, 0.0, "swing_wick")[2], "stop")
+        # Not reached, or the limit too close to the close: no trade.
+        self.assertIsNone(ms.wick_trade(path, 100, 94, 0.0, "day"))
+        self.assertIsNone(ms.wick_trade(path, 100, 99.2, 0.005, "day"))  # 99.696 ≥ 99.5
+
+    def test_gap_below_the_wick_stop_sells_at_the_purchase(self):
+        path = [wick_bar(90, 91, 89, 90.5), wick_bar(90, 90, 90, 90), wick_bar(90, 90, 90, 90)]
+        self.assertEqual(ms.wick_trade(path, 100, 96, 0.0, "swing_wick"), (90, 90, "stop"))
+
+    def test_control_keeps_the_depth(self):
+        path = [wick_bar(200, 201, 191, 195), wick_bar(195, 196, 194, 195), wick_bar(195, 196, 194, 195)]
+        # Wick limit 96 on a 100 close is 4% deep: the control buys a 200 close at 192.
+        buy, _, _ = ms.wick_trade(path, 100, 96, 0.0, "day", base=200)
+        self.assertAlmostEqual(buy, 192)
+
+    def test_plan_at_the_open_matches_v11(self):
+        path = [bar(100, 104, 99, 101), bar(101, 102, 94, 95), bar(95, 96, 94, 95)]
+        self.assertEqual(ms.simulate_order(path, None, 2, 2)[:2], ms.simulate_plan(path, 0.03, -0.05, 2, 2)[:2])
+
+    def test_short_flags(self):
+        codes = [str(i) for i in range(10)]
+        reported = {"0": 0.5, "1": 1.0, "2": 2.0}
+        top, anyone = ms.short_flags(codes, reported)
+        self.assertEqual(top, {"1", "2"})
+        self.assertEqual(anyone, {"0", "1", "2"})
+        self.assertEqual(ms.short_flags(codes, {"0": 0.5}), ({"0"}, {"0"}))
+        self.assertEqual(ms.short_flags(codes, {}), (set(), set()))

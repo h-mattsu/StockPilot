@@ -295,3 +295,316 @@ def run_v11(root, out):
     (Path(out) / "results-v1.1.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
                                                  encoding="utf-8")
     return result
+
+
+# mini-swing-v2 (docs/analysis/mini-swing/protocol-v2.md): a buy limit just above a recent lower wick, and leaving
+# out the stocks with many reported short positions (supply-demand's S3).
+V2 = "mini-swing-v2"
+WICK_DAYS = (10, 20)
+WICK_VOLUME = (False, True)
+WICK_OFFSETS = (0.0, 0.005, 0.01)
+WICK_SELLS = ("day", "swing", "swing_wick")
+VOLUME_TIMES = 1.5
+AVERAGE_DAYS = 20
+WICK_MIN = 0.01  # the wick is at least 1% of the close
+NEAR, FAR = 0.995, 0.85  # the support lies between 0.5% and 15% below the decision day's close
+WICK_STOP = 0.99
+S3_FIRST = date(2017, 4, 1)  # 90 days of reports after the first file (2016-12-06)
+S3_TOP = 0.8
+TREND_DAYS = 20
+
+
+def wick_combos():
+    return [(n, v, o, s) for n in WICK_DAYS for v in WICK_VOLUME for o in WICK_OFFSETS for s in WICK_SELLS]
+
+
+def wick_key(combo):
+    n, v, o, s = combo
+    return f"n{n}_{'vol' if v else 'any'}_o{o:g}_{s}"
+
+
+def support(history, days, volume):
+    """The highest lower-wick low of the last ``days`` bars that lies 0.5–15% below the last close, or ``None``.
+
+    ``history`` ends at the decision day and holds at least ``AVERAGE_DAYS`` bars (``None`` where missing).
+    """
+    last = history[-1]
+    if last is None:
+        return None
+    close = last[C]
+    turnover = [b[5] for b in history[-AVERAGE_DAYS:] if b is not None and b[5]]
+    average = fmean(turnover) if turnover else None
+    best = None
+    for bar in history[-days:]:
+        if bar is None or None in bar[:4]:
+            continue
+        wick = min(bar[O], bar[C]) - bar[L]
+        if wick <= 0 or wick < abs(bar[C] - bar[O]) or wick < WICK_MIN * bar[C]:
+            continue
+        if volume and (average is None or not bar[5] or bar[5] < VOLUME_TIMES * average):
+            continue
+        if FAR * close <= bar[L] < NEAR * close and (best is None or bar[L] > best):
+            best = bar[L]
+    return best
+
+
+def simulate_order(path, limit, order_days, hold, stop_at=None, target=V11_TARGET, stop=V11_STOP):
+    """``(buy, sell, why)`` of one trade, ``None`` when the limit did not fill or a bar is missing.
+
+    ``limit`` ``None`` buys day 1's open. ``hold`` 0 sells day 1's close with no orders (the day trade); otherwise the
+    target and the stop stand on the first ``order_days`` days and the rest sell at ``path[hold]``'s close, as in
+    ``simulate_plan``. ``stop_at`` is a stop price fixed in advance (else ``buy × (1 + stop)``); one above the
+    purchase (a gap below it) sells at the purchase price on the fill day.
+    """
+    if not path or path[0] is None:
+        return None
+    day = path[0]
+    if limit is None:
+        buy, at_open = day[O], True
+    else:
+        if not day[L] < limit:
+            return None
+        buy, at_open = min(day[O], limit), False
+    if hold == 0:
+        return buy, day[C], "close"
+    up = buy * (1 + target)
+    down = min(stop_at, buy) if stop_at is not None else buy * (1 + stop)
+    for k in range(hold + 1):
+        bar = path[k] if k < len(path) else None
+        if bar is None:
+            return None
+        if k >= order_days:
+            continue
+        if k > 0 and bar[O] <= down:
+            return buy, bar[O], "stop"
+        if k > 0 and bar[O] >= up:
+            return buy, bar[O], "target"
+        if bar[L] <= down:
+            if bar[LL]:
+                after = path[k + 1] if k + 1 < len(path) else None
+                return None if after is None else (buy, after[O], "stop")
+            return buy, down, "stop"
+        if k == 0 and not at_open:
+            if bar[C] >= up:
+                return buy, up, "target"
+        elif bar[H] >= up:
+            return buy, up, "target"
+    return buy, path[hold][C], "close"
+
+
+def wick_trade(path, close, low, offset, sell, base=None):
+    """One wick (or, with ``base``, same-depth control) trade: the limit is ``low × (1 + offset)``.
+
+    For the control, ``base`` is the control stock's decision-day close: the limit keeps the wick trade's depth below
+    the close and the wick stop keeps its distance below the limit.
+    """
+    limit = low * (1 + offset)
+    if limit >= NEAR * close:
+        return None
+    stop_at = low * WICK_STOP
+    if base is not None:
+        limit = base * limit / close
+        stop_at = limit * WICK_STOP / (1 + offset)
+    order_days, hold = PLANS["P1"]
+    if sell == "day":
+        return simulate_order(path, limit, 0, 0)
+    return simulate_order(path, limit, order_days, hold, stop_at if sell == "swing_wick" else None)
+
+
+def short_flags(eligible, reported):
+    """Codes left out by the main form (S3 > 0 and at or above the 80% point) and by the reference form (S3 > 0)."""
+    values = sorted(reported.get(c, 0.0) for c in eligible)
+    if not values:
+        return set(), set()
+    cut = values[int(S3_TOP * len(values))] if int(S3_TOP * len(values)) < len(values) else values[-1]
+    top = {c for c in eligible if reported.get(c, 0.0) > 0 and reported.get(c, 0.0) >= cut}
+    return top, {c for c in eligible if reported.get(c, 0.0) > 0}
+
+
+def replay_v2(root, supply_root):
+    """Trades of every strategy: ``{name: [(day, buy, sell, why, top, any, falling), ...]}``.
+
+    Names: ``P1_open`` and ``day_open`` (bought at the open), each wick combination's key, and ``ctl:`` + key for
+    its same-depth control. ``top``/``any`` say whether the stock is left out by S3; ``falling`` whether TOPIX fell
+    over the 20 sessions before the decision.
+    """
+    from collections import deque
+
+    from . import supply_data
+    from .supply_backtest import ShortReports
+    from .swing_data import load
+
+    sessions, bars, masters, topix = load(root)
+    shorts = ShortReports(strict=True)
+    combos = wick_combos()
+    out = {"P1_open": [], "day_open": []}
+    for combo in combos:
+        out[wick_key(combo)] = []
+        out["ctl:" + wick_key(combo)] = []
+    reach = PLANS["P1"][1] + 2
+    window = deque(maxlen=AVERAGE_DAYS + reach)
+    closes = deque(maxlen=TREND_DAYS + 1)
+    for day, rows in bars():
+        window.append((day, rows))
+        shorts.add(supply_data.read(supply_root, "short_positions", day))
+        if len(window) < window.maxlen:
+            continue
+        decided, prev = window[AVERAGE_DAYS - 1]
+        trade_day = window[AVERAGE_DAYS][0]
+        index = topix.get(decided)
+        if index:
+            closes.append(index[1])
+        reported = shorts.totals(decided)  # every session in order, as the strict reports require
+        if not (PERIOD_A[0] <= trade_day <= PERIOD_B[1]):
+            continue
+        falling = len(closes) == closes.maxlen and closes[-1] < closes[0]
+        common = masters.get(f"{decided:%Y-%m}", {})
+        eligible = [c for c, b in prev.items() if c in common and b[C] and b[5] and b[6]
+                    and b[5] >= MIN_TURNOVER and b[6] <= MAX_PRICE]
+        top, anyone = short_flags(eligible, reported)
+        chosen = sample(eligible, decided)
+        clean = lambda b: None if b is None or None in b[:4] else b
+        paths = {c: [clean(r.get(c)) for _, r in list(window)[AVERAGE_DAYS:]] for c in chosen}
+        histories = {c: [clean(r.get(c)) for _, r in list(window)[:AVERAGE_DAYS]] for c in chosen}
+        flags = lambda c: (c in top, c in anyone, falling)
+        order_days, hold = PLANS["P1"]
+        for i, code in enumerate(chosen):
+            path = paths[code]
+            for name, done in (("P1_open", simulate_order(path, None, order_days, hold)),
+                               ("day_open", simulate_order(path, None, 0, 0))):
+                if done is not None:
+                    out[name].append((trade_day, *done, *flags(code)))
+            partner = chosen[(i + 1) % len(chosen)]
+            close, base = prev[code][C], prev[partner][C]
+            for n in WICK_DAYS:
+                for v in WICK_VOLUME:
+                    low = support(histories[code], n, v)
+                    if low is None:
+                        continue
+                    for o in WICK_OFFSETS:
+                        for s in WICK_SELLS:
+                            name = wick_key((n, v, o, s))
+                            done = wick_trade(path, close, low, o, s)
+                            if done is not None:
+                                out[name].append((trade_day, *done, *flags(code)))
+                            if limit_ok(low, o, close) and partner != code:
+                                done = wick_trade(paths[partner], close, low, o, s, base=base)
+                                if done is not None:
+                                    out["ctl:" + name].append((trade_day, *done, *flags(partner)))
+    return out
+
+
+def limit_ok(low, offset, close):
+    return low * (1 + offset) < NEAR * close
+
+
+def month_means(rows, cost):
+    months = {}
+    for row in rows:
+        months.setdefault(row[0].strftime("%Y-%m"), []).append(net(row[1], row[2], cost))
+    return {m: fmean(v) for m, v in months.items()}
+
+
+def difference(rows, base, cost):
+    """Monthly ``mean(rows) − mean(base)`` (months with both), its mean, bootstrap low and positive years."""
+    mine, theirs = month_means(rows, cost), month_means(base, cost)
+    diffs = {m: mine[m] - theirs[m] for m in mine if m in theirs}
+    if not diffs:
+        return dict(months=0)
+    years = {}
+    for row in rows:
+        years.setdefault(row[0].year, []).append(net(row[1], row[2], cost))
+    other = {}
+    for row in base:
+        other.setdefault(row[0].year, []).append(net(row[1], row[2], cost))
+    year_diffs = {y: fmean(v) - fmean(other[y]) for y, v in years.items() if y in other}
+    low = bootstrap_low(diffs)
+    return dict(months=len(diffs), mean_pct=round(100 * fmean(diffs.values()), 3),
+                month_low_pct=None if low is None else round(100 * low, 3),
+                years_positive=sum(v > 0 for v in year_diffs.values()), years=len(year_diffs),
+                by_year_pct={str(y): round(100 * v, 3) for y, v in sorted(year_diffs.items())})
+
+
+def periods(rows, a_first=PERIOD_A[0]):
+    return ([r for r in rows if a_first <= r[0] <= PERIOD_A[1]], [r for r in rows if PERIOD_B[0] <= r[0] <= PERIOD_B[1]])
+
+
+def describe(rows):
+    entry = {str(c): summarize([r[:3] for r in rows], c) for c in COSTS}
+    entry["exits_pct"] = {w: round(100 * sum(r[3] == w for r in rows) / len(rows), 1) if rows else None
+                          for w in ("target", "stop", "close")}
+    return entry
+
+
+def usable(s):
+    return bool(s.get("n")) and s["n"] >= 300 and s["mean_pct"] > 0 and s["month_low_pct"] is not None \
+        and s["month_low_pct"] > 0 and s["years_positive"] >= 3
+
+
+def score_v2(trades, v11_reference=None):
+    """The protocol's choices and verdicts for the wick limit and the S3 exclusion."""
+    cost = "0.0005"
+    wick = {}
+    for combo in wick_combos():
+        name = wick_key(combo)
+        a, b = periods(trades[name])
+        ca, cb = periods(trades["ctl:" + name])
+        wick[name] = dict(days=combo[0], volume=combo[1], offset=combo[2], sell=combo[3],
+                          A=describe(a), B=describe(b), control_A=describe(ca), control_B=describe(cb),
+                          vs_control_A=difference(a, ca, float(cost)), vs_control_B=difference(b, cb, float(cost)))
+    chosen = {}
+    for label, sells in (("day_trade", ("day",)), ("mini_swing", ("swing", "swing_wick"))):
+        pool = [k for k, v in wick.items() if v["sell"] in sells and v["A"][cost].get("n")]
+        best = max(pool, key=lambda k: wick[k]["A"][cost]["mean_pct"])
+        b, vs = wick[best]["B"][cost], wick[best]["vs_control_B"]
+        works = usable(b)
+        placed = bool(vs.get("months")) and vs["mean_pct"] > 0 and vs["month_low_pct"] is not None \
+            and vs["month_low_pct"] > 0
+        chosen[label] = dict(combination=best, A=wick[best]["A"][cost], B=b, vs_control_B=vs,
+                             usable="使える" if works else "差を確認できない（採用しない）",
+                             wick_position=("ヒゲの位置に意味がある" if placed else
+                                            "ヒゲの位置の効果は確認できない"))
+
+    shorts = {}
+    for name in ("P1_open", "day_open", chosen["day_trade"]["combination"], chosen["mini_swing"]["combination"]):
+        a, b = periods(trades[name], S3_FIRST)
+        entry = dict(all_A=describe(a), all_B=describe(b))
+        for form, flag in (("top20", 4), ("any", 5)):
+            ka, kb = [r for r in a if not r[flag]], [r for r in b if not r[flag]]
+            entry[form] = dict(kept_A=describe(ka), kept_B=describe(kb), left_out_B_n=len(b) - len(kb),
+                               vs_all_A=difference(ka, a, float(cost)), vs_all_B=difference(kb, b, float(cost)),
+                               falling_B=difference([r for r in kb if r[6]], [r for r in b if r[6]], float(cost)),
+                               rising_B=difference([r for r in kb if not r[6]], [r for r in b if not r[6]],
+                                                   float(cost)))
+        shorts[name] = entry
+    main = shorts["P1_open"]["top20"]
+    mean = lambda part: main[f"kept_{part}"][cost]["mean_pct"]
+    base = lambda part: shorts["P1_open"][f"all_{part}"][cost]["mean_pct"]
+    vs = main["vs_all_B"]
+    better = (all(mean(x) > base(x) for x in "AB") and vs.get("month_low_pct") is not None
+              and vs["month_low_pct"] > 0 and vs["years_positive"] >= 3)
+    verdicts = dict(
+        wick=chosen,
+        short_exclusion=dict(better="外すと良くなる" if better else "差を確認できない（採用しない）",
+                             kept_usable="除外後も使える" if usable(main["kept_B"][cost]) else "除外後も使えるとは言えない"),
+    )
+    if v11_reference is not None:
+        _, b = periods(trades["P1_open"])
+        mine = summarize([r[:3] for r in b], float(cost))
+        verdicts["v11_match"] = mine["n"] == v11_reference["n"] and mine["mean_pct"] == v11_reference["mean_pct"]
+    return verdicts, wick, shorts
+
+
+def run_v2(root, out, supply_root="data/supply"):
+    trades = replay_v2(root, supply_root)
+    v11 = Path("docs/analysis/mini-swing/results-v1.1.json")
+    reference = json.loads(v11.read_text(encoding="utf-8"))["results"]["P1"]["B"]["0.0005"] if v11.exists() else None
+    verdicts, wick, shorts = score_v2(trades, reference)
+    sha = Path("docs/analysis/mini-swing/protocol-v2-sha256.txt")
+    result = dict(version=V2, protocol_sha256=sha.read_text().strip() if sha.exists() else None,
+                  period_a=[str(d) for d in PERIOD_A], period_b=[str(d) for d in PERIOD_B], s3_first=str(S3_FIRST),
+                  per_day=PER_DAY, verdicts=verdicts, wick=wick, short_exclusion=shorts)
+    Path(out).mkdir(parents=True, exist_ok=True)
+    (Path(out) / "results-v2.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
+                                               encoding="utf-8")
+    return result
