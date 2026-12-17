@@ -26,9 +26,21 @@ class WatchMarketTest(TestCase):
         text = "\n".join(wm.lines(MARKET, None, ROWS, SECTORS.get, LABEL))
         self.assertIn("**日銀 金融政策決定会合**（12/18）：結果は昼ごろ", text)
         self.assertIn("注文はこれを見てから置く", text)
-        self.assertIn("| 原油 | 1.出光興産（5019） |", text)
-        self.assertIn("| 日銀の利上げ（上がると得をしやすい） | 2.スルガ銀行（8358） |", text)
-        self.assertTrue(text.index("| 国内中心") > text.index("| 原油"))
+        self.assertNotIn("つられやすいか", text)  # nothing measured: no table
+
+    def test_measured_table(self):
+        measured = dict(first="2017-01-05", last="2026-12-17", big_drop_pct=-2.0,
+                        market={"≤-2%": dict(days=87, gap_pct=-1.68, intraday_pct=0.4, intraday_up_pct=63)},
+                        sectors={"3300": dict(name="石油・石炭", gap_per_pct=0.48,
+                                              after_drop=dict(gap_pct=-1.78, intraday_pct=0.32)),
+                                 "7050": dict(name="銀行", gap_per_pct=0.49, after_drop=None),
+                                 "5050": dict(name="陸運", gap_per_pct=0.29,
+                                              after_drop=dict(gap_pct=-1.08, intraday_pct=0.35))})
+        text = "\n".join(wm.lines(MARKET, None, ROWS, SECTORS.get, LABEL, measured))
+        self.assertIn("| 石油・石炭 | 0.48% | -1.8%／+0.3% | 1.出光興産（5019） |", text)
+        self.assertIn("| 銀行 | 0.49% | — | 2.スルガ銀行（8358） |", text)
+        self.assertTrue(text.index("| 銀行") < text.index("| 石油") < text.index("| 陸運"))
+        self.assertIn("（87日）は寄付きが平均 -1.68% で始まり", text)
 
     def test_big_drop_marked(self):
         pre = dict(checked_at="2026-12-18T07:30:00+09:00", us=us(-2.3, -3.1, 31.0), stale=[])
@@ -50,4 +62,3 @@ class WatchMarketTest(TestCase):
             with gzip.open(root / "sector33" / f"{month}.json.gz", "wt") as out:
                 json.dump({"50190": value}, out)
         self.assertEqual(wm.sectors(root, date(2026, 12, 17)), {"50190": "2"})
-        self.assertEqual(wm.exposure(None), "業種が分からない")

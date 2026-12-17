@@ -1,0 +1,446 @@
+{
+ "spx_sha256": "98f203c47d83cca180f77d21400cabd42d8a6512e38f9da279c19cd60feb59b0",
+ "spx_last": "2026-12-16",
+ "first": "2017-01-05",
+ "last": "2026-12-17",
+ "sessions": 2431,
+ "min_turnover_yen": 500000000.0,
+ "big_drop_pct": -2.0,
+ "market": {
+  "≤-2%": {
+   "days": 87,
+   "gap_pct": -1.68,
+   "intraday_pct": 0.4,
+   "day_pct": -1.29,
+   "intraday_up_pct": 63
+  },
+  "-2〜-1%": {
+   "days": 185,
+   "gap_pct": -0.82,
+   "intraday_pct": 0.02,
+   "day_pct": -0.79,
+   "intraday_up_pct": 56
+  },
+  "-1〜-0.3%": {
+   "days": 405,
+   "gap_pct": -0.26,
+   "intraday_pct": -0.01,
+   "day_pct": -0.27,
+   "intraday_up_pct": 51
+  },
+  "-0.3〜0.3%": {
+   "days": 856,
+   "gap_pct": 0.1,
+   "intraday_pct": -0.03,
+   "day_pct": 0.07,
+   "intraday_up_pct": 48
+  },
+  "0.3〜1%": {
+   "days": 566,
+   "gap_pct": 0.36,
+   "intraday_pct": -0.05,
+   "day_pct": 0.31,
+   "intraday_up_pct": 48
+  },
+  "1〜2%": {
+   "days": 269,
+   "gap_pct": 0.65,
+   "intraday_pct": -0.12,
+   "day_pct": 0.53,
+   "intraday_up_pct": 43
+  },
+  ">2%": {
+   "days": 61,
+   "gap_pct": 1.4,
+   "intraday_pct": -0.2,
+   "day_pct": 1.2,
+   "intraday_up_pct": 43
+  }
+ },
+ "sectors": {
+  "0050": {
+   "name": "水産・農林",
+   "days": 511,
+   "gap_per_pct": 0.17,
+   "day_per_pct": 0.15,
+   "drop_days": 20,
+   "after_drop": {
+    "gap_pct": -0.76,
+    "intraday_pct": 0.04,
+    "day_pct": -0.71
+   }
+  },
+  "1050": {
+   "name": "鉱業",
+   "days": 1192,
+   "gap_per_pct": 0.44,
+   "day_per_pct": 0.39,
+   "drop_days": 38,
+   "after_drop": {
+    "gap_pct": -1.79,
+    "intraday_pct": 0.23,
+    "day_pct": -1.57
+   }
+  },
+  "2050": {
+   "name": "建設",
+   "days": 2429,
+   "gap_per_pct": 0.44,
+   "day_per_pct": 0.33,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.56,
+    "intraday_pct": 0.5,
+    "day_pct": -1.07
+   }
+  },
+  "3050": {
+   "name": "食料品",
+   "days": 2429,
+   "gap_per_pct": 0.25,
+   "day_per_pct": 0.19,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -0.99,
+    "intraday_pct": 0.28,
+    "day_pct": -0.72
+   }
+  },
+  "3100": {
+   "name": "繊維",
+   "days": 2402,
+   "gap_per_pct": 0.44,
+   "day_per_pct": 0.33,
+   "drop_days": 85,
+   "after_drop": {
+    "gap_pct": -1.4,
+    "intraday_pct": 0.21,
+    "day_pct": -1.21
+   }
+  },
+  "3150": {
+   "name": "パルプ・紙",
+   "days": 2046,
+   "gap_per_pct": 0.37,
+   "day_per_pct": 0.25,
+   "drop_days": 77,
+   "after_drop": {
+    "gap_pct": -1.35,
+    "intraday_pct": 0.52,
+    "day_pct": -0.85
+   }
+  },
+  "3200": {
+   "name": "化学",
+   "days": 2429,
+   "gap_per_pct": 0.53,
+   "day_per_pct": 0.43,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.77,
+    "intraday_pct": 0.42,
+    "day_pct": -1.36
+   }
+  },
+  "3250": {
+   "name": "医薬品",
+   "days": 2429,
+   "gap_per_pct": 0.43,
+   "day_per_pct": 0.34,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.42,
+    "intraday_pct": 0.43,
+    "day_pct": -1.01
+   }
+  },
+  "3300": {
+   "name": "石油・石炭",
+   "days": 2313,
+   "gap_per_pct": 0.48,
+   "day_per_pct": 0.41,
+   "drop_days": 84,
+   "after_drop": {
+    "gap_pct": -1.78,
+    "intraday_pct": 0.32,
+    "day_pct": -1.47
+   }
+  },
+  "3350": {
+   "name": "ゴム",
+   "days": 2429,
+   "gap_per_pct": 0.56,
+   "day_per_pct": 0.46,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.8,
+    "intraday_pct": 0.31,
+    "day_pct": -1.51
+   }
+  },
+  "3400": {
+   "name": "ガラス・土石",
+   "days": 2429,
+   "gap_per_pct": 0.63,
+   "day_per_pct": 0.51,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -2.09,
+    "intraday_pct": 0.49,
+    "day_pct": -1.61
+   }
+  },
+  "3450": {
+   "name": "鉄鋼",
+   "days": 2429,
+   "gap_per_pct": 0.52,
+   "day_per_pct": 0.43,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.8,
+    "intraday_pct": 0.33,
+    "day_pct": -1.48
+   }
+  },
+  "3500": {
+   "name": "非鉄金属",
+   "days": 2429,
+   "gap_per_pct": 0.7,
+   "day_per_pct": 0.58,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -2.3,
+    "intraday_pct": 0.45,
+    "day_pct": -1.87
+   }
+  },
+  "3550": {
+   "name": "金属製品",
+   "days": 2428,
+   "gap_per_pct": 0.6,
+   "day_per_pct": 0.48,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.96,
+    "intraday_pct": 0.54,
+    "day_pct": -1.44
+   }
+  },
+  "3600": {
+   "name": "機械",
+   "days": 2429,
+   "gap_per_pct": 0.68,
+   "day_per_pct": 0.56,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -2.16,
+    "intraday_pct": 0.49,
+    "day_pct": -1.69
+   }
+  },
+  "3650": {
+   "name": "電気機器",
+   "days": 2429,
+   "gap_per_pct": 0.73,
+   "day_per_pct": 0.59,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -2.26,
+    "intraday_pct": 0.5,
+    "day_pct": -1.79
+   }
+  },
+  "3700": {
+   "name": "輸送用機器",
+   "days": 2429,
+   "gap_per_pct": 0.55,
+   "day_per_pct": 0.47,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.78,
+    "intraday_pct": 0.31,
+    "day_pct": -1.48
+   }
+  },
+  "3750": {
+   "name": "精密機器",
+   "days": 2429,
+   "gap_per_pct": 0.61,
+   "day_per_pct": 0.48,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.96,
+    "intraday_pct": 0.38,
+    "day_pct": -1.6
+   }
+  },
+  "3800": {
+   "name": "その他製品",
+   "days": 2429,
+   "gap_per_pct": 0.49,
+   "day_per_pct": 0.41,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.7,
+    "intraday_pct": 0.34,
+    "day_pct": -1.37
+   }
+  },
+  "4050": {
+   "name": "電気・ガス",
+   "days": 2429,
+   "gap_per_pct": 0.28,
+   "day_per_pct": 0.21,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -0.99,
+    "intraday_pct": 0.38,
+    "day_pct": -0.61
+   }
+  },
+  "5050": {
+   "name": "陸運",
+   "days": 2429,
+   "gap_per_pct": 0.29,
+   "day_per_pct": 0.22,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.08,
+    "intraday_pct": 0.35,
+    "day_pct": -0.73
+   }
+  },
+  "5100": {
+   "name": "海運",
+   "days": 2426,
+   "gap_per_pct": 0.54,
+   "day_per_pct": 0.38,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.82,
+    "intraday_pct": 0.94,
+    "day_pct": -0.9
+   }
+  },
+  "5200": {
+   "name": "倉庫・運輸",
+   "days": 1295,
+   "gap_per_pct": 0.37,
+   "day_per_pct": 0.25,
+   "drop_days": 49,
+   "after_drop": {
+    "gap_pct": -1.35,
+    "intraday_pct": 0.71,
+    "day_pct": -0.67
+   }
+  },
+  "5250": {
+   "name": "情報・通信",
+   "days": 2429,
+   "gap_per_pct": 0.58,
+   "day_per_pct": 0.42,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.88,
+    "intraday_pct": 0.59,
+    "day_pct": -1.32
+   }
+  },
+  "6050": {
+   "name": "卸売",
+   "days": 2429,
+   "gap_per_pct": 0.48,
+   "day_per_pct": 0.37,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.63,
+    "intraday_pct": 0.38,
+    "day_pct": -1.26
+   }
+  },
+  "6100": {
+   "name": "小売",
+   "days": 2429,
+   "gap_per_pct": 0.33,
+   "day_per_pct": 0.24,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.19,
+    "intraday_pct": 0.39,
+    "day_pct": -0.81
+   }
+  },
+  "7050": {
+   "name": "銀行",
+   "days": 2429,
+   "gap_per_pct": 0.49,
+   "day_per_pct": 0.4,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.59,
+    "intraday_pct": 0.32,
+    "day_pct": -1.28
+   }
+  },
+  "7100": {
+   "name": "証券・商品先物",
+   "days": 2429,
+   "gap_per_pct": 0.63,
+   "day_per_pct": 0.56,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -2.11,
+    "intraday_pct": 0.21,
+    "day_pct": -1.91
+   }
+  },
+  "7150": {
+   "name": "保険",
+   "days": 2429,
+   "gap_per_pct": 0.46,
+   "day_per_pct": 0.4,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.51,
+    "intraday_pct": 0.17,
+    "day_pct": -1.35
+   }
+  },
+  "7200": {
+   "name": "その他金融",
+   "days": 2429,
+   "gap_per_pct": 0.49,
+   "day_per_pct": 0.4,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.63,
+    "intraday_pct": 0.33,
+    "day_pct": -1.31
+   }
+  },
+  "8050": {
+   "name": "不動産",
+   "days": 2429,
+   "gap_per_pct": 0.5,
+   "day_per_pct": 0.42,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.71,
+    "intraday_pct": 0.33,
+    "day_pct": -1.39
+   }
+  },
+  "9050": {
+   "name": "サービス",
+   "days": 2429,
+   "gap_per_pct": 0.57,
+   "day_per_pct": 0.45,
+   "drop_days": 87,
+   "after_drop": {
+    "gap_pct": -1.92,
+    "intraday_pct": 0.51,
+    "day_pct": -1.43
+   }
+  }
+ }
+}

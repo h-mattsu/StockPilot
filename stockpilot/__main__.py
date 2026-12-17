@@ -214,10 +214,16 @@ def main() -> int:
                                  "and its reserve (stockpilot.watch_fill)")
     watch_page.add_argument("--publish", action="store_true",
                             help="Also copy it into the doc named in data/watch/doc.json (claude -p with Claude Docs)")
+    overnight = commands.add_parser("us-overnight", help="How each TSE sector followed last night's S&P 500 (seen data)")
+    overnight.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
+    overnight.add_argument("--supply", default="data/supply")
+    overnight.add_argument("--out", default="docs/analysis/us-overnight")
+    overnight.add_argument("--last", type=date.fromisoformat, help="Last Tokyo session to use")
+    overnight.add_argument("--refresh", action="store_true", help="Download SPX_History.csv again")
     mini = commands.add_parser("mini-swing", help="Replay the mini swing and the limit-buy day trade (mini-swing-v1)")
     mini.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
     mini.add_argument("--out", default="docs/analysis/mini-swing")
-    mini.add_argument("--version", default="v1", choices=("v1", "v1.1", "v2", "v3", "v4"),
+    mini.add_argument("--version", default="v1", choices=("v1", "v1.1", "v2", "v3", "v4", "v5"),
                       help="v1.1: the +3%%/-5%%/3rd-session plan as actually ordered (protocol-v1.1.md); "
                            "v2: a buy limit above a lower wick and leaving out reported short positions (protocol-v2.md); "
                            "v3: leaving out stocks whose results are expected while held (protocol-v3.md); "
@@ -362,11 +368,20 @@ def main() -> int:
         print("\n".join(trade_log.lines(result)))
         print(f"\n{path}")
         return 0
+    if args.command == "us-overnight":
+        from . import us_overnight
+
+        result = us_overnight.run(args.data, args.supply, args.out, args.last, args.refresh)
+        print(json.dumps(result["market"], ensure_ascii=False, indent=1))
+        return 0
     if args.command == "mini-swing":
         from . import mini_swing
 
         if args.version == "v1.1":
             result = mini_swing.run_v11(args.data, args.out)
+            return write_result(result["verdicts"])
+        if args.version == "v5":
+            result = mini_swing.run_v5(args.data, args.out, args.supply)
             return write_result(result["verdicts"])
         if args.version == "v4":
             result = mini_swing.run_v4(args.data, args.out, args.supply)

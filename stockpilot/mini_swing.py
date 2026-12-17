@@ -880,3 +880,111 @@ def run_v4(root, out, supply_root="data/supply"):
     (Path(out) / "results-v4.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
                                                encoding="utf-8")
     return result
+
+
+V5 = "mini-swing-v5"
+V5_DROP = -2.0
+V5_LIMIT = 0.99  # the reference limit: 1% under the decision day's close
+
+
+def replay_v5(root, supply_root, nights):
+    """``{name: [(day, buy, sell, why, s3_top, us change), ...]}`` for P1/day trades at the open and at a -1% limit.
+
+    ``nights`` is ``us_overnight.Nights``: the change of the last S&P 500 session before the buy day."""
+    from collections import deque
+
+    from . import supply_data
+    from .supply_backtest import ShortReports
+    from .swing_data import load
+
+    sessions, bars, masters, _ = load(root)
+    shorts = ShortReports(strict=True)
+    names = ("P1_open", "day_open", "P1_limit1", "day_limit1")
+    out = {n: [] for n in names}
+    order_days, hold = PLANS["P1"]
+    window = deque(maxlen=hold + 2)
+    for day, rows in bars():
+        window.append((day, rows))
+        shorts.add(supply_data.read(supply_root, "short_positions", day))
+        if len(window) < window.maxlen:
+            continue
+        frames = list(window)
+        decided, prev = frames[0]
+        trade_day = frames[1][0]
+        reported = shorts.totals(decided)
+        if not (PERIOD_A[0] <= trade_day <= PERIOD_B[1]):
+            continue
+        us = nights.before(trade_day)
+        common = masters.get(f"{decided:%Y-%m}", {})
+        eligible = [c for c, b in prev.items() if c in common and b[C] and b[5] and b[6]
+                    and b[5] >= MIN_TURNOVER and b[6] <= MAX_PRICE]
+        s3_top, _ = short_flags(eligible, reported)
+        for code in sample(eligible, decided):
+            path = [r.get(code) for _, r in frames[1:]]
+            path = [None if b is None or None in b[:4] else b for b in path]
+            limit = prev[code][C] * V5_LIMIT
+            for name, done in (("P1_open", simulate_order(path, None, order_days, hold)),
+                               ("day_open", simulate_order(path, None, 0, 0)),
+                               ("P1_limit1", simulate_order(path, limit, order_days, hold)),
+                               ("day_limit1", simulate_order(path, limit, 0, 0))):
+                if done is not None:
+                    out[name].append((trade_day, *done, code in s3_top, us))
+    return out
+
+
+def score_v5(trades, v2_reference=None):
+    cost = "0.0005"
+    c = float(cost)
+    result = {}
+    for name, rows in trades.items():
+        rows = [r for r in rows if not r[4] and r[5] is not None]
+        a, b = periods(rows)
+        entry = dict(all_A=describe(a), all_B=describe(b))
+        for form, test in (("drop2", lambda u: u <= V5_DROP), ("drop1", lambda u: u <= -1.0),
+                           ("rise2", lambda u: u >= 2.0)):
+            fa, fb = [r for r in a if test(r[5])], [r for r in b if test(r[5])]
+            oa, ob = [r for r in a if not test(r[5])], [r for r in b if not test(r[5])]
+            entry[form] = dict(flagged_A=describe(fa), flagged_B=describe(fb), other_A=describe(oa),
+                               other_B=describe(ob), other_minus_flagged_B=difference(ob, fb, c),
+                               flagged_minus_other_B=difference(fb, ob, c),
+                               other_minus_flagged_A=difference(oa, fa, c))
+        result[name] = entry
+    verdicts = {}
+    for name in ("P1_open", "day_open"):
+        e = result[name]["drop2"]
+        mean = lambda part, side: e[f"{side}_{part}"][cost].get("mean_pct")
+        worse = e["other_minus_flagged_B"]
+        better = e["flagged_minus_other_B"]
+        skip = (all(mean(x, "flagged") < mean(x, "other") for x in "AB") and worse.get("month_low_pct") is not None
+                and worse["month_low_pct"] > 0 and mean("B", "flagged") < 0)
+        good = (all(mean(x, "flagged") > mean(x, "other") for x in "AB") and better.get("month_low_pct") is not None
+                and better["month_low_pct"] > 0 and mean("B", "flagged") > 0)
+        verdicts[name] = ("見送ると良くなる" if skip else "下げの朝の方が良い（観察。新しい手順には使わない）" if good
+                          else "差を確認できない（いつも通り、見送らない）")
+    if v2_reference is not None:
+        b = periods([r for r in trades["P1_open"] if r[5] is not None])[1]
+        b_s3 = summarize([r[:3] for r in b if not r[4]], c)
+        ref = v2_reference["top20"]["kept_B"][cost]
+        b_all_known = summarize([r[:3] for r in periods(trades["P1_open"])[1] if not r[4]], c)
+        verdicts["v2_match"] = (b_all_known["n"], b_all_known["mean_pct"]) == (ref["n"], ref["mean_pct"])
+        verdicts["without_us_night_B"] = b_all_known["n"] - b_s3["n"]
+    return verdicts, result
+
+
+def run_v5(root, out, supply_root="data/supply"):
+    from . import us_overnight
+
+    closes, digest = us_overnight.spx()
+    trades = replay_v5(root, supply_root, us_overnight.Nights(us_overnight.changes(closes)))
+    v2 = Path("docs/analysis/mini-swing/results-v2.json")
+    reference = json.loads(v2.read_text(encoding="utf-8"))["short_exclusion"]["P1_open"] if v2.exists() else None
+    verdicts, table = score_v5(trades, reference)
+    sha = Path("docs/analysis/mini-swing/protocol-v5-sha256.txt")
+    result = dict(version=V5, protocol_sha256=sha.read_text().strip() if sha.exists() else None,
+                  spx_sha256=digest, spx_last=str(max(closes)), period_a=[str(d) for d in PERIOD_A],
+                  period_b=[str(d) for d in PERIOD_B], per_day=PER_DAY, drop_pct=V5_DROP, verdicts=verdicts,
+                  results=table)
+    Path(out).mkdir(parents=True, exist_ok=True)
+    (Path(out) / "results-v5.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
+                                               encoding="utf-8")
+    return result

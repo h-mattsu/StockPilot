@@ -282,7 +282,7 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
 
     found = watch_market.sectors(supply_root, day)
     market = watch_market.lines(report.get("market"), watch_market.next_preopen(reports_dir, day), ordered(rows),
-                                found.get, label)
+                                found.get, label, watch_market.response())
     target = Path(out_dir) / f"{day}.md"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(lines(day, rows, slots, market)) + "\n", encoding="utf-8")

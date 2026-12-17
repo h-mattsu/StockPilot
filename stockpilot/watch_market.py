@@ -1,11 +1,12 @@
 """The market part of the watchlist page: the coming events (BOJ, FOMC, CPI, US jobs), the US session known at the
-evening check and, once the morning check has run, last night's US session, and which watched stocks tend to follow
-what (from their TSE 33-sector).
+evening check and, once the morning check has run, last night's US session, and
+how strongly each watched stock's TSE 33-sector followed last night's S&P 500 in 2017-2026 (``us_overnight``,
+measured on seen data and saved in docs/analysis/us-overnight/sectors.json).
 
 Everything here is reference, as in ``market_view``: no buy or sell condition uses it. The "big drop" mark (S&P 500
 or NASDAQ down 2% or more, or VIX at 30 or above) reuses the thresholds fixed for overnight_guard, which never fired
-in its test (docs/analysis/overnight-guard), so pulling a limit on such a morning is the user's own choice, not a
-measured rule. The sector-to-exposure table is a general reading of each sector's business, not a measured beta.
+in its test (docs/analysis/overnight-guard), and mini-swing-v5 found no reason to skip buying after
+an S&P 500 night of -2% or worse (those mornings' trades were not worse than the others).
 """
 
 from datetime import date
@@ -17,20 +18,8 @@ from .market_view import short
 
 DROP_PCT = -2.0
 VIX_HIGH = 30.0
-# TSE 33-sector code -> what it tends to follow overnight or on the BOJ (a general reading, not measured).
-EXPOSURE = {
-    "1050": "原油", "3300": "原油",
-    "3500": "金・銅などの価格",
-    "3600": "米国の景気・円高", "3650": "米国のハイテク・半導体株、円高", "3750": "米国のハイテク株、円高",
-    "3700": "円高・米国の景気", "3350": "円高・米国の景気",
-    "3250": "円高（海外の売上が大きい）",
-    "3200": "円高・世界の景気", "3100": "円高・世界の景気", "3450": "円高・世界の景気", "5100": "世界の景気・円高",
-    "6050": "資源価格・円高",
-    "7050": "日銀の利上げ（上がると得をしやすい）", "7100": "日銀の利上げ・相場全体", "7150": "日銀の利上げ（上がると得をしやすい）",
-    "7200": "日銀の利上げ（借入の費用が増える）", "8050": "日銀の利上げ（借入の費用が増える）",
-    "9999": "相場全体",
-}
-DOMESTIC = "国内中心（全体が大きく下げた日の連れ安くらい）"
+RESPONSE = Path(__file__).resolve().parent.parent / "docs/analysis/us-overnight/sectors.json"
+ETF = "9999"
 WHEN = dict(boj="結果は昼ごろ（時刻は決まっていない。取引時間中に出ることが多い）、総裁の会見は15:30から（引けの後）",
             fomc="結果は日本時間の早朝（4時ごろ、夏は3時ごろ）。東京では当日の寄付きに出る",
             jp_cpi="8:30 発表（寄付きの前）",
@@ -48,8 +37,9 @@ def sectors(supply_root, day):
         return json.load(src)
 
 
-def exposure(sector):
-    return EXPOSURE.get(sector, DOMESTIC) if sector else "業種が分からない"
+def response(path=RESPONSE):
+    path = Path(path)
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
 def next_preopen(reports_dir, day):
@@ -72,7 +62,7 @@ def us_text(us):
                      for k, v in us.items())
 
 
-def lines(market, preopen, order, sector_of, label):
+def lines(market, preopen, order, sector_of, label, measured=None):
     """The page's market section; ``order`` are the page rows in table order, ``sector_of`` maps a code to its
     sector and ``label`` a row to its name with code."""
     out = ["## 予定と米国の流れ（参考）", ""]
@@ -93,15 +83,44 @@ def lines(market, preopen, order, sector_of, label):
         if preopen.get("stale"):
             out.append(f"  - {'・'.join(preopen['stale'])} は {preopen['expected_us_session'][5:]} の値がまだない"
                        "（米国が休場なら問題ない）")
-        out.append("  - **大きく下げた**（" + "、".join(drop) + "）：下の「米国の影響を受けやすい」銘柄は、指値を外すか見送りを考える"
+        out.append("  - **大きく下げた**（" + "、".join(drop) + "）：寄付きが安く始まりやすい（下の表）。過去の検証（mini-swing-v5）では、"
+                   "その朝に買った取引が他の朝より悪かったことはなく、見送る根拠はない。損切りの逆指値は必ず置く"
                    if drop else "  - 大きな下げはない（S&P500・ナスダック −2% 以下、VIX 30 以上のどれにも当たらない）")
+    if measured:
+        out += sensitivity(measured, order, sector_of, label)
+    out.append("")
+    return out
+
+
+def sensitivity(measured, order, sector_of, label):
+    """The table of how each watched stock's sector followed last night's S&P 500, most sensitive first."""
+    sectors, market = measured["sectors"], measured["market"]
+    drop = market.get(f"≤{int(measured['big_drop_pct'])}%")
     groups = {}
     for n, r in enumerate(order, 1):
-        groups.setdefault(exposure(sector_of(r["code"])), []).append((n, r))
-    out += ["", "| 何に左右されやすいか | 銘柄（一覧の順） |", "| --- | --- |"]
-    for kind in sorted(groups, key=lambda k: (k == DOMESTIC, k == "相場全体", groups[k][0][0])):
-        names = "・".join(f"{n}.{label(r)}" for n, r in groups[kind])
-        out.append(f"| {kind} | {names} |")
-    out += ["", "業種からの一般的な見方で、測ったものではない。米国の下げで指値を外す決まりも検証していない"
-            "（前夜の S&P500・VIX で買いを取り消すルールは、検証期間に一度も発動せず評価できていない）。", ""]
+        code = sector_of(r["code"])
+        key = code if code in sectors else ETF if code == ETF else None
+        groups.setdefault(key, []).append(f"{n}.{label(r)}")
+    rows = []
+    for key, names in groups.items():
+        if key == ETF:
+            per = sum(v["gap_per_pct"] for v in sectors.values()) / len(sectors)
+            after = drop and (drop["gap_pct"], drop["intraday_pct"])
+            rows.append((per, "相場全体（33業種の平均）", after, names))
+        elif key is None:
+            rows.append((-1, "業種が分からない", None, names))
+        else:
+            v = sectors[key]
+            after = v["after_drop"] and (v["after_drop"]["gap_pct"], v["after_drop"]["intraday_pct"])
+            rows.append((v["gap_per_pct"], v["name"], after, names))
+    out = ["", f"### 前夜の米国にどれだけつられやすいか（{measured['first'][:4]}〜{measured['last'][:4]}年の実績）", "",
+           "| 業種 | 前夜の S&P500 が1%動いたときの寄付き | S&P500 −2%以下の翌日（寄付き／日中） | 銘柄（一覧の順） |",
+           "| --- | --- | --- | --- |"]
+    for per, name, after, names in sorted(rows, key=lambda x: -x[0]):
+        text = "—" if after is None else f"{after[0]:+.1f}%／{after[1]:+.1f}%"
+        out.append(f"| {name} | {'—' if per < 0 else f'{per:.2f}%'} | {text} | {'・'.join(names)} |")
+    if drop:
+        out += ["", f"全体では、前夜の S&P500 が −2% 以下の翌日（{drop['days']}日）は寄付きが平均 {drop['gap_pct']:+.2f}% で始まり、"
+                f"始値から引けは平均 {drop['intraday_pct']:+.2f}%（日中に上がった日 {drop['intraday_up_pct']}%）。"
+                "売買の多い普通株を業種ごとに単純平均した、既に見たデータの集計で、検証ではない。"]
     return out
