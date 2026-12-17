@@ -133,14 +133,17 @@ def check_watch_page(latest):
     """The watchlist page from the evening check, made once (again when the watchlist changed) and copied into the
     user's doc (``watch_publish``). The first time for a session it also drops ended entries and fills the list to
     its size from the day's top 20 (``watch_fill``). It waits for the swing ledger of the session, whose recording
-    refreshes the cached daily bars the page and the fill read. Outside the ledgers: a failure is logged and retried
+    refreshes the cached daily bars the page and the fill read, and is made again when the next session's morning check
+    (last night's US session) arrives. Outside the ledgers: a failure is logged and retried
     by the next run."""
     report = HOLDINGS / "reports" / f"{latest}.json"
     if latest is None or not report.exists() or not (SWING / f"{latest}.json").exists():
         return
     page = WATCH / f"{latest}-doc.md"
     watchlist = HOLDINGS / "watchlist.json"
-    stale = not page.exists() or (watchlist.exists() and watchlist.stat().st_mtime > page.stat().st_mtime)
+    # Last night's US session arrives with the morning check of the next session: the page is made again with it.
+    newer = [watchlist] + [p for p in (HOLDINGS / "reports").glob("????-??-??-preopen.json") if p.name[:10] > str(latest)]
+    stale = not page.exists() or any(p.exists() and p.stat().st_mtime > page.stat().st_mtime for p in newer)
     fill = ("--fill",) if not page.exists() and (HOLDINGS / "reports" / f"{latest}-top20.json").exists() else ()
     if stale and not cli("watch-page", "--date", str(latest), *fill):
         return

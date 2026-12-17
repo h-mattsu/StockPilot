@@ -155,7 +155,7 @@ def lead(day, rows, slots_free=None):
     head = (f"{day} の終値で、買ってもいいのは{'・'.join(buy)}の{len(buy)}銘柄。" if buy
             else f"{day} の終値で、買う条件を満たした銘柄はない。")
     slots = f"監視は{len(rows)}銘柄、空き枠は{slots_free}。" if slots_free is not None else f"監視は{len(rows)}銘柄。"
-    return head + slots + "無理に買わない：指値に届かなければ見送る。毎日の引け後の自動実行で更新する。"
+    return head + slots + "無理に買わない：指値に届かなければ見送る。毎日の引け後に作り、寄付き前（6〜9時）に前夜の米国を入れて作り直す。"
 
 
 def cell(text):
@@ -185,9 +185,13 @@ def summary_row(n, row):
     return f"| {n} | {name} | {judged} | {yen(row['close'])}円 | — | — | — | — | {earnings} |"
 
 
-def body(rows):
-    order = [r for group in (0, 1, 2, 3) for r in rows if r["group"] == group]
-    out = ["## 一覧（買ってもいい順）", "",
+def ordered(rows):
+    return [r for group in (0, 1, 2, 3) for r in rows if r["group"] == group]
+
+
+def body(rows, market=()):
+    order = ordered(rows)
+    out = list(market) + ["## 一覧（買ってもいい順）", "",
            "| 順 | 銘柄 | 判定 | 終値 | 指値の目安（終値から） | 過去60日で届いた割合 | 利益確定の指値 | 損切りの逆指値 | 次の決算（推定） |",
            "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     out += [summary_row(n, r) for n, r in enumerate(order, 1)]
@@ -216,8 +220,8 @@ def body(rows):
     return out + ["", f"注：{NOTE}"]
 
 
-def lines(day, rows, slots_free=None):
-    return [f"# 監視リスト：買ってもいい順と指値の目安（{day} の終値）", "", lead(day, rows, slots_free), ""] + body(rows)
+def lines(day, rows, slots_free=None, market=()):
+    return [f"# 監視リスト：買ってもいい順と指値の目安（{day} の終値）", "", lead(day, rows, slots_free), ""] + body(rows, market)
 
 
 def current_rows(report, watchlist_path, bars, day, supply_root="data/supply"):
@@ -274,9 +278,14 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
     active = [e for e in entries if not e.get("removed_on")]
     rows = build(live, active, bars)
     slots = report["watchlist"].get("slots_free")
+    from . import watch_market
+
+    found = watch_market.sectors(supply_root, day)
+    market = watch_market.lines(report.get("market"), watch_market.next_preopen(reports_dir, day), ordered(rows),
+                                found.get, label)
     target = Path(out_dir) / f"{day}.md"
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text("\n".join(lines(day, rows, slots)) + "\n", encoding="utf-8")
-    (Path(out_dir) / f"{day}-doc.md").write_text("\n".join([lead(day, rows, slots), ""] + body(rows)) + "\n",
+    target.write_text("\n".join(lines(day, rows, slots, market)) + "\n", encoding="utf-8")
+    (Path(out_dir) / f"{day}-doc.md").write_text("\n".join([lead(day, rows, slots), ""] + body(rows, market)) + "\n",
                                                  encoding="utf-8")
     return target
