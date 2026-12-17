@@ -212,3 +212,16 @@ class WeekdaysTest(TestCase):
         self.assertEqual(weekdays_between(date(2025, 11, 7), date(2025, 11, 7)), 0)
         self.assertEqual(weekdays_between(date(2025, 11, 7), date(2025, 11, 10)), 1)
         self.assertEqual(weekdays_between(date(2025, 11, 10), date(2025, 11, 7)), -1)
+
+
+class SectorRanksTest(TestCase):
+    def test_equal_weight_order_and_exclusions(self):
+        def b(c):
+            return [c, c, c, c, 1, 1e9, c, 0, 0]
+
+        codes = {f"{1000 + i}0": ("A" if i < 5 else "B" if i < 10 else "C" if i < 14 else "9999") for i in range(16)}
+        now = {c: b(110.0 if s == "A" else 90.0 if s == "B" else 200.0) for c, s in codes.items()}
+        before = {c: b(100.0) for c in codes}
+        common = set(codes) - {"10000"}  # one A stock is not a common stock: A keeps 4, below the minimum
+        self.assertEqual(ms.sector_ranks(now, before, codes, common), ["B"])
+        self.assertEqual(ms.sector_ranks(now, before, codes, set(codes)), ["A", "B"])  # C has 4, 9999 never

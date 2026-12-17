@@ -755,3 +755,128 @@ def run_v3(root, out, supply_root="data/supply"):
     (Path(out) / "results-v3.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
                                                encoding="utf-8")
     return result
+
+
+# mini-swing-v4 (docs/analysis/mini-swing/protocol-v4.md): only the stocks of the strongest sectors, on top of v2's
+# S3 exclusion.
+V4 = "mini-swing-v4"
+SECTOR_DAYS = (5, 20)
+SECTOR_TOP = 5
+SECTOR_MIN = 5
+NO_SECTOR = "9999"
+
+
+def sector_ranks(now, before, sectors, common):
+    """Sectors in order of their equal-weight return from ``before`` to ``now`` (``{code: bar}`` each).
+
+    Only common stocks with a close on both days count; a sector with fewer than ``SECTOR_MIN`` of them is not
+    ranked, nor are "9999" and codes missing from ``sectors``.
+    """
+    returns = {}
+    for code, bar in now.items():
+        old = before.get(code)
+        sector = sectors.get(code)
+        if code not in common or not sector or sector == NO_SECTOR or not bar or not old or not bar[C] or not old[C]:
+            continue
+        returns.setdefault(sector, []).append(bar[C] / old[C] - 1)
+    means = {s: fmean(v) for s, v in returns.items() if len(v) >= SECTOR_MIN}
+    return sorted(means, key=lambda s: (-means[s], s))
+
+
+def replay_v4(root, supply_root):
+    """``{"P1_open": [...], "day_open": [...]}`` rows ``(day, buy, sell, why, s3_top, top5_5, top5_20, bottom5_5)``."""
+    from collections import deque
+
+    from . import supply_data
+    from .supply_backtest import ShortReports, read_sectors
+    from .swing_data import load
+
+    sessions, bars, masters, _ = load(root)
+    shorts = ShortReports(strict=True)
+    out = {"P1_open": [], "day_open": []}
+    order_days, hold = PLANS["P1"]
+    history = max(SECTOR_DAYS) + 1
+    window = deque(maxlen=history + hold + 2)
+    sector_cache = {}
+    for day, rows in bars():
+        window.append((day, rows))
+        shorts.add(supply_data.read(supply_root, "short_positions", day))
+        if len(window) < window.maxlen:
+            continue
+        frames = list(window)
+        decided, prev = frames[history - 1]
+        trade_day = frames[history][0]
+        reported = shorts.totals(decided)
+        if not (PERIOD_A[0] <= trade_day <= PERIOD_B[1]):
+            continue
+        month = f"{decided:%Y-%m}"
+        if month not in sector_cache:
+            sector_cache[month] = read_sectors(supply_root, decided)
+        sectors, common = sector_cache[month], masters.get(month, {})
+        order = {k: sector_ranks(prev, frames[history - 1 - k][1], sectors, common) for k in SECTOR_DAYS}
+        top = {k: set(order[k][:SECTOR_TOP]) for k in SECTOR_DAYS}
+        bottom5 = set(order[5][-SECTOR_TOP:])
+        eligible = [c for c, b in prev.items() if c in common and b[C] and b[5] and b[6]
+                    and b[5] >= MIN_TURNOVER and b[6] <= MAX_PRICE]
+        s3_top, _ = short_flags(eligible, reported)
+        for code in sample(eligible, decided):
+            path = [r.get(code) for _, r in frames[history:]]
+            path = [None if b is None or None in b[:4] else b for b in path]
+            sector = sectors.get(code)
+            flags = (code in s3_top, sector in top[5], sector in top[20], sector in bottom5)
+            for name, done in (("P1_open", simulate_order(path, None, order_days, hold)),
+                               ("day_open", simulate_order(path, None, 0, 0))):
+                if done is not None:
+                    out[name].append((trade_day, *done, *flags))
+    return out
+
+
+def score_v4(trades, v2_reference=None):
+    cost = "0.0005"
+    c = float(cost)
+    result = {}
+    for name, s3_first in (("P1_open_s3", True), ("P1_open", False), ("day_open", False)):
+        rows = trades["day_open" if name == "day_open" else "P1_open"]
+        if s3_first:
+            rows = [r for r in rows if not r[4]]
+        a, b = periods(rows)
+        entry = dict(before_A=describe(a), before_B=describe(b))
+        for form, flag in (("top5_5d", 5), ("top5_20d", 6), ("bottom5_5d", 7)):
+            ka, kb = [r for r in a if r[flag]], [r for r in b if r[flag]]
+            entry[form] = dict(kept_A=describe(ka), kept_B=describe(kb),
+                               vs_before_A=difference(ka, a, c), vs_before_B=difference(kb, b, c))
+        result[name] = entry
+    main = result["P1_open_s3"]["top5_5d"]
+    mean = lambda part: main[f"kept_{part}"][cost]["mean_pct"]
+    base = lambda part: result["P1_open_s3"][f"before_{part}"][cost]["mean_pct"]
+    vs = main["vs_before_B"]
+    better = (all(mean(x) > base(x) for x in "AB") and vs.get("month_low_pct") is not None
+              and vs["month_low_pct"] > 0 and vs["years_positive"] >= 3)
+    kept = main["kept_B"][cost]
+    works = bool(kept.get("n")) and kept["mean_pct"] > 0 and kept["month_low_pct"] is not None \
+        and kept["month_low_pct"] > 0 and kept["years_positive"] >= 3
+    verdicts = dict(sector_filter="絞ると良くなる" if better else "差を確認できない（採用しない）",
+                    kept_usable="絞った後は使える" if works else "絞った後も使えるとは言えない")
+    if v2_reference is not None:
+        b = periods(trades["P1_open"])[1]
+        b_all = summarize([r[:3] for r in b], c)
+        b_s3 = summarize([r[:3] for r in b if not r[4]], c)
+        ref_all, ref_s3 = v2_reference["all_B"][cost], v2_reference["top20"]["kept_B"][cost]
+        verdicts["v2_match"] = (b_all["n"], b_all["mean_pct"], b_s3["n"], b_s3["mean_pct"]) == \
+            (ref_all["n"], ref_all["mean_pct"], ref_s3["n"], ref_s3["mean_pct"])
+    return verdicts, result
+
+
+def run_v4(root, out, supply_root="data/supply"):
+    trades = replay_v4(root, supply_root)
+    v2 = Path("docs/analysis/mini-swing/results-v2.json")
+    reference = json.loads(v2.read_text(encoding="utf-8"))["short_exclusion"]["P1_open"] if v2.exists() else None
+    verdicts, table = score_v4(trades, reference)
+    sha = Path("docs/analysis/mini-swing/protocol-v4-sha256.txt")
+    result = dict(version=V4, protocol_sha256=sha.read_text().strip() if sha.exists() else None,
+                  period_a=[str(d) for d in PERIOD_A], period_b=[str(d) for d in PERIOD_B], per_day=PER_DAY,
+                  sector_days=list(SECTOR_DAYS), sector_top=SECTOR_TOP, verdicts=verdicts, results=table)
+    Path(out).mkdir(parents=True, exist_ok=True)
+    (Path(out) / "results-v4.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
+                                               encoding="utf-8")
+    return result
