@@ -55,8 +55,9 @@ class WatchMarketTest(TestCase):
         self.assertIsNone(wm.next_preopen(root, date(2026, 12, 17)))
         (root / "2026-12-17-preopen.json").write_text(json.dumps(dict(date="2026-12-17")))
         self.assertIsNone(wm.next_preopen(root, date(2026, 12, 17)))
-        (root / "2026-12-18-preopen.json").write_text(json.dumps(dict(date="2026-12-18")))
+        (root / "2026-12-18-preopen.json").write_text(json.dumps(dict(date="2026-12-18", previous_session="2026-12-17")))
         self.assertEqual(wm.next_preopen(root, date(2026, 12, 17))["date"], "2026-12-18")
+        self.assertIsNone(wm.next_preopen(root, date(2026, 12, 16)))  # a later morning is not this page's
         (root / "sector33").mkdir()
         for month, value in (("2026-11", "1"), ("2026-12", "2"), ("2027-01", "3")):
             with gzip.open(root / "sector33" / f"{month}.json.gz", "wt") as out:

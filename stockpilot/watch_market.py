@@ -20,7 +20,8 @@ DROP_PCT = -2.0
 VIX_HIGH = 30.0
 RESPONSE = Path(__file__).resolve().parent.parent / "docs/analysis/us-overnight/sectors.json"
 ETF = "9999"
-WHEN = dict(boj="結果は昼ごろ（時刻は決まっていない。取引時間中に出ることが多い）、総裁の会見は15:30から（引けの後）",
+WHEN = dict(boj="結果は昼ごろ（時刻は決まっていない。取引時間中に出ることが多い）、総裁の会見は15:30から（引けと同じ時刻）。"
+                "昼に残っている買いの指値は、発表直後の値動きでまとめて約定することがある",
             fomc="結果は日本時間の早朝（4時ごろ、夏は3時ごろ）。東京では当日の寄付きに出る",
             jp_cpi="8:30 発表（寄付きの前）",
             us_cpi="日本時間22:30（夏は21:30）。東京では翌朝の寄付きに出る",
@@ -43,9 +44,13 @@ def response(path=RESPONSE):
 
 
 def next_preopen(reports_dir, day):
-    """The morning check of the first session after ``day``, or None before it runs."""
-    later = sorted(p for p in Path(reports_dir).glob("????-??-??-preopen.json") if p.name[:10] > str(day))
-    return json.loads(later[0].read_text(encoding="utf-8")) if later else None
+    """The morning check of the session right after ``day`` (its previous session is ``day``), or None before it
+    runs; a later morning's check is never used for an older page."""
+    for path in sorted(Path(reports_dir).glob("????-??-??-preopen.json")):
+        if path.name[:10] > str(day):
+            found = json.loads(path.read_text(encoding="utf-8"))
+            return found if found.get("previous_session") == str(day) else None
+    return None
 
 
 def big_drop(us):
@@ -57,8 +62,12 @@ def big_drop(us):
 
 
 def us_text(us):
-    return "、".join(f"{short(v['label']).replace('（概算）', '')} {v['change_1_obs_pct']:+.2f}%"
-                     + (f"（{v['value']:.1f}）" if k == "VIXCLS" else "") + f"（{v['date'][5:].replace('-', '/')}）"
+    """Each value with its US date; one older than the newest is marked old (its source had not updated)."""
+    newest = max((v["date"] for v in us.values()), default="")
+    return "、".join(f"{short(v['label']).replace('（概算）', '')} "
+                     + (f"{v['value']:.1f}（前日比 {v['change_1_obs_pct']:+.2f}%" if k == "VIXCLS"
+                        else f"{v['change_1_obs_pct']:+.2f}%（") + ("、" if k == "VIXCLS" else "")
+                     + f"{v['date'][5:].replace('-', '/')}{'・古い値' if v['date'] < newest else ''}）"
                      for k, v in us.items())
 
 

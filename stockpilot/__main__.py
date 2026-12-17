@@ -349,7 +349,16 @@ def main() -> int:
                 print(f"監視をやめた：{e.name}（{e.code[:4]}）{e.removed_reason}")
             for e in added:
                 print(f"監視に追加：{e.name}（{e.code[:4]}）{e.reasons[0]}")
-        path = page.make(args.reports, args.watchlist, args.data, day, args.out)
+        following = None
+        try:  # the sessions after ``day`` for the sell deadline; the page is made without it when unavailable
+            from .jquants import JQuantsMarketData
+
+            ahead = JQuantsMarketData(os.environ["JQUANTS_API_KEY"].strip()).calendar(day + timedelta(days=1),
+                                                                                      day + timedelta(days=20))
+            following = sorted(d for d, trading in ahead.items() if trading)
+        except Exception as err:  # noqa: BLE001 - optional
+            print(f"取引日の取得に失敗（売りの期限は書かない）：{err}", file=sys.stderr)
+        path = page.make(args.reports, args.watchlist, args.data, day, args.out, next_sessions=following)
         print(path.read_text(encoding="utf-8"))
         if args.publish:
             from . import watch_publish

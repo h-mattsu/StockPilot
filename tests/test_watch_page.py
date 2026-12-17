@@ -47,9 +47,27 @@ class WatchPageTest(TestCase):
         self.assertEqual(rows[2]["pick"]["price"], 960)
         text = "\n".join(wp.lines("2026-12-17", rows, 3))
         self.assertIn("買ってもいいのはN20000（2000）の1銘柄", text)
-        self.assertIn("| 1 | N20000（2000） | **買ってもいい** | 1,000円 | **990円**（−1.0%） | 100% | 1,019円 | 940円 |", text)
-        self.assertIn("| 3 | N10000（1000） | 待つ | 1,000円 | 960円（−4.0%） |", text)
+        self.assertIn("| 1 | N20000（2000） | **買ってもいい** | 1,000円 | **990円**（−1.0%） | 100%（60/60日） | 9.9万円 | "
+                      "1,019円 | 940円 |", text)
+        self.assertIn("| 3 | N10000（1000） | 待つ | 1,000円 | 960円・条件を満たしてから（−4.0%） |", text)
+        self.assertIn("指値を置くのは空き枠の数（3）まで", text)
         self.assertIn("監視は5銘柄", text)
+
+    def test_touching_the_limit_is_not_a_fill(self):
+        # Lows exactly 1% under each close: the -1% limit (990) is touched, never gone through.
+        rates = wp.fill_rates(bars([1000.0] * 61, low_gap=0.01))
+        self.assertEqual((rates[0.005], rates[0.01]), (1.0, 0.0))
+
+    def test_sell_deadline_and_lot_over_the_cap(self):
+        from datetime import date
+
+        report = dict(watchlist=dict(slots_free=1, rules=dict(max_yen=300000), entries=[
+            row("10000", "buy", 3540.0, [dict(key="above_sma", label="20日平均", met=True)])]))
+        rows = wp.build(report, [dict(code="10000", buy=dict(above_sma=20))],
+                        {"10000": bars([3540.0] * 61, low_gap=0.015)})
+        text = wp.lead("2026-12-17", rows, 1, [date(2026, 12, 18), date(2026, 12, 21), date(2026, 12, 22)])
+        self.assertIn("12/18（金）に買うと、売りの期限は12/22（火）の引け", text)
+        self.assertIn("（上限超え）", "\n".join(wp.body(rows)))
 
     def test_stamp_says_before_or_after_the_us_session(self):
         from datetime import datetime
