@@ -16,7 +16,7 @@
    saves the evening's candidate screen (the automatic top 20 and the next open's picks), then ``holdings check``
    for the latest ready session writes ``data/holdings/reports/<date>.md``. It is outside the ledgers: a failure
    is logged and retried by the next run, and never changes the exit code. ``run-daily.sh`` then shows what needs
-   action (``holdings alerts``) as a macOS notification. Before the open of a session day (06:00-09:00 JST),
+   action (``holdings alerts``) as a macOS notification. Before the open of a session day (07:00-09:00 JST),
    ``holdings preopen`` writes last night's US session next to the evening's actions, once a day, for the same
    notification.
    After the check, ``watch-page`` writes the watchlist in buying order with limit prices (``data/watch``) and, when
@@ -115,8 +115,8 @@ def check_holdings(latest):
 
 
 def check_preopen(now, sessions):
-    """Before the open of a session day (06:00-09:00 JST): last night's US session for the morning, once a day."""
-    if now.date() not in sessions or not (time(6) <= now.time() < SESSION_OPEN):
+    """Before the open of a session day (07:00-09:00 JST): last night's US session for the morning, once a day."""
+    if now.date() not in sessions or not (time(7) <= now.time() < SESSION_OPEN):
         return
     if not (HOLDINGS / "holdings.json").exists() or (HOLDINGS / "reports" / f"{now.date()}-preopen.json").exists():
         return

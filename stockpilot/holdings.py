@@ -22,6 +22,7 @@ from pathlib import Path
 
 from . import market_view
 from .company_news import tdnet
+from .files import publish
 from .market import JAPAN
 from .names import label
 
@@ -347,7 +348,7 @@ def pending_alerts(reports_dir):
     return out
 
 
-def preopen(reports_dir, today, now, fetch, previous):
+def preopen(reports_dir, today, now, fetch, previous, search=None):
     """The morning check before the open of ``today``: last night's US session and what the check of the previous
     session ``previous`` (made the evening before) asks to do at this open. Only that check counts: an older one
     would show conditions judged on an older close, so without it the orders are reported as undecided.
@@ -355,12 +356,11 @@ def preopen(reports_dir, today, now, fetch, previous):
     folder = Path(reports_dir)
     path = folder / f"{previous}.json"
     actions = action_lines(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else None
-    view = market_view.preopen(fetch, today, now)
+    view = market_view.preopen(fetch, today, now, search)
     view.update(actions=actions, previous_session=str(previous), summary=market_view.preopen_summary(view, actions))
     lines = market_view.preopen_lines(view, actions)
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / f"{today}-preopen.json").write_text(json.dumps(view, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    (folder / f"{today}-preopen.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    publish(folder / f"{today}-preopen.md", "\n".join(lines) + "\n")
+    publish(folder / f"{today}-preopen.json", json.dumps(view, ensure_ascii=False, indent=1) + "\n")
     return lines
 
 

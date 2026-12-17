@@ -2,9 +2,11 @@ import json
 import tempfile
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
-from unittest import TestCase
+from types import SimpleNamespace
+from unittest import TestCase, mock
 
 from stockpilot import market_view as mv
+from stockpilot import market_web
 from stockpilot.market import JAPAN, MarketDataError
 
 DAY = date(2026, 12, 10)  # Thursday
@@ -120,20 +122,84 @@ class MarketViewTest(TestCase):
         view = mv.preopen(fred(values), friday, datetime.combine(friday, time(8), JAPAN.timezone))
         self.assertEqual(view["expected_us_session"], "2026-12-10")
         self.assertEqual(view["stale"], ["NASDAQ総合"])
+        self.assertEqual(view["unavailable"], ["NYダウ"])
         summary = mv.preopen_summary(view, None)
         self.assertIn("S&P 500 +", summary)
         self.assertIn("（12/10）", summary)
         self.assertRegex(summary, r"NASDAQ総合 [+-][0-9.]+%（12/9）")
-        self.assertIn("NASDAQ総合 は 12-10 の値がまだない", summary)
+        self.assertIn("NASDAQ総合・NYダウ は 12-10 の値がまだない", summary)
         self.assertIn("前営業日の確認がなく、寄付きの注文は判定できない", summary)
         self.assertEqual(mv.last_us_session(monday), friday)
         view["previous_session"] = "2026-12-10"
         undecided = "\n".join(mv.preopen_lines(view, None))
         self.assertIn("前営業日（2026-12-10）の確認がないため、寄付きの注文を判定できない", undecided)
         text = "\n".join(mv.preopen_lines(view, ["監視のETF：買う条件を満たした"]))
-        self.assertIn("- 米国 12-10 の値がまだない：NASDAQ総合", text)
+        self.assertIn("- 米国 12-10 の値がまだない：NASDAQ総合・NYダウ", text)
         self.assertIn("- 監視のETF：買う条件を満たした", text)
         self.assertIn("買う・売るの条件には使っていない", text)
+
+    def test_preopen_uses_web_only_for_missing_or_old_quotes(self):
+        friday = DAY + timedelta(days=1)
+        morning = datetime.combine(friday, time(7), JAPAN.timezone)
+        days = [DAY - timedelta(days=k) for k in range(6, -1, -1)]
+        fetch = fred({"SP500": [(day, 100 + i) for i, day in enumerate(days)],
+                      "NASDAQCOM": [(day, 100 + i) for i, day in enumerate(days[:-1])]})
+        article = dict(key="NASDAQCOM", date=str(DAY), value=103, point_change=-2, observed_at=None,
+                       url="https://apnews.com/article/market-close")
+        usd = dict(article, key="DEXJPUS", value=161.8, point_change=None, observed_at="2026-12-10T16:40:00-05:00")
+        rows = [article, usd, dict(article, key="DOW", date="2026-12-09"),
+                dict(article, key="VIXCLS", url="https://apnews.com.example.invalid/article/close")]
+        run = mock.Mock(return_value=SimpleNamespace(returncode=0, stdout=json.dumps({
+            "structured_output": {"quotes": rows}})))
+        with mock.patch.object(market_web, "claude_binary", return_value="claude"):
+            search = mock.Mock(side_effect=lambda day, now, keys: market_web.search(day, now, keys, runner=run))
+            view = mv.preopen(fetch, friday, morning, search)
+            search.assert_called_once_with(DAY, morning, ["NASDAQCOM", "DOW", "VIXCLS", "DEXJPUS"])
+            mv.preopen(fetch, friday, morning.replace(hour=9), search)
+            self.assertEqual(search.call_count, 1)
+        args = run.call_args.args[0]
+        self.assertIn("WebSearch,WebFetch", args)
+        self.assertIn("--strict-mcp-config", args)
+        self.assertEqual(view["us"]["SP500"]["source"], "FRED")
+        self.assertEqual(view["us"]["NASDAQCOM"]["change_1_obs_pct"], -1.90)
+        self.assertEqual(view["us"]["DEXJPUS"]["observed_at"], "2026-12-11T06:40:00+09:00")
+        self.assertEqual(view["unavailable"], ["NYダウ", "VIX"])
+        self.assertEqual(view["stale"], [])
+        view["previous_session"] = str(DAY)
+        self.assertIn("NASDAQ総合／apnews.com", "\n".join(mv.preopen_lines(view, [])))
+
+    def test_preopen_still_searches_when_csv_fails(self):
+        def failed(url):
+            raise OSError("offline")
+
+        friday = DAY + timedelta(days=1)
+        search = mock.Mock(return_value=({}, ["ウェブ検索: 結果を読み取れなかった"]))
+        view = mv.preopen(failed, friday, datetime.combine(friday, time(7), JAPAN.timezone), search)
+        self.assertEqual(len(search.call_args.args[2]), 5)
+        self.assertEqual(len(view["unavailable"]), 5)
+        self.assertIn("ウェブ検索: 結果を読み取れなかった", view["missing"])
+
+    def test_web_search_tries_codex_when_claude_fails(self):
+        morning = datetime.combine(DAY + timedelta(days=1), time(7), JAPAN.timezone)
+        row = dict(key="DOW", date=str(DAY), value=47916.42, point_change=202.91, observed_at=None,
+                   url="https://www.nasdaq.com/articles/market-close")
+
+        def runner(args, **kwargs):
+            if args[0] == "claude":
+                return SimpleNamespace(returncode=1)
+            self.assertEqual(args[0], "codex")
+            self.assertIn("--search", args)
+            Path(args[args.index("-o") + 1]).write_text(json.dumps({"quotes": [
+                row, dict(row, key="DEXJPUS", value=162.12, point_change=None,
+                          observed_at="2026-12-10T15:00:00-05:00")]}))
+            return SimpleNamespace(returncode=0)
+
+        with mock.patch.object(market_web, "claude_binary", return_value="claude"), \
+             mock.patch.object(market_web.shutil, "which", return_value="codex"):
+            quotes, gaps = market_web.search(DAY, morning, ["DOW", "DEXJPUS"], runner=runner)
+        self.assertEqual(gaps, [])
+        self.assertEqual(list(quotes), ["DOW"])
+        self.assertEqual(quotes["DOW"]["change_1_obs_pct"], 0.43)
 
     def test_a_part_that_fails_is_named_and_the_rest_is_kept(self):
         market, missing = mv.view(Source(fail=True), DAY, NOW, fred({}),

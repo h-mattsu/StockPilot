@@ -2,7 +2,7 @@
 # Run on the Mac (not in the container): sh scripts/launchd/install.sh   (uninstall: add --uninstall)
 # launchd jobs cannot read files under ~/Documents (macOS TCC), so the runner is copied to
 # ~/Library/Application Support/StockPilot/ and logs go to ~/Library/Logs/StockPilot/.
-# Rerun this script after changing run-daily.sh.
+# Rerun this script after changing run-daily.sh or the plist template.
 set -eu
 REPO="$(cd "$(dirname "$0")/../.." && pwd)"
 TARGET="$HOME/Library/LaunchAgents/com.stockpilot.daily.plist"

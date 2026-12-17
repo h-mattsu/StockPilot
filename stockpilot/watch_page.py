@@ -171,13 +171,18 @@ def stamp(made, preopen=None):
     when = f"{made:%Y-%m-%d %H:%M}"
     if preopen is None:
         return (f"**作成 {when}（米国の取引の前の版）**：前夜の米国はまだ入っていない。"
-                "寄付き前（6〜9時）に米国の結果を入れて作り直す")
-    us = preopen.get("us", {})
-    session = max((v["date"] for v in us.values()), default=None)
-    text = f"**作成 {when}（米国の取引の後の版）**：前夜の米国（{session[5:].replace('-', '/') if session else '—'}の終値、" \
-           f"{preopen['checked_at'][11:16]} 取得）を反映"
-    if preopen.get("stale"):
-        text += f"。ただし {'・'.join(preopen['stale'])} は {preopen['expected_us_session'][5:].replace('-', '/')} の値がまだない"
+                "朝7時の寄付き前確認の結果を入れて作り直す")
+    checked = preopen["checked_at"][11:16]
+    index_dates = [v["date"] for k, v in preopen.get("us", {}).items() if k != "DEXJPUS"]
+    session = max(index_dates, default="")
+    expected = preopen.get("expected_us_session", session)
+    text = f"**作成 {when}（米国の取引の後の版）**："
+    if session and session == expected:
+        text += f"前夜の米国（{session[5:].replace('-', '/')}の終値、{checked} 取得）を反映"
+    else:
+        text += f"前夜の米国の指数終値は未確認（{checked} 時点）"
+    if (unconfirmed := preopen.get("stale", []) + preopen.get("unavailable", [])):
+        text += f"。{'・'.join(unconfirmed)} は {expected[5:].replace('-', '/')} の値がまだない"
     return text
 
 
@@ -203,7 +208,7 @@ def lead(day, rows, slots_free=None, next_sessions=None):
         slots += "空き枠がないので、新しく買わない。"
     if next_sessions and len(next_sessions) >= 3:
         slots += (f"{short_day(next_sessions[0])}に買うと、売りの期限は{short_day(next_sessions[2])}の引け（3営業日目）。")
-    return head + slots + "無理に買わない：指値に届かなければ見送る。毎日の引け後に作り、寄付き前（6〜9時）に前夜の米国を入れて作り直す。"
+    return head + slots + "無理に買わない：指値に届かなければ見送る。引け後に作り、朝7時の寄付き前確認の結果を入れて作り直す。"
 
 
 def cell(text):

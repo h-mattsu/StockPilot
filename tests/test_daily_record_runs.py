@@ -352,11 +352,11 @@ class HoldingsHookTests(unittest.TestCase):
         day = date(2026, 12, 16)
         at = lambda h, m=0: datetime.combine(day, time(h, m), JAPAN.timezone)
         with mock.patch.object(dr, "HOLDINGS", folder), mock.patch.object(dr, "cli") as cli:
-            dr.check_preopen(at(8), [date(2026, 12, 15)])      # not a session day
-            dr.check_preopen(at(5, 59), [day])                 # before the US close is in
+            dr.check_preopen(at(7), [date(2026, 12, 15)])      # not a session day
+            dr.check_preopen(at(6, 59), [day])                 # before the morning run
             dr.check_preopen(at(9), [day])                     # the open has passed
             cli.assert_not_called()
-            dr.check_preopen(at(8), [day])
+            dr.check_preopen(at(7), [day])
             cli.assert_called_once_with("holdings", "preopen", "--date", "2026-12-16")
             (folder / "reports").mkdir()
             (folder / "reports" / "2026-12-16-preopen.json").write_text("{}")

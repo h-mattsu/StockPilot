@@ -49,6 +49,12 @@ class WatchMarketTest(TestCase):
         self.assertIn("**大きく下げた**（S&P 500 -2.30%、NASDAQ総合 -3.10%、VIX 31.0）", text)
         calm = dict(pre, us=us(-1.0, -1.5, 25.0))
         self.assertIn("大きな下げはない", "\n".join(wm.lines(MARKET, calm, ROWS, SECTORS.get, LABEL)))
+        old = dict(pre, us={k: dict(v, date="2026-12-16") for k, v in pre["us"].items()},
+                   expected_us_session="2026-12-17", stale=["S&P 500", "NASDAQ総合", "VIX"])
+        text = "\n".join(wm.lines(MARKET, old, ROWS, SECTORS.get, LABEL))
+        self.assertIn("12/16・古い値", text)
+        self.assertIn("大きな下げの判定は未確認", text)
+        self.assertNotIn("**大きく下げた**", text)
 
     def test_next_preopen_and_sectors(self):
         root = Path(tempfile.mkdtemp())

@@ -122,7 +122,7 @@ Dev Container の中で SSH サーバーが動き、Mac の `127.0.0.1:2222` か
      ForwardAgent no
    ```
 
-3. VS Code で **Dev Containers: Rebuild Container** を実行します。日次の自動実行（平日 8:00・17:30・21:00）と重ならない時間に行います。
+3. VS Code で **Dev Containers: Rebuild Container** を実行します。日次の自動実行（平日 7:00・17:30・21:00）と重ならない時間に行います。
 4. Mac のターミナルで確認します。
 
    ```bash

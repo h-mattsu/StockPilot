@@ -10,7 +10,8 @@ from datetime import date, datetime, time, timedelta
 from io import StringIO
 
 from . import market_calendar, overseas
-from .market import MarketDataError
+from .market import JAPAN, MarketDataError
+from .market_web import LABELS
 
 EVENT_SESSIONS = 5
 AVERAGES = (25, 200)
@@ -116,8 +117,20 @@ def short(label):
 
 
 def us_line(us):
-    return "、".join(f"{short(v['label'])} {v['value']:,.2f}"
-                    f"（{v['change_1_obs_pct']:+.2f}%、{v['date'][5:]}）" for v in us.values())
+    parts = []
+    for row in us.values():
+        change = row["change_1_obs_pct"]
+        when = row["date"][5:]
+        if row.get("observed_at"):
+            when = f"{row['observed_at'][5:16].replace('T', ' ')} JST参考値"
+        compare = f"{change:+.2f}%、" if change is not None else ""
+        parts.append(f"{short(row['label'])} {row['value']:,.2f}（{compare}{when}）")
+    return "、".join(parts)
+
+
+def web_sources(us):
+    return "、".join(f"[{short(row['label'])}／{row['source']}](<{row['source_url']}>)"
+                    for row in us.values() if row.get("source_url"))
 
 
 def view(source, day, now, fetch, events_path=None):
@@ -172,15 +185,28 @@ PREOPEN_NOTE = ("前夜の米国は参考情報で、買う・売るの条件に
                 "平均より低くなかった")
 
 
-def preopen(fetch, today, now):
+def preopen(fetch, today, now, search=None):
     """Before the Tokyo open of ``today``: the US session that ended overnight, for the morning check.
 
     Reference only, like the rest of this module: it changes no buy or sell condition."""
-    us, missing = us_markets(fetch, today, now)
     expected = last_us_session(today)
+    try:
+        us, missing = us_markets(fetch, today, now)
+    except (OSError, ValueError, KeyError) as err:
+        us, missing = {}, [f"米国市場: {err}"]
+    needed = [k for k in US_ORDER if k not in us or us[k]["date"] < str(expected)]
+    local = now.astimezone(JAPAN.timezone)
+    if search is not None and needed and local.date() == today and local.time() < time(9) and (
+        datetime.combine(expected, US_CLOSE, overseas.NEW_YORK) <= now
+    ):
+        quotes, gaps = search(expected, now, needed)
+        us.update({k: quotes[k] for k in needed if k in quotes and quotes[k]["date"] == str(expected)})
+        us = {k: us[k] for k in US_ORDER if k in us}
+        missing += gaps
     stale = [short(v["label"]) for v in us.values() if date.fromisoformat(v["date"]) < expected]
+    unavailable = [LABELS[k] for k in US_ORDER if k not in us]
     return dict(date=str(today), checked_at=now.isoformat(), us=us, expected_us_session=str(expected),
-                stale=stale, missing=missing, note=PREOPEN_NOTE)
+                stale=stale, unavailable=unavailable, missing=missing, note=PREOPEN_NOTE)
 
 
 def preopen_lines(view, actions):
@@ -188,8 +214,10 @@ def preopen_lines(view, actions):
     out = [f"# 寄付前の確認 {view['date']}（{view['checked_at'][11:16]}）", ""]
     if view["us"]:
         out.append("- 前夜の米国：" + us_line(view["us"]))
-    if view["stale"]:
-        out.append(f"- 米国 {view['expected_us_session'][5:]} の値がまだない：{'・'.join(view['stale'])}"
+    if (sources := web_sources(view["us"])):
+        out.append(f"- ウェブで確認した値の出典　{sources}")
+    if (unconfirmed := view["stale"] + view.get("unavailable", [])):
+        out.append(f"- 米国 {view['expected_us_session'][5:]} の値がまだない：{'・'.join(unconfirmed)}"
                    "（米国が休場なら問題ない）")
     out += [f"- 取得できない：{m}" for m in view["missing"]]
     out += ["", f"## 前営業日（{view['previous_session'][5:]}）の確認で対応が必要なこと（寄付きの注文）"]
@@ -211,8 +239,8 @@ def preopen_summary(view, actions=()):
     if vix:
         parts.append(f"VIX {vix['value']:.1f}（{day(vix)}）")
     head = f"寄付前：米国 {'、'.join(parts)}" if parts else "寄付前：米国の値を取得できない"
-    if view["stale"]:
-        head += f"。{'・'.join(view['stale'])} は {view['expected_us_session'][5:]} の値がまだない"
+    if (unconfirmed := view["stale"] + view.get("unavailable", [])):
+        head += f"。{'・'.join(unconfirmed)} は {view['expected_us_session'][5:]} の値がまだない"
     if actions is None:
         head += "。前営業日の確認がなく、寄付きの注文は判定できない"
     return head

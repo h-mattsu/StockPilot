@@ -14,7 +14,7 @@ import gzip
 import json
 from pathlib import Path
 
-from .market_view import short
+from .market_view import last_us_session, short, us_line, web_sources
 
 DROP_PCT = -2.0
 VIX_HIGH = 30.0
@@ -61,14 +61,24 @@ def big_drop(us):
     return falls
 
 
-def us_text(us):
+def us_text(us, expected=None):
     """Each value with its US date; one older than the newest is marked old (its source had not updated)."""
-    newest = max((v["date"] for v in us.values()), default="")
-    return "、".join(f"{short(v['label']).replace('（概算）', '')} "
-                     + (f"{v['value']:.1f}（前日比 {v['change_1_obs_pct']:+.2f}%" if k == "VIXCLS"
-                        else f"{v['change_1_obs_pct']:+.2f}%（") + ("、" if k == "VIXCLS" else "")
-                     + f"{v['date'][5:].replace('-', '/')}{'・古い値' if v['date'] < newest else ''}）"
-                     for k, v in us.items())
+    newest = expected or max((v["date"] for v in us.values()), default="")
+    parts = []
+    for key, row in us.items():
+        if row.get("observed_at"):
+            parts.append(us_line({key: row}))
+            continue
+        name = short(row["label"]).replace("（概算）", "")
+        date_label = row["date"][5:].replace("-", "/")
+        if row["date"] < newest:
+            date_label += "・古い値"
+        change = f"{row['change_1_obs_pct']:+.2f}%"
+        if key == "VIXCLS":
+            parts.append(f"{name} {row['value']:.1f}（前日比 {change}、{date_label}）")
+        else:
+            parts.append(f"{name} {change}（{date_label}）")
+    return "、".join(parts)
 
 
 def lines(market, preopen, order, sector_of, label, measured=None):
@@ -85,16 +95,26 @@ def lines(market, preopen, order, sector_of, label, measured=None):
     if us:
         out.append(f"- 引けの時点で分かっていた米国：{us_text(us)}")
     if preopen is None:
-        out.append("- 前夜の米国：まだ（寄付き前の6〜9時の自動実行でここに入る）。**注文はこれを見てから置く**")
+        out.append("- 前夜の米国：確認待ち（取引日の朝7時に確認を開始）。**注文はこれを見てから置く**")
     else:
-        drop = big_drop(preopen.get("us", {}))
-        out.append(f"- 前夜の米国（{preopen['checked_at'][11:16]} 時点）：{us_text(preopen.get('us', {})) or '取得できない'}")
-        if preopen.get("stale"):
-            out.append(f"  - {'・'.join(preopen['stale'])} は {preopen['expected_us_session'][5:]} の値がまだない"
+        us = preopen.get("us", {})
+        checked = preopen["checked_at"]
+        expected = preopen.get("expected_us_session") or str(last_us_session(date.fromisoformat(checked[:10])))
+        current = {k: v for k, v in us.items() if v["date"] == expected}
+        drop = big_drop(current)
+        out.append(f"- 前夜の米国（{checked[11:16]} 時点）：{us_text(us, expected) or '取得できない'}")
+        if (sources := web_sources(us)):
+            out.append(f"  - ウェブで確認した値の出典　{sources}")
+        if (unconfirmed := preopen.get("stale", []) + preopen.get("unavailable", [])):
+            out.append(f"  - {'・'.join(unconfirmed)} は {expected[5:]} の値がまだない"
                        "（米国が休場なら問題ない）")
-        out.append("  - **大きく下げた**（" + "、".join(drop) + "）：寄付きが安く始まりやすい（下の表）。過去の検証（mini-swing-v5）では、"
-                   "その朝に買った取引が他の朝より悪かったことはなく、見送る根拠はない。損切りの逆指値は必ず置く"
-                   if drop else "  - 大きな下げはない（S&P500・ナスダック −2% 以下、VIX 30 以上のどれにも当たらない）")
+        if drop:
+            out.append("  - **大きく下げた**（" + "、".join(drop) + "）：寄付きが安く始まりやすい（下の表）。過去の検証（mini-swing-v5）では、"
+                       "その朝に買った取引が他の朝より悪かったことはなく、見送る根拠はない。損切りの逆指値は必ず置く")
+        elif {"SP500", "NASDAQCOM", "VIXCLS"} <= current.keys():
+            out.append("  - 大きな下げはない（S&P500・ナスダック −2% 以下、VIX 30 以上のどれにも当たらない）")
+        else:
+            out.append("  - 大きな下げの判定は未確認（対象日の指標が不足）")
     if measured:
         out += sensitivity(measured, order, sector_of, label)
     out.append("")

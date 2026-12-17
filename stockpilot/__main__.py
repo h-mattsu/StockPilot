@@ -443,11 +443,13 @@ def main() -> int:
                 if not api_key:
                     parser.error("JQUANTS_API_KEY must be set")
                 from .evidence import download
+                from .market_web import search
                 calendar = JQuantsMarketData(api_key, retry_rate_limits=True).calendar(day - timedelta(days=14), day)
                 earlier = sorted(d for d, trading in calendar.items() if trading and d < day)
                 if not earlier:
                     parser.error("no session before --date in the calendar")
-                print("\n".join(book.preopen(args.reports, day, datetime.now(JAPAN.timezone), download, earlier[-1])))
+                print("\n".join(book.preopen(args.reports, day, datetime.now(JAPAN.timezone), download, earlier[-1],
+                                             search=search)))
                 return 0
             if args.holdings_step == "alerts":
                 print("\n".join(book.pending_alerts(args.reports)))
