@@ -223,7 +223,7 @@ def main() -> int:
     mini = commands.add_parser("mini-swing", help="Replay the mini swing and the limit-buy day trade (mini-swing-v1)")
     mini.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
     mini.add_argument("--out", default="docs/analysis/mini-swing")
-    mini.add_argument("--version", default="v1", choices=("v1", "v1.1", "v2", "v3", "v4", "v5"),
+    mini.add_argument("--version", default="v1", choices=("v1", "v1.1", "v2", "v3", "v4", "v5", "v6"),
                       help="v1.1: the +3%%/-5%%/3rd-session plan as actually ordered (protocol-v1.1.md); "
                            "v2: a buy limit above a lower wick and leaving out reported short positions (protocol-v2.md); "
                            "v3: leaving out stocks whose results are expected while held (protocol-v3.md); "
@@ -388,6 +388,9 @@ def main() -> int:
 
         if args.version == "v1.1":
             result = mini_swing.run_v11(args.data, args.out)
+            return write_result(result["verdicts"])
+        if args.version == "v6":
+            result = mini_swing.run_v6(args.data, args.out, args.supply)
             return write_result(result["verdicts"])
         if args.version == "v5":
             result = mini_swing.run_v5(args.data, args.out, args.supply)
