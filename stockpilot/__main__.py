@@ -203,6 +203,14 @@ def main() -> int:
     trades_parser.add_argument("--out", default="data/trades", help="Where report.md and trades.json are written")
     trades_parser.add_argument("--watchlist", default="data/holdings/watchlist.json",
                                help="Its rules give the per-stock limits (max_shares, max_yen) to check")
+    watch_page = commands.add_parser("watch-page", help="The watchlist in buying order with limit prices, for the user's doc")
+    watch_page.add_argument("--date", type=date.fromisoformat, help="Session of the evening check (default: today)")
+    watch_page.add_argument("--reports", default="data/holdings/reports")
+    watch_page.add_argument("--watchlist", default="data/holdings/watchlist.json")
+    watch_page.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
+    watch_page.add_argument("--out", default="data/watch")
+    watch_page.add_argument("--publish", action="store_true",
+                            help="Also copy it into the doc named in data/watch/doc.json (claude -p with Claude Docs)")
     mini = commands.add_parser("mini-swing", help="Replay the mini swing and the limit-buy day trade (mini-swing-v1)")
     mini.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
     mini.add_argument("--out", default="docs/analysis/mini-swing")
@@ -320,6 +328,19 @@ def main() -> int:
         out.write_text(json.dumps(body, ensure_ascii=False, indent=1)[:-2] + ',\n "rows": [\n  ' + rows + "\n ]\n}\n",
                        encoding="utf-8")
         return write_result(body)
+    if args.command == "watch-page":
+        from . import watch_page as page
+
+        day = args.date or datetime.now(JAPAN.timezone).date()
+        path = page.make(args.reports, args.watchlist, args.data, day, args.out)
+        print(path.read_text(encoding="utf-8"))
+        if args.publish:
+            from . import watch_publish
+
+            if not watch_publish.publish(".", day, print):
+                print("ページの更新に失敗しました", file=sys.stderr)
+                return 1
+        return 0
     if args.command == "trades":
         from . import trade_log
         from . import watchlist as watch

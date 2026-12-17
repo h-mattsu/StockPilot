@@ -19,6 +19,10 @@
    action (``holdings alerts``) as a macOS notification. Before the open of a session day (06:00-09:00 JST),
    ``holdings preopen`` writes last night's US session next to the evening's actions, once a day, for the same
    notification.
+   After the check, ``watch-page`` writes the watchlist in buying order with limit prices (``data/watch``) and, when
+   ``data/watch/doc.json`` names the user's doc, copies it there with a headless ``claude -p`` that may only read
+   that folder and use the Claude Docs tools (``stockpilot/watch_publish.py``). ``trades`` sums up the broker CSV
+   files the user puts in ``data/`` on every run. Both are outside the ledgers: a failure is only logged.
 8. About once a week (``SCORE_EVERY`` sessions after the last one) score every ledger again and commit the
    scorecards. They are interim figures computed from the fixed files: a failure is logged and retried by the next
    run, and never changes the exit code.
@@ -57,6 +61,7 @@ from stockpilot.jquants import JQuantsMarketData  # noqa: E402
 from stockpilot.market import JAPAN  # noqa: E402
 from stockpilot.screen_ledger import due_days  # noqa: E402
 from stockpilot.swing_ledger import START as SWING_START, check_saved as check_swing  # noqa: E402
+from stockpilot.watch_publish import publish as publish_watch_page  # noqa: E402
 
 SESSION_OPEN = time(9, 0)
 FORWARD_ROOTS = ["docs/forward", "docs/forward-v2"]  # the first one's agent run is shared with the rest
@@ -66,6 +71,7 @@ SWING = RECORDS / "swing-ledger"
 SUPPLY_LAG = 2  # sessions: short reports come out at 18:00 on the day, margin balances at 16:30 the next session
 SUPPLY_SPAN = 10  # sessions looked back, so a missed run is filled in
 HOLDINGS = REPO / "data" / "holdings"
+WATCH = REPO / "data" / "watch"
 SCORE_EVERY = 5  # sessions between scorings
 SCORECARDS = [  # (folder in records/, key of the last session scored, command)
     ("screen-ledger", "scored_through", ("screen-ledger", "score")),
@@ -115,6 +121,27 @@ def check_preopen(now, sessions):
     if not (HOLDINGS / "holdings.json").exists() or (HOLDINGS / "reports" / f"{now.date()}-preopen.json").exists():
         return
     cli("holdings", "preopen", "--date", str(now.date()))
+
+
+def check_trades():
+    """The user's own trades from the broker CSV files in data/ (``trades``), every run: files arrive any time."""
+    if any((REPO / "data").glob("stockorder(JP)_*.csv")):
+        cli("trades")
+
+
+def check_watch_page(latest):
+    """The watchlist page from the evening check, made once (again when the watchlist changed) and copied into the
+    user's doc (``watch_publish``). Outside the ledgers: a failure is logged and retried by the next run."""
+    report = HOLDINGS / "reports" / f"{latest}.json"
+    if latest is None or not report.exists():
+        return
+    page = WATCH / f"{latest}-doc.md"
+    watchlist = HOLDINGS / "watchlist.json"
+    stale = not page.exists() or (watchlist.exists() and watchlist.stat().st_mtime > page.stat().st_mtime)
+    if stale and not cli("watch-page", "--date", str(latest)):
+        return
+    if (WATCH / "doc.json").exists():
+        publish_watch_page(REPO, latest, log)
 
 
 def scoring_due(folder, key, ready):
@@ -500,6 +527,8 @@ def record():
     swing_due = [d for d in sorted(ready) if d >= SWING_START and not (SWING / f"{d}.json").exists()][-5:]
     check_top20(latest)
     check_holdings(latest)
+    check_watch_page(latest)
+    check_trades()
     check_preopen(now, calendar_sessions)
     if not (pending or forward_due or context_due or swing_due or decision_due or recovered):
         log("記録済み。することはありません")
