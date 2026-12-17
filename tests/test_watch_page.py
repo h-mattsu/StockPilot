@@ -47,8 +47,16 @@ class WatchPageTest(TestCase):
         self.assertEqual(rows[2]["pick"]["price"], 960)
         text = "\n".join(wp.lines("2026-12-17", rows, 3))
         self.assertIn("買ってもいいのはN20000（2000）の1銘柄", text)
-        self.assertIn("**指値の目安：990円**", text)
-        self.assertIn("指値を置いておくなら：960円", text)
+        self.assertIn("| 1 | N20000（2000） | **買ってもいい** | 1,000円 | **990円**（−1.0%） | 100% | 1,019円 | 940円 |", text)
+        self.assertIn("| 3 | N10000（1000） | 待つ | 1,000円 | 960円（−4.0%） |", text)
+        self.assertIn("監視は5銘柄", text)
+
+    def test_waiting_for_a_rise_still_has_a_limit(self):
+        report = dict(watchlist=dict(slots_free=3, entries=[
+            row("10000", "wait", 1000.0, [dict(key="above_sma", label="20日平均", met=False)])]))
+        rows = wp.build(report, [dict(code="10000", buy=dict(above_sma=20))],
+                        {"10000": bars([1000.0] * 61, low_gap=0.015)})
+        self.assertIn("990円・条件を満たしてから", "\n".join(wp.body(rows)))
 
 
 class PublishTest(TestCase):

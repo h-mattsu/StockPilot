@@ -209,6 +209,9 @@ def main() -> int:
     watch_page.add_argument("--watchlist", default="data/holdings/watchlist.json")
     watch_page.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
     watch_page.add_argument("--out", default="data/watch")
+    watch_page.add_argument("--fill", action="store_true",
+                            help="First drop ended entries and fill the watchlist to max_entries from the day's top 20 "
+                                 "and its reserve (stockpilot.watch_fill)")
     watch_page.add_argument("--publish", action="store_true",
                             help="Also copy it into the doc named in data/watch/doc.json (claude -p with Claude Docs)")
     mini = commands.add_parser("mini-swing", help="Replay the mini swing and the limit-buy day trade (mini-swing-v1)")
@@ -332,6 +335,14 @@ def main() -> int:
         from . import watch_page as page
 
         day = args.date or datetime.now(JAPAN.timezone).date()
+        if args.fill:
+            from . import watch_fill
+
+            added, removed = watch_fill.run(args.reports, args.watchlist, args.data, day)
+            for e in removed:
+                print(f"監視をやめた：{e.name}（{e.code[:4]}）{e.removed_reason}")
+            for e in added:
+                print(f"監視に追加：{e.name}（{e.code[:4]}）{e.reasons[0]}")
         path = page.make(args.reports, args.watchlist, args.data, day, args.out)
         print(path.read_text(encoding="utf-8"))
         if args.publish:

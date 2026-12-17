@@ -21,6 +21,7 @@ import json
 from pathlib import Path
 
 TOP = 20
+RESERVE = 20  # places 21-40, kept to fill the watchlist (``watch_fill``)
 # The mini swing chosen by the user on 2026-12-16 after mini-swing-v1 (no combination met the adoption rule; this one
 # was among the least negative: -0.06% per trade in 2022-2026 at 0.05% cost each way).
 DEFAULT_PLAN = dict(target_pct=3.0, target_limit=True, stop_pct=-5.0, stop_order=True, max_sessions=3, exit_close=True)
@@ -62,7 +63,7 @@ def leave_out_short_sellers(screen, totals, rules):
     ordered = sorted(screen.get("scored", {}).values(), key=lambda r: r["place"])
     dropped = [dict(place=r["place"], code=r["code"], name=r["name"], short_pct=round(100 * totals[r["code"]], 2))
                for r in screen.get("candidates", []) if r["code"] in left]
-    out = dict(screen, candidates=pick(ordered, rules, left))
+    out = dict(screen, candidates=pick(ordered, rules, left), short_left=sorted(left))
     return out, dict(rule=SHORT_RULE, status="applied", eligible=len(codes), left_out_count=len(left),
                      cut_pct=None if cut is None else round(100 * cut, 2), left_out_of_top=dropped)
 
@@ -71,16 +72,39 @@ def path(reports_dir, day):
     return Path(reports_dir) / f"{day}-top20.json"
 
 
+def reserve(screen, skip=frozenset(), count=RESERVE):
+    """The screen's next ``count`` stocks after its candidates, in order, keeping the per-sector cap."""
+    cap = (screen.get("rules") or {}).get("max_per_sector")
+    taken = {c["code"] for c in screen.get("candidates", [])}
+    per_sector = {}
+    for c in screen.get("candidates", []):
+        per_sector[c.get("sector")] = per_sector.get(c.get("sector"), 0) + 1
+    out = []
+    for row in sorted(screen.get("scored", {}).values(), key=lambda r: r["place"]):
+        if len(out) >= count:
+            break
+        if row["code"] in taken or row["code"] in skip or (cap and per_sector.get(row.get("sector"), 0) >= cap):
+            continue
+        per_sector[row.get("sector")] = per_sector.get(row.get("sector"), 0) + 1
+        out.append(row)
+    return out
+
+
+def saved_row(c):
+    return dict(place=c["place"], code=c["code"], name=c["name"], close=c["close"],
+                lot_cost_yen=round(c["lot_cost_yen"]), forward_per=c.get("forward_per"), pbr=c.get("pbr"),
+                change_20_pct=(c.get("returns_pct") or {}).get("20"), score=c["score"], one_off=c.get("one_off"))
+
+
 def save(reports_dir, day, screen, short_filter=None):
     """Keep the fields the evening check reads; raises when the screen did not complete."""
     if screen.get("status") not in ("completed", "no_candidates"):
         raise ValueError(f"スクリーニングが完了していない（{screen.get('status')}: {screen.get('reason', '')}）")
-    rows = [dict(place=c["place"], code=c["code"], name=c["name"], close=c["close"],
-                 lot_cost_yen=round(c["lot_cost_yen"]), forward_per=c.get("forward_per"), pbr=c.get("pbr"),
-                 change_20_pct=(c.get("returns_pct") or {}).get("20"), score=c["score"], one_off=c.get("one_off"))
-            for c in screen.get("candidates", [])[:TOP]]
+    rows = [saved_row(c) for c in screen.get("candidates", [])[:TOP]]
+    skip = set(screen.get("short_left", []))
     body = dict(as_of=screen["as_of"], rule_version=screen.get("rule_version"), rules=screen.get("rules"),
-                eligible=screen.get("eligible"), entries=rows)
+                eligible=screen.get("eligible"), entries=rows,
+                reserve=[saved_row(c) for c in reserve(screen, skip)])
     if short_filter is not None:
         body["short_filter"] = short_filter
     target = path(reports_dir, day)

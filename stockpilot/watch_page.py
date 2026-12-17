@@ -41,7 +41,7 @@ def yen(v):
 
 
 def recent_bars(cache, codes, day, sessions=LOOKBACK + 25):
-    """``{code: [(date, open, high, low, close), ...]}`` for the sessions up to ``day`` (today's yen)."""
+    """``{code: [(date, open, high, low, close, raw close), ...]}`` up to ``day`` (prices in today's yen)."""
     from .swing_data import load
 
     _, bars, _, _ = load(cache, day - timedelta(days=sessions * 2), day)
@@ -50,7 +50,7 @@ def recent_bars(cache, codes, day, sessions=LOOKBACK + 25):
         for c in codes:
             b = rows.get(c)
             if b and None not in b[:4]:
-                out[c].append((d, b[0], b[1], b[2], b[3]))
+                out[c].append((d, b[0], b[1], b[2], b[3], b[6]))
     return {c: v[-sessions:] for c, v in out.items()}
 
 
@@ -75,8 +75,12 @@ def condition_gap(row, buy):
     return max(gaps) if gaps else None
 
 
-def own_ceiling(entry):
-    return entry.get("buy", {}).get("at_or_below")
+def own_ceiling(entry, row=None):
+    """The highest price the user's own conditions allow: "at or below", or the average of "below its average"."""
+    found = [entry.get("buy", {}).get("at_or_below")]
+    found += [c.get("level") for c in (row or {}).get("conditions", []) if c["key"] == "below_sma"]
+    found = [v for v in found if v is not None]
+    return min(found) if found else None
 
 
 def plan_prices(price, plan):
@@ -105,7 +109,7 @@ def build(report, watch_entries, bars):
             row["group"] = 3
             rows.append(row)
             continue
-        ceiling = own_ceiling(entry)
+        ceiling = own_ceiling(entry, r)
         levels = []
         for d in DEPTHS:
             price = tick_floor(close * (1 - d))
@@ -119,6 +123,7 @@ def build(report, watch_entries, bars):
                         fill_pct=None if own is None else round(100 * own))
         row.update(levels=levels, pick=pick, plan_prices=plan_prices(pick["price"], r["plan"]),
                    below_sma_pct=None if sma20 is None else 100 * (close / sma20 - 1), gap_pct=condition_gap(r, entry.get("buy", {})))
+        row["no_limit"] = r["status"] == "wait" and ceiling is None  # waiting for a rise: nothing to place yet
         if r["status"] == "buy" and not r.get("earnings_in_plan") and not r["cancel"]:
             row["group"] = 0
         elif r["status"] == "wait" and not r.get("earnings_in_plan") and not r["cancel"]:
@@ -145,78 +150,129 @@ def label(row):
     return row["name"] if f"（{code}）" in row["name"] else f"{row['name']}（{code}）"
 
 
-def entry_lines(n, row):
-    out = [f"### {n}. {label(row)}"]
-    if row["close"] is None:
-        return out + ["- 今日の終値が取れなかった"]
-    conds = "・".join(f"{c['label']}{'（済）' if c['met'] else '（まだ）'}" for c in row["conditions"])
-    sma = f"、20日平均 {yen(row['sma20'])}円（終値は {row['below_sma_pct']:+.1f}%）" if row["sma20"] else ""
-    out.append(f"- 終値 {yen(row['close'])}円{sma}。買う条件：{conds}")
-    if row["group"] in (0, 1):
-        pick = row["pick"]
-        why = (f"自分で決めた買う条件の値段。終値から {pick['depth_pct']:.1f}% 下で、過去{LOOKBACK}日では"
-               f"{pick['fill_pct']}%の日に翌日の安値が届いた" if pick.get("own") else
-               f"過去{LOOKBACK}日で{pick['fill_pct']}%の日に届いた深さ")
-        tp, sl = row["plan_prices"]
-        sell = (f"買えたら：利益確定の指値 {yen(tp)}円（+{row['plan']['target_pct']:g}%）・" if tp else "買えたら：") + \
-            f"損切りの逆指値 {yen(sl)}円（−{abs(row['plan']['stop_pct']):g}%）・{row['plan']['max_sessions']}営業日目まで"
-        if row["group"] == 0:
-            out.append(f"- **指値の目安：{yen(pick['price'])}円**（終値の −{pick['depth_pct']:.1f}%、{why}）。届かなければ買わない")
-        else:
-            out.append(f"- 指値を置いておくなら：{yen(pick['price'])}円（{why}）" if pick.get("own") else
-                       f"- 条件を満たしたら、指値の目安：{yen(pick['price'])}円（{why}）")
-        out.append("- 指値ごとの届きやすさ（過去{0}日、翌日の安値がその値段より下だった割合）：".format(LOOKBACK)
-                   + "、".join(f"{yen(lv['price'])}円（−{lv['depth_pct']:g}%）{lv['fill_pct']}%" for lv in row["levels"]
-                              if lv["fill_pct"] is not None))
-        out.append(f"- {sell}")
-        if row["low20"]:
-            out.append(f"- 参考：20日の安値 {yen(row['low20'])}円")
-    else:
-        out.append(f"- 状態：{STATUS.get(row['status'], row['status'])}"
-                   + ("。保有期間中に決算が来る" if row.get("earnings_in_plan") else "")
-                   + ("。" + "・".join(row["cancel"]) if row["cancel"] else ""))
-    if row.get("next_earnings"):
-        out.append(f"- 次の決算 {row['next_earnings']}ごろ（推定）")
-    if row["breaks"]:
-        out.append("- やめる理由（朝に確かめる）：" + "／".join(row["breaks"]))
-    for d in row["disclosures"][:3]:
-        out.append(f"- 開示：{d.get('title') or d}")
-    if row.get("note"):
-        out.append(f"- メモ：{row['note']}")
-    return out
-
-
 def lead(day, rows, slots_free=None):
     buy = [label(r) for r in rows if r["group"] == 0]
     head = (f"{day} の終値で、買ってもいいのは{'・'.join(buy)}の{len(buy)}銘柄。" if buy
             else f"{day} の終値で、買う条件を満たした銘柄はない。")
-    slots = f"空き枠は{slots_free}。" if slots_free is not None else ""
+    slots = f"監視は{len(rows)}銘柄、空き枠は{slots_free}。" if slots_free is not None else f"監視は{len(rows)}銘柄。"
     return head + slots + "無理に買わない：指値に届かなければ見送る。毎日の引け後の自動実行で更新する。"
 
 
+def cell(text):
+    return str(text).replace("|", "／").replace("\n", " ")
+
+
+def summary_row(n, row):
+    name = label(row)
+    if row["close"] is None:
+        return f"| {n} | {name} | 値段なし | — | — | — | — | — | — |"
+    judged = {0: "**買ってもいい**", 1: "待つ"}.get(row["group"], STATUS.get(row["status"], row["status"]))
+    if row.get("earnings_in_plan"):
+        judged += "（保有中に決算）"
+    if row["cancel"]:
+        judged = "やめる条件に当たった"
+    earnings = row.get("next_earnings") or "—"
+    if row["group"] in (0, 1):
+        pick = row["pick"]
+        limit = f"**{yen(pick['price'])}円**" if row["group"] == 0 else f"{yen(pick['price'])}円"
+        if row.get("no_limit"):
+            limit += "・条件を満たしてから"
+        depth = f"−{pick['depth_pct']:.1f}%"
+        fill = "—" if pick.get("fill_pct") is None else f"{pick['fill_pct']}%"
+        tp, sl = row["plan_prices"]
+        return (f"| {n} | {name} | {judged} | {yen(row['close'])}円 | {limit}（{depth}） | {fill} | "
+                f"{yen(tp) + '円' if tp else 'なし'} | {yen(sl)}円 | {earnings} |")
+    return f"| {n} | {name} | {judged} | {yen(row['close'])}円 | — | — | — | — | {earnings} |"
+
+
 def body(rows):
-    out, n = [], 0
-    for group in (0, 1, 2, 3):
-        members = [r for r in rows if r["group"] == group]
-        if not members:
-            continue
-        out += [f"## {GROUPS[group]}", ""]
-        for row in members:
-            n += 1
-            out += entry_lines(n, row) + [""]
-    return out + [f"注：{NOTE}"]
+    order = [r for group in (0, 1, 2, 3) for r in rows if r["group"] == group]
+    out = ["## 一覧（買ってもいい順）", "",
+           "| 順 | 銘柄 | 判定 | 終値 | 指値の目安（終値から） | 過去60日で届いた割合 | 利益確定の指値 | 損切りの逆指値 | 次の決算（推定） |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    out += [summary_row(n, r) for n, r in enumerate(order, 1)]
+    out += ["", "「買ってもいい」は自分で決めた買う条件を終値で満たした銘柄で、指値に届いた日だけ買う。「待つ」の指値は、"
+            "今から置いておける値段（自分で決めた「〇円以下」や「20日平均より下」を超えない値段）。「条件を満たしてから」と書いた銘柄（上がるのを待つ条件）は、今日の終値から計算した目安で、条件を満たした日の終値で計算し直してから置く。売りは買った値段から計算した目安で、期限はどれも監視リストの期間（多くは3営業日目の引け）。", ""]
+    priced = [r for r in order if r.get("levels")]
+    if priced:
+        out += ["## 指値ごとの届きやすさ（過去60営業日で、翌日の安値がその値段より下まで来た割合）", "",
+                "| 銘柄 | " + " | ".join(f"終値 −{100 * d:g}%" for d in DEPTHS) + " | 20日平均 | 20日の安値 |",
+                "| --- | " + " | ".join("---" for _ in DEPTHS) + " | --- | --- |"]
+        for r in priced:
+            levels = " | ".join(f"{yen(lv['price'])}円・{lv['fill_pct']}%" if lv["fill_pct"] is not None
+                                else f"{yen(lv['price'])}円" for lv in r["levels"])
+            sma = f"{yen(r['sma20'])}円" if r["sma20"] else "—"
+            low = f"{yen(r['low20'])}円" if r["low20"] else "—"
+            out.append(f"| {label(r)} | {levels} | {sma} | {low} |")
+        out.append("")
+    out += ["## 買う条件・やめる理由・メモ", "",
+            "| 銘柄 | 買う条件（終値で判定） | やめる理由（朝に確かめる） | メモ |", "| --- | --- | --- | --- |"]
+    for r in order:
+        conds = "・".join(f"{c['label']}{'（済）' if c['met'] else '（まだ）'}" for c in r["conditions"]) or "—"
+        breaks = "／".join(r["breaks"]) or "—"
+        extra = [f"開示：{d.get('title') or d}" for d in r["disclosures"][:2]]
+        note = "。".join([r.get("note") or ""] + extra).strip("。") or "—"
+        out.append(f"| {label(r)} | {cell(conds)} | {cell(breaks)} | {cell(note)} |")
+    return out + ["", f"注：{NOTE}"]
 
 
 def lines(day, rows, slots_free=None):
     return [f"# 監視リスト：買ってもいい順と指値の目安（{day} の終値）", "", lead(day, rows, slots_free), ""] + body(rows)
 
 
-def make(reports_dir, watchlist_path, cache, day, out_dir):
+def current_rows(report, watchlist_path, bars, day, supply_root="data/supply"):
+    """The check's rows for the stocks still watched, plus a row judged here for each one added after the check.
+
+    The added ones are judged on the cached daily closes (``watchlist.evaluate``); their next results date is
+    estimated from the cached financial summaries, which may be two sessions behind.
+    """
+    from . import watchlist as watch
+
+    rules, entries = watch.load(watchlist_path)
+    active = [e for e in entries if e.removed_on is None and e.added_on <= day]
+    by_code = {r["code"]: r for r in report["watchlist"]["entries"]}
+    held = {p["code"] for p in report.get("positions", []) if not p.get("sold_on")}
+    slots = report["watchlist"].get("slots_free")
+    rows = []
+    for e in active:
+        if e.code in by_code:
+            rows.append(by_code[e.code])
+            continue
+        closes = [(b[0], b[5], b[4]) for b in bars.get(e.code, [])]
+        rows.append(watch.evaluate(e, day, closes, slots or 0, held, earnings_from_cache(supply_root, e.code, day),
+                                   (), rules["max_shares"], rules["max_yen"]))
+    return rows
+
+
+def earnings_from_cache(supply_root, code, day, days=400):
+    from . import supply_data
+    from .jquants import JQuantsMarketData
+    from .valuation import next_earnings
+
+    reports = []
+    for n in range(days):
+        rows = supply_data.read(supply_root, "fins_summary", day - timedelta(days=n)) or []
+        for r in rows:
+            if r.get("Code") == code and "FinancialStatements" in (r.get("DocType") or ""):
+                try:
+                    reports.append(JQuantsMarketData.parse_summary(r))
+                except Exception:  # noqa: BLE001 - a malformed row only loses the estimate
+                    continue
+    return next_earnings(reports, day) if reports else None
+
+
+def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/supply"):
     """Write ``<out_dir>/<day>.md`` (the page) and ``<day>-doc.md`` (lead and body, for the doc under its title)."""
+    day = date.fromisoformat(str(day))
     report = json.loads((Path(reports_dir) / f"{day}.json").read_text(encoding="utf-8"))
     entries = json.loads(Path(watchlist_path).read_text(encoding="utf-8")).get("entries", [])
-    codes = [r["code"] for r in report["watchlist"]["entries"]]
-    rows = build(report, entries, recent_bars(cache, codes, date.fromisoformat(str(day))))
+    codes = sorted({r["code"] for r in report["watchlist"]["entries"]}
+                   | {e["code"] for e in entries if not e.get("removed_on")})
+    bars = recent_bars(cache, codes, day)
+    live = dict(report, watchlist=dict(report["watchlist"], entries=current_rows(report, watchlist_path, bars, day,
+                                                                                 supply_root)))
+    active = [e for e in entries if not e.get("removed_on")]
+    rows = build(live, active, bars)
     slots = report["watchlist"].get("slots_free")
     target = Path(out_dir) / f"{day}.md"
     target.parent.mkdir(parents=True, exist_ok=True)

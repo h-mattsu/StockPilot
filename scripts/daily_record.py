@@ -131,14 +131,18 @@ def check_trades():
 
 def check_watch_page(latest):
     """The watchlist page from the evening check, made once (again when the watchlist changed) and copied into the
-    user's doc (``watch_publish``). Outside the ledgers: a failure is logged and retried by the next run."""
+    user's doc (``watch_publish``). The first time for a session it also drops ended entries and fills the list to
+    its size from the day's top 20 (``watch_fill``). It waits for the swing ledger of the session, whose recording
+    refreshes the cached daily bars the page and the fill read. Outside the ledgers: a failure is logged and retried
+    by the next run."""
     report = HOLDINGS / "reports" / f"{latest}.json"
-    if latest is None or not report.exists():
+    if latest is None or not report.exists() or not (SWING / f"{latest}.json").exists():
         return
     page = WATCH / f"{latest}-doc.md"
     watchlist = HOLDINGS / "watchlist.json"
     stale = not page.exists() or (watchlist.exists() and watchlist.stat().st_mtime > page.stat().st_mtime)
-    if stale and not cli("watch-page", "--date", str(latest)):
+    fill = ("--fill",) if not page.exists() and (HOLDINGS / "reports" / f"{latest}-top20.json").exists() else ()
+    if stale and not cli("watch-page", "--date", str(latest), *fill):
         return
     if (WATCH / "doc.json").exists():
         publish_watch_page(REPO, latest, log)
@@ -527,10 +531,10 @@ def record():
     swing_due = [d for d in sorted(ready) if d >= SWING_START and not (SWING / f"{d}.json").exists()][-5:]
     check_top20(latest)
     check_holdings(latest)
-    check_watch_page(latest)
     check_trades()
     check_preopen(now, calendar_sessions)
     if not (pending or forward_due or context_due or swing_due or decision_due or recovered):
+        check_watch_page(latest)
         log("記録済み。することはありません")
         return 0 if ok and (not unpushed() or push()) else 1
     written, days = list(recovered), set(recovered_days)
@@ -561,6 +565,7 @@ def record():
             ok = False
     if swing_due:
         update_supply_cache()
+    check_watch_page(latest)
     primary = FORWARD_ROOTS[0]
     for root in decision_due:
         folder = folders[root]

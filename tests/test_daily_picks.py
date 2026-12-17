@@ -75,6 +75,8 @@ class ShortFilterTest(TestCase):
         self.assertEqual(codes[-2:], ["10200", "10210"])  # the next in the screen's order fill the places
         body = picks.save(tempfile.mkdtemp(), "2026-12-17", out, short)
         self.assertEqual(body["short_filter"]["status"], "applied")
+        # The reserve continues the order after the 20, without the stocks left out (10250-10280).
+        self.assertEqual([r["code"] for r in body["reserve"]], ["10220", "10230", "10240", "10290"])
         text = "\n".join(picks.lines(picks.section(body, set(), None, 5)))
         self.assertIn("元の1位 N10000（1000）：空売りの大口報告 計5.0%", text)
 
