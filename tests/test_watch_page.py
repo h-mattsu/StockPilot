@@ -61,6 +61,24 @@ class WatchPageTest(TestCase):
         rows = wp.build(report, [], history, {"30000": 2, "10000": 25})
         self.assertEqual([r["code"] for r in rows], ["30000", "10000", "20000"])  # not in the screen: last
 
+    def test_forty_five_percent_rule_and_hard_fills_left_out(self):
+        met = [dict(key="above_sma", label="20日平均", met=True)]
+        report = dict(watchlist=dict(slots_free=2, entries=[row(c, "buy", 1000.0, met) for c in ("10000", "20000", "30000")]))
+        # 10000: every low 1.5% under (-1% fills 100%). 20000: -1% filled on 26 of 60 days (43%), -0.5% always.
+        # 30000: the lows never go below -0.5% (0%): even the shallowest limit is hard to fill.
+        mixed = [(date(2026, 9, 1) + timedelta(days=i), 1000.0, 1010.0, 985.0 if i % 60 < 26 else 993.0, 1000.0)
+                 for i in range(61)]
+        history = {"10000": bars([1000.0] * 61, low_gap=0.015), "20000": mixed,
+                   "30000": bars([1000.0] * 61, low_gap=0.004)}
+        rows = wp.build(report, [], history, {"30000": 1, "20000": 2, "10000": 3})
+        self.assertEqual([r["code"] for r in rows], ["20000", "10000", "30000"])  # the hard one goes last
+        self.assertEqual((rows[0]["pick"]["price"], rows[0]["pick"]["fill_pct"]), (995, 100))  # 43% < 45%: -0.5%
+        self.assertTrue(rows[2]["hard_fill"])
+        text = "\n".join(wp.lines("2026-12-17", rows, 3))
+        self.assertIn("**終値条件達成** 3銘柄（うち届きにくい 1銘柄は候補から外す）", text)
+        self.assertIn("**空き枠までの上位候補** N20000（2000）・N10000（1000）（", text)
+        self.assertIn("| 3 | N30000（3000） | 条件達成・届きにくい（候補外） | 1,000円 | 995円（−0.5%） | 0%（0/60日） |", text)
+
     def test_touching_the_limit_is_not_a_fill(self):
         # Lows exactly 1% under each close: the -1% limit (990) is touched, never gone through.
         rates = wp.fill_rates(bars([1000.0] * 61, low_gap=0.01))
