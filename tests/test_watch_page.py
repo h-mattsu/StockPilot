@@ -48,7 +48,7 @@ class WatchPageTest(TestCase):
         self.assertEqual(rows[2]["pick"]["price"], 960)
         text = "\n".join(wp.lines("2026-12-17", rows, 3))
         self.assertIn("**終値条件達成** 1銘柄", text)
-        self.assertIn("| 1 | N20000（2000） | **買ってもいい** | 1,000円 | **990円**（−1.0%） | 100%（60/60日） | 9.9万円 | "
+        self.assertIn("| 1 | N20000（2000） | **買ってもいい** | 1,000円 | **990円**（−1.0%） | 100%（60/60日） | 995円（−0.5%・100%） | 9.9万円 | "
                       "1,019円 | 940円 |", text)
         self.assertIn("| 3 | N10000（1000） | 待つ | 1,000円 | 960円・条件を満たしてから（−4.0%） |", text)
         self.assertIn("**空き枠までの上位候補** N20000（2000）", text)
@@ -78,6 +78,14 @@ class WatchPageTest(TestCase):
         self.assertIn("**終値条件達成** 3銘柄（うち届きにくい 1銘柄は候補から外す）", text)
         self.assertIn("**空き枠までの上位候補** N20000（2000）・N10000（1000）（", text)
         self.assertIn("| 3 | N30000（3000） | 条件達成・届きにくい（候補外） | 1,000円 | 995円（−0.5%） | 0%（0/60日） |", text)
+
+    def test_raised_limit_is_one_step_up_and_never_above_the_close_or_own_price(self):
+        history = bars([1000.0] * 61, low_gap=0.015)
+        up = wp.raised_limit(1000.0, dict(price=990), history)
+        self.assertEqual((up["price"], up["fill_pct"], round(up["depth_pct"], 6)), (995, 100, 0.5))
+        self.assertEqual(wp.raised_limit(1000.0, dict(price=995), history)["price"], 1000)  # the close, no higher
+        self.assertIsNone(wp.raised_limit(1000.0, dict(price=1000), history))
+        self.assertIsNone(wp.raised_limit(1000.0, dict(price=990), history, ceiling=992))  # the user's own price
 
     def test_touching_the_limit_is_not_a_fill(self):
         # Lows exactly 1% under each close: the -1% limit (990) is touched, never gone through.
