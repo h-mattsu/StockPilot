@@ -51,6 +51,18 @@ class WatchPageTest(TestCase):
         self.assertIn("| 3 | N10000（1000） | 待つ | 1,000円 | 960円（−4.0%） |", text)
         self.assertIn("監視は5銘柄", text)
 
+    def test_stamp_says_before_or_after_the_us_session(self):
+        from datetime import datetime
+
+        made = datetime(2026, 12, 17, 18, 5)
+        self.assertIn("**作成 2026-12-17 18:05（米国の取引の前の版）**", wp.stamp(made))
+        pre = dict(checked_at="2026-12-18T07:40:00+09:00", stale=[],
+                   us=dict(SP500=dict(date="2026-12-17"), DEXJPUS=dict(date="2026-12-16")))
+        text = wp.stamp(datetime(2026, 12, 18, 7, 41), pre)
+        self.assertIn("**作成 2026-12-18 07:41（米国の取引の後の版）**：前夜の米国（12/17の終値、07:40 取得）を反映", text)
+        late = dict(pre, stale=["ドル円"], expected_us_session="2026-12-17")
+        self.assertIn("ドル円 は 12/17 の値がまだない", wp.stamp(made, late))
+
     def test_waiting_for_a_rise_still_has_a_limit(self):
         report = dict(watchlist=dict(slots_free=3, entries=[
             row("10000", "wait", 1000.0, [dict(key="above_sma", label="20日平均", met=False)])]))

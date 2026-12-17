@@ -16,7 +16,7 @@ The order and the prices are arithmetic, not a validated method:
   limit buys cheaper when it fills and more often does not fill, which suits "no need to buy".
 """
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from math import floor
 from pathlib import Path
 import json
@@ -150,6 +150,21 @@ def label(row):
     return row["name"] if f"（{code}）" in row["name"] else f"{row['name']}（{code}）"
 
 
+def stamp(made, preopen=None):
+    """When the page was made and whether last night's US session is in it."""
+    when = f"{made:%Y-%m-%d %H:%M}"
+    if preopen is None:
+        return (f"**作成 {when}（米国の取引の前の版）**：前夜の米国はまだ入っていない。"
+                "寄付き前（6〜9時）に米国の結果を入れて作り直す")
+    us = preopen.get("us", {})
+    session = max((v["date"] for v in us.values()), default=None)
+    text = f"**作成 {when}（米国の取引の後の版）**：前夜の米国（{session[5:].replace('-', '/') if session else '—'}の終値、" \
+           f"{preopen['checked_at'][11:16]} 取得）を反映"
+    if preopen.get("stale"):
+        text += f"。ただし {'・'.join(preopen['stale'])} は {preopen['expected_us_session'][5:].replace('-', '/')} の値がまだない"
+    return text
+
+
 def lead(day, rows, slots_free=None):
     buy = [label(r) for r in rows if r["group"] == 0]
     head = (f"{day} の終値で、買ってもいいのは{'・'.join(buy)}の{len(buy)}銘柄。" if buy
@@ -220,8 +235,10 @@ def body(rows, market=()):
     return out + ["", f"注：{NOTE}"]
 
 
-def lines(day, rows, slots_free=None, market=()):
-    return [f"# 監視リスト：買ってもいい順と指値の目安（{day} の終値）", "", lead(day, rows, slots_free), ""] + body(rows, market)
+def lines(day, rows, slots_free=None, market=(), made_line=None):
+    head = [made_line, ""] if made_line else []
+    return [f"# 監視リスト：買ってもいい順と指値の目安（{day} の終値）", ""] + head + [lead(day, rows, slots_free), ""] \
+        + body(rows, market)
 
 
 def current_rows(report, watchlist_path, bars, day, supply_root="data/supply"):
@@ -265,7 +282,7 @@ def earnings_from_cache(supply_root, code, day, days=400):
     return next_earnings(reports, day) if reports else None
 
 
-def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/supply"):
+def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/supply", made=None):
     """Write ``<out_dir>/<day>.md`` (the page) and ``<day>-doc.md`` (lead and body, for the doc under its title)."""
     day = date.fromisoformat(str(day))
     report = json.loads((Path(reports_dir) / f"{day}.json").read_text(encoding="utf-8"))
@@ -281,11 +298,15 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
     from . import watch_market
 
     found = watch_market.sectors(supply_root, day)
-    market = watch_market.lines(report.get("market"), watch_market.next_preopen(reports_dir, day), ordered(rows),
-                                found.get, label, watch_market.response())
+    preopen = watch_market.next_preopen(reports_dir, day)
+    market = watch_market.lines(report.get("market"), preopen, ordered(rows), found.get, label,
+                                watch_market.response())
+    from .market import JAPAN
+
+    made_line = stamp(made or datetime.now(JAPAN.timezone), preopen)
     target = Path(out_dir) / f"{day}.md"
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text("\n".join(lines(day, rows, slots, market)) + "\n", encoding="utf-8")
-    (Path(out_dir) / f"{day}-doc.md").write_text("\n".join([lead(day, rows, slots), ""] + body(rows, market)) + "\n",
-                                                 encoding="utf-8")
+    target.write_text("\n".join(lines(day, rows, slots, market, made_line)) + "\n", encoding="utf-8")
+    (Path(out_dir) / f"{day}-doc.md").write_text(
+        "\n".join([made_line, "", lead(day, rows, slots), ""] + body(rows, market)) + "\n", encoding="utf-8")
     return target
