@@ -7,7 +7,7 @@ limit on the page (``watch_page``). Every evening after the holdings check this:
    (the reason is written in the entry, ``removed_on`` is the day);
 2. adds stocks from the day's automatic top 20 and its reserve (``daily_picks``: the same screen, places 21-40)
    in the screen's order until the list is full, leaving out stocks held, already watched, removed that day,
-   without 20 days of cached prices, or whose estimated results date falls in the plan's holding days.
+   without 20 days of cached prices, moving less than 0.5% a day (``RANGE_MIN``), or whose estimated results date falls in the plan's holding days.
 
 An added entry gets the terms the user chose for the four added by hand on 2026-12-17: buy while the close is below
 its 20-day average, stop watching below about 5% under the 20-day low or after six weeks, and the mini swing plan
@@ -20,7 +20,7 @@ from pathlib import Path
 
 from . import watchlist as watch
 from .daily_picks import DEFAULT_PLAN
-from .watch_page import earnings_from_cache, recent_bars, tick_floor, yen
+from .watch_page import RANGE_MIN, daily_range, earnings_from_cache, recent_bars, tick_floor, yen
 
 SMA_DAYS = 20
 CANCEL_BELOW_LOW = 0.95
@@ -90,6 +90,8 @@ def fill(watchlist_path, top, cache, day, held, supply_root="data/supply", earni
         code = row["code"]
         history = bars.get(code, [])
         if code in watched or code in held or len(history) < SMA_DAYS or history[-1][0] != day:
+            continue
+        if daily_range(history) < RANGE_MIN:
             continue
         earnings = earnings_for(code)
         estimate = (earnings or {}).get("estimated_date")

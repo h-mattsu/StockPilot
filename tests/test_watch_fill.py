@@ -64,6 +64,14 @@ class FillTest(TestCase):
                              earnings=lambda code: soon if code == "40000" else None)
         self.assertEqual([e.code for e in added], ["50000", "60000"])
 
+    def test_a_stock_that_hardly_moves_is_not_added(self):
+        self.write([], size=2)
+        still = [(b[0], 1000.0, 1001.0, 999.0, 1000.0, 1000.0) for b in history(1000.0)]  # 0.2% a day
+        bars = {"40000": still, "50000": history(1000.0)}
+        with patch.object(wf, "recent_bars", lambda cache, codes, day: {c: bars.get(c, []) for c in codes}):
+            added, _ = wf.fill(self.path, top(["40000", "50000"]), "cache", DAY, set(), earnings_for=lambda code: None)
+        self.assertEqual([e.code for e in added], ["50000"])
+
     def test_full_list_unchanged(self):
         self.write([entry("10000")], size=1)
         before = self.path.read_text()

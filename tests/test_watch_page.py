@@ -75,7 +75,7 @@ class WatchPageTest(TestCase):
         self.assertEqual((rows[0]["pick"]["price"], rows[0]["pick"]["fill_pct"]), (995, 100))  # 43% < 45%: -0.5%
         self.assertTrue(rows[2]["hard_fill"])
         text = "\n".join(wp.lines("2026-12-17", rows, 3))
-        self.assertIn("**終値条件達成** 3銘柄（うち届きにくい 1銘柄は候補から外す）", text)
+        self.assertIn("**終値条件達成** 3銘柄（うち届きにくい・ほとんど動かない 1銘柄は候補から外す）", text)
         self.assertIn("**空き枠までの上位候補** N20000（2000）・N10000（1000）（", text)
         self.assertIn("| 3 | N30000（3000） | 条件達成・届きにくい（候補外） | 1,000円 | 995円（−0.5%） | 0%（0/60日） |", text)
 
@@ -112,6 +112,18 @@ class WatchPageTest(TestCase):
                 self.assertEqual(watchlist.load(path)[0]["max_orders"], value)
             else:
                 self.assertRaises(ValueError, watchlist.load, path)
+
+    def test_a_stock_that_hardly_moves_is_left_out(self):
+        met = [dict(key="above_sma", label="20日平均", met=True)]
+        report = dict(watchlist=dict(slots_free=2, entries=[row(c, "buy", 1000.0, met) for c in ("10000", "20000")]))
+        # 10000 moves 0.2% a day but gaps, so its limits still look reachable: only the range leaves it out.
+        still = [(d, c, c * 1.001, c * 0.999, c) for d, _, _, _, c in bars([1000.0, 980.0] * 31)]
+        rows = wp.build(report, [], {"10000": still, "20000": bars([1000.0] * 61, low_gap=0.015)}, {"10000": 1, "20000": 2})
+        self.assertEqual([(r["code"], r["still"], r["hard_fill"]) for r in rows],
+                         [("20000", False, False), ("10000", True, False)])
+        text = "\n".join(wp.lines("2026-12-17", rows, 2, max_orders=10))
+        self.assertIn("（10銘柄まで）** N20000（2000）（", text)
+        self.assertIn("条件達成・ほとんど動かない（候補外）", text)
 
     def test_touching_the_limit_is_not_a_fill(self):
         # Lows exactly 1% under each close: the -1% limit (990) is touched, never gone through.
