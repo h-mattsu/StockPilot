@@ -24,6 +24,11 @@ The order and the prices are arithmetic, not a validated method:
   0.5%-3% ladder, or the close itself above -0.5%, with its fill share; never above the close or the user's own
   price, and none when the suggested limit is already that price. For mornings when the user would rather fill than
   wait; it buys higher when it fills.
+- Deep limits (2026-12-19, the user's choice, not validated): a stock moving ``RANGE_MAX`` (3%) or more a day gets no
+  ordinary limit. Once its buy conditions are met it goes to a table of its own with one limit, as deep as the largest
+  fall from a close to the next low in the last 60 sessions, to be sold at the close of the day it fills. Over
+  2017-2026 (seen data) such limits filled on about 3% of the days; sold at that close they averaged +0.06..+0.28%,
+  held under the +3%/-5%/3-session plan -0.35..-1.64%.
 """
 
 from datetime import date, datetime, timedelta
@@ -37,6 +42,11 @@ FILL_MIN = 0.45  # the deepest limit that filled on at least this share of the l
 CANDIDATE_MIN = 0.4  # under this share (or unknown) a stock is not a candidate for the free slots
 RANGE_DAYS = 20
 RANGE_MIN = 0.005  # a stock moving less than this a day (high - low) hardly trades: not a candidate (the user, 2026-12-19)
+RANGE_MAX = 0.03  # from this daily range on: only the deep limit, sold the same day
+DEEP_MAX = 2  # deep limits resting at once, apart from the ordinary orders
+# TSE daily price limits by the previous close (below the first number: that many yen up or down).
+PRICE_LIMITS = ((100, 30), (200, 50), (500, 80), (700, 100), (1000, 150), (1500, 300), (2000, 400), (3000, 500),
+                (5000, 700), (7000, 1000), (10000, 1500), (15000, 3000), (20000, 4000), (30000, 5000), (50000, 7000))
 TICKS = ((3000, 1), (5000, 5), (30000, 10), (50000, 50), (300000, 100))  # TSE standard; finer ones also accept these
 NOTE = ("「買ってもいい」の並び順は、その日の候補スクリーニングの順位（上位20・控えの順、入っていない銘柄はその後）。"
         "以前の「20日平均から下に大きく離れている順」は、過去の検証（mini-swing-v6）で順番なしより悪かったためやめた。"
@@ -86,6 +96,21 @@ def daily_range(bars):
     """Average (high - low) / close of the last ``RANGE_DAYS`` bars; None with fewer bars."""
     last = bars[-RANGE_DAYS:]
     return sum((b[2] - b[3]) / b[4] for b in last) / len(last) if len(last) == RANGE_DAYS else None
+
+
+def deep_limit(close, history, ceiling=None):
+    """The limit as deep as the largest fall from a close to the next low in the last ``LOOKBACK`` sessions; None with
+    less history, at or below the day's price limit (the order would be refused) or without any fall."""
+    pairs = list(zip(history[:-1], history[1:]))[-LOOKBACK:]
+    width = next((w for top, w in PRICE_LIMITS if close < top), None)
+    if len(pairs) < LOOKBACK or width is None:
+        return None
+    price = tick_floor(close * min(nxt[3] / now[4] for now, nxt in pairs))
+    if ceiling is not None:
+        price = min(price, tick_floor(ceiling))
+    if not close - width < price < close:
+        return None
+    return dict(price=price, depth_pct=100 * (1 - price / close))
 
 
 def condition_gap(row, buy):
@@ -168,9 +193,13 @@ def build(report, watch_entries, bars, screen_rank=None):
         row["hard_fill"] = pick.get("fill_pct") is None or pick["fill_pct"] < 100 * CANDIDATE_MIN
         moves = daily_range(history)
         row["still"] = moves is not None and moves < RANGE_MIN
+        row["wide"] = moves is not None and moves >= RANGE_MAX
+        row["range_pct"] = None if moves is None else 100 * moves
+        row["deep"] = deep_limit(close, history, ceiling) if row["wide"] else None
         max_yen = report["watchlist"].get("rules", {}).get("max_yen")
         row["lot_yen"] = round(pick["price"] * 100)
         row["over_yen"] = bool(max_yen) and row["lot_yen"] > max_yen
+        row["deep_over_yen"] = bool(max_yen) and bool(row["deep"]) and row["deep"]["price"] * 100 > max_yen
         row.update(levels=levels, pick=pick, plan_prices=plan_prices(pick["price"], r["plan"]),
                    below_sma_pct=None if sma20 is None else 100 * (close / sma20 - 1), gap_pct=condition_gap(r, entry.get("buy", {})))
         if r["status"] == "buy" and not r.get("earnings_in_plan") and not r["cancel"]:
@@ -183,7 +212,7 @@ def build(report, watch_entries, bars, screen_rank=None):
     rank = screen_rank or {}
     for row in rows:
         row["screen_place"] = rank.get(row["code"])
-    key = {0: lambda x: (x["hard_fill"] or x["still"], x["screen_place"] if x["screen_place"] is not None else 10 ** 6),
+    key = {0: lambda x: (x["hard_fill"] or x["still"] or x["wide"], x["screen_place"] if x["screen_place"] is not None else 10 ** 6),
            1: lambda x: x.get("gap_pct") if x.get("gap_pct") is not None else 99,
            2: lambda x: 0, 3: lambda x: 0}
     return sorted(rows, key=lambda x: (x["group"], key[x["group"]](x), x["code"]))
@@ -219,7 +248,7 @@ def lead(day, rows, slots_free=None, next_sessions=None, max_orders=None):
     """The head of the page. With ``max_orders`` (the user's rule) more limits than free slots may rest at once, and
     the rest are cancelled by hand when the free slots are filled; without it, only as many as the free slots."""
     met = [r for r in ordered(rows) if r["group"] == 0]
-    buyable = [r for r in met if not (r.get("hard_fill") or r.get("still"))]
+    buyable = [r for r in met if not (r.get("hard_fill") or r.get("still") or r.get("wide"))]
     target = short_day(next_sessions[0]) if next_sessions else "未確認"
     deadline = "未確認"
     if next_sessions and len(next_sessions) >= 3:
@@ -228,7 +257,7 @@ def lead(day, rows, slots_free=None, next_sessions=None, max_orders=None):
     out = [
         f"- **基準の終値** {day} ／ **注文対象日** {target}",
         f"- **監視** {len(rows)}銘柄 ／ **終値条件達成** {len(met)}銘柄"
-        + (f"（うち届きにくい・ほとんど動かない {len(met) - len(buyable)}銘柄は候補から外す）" if len(met) > len(buyable) else "")
+        + (f"（うち届きにくい・値動きが小さすぎる・大きすぎる {len(met) - len(buyable)}銘柄は候補から外す）" if len(met) > len(buyable) else "")
         + f" ／ **保有の空き枠** {slots}",
         f"- **注文対象日に買った場合の売却期限** {deadline}",
     ]
@@ -258,12 +287,14 @@ def summary_row(n, row):
         judged = "条件達成・届きにくい（候補外）"
     if row["group"] == 0 and row.get("still"):
         judged = "条件達成・ほとんど動かない（候補外）"
+    if row["group"] in (0, 1) and row.get("wide"):
+        judged = "条件達成・値動き大（別の表へ）" if row["group"] == 0 else "待つ（値動き大）"
     if row.get("earnings_in_plan"):
         judged += "（保有中に決算）"
     if row["cancel"]:
         judged = "やめる条件に当たった"
     earnings = row.get("next_earnings") or "—"
-    if row["group"] in (0, 1):
+    if row["group"] in (0, 1) and not row.get("wide"):
         pick = row["pick"]
         limit = (f"{yen(pick['price'])}円" if row.get("hard_fill") or row.get("still") else f"**{yen(pick['price'])}円**") if row["group"] == 0 \
             else f"{yen(pick['price'])}円・条件を満たしてから"
@@ -285,6 +316,35 @@ def ordered(rows):
     return [r for group in (0, 1, 2, 3) for r in rows if r["group"] == group]
 
 
+def deep_section(rows):
+    """The stocks that move 3% or more a day and met their conditions: one deep limit each, sold the same day."""
+    out = ["## 深い指値・当日売り（値動きの大きい銘柄）", "",
+           f"1日の値幅が平均3%以上で、買う条件を満たした銘柄です。普通の注文とは別に、**最大{DEEP_MAX}銘柄**まで。", ""]
+    found = [r for r in ordered(rows) if r["group"] == 0 and r.get("wide")]
+    if not found:
+        return out + ["今日の該当はありません。", ""]
+    out += ["| 銘柄 | 注文 | 1日の値幅 | 終値 | 深い指値（終値から） | 100株の金額 |", "| --- | --- | --- | --- | --- | --- |"]
+    chosen = 0
+    for r in found:
+        deep = r["deep"]
+        if deep is None:
+            out.append(f"| {label(r)} | 置かない（指値を出せない） | {r['range_pct']:.1f}% | {yen(r['close'])}円 | — | — |")
+            continue
+        use = not r["deep_over_yen"] and chosen < DEEP_MAX
+        chosen += use
+        order = "**候補**" if use else "置かない（上限超え）" if r["deep_over_yen"] else "控え"
+        out.append(f"| {label(r)} | {order} | {r['range_pct']:.1f}% | {yen(r['close'])}円 | "
+                   f"**{yen(deep['price'])}円**（−{deep['depth_pct']:.1f}%） | {deep['price'] / 100:.1f}万円 |")
+    return out + [
+        "",
+        "- **指値の決め方** 過去60日で、終値から翌日の安値まで一番大きく下げた日と同じ深さ。それより下がらないという意味ではありません。",
+        "- **買えたら** その日の引けで必ず売ります（引成）。翌日に持ち越しません。約定に気づけない日は注文を置きません。",
+        "- **取り消す** 朝と約定後に開示を確かめ、決算・下方修正などの悪い材料が出ていたら取り消します（約定後なら引けを待たずに売るか判断します）。",
+        "- **過去の数字** 2017〜2026年の既に見たデータで、約定は約3%の日。当日の引けで売ると1回平均 +0.06〜+0.28%、"
+        "20回に1回は −6〜−9%以上の損（損切りの逆指値なしで計算）。正式な検証ではなく、偶然の可能性があります。",
+        ""]
+
+
 def body(rows, market=(), history=()):
     order = ordered(rows)
     out = list(market) + ["## 監視銘柄と指値", "",
@@ -298,8 +358,10 @@ def body(rows, market=(), history=()):
         "「上げる場合」は、届かずに終わるより買いたい朝のための1段浅い指値（終値より上にはしない）と、過去60日で届いた割合です。"
         "届きやすくなる代わりに高く買い、平均が良くなるかは検証していません。利益確定・損切りの値段は、上げた指値で買えたら計算し直します。",
         "「待つ」の指値は参考値です。終値条件を満たした日の終値で計算し直します。",
+        "1日の値幅が平均3%以上の銘柄には、ここでは指値を出しません。条件を満たしたら、下の「深い指値・当日売り」の表に出します。",
         "売りの値段は買いの指値を基に呼値へ切り下げた目安です。実際の買い約定値に合わせて確認します。",
         "",
+        *deep_section(rows),
         "## 買う条件・やめる理由・メモ", "",
         "| 銘柄 | 買う条件（終値で判定） | 監視をやめる値段・期限 | やめる理由（朝に確かめる） | メモ |",
         "| --- | --- | --- | --- | --- |",

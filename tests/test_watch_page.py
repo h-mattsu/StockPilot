@@ -75,7 +75,7 @@ class WatchPageTest(TestCase):
         self.assertEqual((rows[0]["pick"]["price"], rows[0]["pick"]["fill_pct"]), (995, 100))  # 43% < 45%: -0.5%
         self.assertTrue(rows[2]["hard_fill"])
         text = "\n".join(wp.lines("2026-12-17", rows, 3))
-        self.assertIn("**終値条件達成** 3銘柄（うち届きにくい・ほとんど動かない 1銘柄は候補から外す）", text)
+        self.assertIn("**終値条件達成** 3銘柄（うち届きにくい・値動きが小さすぎる・大きすぎる 1銘柄は候補から外す）", text)
         self.assertIn("**空き枠までの上位候補** N20000（2000）・N10000（1000）（", text)
         self.assertIn("| 3 | N30000（3000） | 条件達成・届きにくい（候補外） | 1,000円 | 995円（−0.5%） | 0%（0/60日） |", text)
 
@@ -124,6 +124,35 @@ class WatchPageTest(TestCase):
         text = "\n".join(wp.lines("2026-12-17", rows, 2, max_orders=10))
         self.assertIn("（10銘柄まで）** N20000（2000）（", text)
         self.assertIn("条件達成・ほとんど動かない（候補外）", text)
+
+    def test_wide_movers_get_only_the_deep_limit(self):
+        met = [dict(key="above_sma", label="20日平均", met=True)]
+        codes = ("10000", "20000", "30000", "40000", "50000")
+        entries = [row(c, "buy", 1000.0, met) for c in codes[:4]]
+        entries.append(row("50000", "wait", 1000.0, [dict(key="at_or_below", label="終値 990円以下", met=False)]))
+        report = dict(watchlist=dict(slots_free=4, rules=dict(max_yen=300000), entries=entries))
+        wide = bars([1000.0] * 70, low_gap=0.03)  # 4% a day
+        wide[40] = wide[40][:3] + (900.0, 1000.0)  # the largest fall of the last 60 sessions: -10%
+        history = dict({c: wide for c in codes}, **{"10000": bars([1000.0] * 70, low_gap=0.015)})
+        rows = wp.build(report, [dict(code="50000", buy=dict(at_or_below=990.0))], history,
+                        {"20000": 1, "30000": 2, "40000": 3, "10000": 4})
+        self.assertEqual([r["code"] for r in rows], ["10000", "20000", "30000", "40000", "50000"])
+        self.assertEqual((rows[0]["wide"], rows[0]["deep"], rows[1]["deep"]["price"]), (False, None, 900))
+        text = "\n".join(wp.lines("2026-12-17", rows, 4, max_orders=10))
+        self.assertIn("（10銘柄まで）** N10000（1000）（", text)
+        self.assertIn("| 2 | N20000（2000） | 条件達成・値動き大（別の表へ） | 1,000円 | — |", text)
+        self.assertIn("| 5 | N50000（5000） | 待つ（値動き大） | 1,000円 | — |", text)
+        self.assertIn("| N30000（3000） | **候補** | 4.0% | 1,000円 | **900円**（−10.0%） | 9.0万円 |", text)
+        self.assertIn("| N40000（4000） | 控え |", text)
+        self.assertNotIn("| N50000（5000） | 控え |", text)
+
+    def test_deep_limit_needs_history_and_the_price_limit(self):
+        wide = bars([1000.0] * 70, low_gap=0.03)
+        self.assertEqual(wp.deep_limit(1000.0, wide)["price"], 970)
+        self.assertEqual(wp.deep_limit(1000.0, wide, ceiling=950)["price"], 950)  # never above the user's own price
+        self.assertIsNone(wp.deep_limit(1000.0, wide[-50:]))
+        self.assertIsNone(wp.deep_limit(1000.0, wide, ceiling=700))  # 1,000 yen: 300 yen down at most
+        self.assertIsNone(wp.deep_limit(60000.0, wide))
 
     def test_touching_the_limit_is_not_a_fill(self):
         # Lows exactly 1% under each close: the -1% limit (990) is touched, never gone through.
