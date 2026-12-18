@@ -205,7 +205,9 @@ def short_day(d):
     return f"{d.month}/{d.day}（{WEEKDAYS[d.weekday()]}）"
 
 
-def lead(day, rows, slots_free=None, next_sessions=None):
+def lead(day, rows, slots_free=None, next_sessions=None, max_orders=None):
+    """The head of the page. With ``max_orders`` (the user's rule) more limits than free slots may rest at once, and
+    the rest are cancelled by hand when the free slots are filled; without it, only as many as the free slots."""
     met = [r for r in ordered(rows) if r["group"] == 0]
     buyable = [r for r in met if not r.get("hard_fill")]
     target = short_day(next_sessions[0]) if next_sessions else "未確認"
@@ -220,7 +222,13 @@ def lead(day, rows, slots_free=None, next_sessions=None):
         + f" ／ **保有の空き枠** {slots}",
         f"- **注文対象日に買った場合の売却期限** {deadline}",
     ]
-    if buyable and slots_free is not None and slots_free > 0:
+    if buyable and max_orders and slots_free is not None and slots_free > 0:
+        top = buyable[:max_orders]
+        out += [f"- **買い注文を置く候補（{max_orders}銘柄まで）** {'・'.join(label(r) for r in top)}"
+                f"（100株ずつ全部約定すると約{sum(r['lot_yen'] for r in top) / 10000:.0f}万円）",
+                f"- **残りの取り消し** 新しく{slots_free}銘柄が約定したら（保有の上限）、残りの買い注文をすべて取り消す。"
+                "自動では取り消されない。相場が急に下げた日は、取り消す前にまとめて約定することがある"]
+    elif buyable and slots_free is not None and slots_free > 0:
         top = buyable[:slots_free]
         out.append(f"- **空き枠までの上位候補** {'・'.join(label(r) for r in top)}"
                    f"（100株ずつ全部約定して約{sum(r['lot_yen'] for r in top) / 10000:.0f}万円）")
@@ -312,10 +320,11 @@ def body(rows, market=(), history=()):
     return out + ["", f"注：{NOTE}"]
 
 
-def lines(day, rows, slots_free=None, market=(), made_line=None, next_sessions=None, history=()):
+def lines(day, rows, slots_free=None, market=(), made_line=None, next_sessions=None, history=(),
+          max_orders=None):
     head = [made_line, ""] if made_line else []
     return [f"# 監視リスト：買ってもいい順と指値の目安（{day} の終値）", ""] + head \
-        + [lead(day, rows, slots_free, next_sessions), ""] + body(rows, market, history)
+        + [lead(day, rows, slots_free, next_sessions, max_orders), ""] + body(rows, market, history)
 
 
 def current_rows(report, watchlist_path, bars, day, supply_root="data/supply"):
@@ -386,7 +395,10 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
 
     made_line = stamp(made or datetime.now(JAPAN.timezone), preopen)
     target = Path(out_dir) / f"{day}.md"
-    rendered = lines(day, rows, slots, market, made_line, next_sessions, history)
+    from . import watchlist as watch
+
+    rendered = lines(day, rows, slots, market, made_line, next_sessions, history,
+                     watch.load(watchlist_path)[0]["max_orders"])
     publish(target, "\n".join(rendered) + "\n")
     publish(Path(out_dir) / f"{day}-doc.md", "\n".join(rendered[2:]) + "\n")
     return target

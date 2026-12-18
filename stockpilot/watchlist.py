@@ -19,7 +19,7 @@ from pathlib import Path
 
 from .names import label
 
-DEFAULT_RULES = dict(max_names=5, max_entries=10, max_shares=100, max_yen=None, min_cash_pct=None)
+DEFAULT_RULES = dict(max_names=5, max_entries=10, max_shares=100, max_yen=None, min_cash_pct=None, max_orders=None)
 BUY_KEYS = ("at_or_below", "at_or_above", "above_sma", "below_sma", "not_before")
 CANCEL_KEYS = ("below", "until")
 PLAN_KEYS = ("target_pct", "stop_pct", "max_sessions")
@@ -120,6 +120,9 @@ def load(path):
         raise ValueError("rules: max_yen（1銘柄の金額の上限）は正の数か null にしてください")
     if rules["min_cash_pct"] is not None and not (positive(rules["min_cash_pct"]) and rules["min_cash_pct"] < 100):
         raise ValueError("rules: min_cash_pct（残す現金の割合）は 0〜100 の数か null にしてください")
+    orders = rules["max_orders"]
+    if orders is not None and not (type(orders) is int and orders > 0):
+        raise ValueError("rules: max_orders（同時に置く買い注文の上限）は正の整数か null にしてください")
     return rules, [Entry.from_json(row) for row in saved.get("entries", [])]
 
 

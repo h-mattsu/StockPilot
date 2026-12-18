@@ -91,6 +91,28 @@ class WatchPageTest(TestCase):
             plan_prices=(1474, 1360), raised=dict(price=1439, depth_pct=0.03, fill_pct=78))))
         self.assertIsNone(wp.raised_limit(1000.0, dict(price=990), history, ceiling=992))  # the user's own price
 
+    def test_more_orders_than_slots_with_the_cancel_rule(self):
+        met = [dict(key="above_sma", label="20日平均", met=True)]
+        codes = ("10000", "20000", "30000", "40000")
+        report = dict(watchlist=dict(slots_free=2, entries=[row(c, "buy", 1000.0, met) for c in codes]))
+        rows = wp.build(report, [], {c: bars([1000.0] * 61, low_gap=0.015) for c in codes})
+        text = wp.lead("2026-12-17", rows, 2, None, 3)
+        self.assertIn("**買い注文を置く候補（3銘柄まで）** N10000（1000）・N20000（2000）・N30000（3000）（", text)
+        self.assertIn("約30万円", text)
+        self.assertIn("新しく2銘柄が約定したら", text)
+        self.assertNotIn("空き枠までの上位候補", text)
+        self.assertNotIn("買い注文を置く候補", wp.lead("2026-12-17", rows, 0, None, 3))  # no free slot: none
+
+    def test_max_orders_rule_is_checked(self):
+        from stockpilot import watchlist
+        path = Path(tempfile.mkdtemp()) / "w.json"
+        for value, good in ((10, True), (None, True), (0, False), (True, False), ("10", False)):
+            path.write_text(json.dumps(dict(rules=dict(max_orders=value), entries=[])))
+            if good:
+                self.assertEqual(watchlist.load(path)[0]["max_orders"], value)
+            else:
+                self.assertRaises(ValueError, watchlist.load, path)
+
     def test_touching_the_limit_is_not_a_fill(self):
         # Lows exactly 1% under each close: the -1% limit (990) is touched, never gone through.
         rates = wp.fill_rates(bars([1000.0] * 61, low_gap=0.01))
