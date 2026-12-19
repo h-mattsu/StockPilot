@@ -299,8 +299,8 @@ class PublishTest(TestCase):
         args = self.calls[0]
         self.assertIn("mcp__claude_ai_Claude_Docs__update", args)
         self.assertIn("Bash", args[args.index("--disallowedTools"):])
-        self.assertIn("2026-12-17-doc.html", args[2])
-        self.assertEqual((self.repo / "data/watch/2026-12-17-doc.html").read_text(), "<p>本文</p>\n")
+        self.assertIn("data/watch/2026-12-17-part-1.html", args[2])
+        self.assertEqual((self.repo / "data/watch/2026-12-17-part-1.html").read_text(), "<p>本文</p>\n")
 
     def test_html_has_fills_and_merged_cells(self):
         text = ("**夕方版** S&P\n\n- **a** b\n- c\n\n## 監視銘柄と指値\n\n"
@@ -316,6 +316,30 @@ class PublishTest(TestCase):
             '<tr><td style="text-align:right"><strong>y</strong></td><td>p</td></tr>',
             '<tr><td>2</td><td>B</td><td style="text-align:right">z</td><td>p</td></tr>', "</table>",
             "<ol>", "<li>one</li>", "<li>two</li>", "</ol>"])
+
+    def test_wide_tables_become_widgets(self):
+        text = ("前文\n\n## 監視銘柄と指値\n\n| 順 | 銘柄 | 判定 | 終値 | 買いの指値（終値から） | 損切り |\n| --- | --- | --- | --- | --- | --- |\n"
+                "| 1 | A'社 | x | 1円 | a | p |\n| 1 | A'社 | x | 1円 | **b** | q |\n| 2 | B | x | 2円 | c | r |\n\n後文\n")
+        parts = pub.page_parts(text, "2026-12-17", {"監視銘柄と指値": "w1"})
+        self.assertEqual([p[0] for p in parts], ["html", "widget", "html"])
+        self.assertEqual((parts[0][1], parts[2][1]), ("<p>前文</p>\n<h2>監視銘柄と指値</h2>\n", "<p>後文</p>\n"))
+        code = parts[1][2]
+        self.assertEqual(parts[1][1], "w1")
+        self.assertIn("{s:1, c:'ggggrb', r:'順|銘柄|判定|終値|買いの指値（終値から）|損切り'},", code)
+        self.assertIn("{s:2, r:'1|A\\'社|x|1円|a|p'},\n{s:0, r:'**b**|q'},\n{s:1, r:'2|B|x|2円|c|r'}\n", code)
+        self.assertIn("2026-12-17 の終値から計算", code)
+        self.assertLess(max(map(len, code.splitlines())), 1500)  # the agent's Read cuts long lines
+        self.assertEqual([p[0] for p in pub.page_parts(text, "2026-12-17", None)], ["html"])  # none named: Docs tables
+
+    def test_prompt_names_every_part_in_order(self):
+        (self.repo / "data/watch/doc.json").write_text(json.dumps(dict(doc_id="d", node="n", widgets={"表": "w1"})))
+        (self.repo / "data/watch/2026-12-17-doc.md").write_text("## 表\n\n| 銘柄 | x |\n| --- | --- |\n| A | 1 |\n\n後")
+        pub.claude_binary = lambda: "claude"
+        self.assertTrue(pub.publish(self.repo, "2026-12-17", lambda m: None, self.runner("PUBLISHED rev=5")))
+        text = self.calls[0][2]
+        self.assertIn("2026-12-17-part-2.jsx → id w1", text)
+        self.assertLess(text.index("part-1.html の中身"), text.index("node/w1"))
+        self.assertLess(text.index("node/w1"), text.index("part-3.html の中身"))
 
     def test_html_links(self):
         self.assertEqual(pub.inline("確認済み・[a.com](<https://a.com/x_(y)?p=1&q=2>)・[b](https://b.jp/)"),
