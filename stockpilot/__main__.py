@@ -223,14 +223,15 @@ def main() -> int:
     mini = commands.add_parser("mini-swing", help="Replay the mini swing and the limit-buy day trade (mini-swing-v1)")
     mini.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
     mini.add_argument("--out", default="docs/analysis/mini-swing")
-    mini.add_argument("--version", default="v1", choices=("v1", "v1.1", "v2", "v3", "v4", "v5", "v6", "v7", "f1"),
+    mini.add_argument("--version", default="v1", choices=("v1", "v1.1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "f1"),
                       help="v1.1: the +3%%/-5%%/3rd-session plan as actually ordered (protocol-v1.1.md); "
                            "v2: a buy limit above a lower wick and leaving out reported short positions (protocol-v2.md); "
                            "v3: leaving out stocks whose results are expected while held (protocol-v3.md); "
                            "v4: only the stocks of the five strongest sectors (protocol-v4.md); "
                            "v7: ordering by RSI or MACD and a buy limit from the ATR (protocol-v7.md); "
+                           "v8: the candidate screen's score, value and past fall rate (protocol-v8.md); "
                            "f1: the forward check of the smallest-gap order (protocol-f1.md), writes scorecard.json")
-    mini.add_argument("--supply", default="data/supply", help="v2: margin and short-selling cache (not in git)")
+    mini.add_argument("--supply", default="data/supply", help="v2 and later: margin and short-selling cache (not in git)")
     swing_parser = commands.add_parser("swing", help="Replay the swing setups over every TSE common stock")
     swing_parser.add_argument("swing_step", choices=("fetch", "run"))
     swing_parser.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
@@ -392,6 +393,13 @@ def main() -> int:
         if args.version == "f1":
             result = mini_swing.run_f1(args.data, args.out, args.supply)
             return write_result({k: result[k] for k in ("data_through", "buy_days", "complete", "verdict")})
+        if args.version == "v8":
+            from . import score_swing
+            from .jquants import JQuantsMarketData
+
+            key = os.environ.get("JQUANTS_API_KEY")
+            api = JQuantsMarketData(key, retry_rate_limits=True) if key else None
+            return write_result(score_swing.run(args.data, args.out, args.supply, api=api)["verdicts"])
         if args.version == "v7":
             result = mini_swing.run_v7(args.data, args.out, args.supply)
             return write_result(result["verdicts"])
