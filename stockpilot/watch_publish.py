@@ -21,6 +21,23 @@ DOC_TOOLS = ("mcp__claude_ai_Claude_Docs__read", "mcp__claude_ai_Claude_Docs__up
              "mcp__claude_ai_Claude_Docs__guide")
 DONE = "PUBLISHED"
 TIMEOUT = 15 * 60
+# Table header fills (the editor's own palette), as Japanese brokers colour them: buying red, selling blue.
+BUY, SELL, STOP, PLAIN = "#f9bebe", "#cce3fd", "#f7d9ca", "#e0e0e0"
+SECTION_COLORS = (("監視銘柄と指値", BUY), ("深い指値", BUY), ("指値ごとの届きやすさ", BUY), ("売りの指値", SELL),
+                  ("買えた後の売り方", SELL))
+
+
+def header_colors(markdown):
+    """``[(section heading, [a fill for each header cell]), ...]``, one per table of the page, in order."""
+    out, heading, rows = [], "", markdown.splitlines()
+    for line, following in zip(rows, rows[1:] + [""]):
+        if line.startswith("## "):
+            heading = line[3:].strip()
+        elif line.startswith("|") and following.startswith("| ---"):
+            base = next((c for name, c in SECTION_COLORS if heading.startswith(name)), PLAIN)
+            names = [c.strip() for c in line.strip().strip("|").split("|")]
+            out.append((heading, [STOP if base == SELL and n.startswith("損切り") else base for n in names]))
+    return out
 
 
 def tool_args(real=None):
@@ -31,7 +48,7 @@ def tool_args(real=None):
             "--permission-mode", "dontAsk", "--no-session-persistence", "--max-turns", "20", "--output-format", "text"]
 
 
-def prompt(day, doc, file_rel):
+def prompt(day, doc, file_rel, colors=()):
     container = json.dumps({"kind": "project", "id": doc["doc_id"]})
     node = json.dumps({"object": "node", "id": doc["node"]})
     return "\n".join([
@@ -51,7 +68,14 @@ def prompt(day, doc, file_rel):
         "   c. insert で target {\"kind\":\"root\"}・\"side\":\"end\"、source は {\"as\":\"markdown\",\"from\":"
         "{\"kind\":\"inline\",\"content\": 1のファイルの中身をそのまま}}。言葉を変えない・足さない・削らない。",
         "4. 断られたら、返ってきた code の guide( items = [\"refusal.<code>\"] ) を読み、2から1回だけやり直す。",
-        f"5. 書き換えが通ったら、最後に1行だけ「{DONE} rev=<返ってきた rev>」と出力する。通らなければ「FAILED <理由>」と出力する。",
+        "5. 書き換えが通ったら、表の見出し行に色を付ける。表の id は3の返事にある。なければ2と同じ outline で読む。"
+        "同じ ref・engine・container の update を1回、ops に見出しのセルごとの "
+        "{\"op\":\"set\",\"target\":{\"kind\":\"cell\",\"table\":\"<表の id（省略しない形）>\",\"row\":0,\"col\":<列>},"
+        "\"attrs\":{\"background\":\"<色>\"}} を全部入れる。文字は変えない。ページの上からの表の順に、列0からの色：",
+        *[f"   表{n}（{heading}）：{json.dumps(list(fills))}" for n, (heading, fills) in enumerate(colors, 1)],
+        "   色が断られたら、直して1回だけやり直す。それでも通らなければ「COLORS FAILED <理由>」と1行出力して6へ進む。",
+        f"6. 3の書き換えが通っていれば、最後に1行だけ「{DONE} rev=<最後の rev>」と出力する（色が付かなくてもよい）。"
+        "3が通らなければ「FAILED <理由>」と出力する。",
     ])
 
 
@@ -76,7 +100,8 @@ def publish(repo, day, log, runner=subprocess.run):
     doc = json.loads(config.read_text(encoding="utf-8"))
     env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE_CODE_", "CLAUDECODE"))}
     env.setdefault("CLAUDE_CONFIG_DIR", str(Path.home() / ".claude"))
-    text = prompt(day, doc, (FOLDER / page.name).as_posix())
+    text = prompt(day, doc, (FOLDER / page.name).as_posix(),
+                  header_colors(page.read_text(encoding="utf-8")))
     try:
         run = runner([binary, "-p", text, *tool_args(folder.resolve())], cwd=repo, env=env, capture_output=True,
                      text=True, timeout=TIMEOUT, stdin=subprocess.DEVNULL)

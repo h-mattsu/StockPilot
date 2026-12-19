@@ -28,6 +28,8 @@ The order and the prices are arithmetic, not a validated method:
   ``LOWER_DEPTHS``, with its fill share, for days when the user would rather buy cheaper and often not fill.
 - Exit rates (2026-12-19, the user's choice): of the last 60 sessions with a full holding period after them, those in
   which the suggested depth would have filled, and how many then met the target, the stop or neither (``exit_rates``).
+- Sell limits (2026-12-19, the user's choice): a table of its own with the plan's target and one point below and above
+  it (+2%/+3%/+4%), each with its reach after past fills; the plan itself stays the same (``sell_limits``).
 - Selling guide (2026-12-19, the user's choice: keep the +3%/-5%/3-session plan, do not force a same-day sale):
   ``SELL_GUIDE``, fixed text. Its figures are exploratory (2017-2026, seen data: a -1% limit filled on a stock below its
   20-day average moving 0.5-3% a day), not a validated rule.
@@ -146,6 +148,23 @@ def exit_rates(bars, depth, plan, lookback=LOOKBACK):
     return dict(fills=fills, target=target_hits, stop=stop_hits) if fills else None
 
 
+SELL_STEPS = (("下げる", -1), ("基本", 0), ("上げる", 1))  # points added to the plan's target
+
+
+def sell_limits(price, depth, plan, history):
+    """The plan's target and one point either side: price and past reach (``exit_rates``); empty without a target."""
+    if plan.get("target_pct") is None:
+        return []
+    out = []
+    for name, step in SELL_STEPS:
+        target = plan["target_pct"] + step
+        if target > 0:
+            other = dict(plan, target_pct=target)
+            out.append(dict(name=name, target_pct=target, price=plan_prices(price, other)[0],
+                            exits=exit_rates(history, depth, other)))
+    return out
+
+
 def daily_range(bars):
     """Average (high - low) / close of the last ``RANGE_DAYS`` bars; None with fewer bars."""
     last = bars[-RANGE_DAYS:]
@@ -255,6 +274,7 @@ def build(report, watch_entries, bars, screen_rank=None):
                         fill_pct=None if own is None else round(100 * own))
         pick["depth_pct"] = 100 * (1 - pick["price"] / close)  # from the close to the price actually shown
         row["exits"] = exit_rates(history, pick["depth_pct"] / 100, r["plan"])
+        row["sells"] = sell_limits(pick["price"], pick["depth_pct"] / 100, r["plan"], history)
         row["raised"] = raised_limit(close, pick, history, ceiling)
         row["lowered"] = lowered_limit(close, pick, history)
         row["hard_fill"] = pick.get("fill_pct") is None or pick["fill_pct"] < 100 * CANDIDATE_MIN
@@ -356,13 +376,13 @@ def other_limit(limit):
 
 def exit_share(exits, key):
     """The share of the past fills that reached the target or the stop, with the counts."""
-    return f"（{100 * exits[key] / exits['fills']:.0f}%・{exits[key]}/{exits['fills']}回）" if exits else "（—）"
+    return f"{100 * exits[key] / exits['fills']:.0f}%（{exits[key]}/{exits['fills']}回）" if exits else "—"
 
 
 def summary_row(n, row):
     name = label(row)
     if row["close"] is None:
-        return f"| {n} | {name} | 値段なし | — | — | — | — | — | — | — | — | — |"
+        return f"| {n} | {name} | 値段なし | — | — | — | — | — | — | — |"
     judged = {0: "**買ってもいい**", 1: "待つ"}.get(row["group"], STATUS.get(row["status"], row["status"]))
     if row["group"] == 0 and row.get("hard_fill"):
         judged = "条件達成・届きにくい（候補外）"
@@ -384,11 +404,34 @@ def summary_row(n, row):
         fill = "—" if hits is None else f"{pick['fill_pct']}%（{hits}/{row['fill_days']}日）"
         raised, lowered = other_limit(row.get("raised")), other_limit(row.get("lowered"))
         lot = f"{row['lot_yen'] / 10000:.1f}万円" + ("（上限超え）" if row["over_yen"] else "")
-        tp, sl = row["plan_prices"]
-        exits = row.get("exits")
-        return (f"| {n} | {name} | {judged} | {yen(row['close'])}円 | {limit}（{depth}） | {fill} | {raised} | {lowered} | {lot} | "
-                f"{yen(tp) + '円' + exit_share(exits, 'target') if tp else 'なし'} | {yen(sl)}円{exit_share(exits, 'stop')} | {earnings} |")
-    return f"| {n} | {name} | {judged} | {yen(row['close'])}円 | — | — | — | — | — | — | — | {earnings} |"
+        return (f"| {n} | {name} | {judged} | {yen(row['close'])}円 | {limit}（{depth}） | {fill} | {raised} | {lowered} | {lot} | {earnings} |")
+    return f"| {n} | {name} | {judged} | {yen(row['close'])}円 | — | — | — | — | — | {earnings} |"
+
+
+def sell_section(rows):
+    """What to place once an order of the table above has filled: three sell limits and the stop, with their reach."""
+    out = ["## 売りの指値（買えた後）", "",
+           "上の「指値の目安」で買えた場合の値段です。違う値段で買えたら、買えた値段から計算し直します。"
+           "利益確定は3つのうち1つだけを選び、損切りの逆指値と一緒に置きます。迷ったら「基本」です。", "",
+           "| 順 | 銘柄 | 買えた値段（目安） | 利益確定：下げる・届いた割合 | 利益確定：基本・届いた割合 | 利益確定：上げる・届いた割合 | 損切りの逆指値・届いた割合 |",
+           "| --- | --- | --- | --- | --- | --- | --- |"]
+    for n, r in enumerate(ordered(rows), 1):
+        if r["group"] not in (0, 1) or r.get("wide"):
+            continue
+        found = {x["name"]: x for x in r["sells"]}
+        cells = [f"{'**' if x['name'] == '基本' else ''}{yen(x['price'])}円{'**' if x['name'] == '基本' else ''}"
+                 f"（+{x['target_pct']:g}%）・{exit_share(x['exits'], 'target')}" if x else "なし"
+                 for x in (found.get(name) for name, _ in SELL_STEPS)]
+        out.append(f"| {n} | {label(r)} | {yen(r['pick']['price'])}円 | {' | '.join(cells)} | "
+                   f"{yen(r['plan_prices'][1])}円（−{-r['plan']['stop_pct']:g}%）・{exit_share(r['exits'], 'stop')} |")
+    return out + [
+        "",
+        "割合は、過去60日のうち指値の目安と同じ深さで買えた日を、売りの条件どおりに期限まで追って届いた回数です。"
+        "残りは、どちらにも届かず期限の引けで売った分です（損切りの割合は「基本」で置いた場合）。同じ日に両方に届いたら損切りに数え、買えた日の利益確定は終値が上回ったときだけ数えます。"
+        "回数が少なく、続いた日は同じ値動きを重ねて数えるので、銘柄どうしの数%の差に意味はありません。",
+        "過去の日足（2017〜2026年の既に見たデータ）では、+2%に下げると勝率は55〜59%（+3%は52〜56%、+4%は50〜55%）に上がりましたが、"
+        "1回の平均は上がらず、3つの差は小さいものでした。正式な検証ではありません。",
+        ""]
 
 
 def ordered(rows):
@@ -427,8 +470,8 @@ def deep_section(rows):
 def body(rows, market=(), history=()):
     order = ordered(rows)
     out = list(market) + ["## 監視銘柄と指値", "",
-           "| 順 | 銘柄 | 判定 | 終値 | 指値の目安（終値から） | 過去60日で届いた割合 | 上げる場合（未検証・届いた割合） | 下げる場合（未検証・届いた割合） | 100株の金額 | 利益確定の指値（買えた後に届いた割合） | 損切りの逆指値（買えた後に届いた割合） | 次の決算（推定） |",
-           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+           "| 順 | 銘柄 | 判定 | 終値 | 指値の目安（終値から） | 過去60日で届いた割合 | 上げる場合（未検証・届いた割合） | 下げる場合（未検証・届いた割合） | 100株の金額 | 次の決算（推定） |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     out += [summary_row(n, r) for n, r in enumerate(order, 1)]
     out += [
         "",
@@ -438,13 +481,10 @@ def body(rows, market=(), history=()):
         "届きやすくなる代わりに高く買い、平均が良くなるかは検証していません。利益確定・損切りの値段は、上げた指値で買えたら計算し直します。",
         "「下げる場合」は、約定しなくてもよいので安く買いたい日のための1段深い指値と、過去60日で届いた割合です。"
         "安く買えますが約定は減り、過去の日足では深くしても1回平均はほぼ変わりませんでした。利益確定・損切りの値段は、買えた値段から計算し直します。",
-        "利益確定・損切りの割合は、過去60日のうち指値の目安と同じ深さで買えた日を、売りの条件どおりに期限まで追って数えたものです。"
-        "残りは、どちらにも届かず期限の引けで売った分です。同じ日に両方に届いたら損切りに数え、買えた日の利益確定は終値が上回ったときだけ数えます。"
-        "回数が少なく、続いた日は同じ値動きを重ねて数えるので、銘柄どうしの数%の差に意味はありません。「上げる場合」「下げる場合」で買ったときの割合ではありません。",
         "「待つ」の指値は参考値です。終値条件を満たした日の終値で計算し直します。",
         "1日の値幅が平均3%以上の銘柄には、ここでは指値を出しません。条件を満たしたら、下の「深い指値・当日売り」の表に出します。",
-        "売りの値段は買いの指値を基に呼値へ切り下げた目安です。実際の買い約定値に合わせて確認します。",
         "",
+        *sell_section(rows),
         *SELL_GUIDE,
         *deep_section(rows),
         "## 買う条件・やめる理由・メモ", "",

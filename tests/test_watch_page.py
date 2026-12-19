@@ -48,8 +48,9 @@ class WatchPageTest(TestCase):
         self.assertEqual(rows[2]["pick"]["price"], 960)
         text = "\n".join(wp.lines("2026-12-17", rows, 3))
         self.assertIn("**終値条件達成** 1銘柄", text)
-        self.assertIn("| 1 | N20000（2000） | **買ってもいい** | 1,000円 | **990円**（−1.0%） | 100%（60/60日） | 995円（−0.5%・100%） | 985円（−1.5%・0%） | 9.9万円 | "
-                      "1,019円（0%・0/58回） | 940円（0%・0/58回） |", text)
+        self.assertIn("| 1 | N20000（2000） | **買ってもいい** | 1,000円 | **990円**（−1.0%） | 100%（60/60日） | 995円（−0.5%・100%） | 985円（−1.5%・0%） | 9.9万円 | 2027-02-05 |", text)
+        self.assertIn("| 1 | N20000（2000） | 990円 | 1,009円（+2%）・100%（58/58回） | **1,019円**（+3%）・0%（0/58回） | "
+                      "1,029円（+4%）・0%（0/58回） | 940円（−5%）・0%（0/58回） |", text)
         self.assertIn("| 3 | N10000（1000） | 待つ | 1,000円 | 960円・条件を満たしてから（−4.0%） |", text)
         self.assertIn("**空き枠までの上位候補** N20000（2000）", text)
         self.assertIn("**監視** 5銘柄", text)
@@ -181,6 +182,15 @@ class WatchPageTest(TestCase):
         self.assertIsNone(after(base, flat, flat))  # never filled
         self.assertIsNone(after(flat, flat))  # the holding period is not over
 
+    def test_sell_limits_around_the_plan(self):
+        history = bars([1000.0] * 61, low_gap=0.015)
+        found = wp.sell_limits(990, 0.01, dict(target_pct=3.0, stop_pct=-5.0, max_sessions=3), history)
+        self.assertEqual([(x["name"], x["target_pct"], x["price"]) for x in found],
+                         [("下げる", 2.0, 1009), ("基本", 3.0, 1019), ("上げる", 4.0, 1029)])
+        low = wp.sell_limits(990, 0.01, dict(target_pct=1.0, stop_pct=-5.0, max_sessions=3), history)
+        self.assertEqual([x["name"] for x in low], ["基本", "上げる"])  # never a target of 0%
+        self.assertEqual(wp.sell_limits(990, 0.01, dict(stop_pct=-5.0, max_sessions=3), history), [])
+
     def test_touching_the_limit_is_not_a_fill(self):
         # Lows exactly 1% under each close: the -1% limit (990) is touched, never gone through.
         rates = wp.fill_rates(bars([1000.0] * 61, low_gap=0.01))
@@ -215,7 +225,7 @@ class WatchPageTest(TestCase):
         self.assertEqual(morning[2], "**朝版** ／ 更新 2026-12-18 07:02 JST")
         sections = [line for line in evening if line.startswith("## ")]
         self.assertEqual(sections, [line for line in morning if line.startswith("## ")])
-        order = [sections.index(x) for x in ("## 監視銘柄と指値", "## 買えた後の売り方（目安）",
+        order = [sections.index(x) for x in ("## 監視銘柄と指値", "## 売りの指値（買えた後）", "## 買えた後の売り方（目安）",
                                              "## 深い指値・当日売り（値動きの大きい銘柄）", "## 買う条件・やめる理由・メモ")]
         self.assertEqual(order, sorted(order))
         self.assertEqual(evening[evening.index("## 監視銘柄と指値"):], morning[morning.index("## 監視銘柄と指値"):])
@@ -252,6 +262,18 @@ class PublishTest(TestCase):
         self.assertIn("mcp__claude_ai_Claude_Docs__update", args)
         self.assertIn("Bash", args[args.index("--disallowedTools"):])
         self.assertIn("2026-12-17", args[2])
+
+    def test_header_colors_by_table(self):
+        text = ("## 監視銘柄と指値\n\n| 順 | 銘柄 |\n| --- | --- |\n| 1 | A |\n\n## 売りの指値（買えた後）\n\n"
+                "| 順 | 利益確定：基本 | 損切りの逆指値 |\n| --- | --- | --- |\n| 1 | a | b |\n\n## ほか\n\n| x |\n| --- |\n| y |")
+        self.assertEqual(pub.header_colors(text), [
+            ("監視銘柄と指値", [pub.BUY, pub.BUY]), ("売りの指値（買えた後）", [pub.SELL, pub.SELL, pub.STOP]),
+            ("ほか", [pub.PLAIN])])
+
+    def test_uncolored_headers_still_count_as_copied(self):
+        pub.claude_binary = lambda: "claude"
+        self.assertTrue(pub.publish(self.repo, "2026-12-17", lambda m: None,
+                                    self.runner("COLORS FAILED x\nPUBLISHED rev=5")))
 
     def test_failure_is_retried(self):
         pub.claude_binary = lambda: "claude"
