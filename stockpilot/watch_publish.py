@@ -72,7 +72,7 @@ WIDGET = """export default () => <claude.Visualize data-claude-component='watch-
 ]}}}>{({rows, datum}) => {
 const line = '1px solid color-mix(in srgb, CanvasText 18%%, Canvas)';
 const base = {padding:'6px clamp(3px, 1.2vw, 8px)', borderBottom:line, borderRight:line, wordBreak:'keep-all', textAlign:'left', verticalAlign:'top', lineHeight:1.45};
-const stock = {...base, width:'24%%', minWidth:76, wordBreak:'normal', overflowWrap:'anywhere'};
+const stock = {...base, width:'%(stock)s%%', minWidth:76, wordBreak:'normal', overflowWrap:'anywhere'};
 const tint = c => c === 'g' ? 'color-mix(in srgb, gray 28%%, Canvas)' : c === 'r' ? 'color-mix(in srgb, red 28%%, Canvas)' : 'color-mix(in srgb, dodgerblue 28%%, Canvas)';
 const bold = t => t.split('**').map((w, j) => j %% 2 === 1 ? <b key={j}>{w}</b> : w);
 const words = t => t.split('<br>').map((w, j) => <div key={j}>{bold(w)}</div>);
@@ -116,7 +116,7 @@ def widget_code(day, heading, lines):
     colors = "".join({BUY: "r", SELL: "b"}.get(fill, "g") for fill in header_fills(heading, names))
     data = [f"{{s:1, r:{quote(f'{day} の終値から計算')}}}", f"{{s:1, c:'{colors}', r:{quote('|'.join(names))}}}"]
     data += [f"{{s:{span}, r:{quote('|'.join(cells))}}}" for span, cells in merged]
-    return WIDGET % dict(rows=",\n".join(data))
+    return WIDGET % dict(rows=",\n".join(data), stock=24 if len(names) <= 7 else 14)  # room for the numbers
 
 
 def page_parts(markdown, day, widgets):

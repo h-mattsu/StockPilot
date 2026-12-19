@@ -333,6 +333,7 @@ class PublishTest(TestCase):
         self.assertIn("<td>d<br>e</td>", parts[2][1])  # the section's second table stays a Docs table
         code = parts[1][2]
         self.assertEqual(parts[1][1], "w1")
+        self.assertIn("width:'24%'", code)
         self.assertIn("{s:1, c:'grb', r:'銘柄|買いの指値<br>（終値から）|損切り'},", code)
         self.assertIn("{s:2, r:'**1 A\\'社**<br>1円|a|p'},\n{s:0, r:'**b**|q'},\n{s:1, r:'2 B|c|r'}\n", code)
         self.assertIn("2026-12-17 の終値から計算", code)
