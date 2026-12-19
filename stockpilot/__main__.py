@@ -395,7 +395,6 @@ def main() -> int:
             return write_result({k: result[k] for k in ("data_through", "buy_days", "complete", "verdict")})
         if args.version == "v8":
             from . import score_swing
-            from .jquants import JQuantsMarketData
 
             key = os.environ.get("JQUANTS_API_KEY")
             api = JQuantsMarketData(key, retry_rate_limits=True) if key else None
