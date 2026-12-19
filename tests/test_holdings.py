@@ -72,11 +72,16 @@ class HoldingsTest(TestCase):
         daily_picks.save(self.dir / "reports", DAY, screen([*sorted(held)[:1], "99990", "99980"]))
         report = self.run_check()
         self.assertEqual(report["top20"]["entries"][0]["tag"], "held")
-        self.assertEqual([p["code"] for p in report["top20"]["picks"]], ["99990", "99980"][:report["top20"]["free_slots"]])
+        self.assertEqual(report["top20"]["picks"], [])  # the top 20 is a reference: only watched stocks are bought
         text = (self.dir / "reports" / f"{DAY}.md").read_text()
         self.assertIn("## 自動の上位20", text)
-        self.assertIn("## 明日の寄付きの候補", text)
-        self.assertTrue(any("自動の上位20から明日の寄付きの候補" in a for a in book.action_lines(report)))
+        self.assertIn("## 明日の買い注文の候補", text)
+        row = lambda code, first: dict(code=code, name="N", status="buy", reasons=[first], plan=dict(stop_pct=-3.0), breaks=[],
+                                       cancel=[], disclosures=[], conditions=[], size=None, close=1000.0)
+        report["watchlist"] = dict(entries=[row("99990", "自動：x"), row("99980", "自動：y"), row("99970", "自分で")])
+        told = [a for a in book.action_lines(report) if "買う条件" in a]
+        self.assertEqual(len(told), 2)  # the automatic ones share one line
+        self.assertIn("自動の銘柄のうち2銘柄", told[1])
 
     def test_closed_trades_win_rate_against_the_etf(self):
         sold = date(2026, 12, 10)

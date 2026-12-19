@@ -304,7 +304,7 @@ ACTIONS = dict(plan_target="利益確定の条件に到達。次の寄付きで�
 
 def action_lines(report):
     """What the user has to act on: sale conditions met, and watchlist entries to buy or to drop."""
-    out = []
+    out, automatic = [], []
     for row in report["positions"]:
         hit = [a for a in row["alerts"] if a in ACTIONS]
         if hit:
@@ -315,14 +315,15 @@ def action_lines(report):
             out.append(f"{label(row['name'], row['code'])}：確認が必要な開示がある")
     for row in (report.get("watchlist") or {}).get("entries", []):
         name = label(row["name"], row["code"])
-        if row["status"] == "buy":
+        if row["status"] == "buy" and (row.get("reasons") or [""])[0].startswith("自動"):
+            automatic.append(name)
+        elif row["status"] == "buy":
             stop = f"。ただし先に「{'・'.join(row['breaks'])}」が起きていないか確かめる" if row["breaks"] else ""
             out.append(f"監視の{name}：買う条件を満たした{stop}")
         elif row["status"] == "cancel":
             out.append(f"監視の{name}：監視をやめる条件に該当（{'・'.join(row['cancel'])}）")
-    if report.get("top20"):
-        from . import daily_picks
-        out += daily_picks.action_lines(report["top20"])
+    if automatic:
+        out.append(f"監視の自動の銘柄のうち{len(automatic)}銘柄が、買う条件を満たした。指値と朝の開示確認はページで見る")
     return out
 
 
@@ -345,6 +346,16 @@ def pending_alerts(reports_dir):
         if not marker.exists():
             out.append(json.loads(morning[-1].read_text(encoding="utf-8"))["summary"])
             marker.write_text("", encoding="utf-8")
+    checks = sorted(folder.glob("????-??-??-disclosures.json"))
+    if checks:  # told again when a later check of the same morning found something else
+        from . import morning_news
+
+        saved = json.loads(checks[-1].read_text(encoding="utf-8"))
+        marker = folder / f"{checks[-1].stem}.notified"
+        key = json.dumps([saved["status"], saved["rows"], saved["unread"]], ensure_ascii=False, sort_keys=True)
+        if not marker.exists() or marker.read_text(encoding="utf-8") != key:
+            out.append("朝の開示確認：" + morning_news.summary(saved).replace("**", ""))
+            marker.write_text(key, encoding="utf-8")
     return out
 
 

@@ -1,31 +1,73 @@
-"""Keep the watchlist at its size: drop entries whose end condition was met, fill the rest from the day's screen.
+"""Keep the watchlist at its size with the stocks the user's rules choose each evening.
 
-The user asked on 2026-12-17 that the watchlist always hold 20 stocks (``rules.max_entries``), ranked with a buy
-limit on the page (``watch_page``). Every evening after the holdings check this:
+The user asked on 2026-12-17 that the watchlist always hold 20 stocks (``rules.max_entries``), and on 2026-12-19 chose how
+the automatic ones are picked, for limit buys sold the same day (+1% / -3% / that day's close). Every evening after the
+holdings check ``choose`` takes the screen's eligible stocks (``daily_picks``: TSE Prime, turnover, a 100-share lot within
+``max_yen``, a forecast profit, without the top 20% by reported short positions) that move 0.5-3% a day and keeps those in
 
-1. removes each watched stock whose close went below its ``cancel.below`` price or whose ``cancel.until`` passed
-   (the reason is written in the entry, ``removed_on`` is the day);
-2. adds stocks from the day's automatic top 20 and its reserve (``daily_picks``: the same screen, places 21-40)
-   in the screen's order until the list is full, leaving out stocks held, already watched, removed that day,
-   without 20 days of cached prices, moving less than 0.5% a day (``RANGE_MIN``), or whose estimated results date falls in the plan's holding days.
+1. the better half by business: forecast ROE plus the change of the company's own forecast (the screen's ranks), and
+2. the half that fell least often: the share of the last 60 sessions from whose close the price lost 5% within 3 sessions.
 
-An added entry gets the terms the user chose for the four added by hand on 2026-12-17: buy while the close is below
-its 20-day average, stop watching below about 5% under the 20-day low or after six weeks, and the mini swing plan
-(+3% limit, -5% stop order, close of the 3rd session). None of this is validated; it keeps the list full.
+They are ranked by the second measure, the calmest first: stocks under their 20-day average, then those at most
+``NEAR_MAX`` above it, then the rest, at most two a sector. ``fill`` replaces the automatic entries with the first of them
+every evening; the entries the user added stay until their own end condition. Stocks held, with results estimated in the
+holding days, or just dropped by an end condition are left out.
+
+Over 2017-2026 (seen data, not a validation) the ten calmest under the average lost 3% or more on 1-2 of 100 fills against
+3-5 for every stock, and the mean sold at the close stayed about 0: the rules avoid large losses, they earn nothing extra.
 """
 
 from datetime import date, timedelta
 import json
+from math import ceil
 from pathlib import Path
 
 from . import watchlist as watch
 from .daily_picks import DEFAULT_PLAN
-from .watch_page import RANGE_MIN, daily_range, earnings_from_cache, recent_bars, tick_floor, yen
+from .files import publish
+from .watch_page import NEAR_MAX, RANGE_MAX, RANGE_MIN, daily_range, earnings_from_cache, recent_bars, tick_floor, yen
 
 SMA_DAYS = 20
 CANCEL_BELOW_LOW = 0.95
 WATCH_DAYS = 42
 BREAKS = ["業績予想の下方修正", "悪い開示（不祥事・大口の売りなど）"]
+FALL, FALL_DAYS, FALL_WINDOW = 0.05, 3, 60
+MAX_PER_SECTOR = 2
+
+
+def is_automatic(entry):
+    return bool(entry.reasons) and entry.reasons[0].startswith("自動")
+
+
+def fall_rate(bars):
+    """Share of the last ``FALL_WINDOW`` closes with ``FALL_DAYS`` sessions after them whose low then fell 5% below."""
+    starts = range(len(bars) - FALL_DAYS - FALL_WINDOW, len(bars) - FALL_DAYS)
+    return sum(min(b[3] for b in bars[s + 1:s + 1 + FALL_DAYS]) <= bars[s][4] * (1 - FALL) for s in starts) / FALL_WINDOW
+
+
+def choose(pool, bars, day):
+    """The stocks of ``pool`` (``daily_picks.save``) both rules keep, in the order to watch them."""
+    rows = []
+    for r in pool:
+        history = bars.get(r["code"], [])
+        if len(history) < FALL_WINDOW + FALL_DAYS or history[-1][0] != day:
+            continue
+        moves = daily_range(history)
+        if not RANGE_MIN <= moves < RANGE_MAX:
+            continue
+        average = sum(b[4] for b in history[-SMA_DAYS:]) / SMA_DAYS
+        rows.append(dict(r, range_pct=100 * moves, fall_pct=100 * fall_rate(history), business=r["quality"] + r["revision"],
+                         above_pct=100 * (1 - average / history[-1][4])))  # as the page: in % of the close
+    half = ceil(len(rows) / 2)
+    good = {r["code"] for r in sorted(rows, key=lambda r: (-r["business"], r["code"]))[:half]}
+    calm = lambda r: (r["fall_pct"], r["range_pct"], r["code"])
+    kept = [r for r in sorted(rows, key=calm)[:half] if r["code"] in good]
+    tier = lambda r: 0 if r["above_pct"] < 0 else 1 if r["above_pct"] <= 100 * NEAR_MAX else 2
+    return [dict(r, rank=n, tier=tier(r)) for n, r in enumerate(sorted(kept, key=lambda r: (tier(r), calm(r))), 1)]
+
+
+def selection_path(reports_dir, day):
+    return Path(reports_dir) / f"{day}-selection.json"
 
 
 def ended(entry, day, close):
@@ -37,19 +79,20 @@ def ended(entry, day, close):
     return None
 
 
-def new_entry(row, day, history, earnings, source):
-    """An entry for screen row ``row`` from its cached bars ``history`` (today's bar last)."""
+def new_entry(row, day, history, earnings):
+    """An entry for the chosen ``row`` from its cached bars ``history`` (today's bar last)."""
     raw, adjusted = history[-1][5], history[-1][4]
     scale = raw / adjusted if adjusted else 1.0
     low20 = min(b[3] for b in history[-SMA_DAYS:]) * scale
     sma20 = sum(b[4] for b in history[-SMA_DAYS:]) / SMA_DAYS * scale
     below = float(tick_floor(low20 * CANCEL_BELOW_LOW))
+    estimate = (earnings or {}).get("estimated_date")
     per = "—" if row.get("forward_per") is None else f"{row['forward_per']:.1f}"
     pbr = "—" if row.get("pbr") is None else f"{row['pbr']:.1f}"
     change = "" if row.get("change_20_pct") is None else f"。20日で{row['change_20_pct']:+.1f}%"
-    estimate = (earnings or {}).get("estimated_date")
-    note = (f"自動で追加（{source}）。20日平均（約{yen(round(sma20))}円）より下の間は押し目の候補。"
-            f"20日安値{yen(round(low20))}円の約5%下（{yen(below)}円）割れか期限でやめる。"
+    source = f"自動：業績と下がりにくさで選んだ{row['rank']}番目"
+    note = (f"過去60日で、3日以内に−5%まで下げた日は{row['fall_pct']:.0f}%、1日の値幅は{row['range_pct']:.1f}%。"
+            f"20日平均（約{yen(round(sma20))}円）より下で買う。"
             + (f"次の決算 {estimate.month}/{estimate.day}ごろ。" if estimate else "")
             + f"100株で約{round(raw * 100 / 10000):,}万円")
     return watch.Entry.from_json(dict(
@@ -59,50 +102,61 @@ def new_entry(row, day, history, earnings, source):
         plan=dict(DEFAULT_PLAN, set_on=str(day)), max_loss_yen=None, note=note))
 
 
-def candidates(top):
-    rows = [(r, f"自動の上位20の{r['place']}位") for r in top.get("entries", [])]
-    rows += [(r, f"自動の上位20の控え{r['place']}位") for r in top.get("reserve", [])]
-    return rows
-
-
-def fill(watchlist_path, top, cache, day, held, supply_root="data/supply", earnings_for=None):
+def fill(watchlist_path, top, cache, day, held, supply_root="data/supply", earnings_for=None, reports_dir=None):
     """Update the watchlist file for ``day``; return (added entries, removed entries)."""
     day = date.fromisoformat(str(day))
     rules, entries = watch.load(watchlist_path)
+    before = json.dumps([e.to_json() for e in entries], ensure_ascii=False)
     active = [e for e in entries if e.removed_on is None and e.added_on <= day]
-    rows = candidates(top or {})
-    bars = recent_bars(cache, sorted({e.code for e in active} | {r["code"] for r, _ in rows}), day)
+    pool = (top or {}).get("pool") or []
+    bars = recent_bars(cache, sorted({e.code for e in active} | {r["code"] for r in pool}), day)
     removed = []
+
+    def drop(entry, why):
+        entry.removed_on, entry.removed_reason = day, why
+        removed.append(entry)
+
     for e in active:
         history = bars.get(e.code, [])
-        close = history[-1][5] if history and history[-1][0] == day else None
-        why = ended(e, day, close)
+        why = ended(e, day, history[-1][5] if history and history[-1][0] == day else None)
         if why:
-            e.removed_on, e.removed_reason = day, why
-            removed.append(e)
-    earnings_for = earnings_for or (lambda code: earnings_from_cache(supply_root, code, day))
-    watched = {e.code for e in entries if e.removed_on is None or e.removed_on == day}
-    room = rules["max_entries"] - sum(e.removed_on is None for e in entries)
+            drop(e, why)
+    chosen = choose(pool, bars, day)
+    if reports_dir is not None and chosen:
+        publish(selection_path(reports_dir, day), json.dumps(dict(as_of=str(day), pool=len(pool), rows=chosen),
+                                                             ensure_ascii=False, indent=1) + "\n")
     added = []
-    for row, source in rows:
-        if room <= 0:
-            break
-        code = row["code"]
-        history = bars.get(code, [])
-        if code in watched or code in held or len(history) < SMA_DAYS or history[-1][0] != day:
-            continue
-        if daily_range(history) < RANGE_MIN:
-            continue
-        earnings = earnings_for(code)
-        estimate = (earnings or {}).get("estimated_date")
-        if estimate is not None and 0 <= watch.weekdays_between(day, estimate) <= DEFAULT_PLAN["max_sessions"] + 1:
-            continue
-        entry = new_entry(row, day, history, earnings, source)
-        entries.append(entry)
-        watched.add(code)
-        added.append(entry)
-        room -= 1
-    if added or removed:
+    if chosen:  # without prices or a saved pool the list is left as it is
+        earnings_for = earnings_for or (lambda code: earnings_from_cache(supply_root, code, day))
+        staying = [e for e in entries if e.removed_on is None and (not is_automatic(e) or e.code in held)]
+        out = {e.code for e in staying} | {e.code for e in removed} | set(held)
+        room, sectors, wanted = rules["max_entries"] - len(staying), {}, {}
+        for row in chosen:
+            if len(wanted) >= room:
+                break
+            sector = row.get("sector")
+            if row["code"] in out or (sector and sectors.get(sector, 0) >= MAX_PER_SECTOR):
+                continue
+            earnings = earnings_for(row["code"])
+            estimate = (earnings or {}).get("estimated_date")
+            if estimate is not None and 0 <= watch.weekdays_between(day, estimate) <= DEFAULT_PLAN["max_sessions"] + 1:
+                continue
+            sectors[sector] = sectors.get(sector, 0) + 1
+            wanted[row["code"]] = (row, earnings)
+        for e in [e for e in entries if e.removed_on is None and is_automatic(e) and e.code not in held]:
+            if e.code not in wanted:
+                drop(e, "自動：業績と下がりにくさの今日の上位に入らなかった")
+                continue
+            row, earnings = wanted.pop(e.code)
+            fresh = new_entry(row, day, bars[e.code], earnings)
+            e.reasons, e.note = fresh.reasons, fresh.note
+            if {k: v for k, v in e.plan.items() if k != "set_on"} != DEFAULT_PLAN:
+                e.plan = fresh.plan
+        for row, earnings in wanted.values():
+            entry = new_entry(row, day, bars[row["code"]], earnings)
+            entries.append(entry)
+            added.append(entry)
+    if json.dumps([e.to_json() for e in entries], ensure_ascii=False) != before:
         watch.save(watchlist_path, rules, entries)
     return added, removed
 
@@ -120,4 +174,4 @@ def run(reports_dir, watchlist_path, cache, day, supply_root="data/supply"):
     if report.exists():
         held = {p["code"] for p in json.loads(report.read_text(encoding="utf-8")).get("positions", [])
                 if not p.get("sold_on")}
-    return fill(watchlist_path, top, cache, day, held, supply_root)
+    return fill(watchlist_path, top, cache, day, held, supply_root, reports_dir=reports_dir)

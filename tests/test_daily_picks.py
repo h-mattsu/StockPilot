@@ -25,21 +25,19 @@ class DailyPicksTest(TestCase):
         with self.assertRaises(ValueError):
             picks.save(self.dir, "2026-12-16", dict(status="data_error", reason="x"))
 
-    def test_picks_fill_the_free_slots_watchlist_first(self):
+    def test_only_watched_stocks_are_picked(self):
         top = picks.save(self.dir, "2026-12-16", screen(["10000", "20000", "30000", "40000", "50000"]))
         watch = dict(entries=[dict(code="90000", name="W", status="buy", plan=dict(stop_pct=-5.0, max_sessions=20)),
                               dict(code="20000", name="N20000", status="wait", plan={})])
         sec = picks.section(top, {"10000", "60000"}, watch, 5)  # 2 held -> 3 free
         self.assertEqual(sec["free_slots"], 3)
-        self.assertEqual([(p["code"], p["source"]) for p in sec["picks"]],
-                         [("90000", "watchlist"), ("30000", "top20"), ("40000", "top20")])
-        self.assertEqual([e["tag"] for e in sec["entries"]], ["held", "watched", "pick", "pick", None])
-        self.assertEqual(sec["picks"][1]["plan"], picks.DEFAULT_PLAN)
+        self.assertEqual([p["code"] for p in sec["picks"]], ["90000"])
+        self.assertEqual([e["tag"] for e in sec["entries"]], ["held", "watched", None, None, None])
         text = "\n".join(picks.lines(sec))
         self.assertIn("空き 3枠", text)
-        self.assertIn("自動の上位20の3位。100株、買った後 +3.0%（指値）／-5.0%（逆指値）／3営業日目の引け", text)
+        self.assertIn("監視リストの条件を満たした。100株、", text)
+        self.assertTrue(picks.plan_text(picks.DEFAULT_PLAN).endswith("当日の引け"))
         self.assertIn("← 保有中", text)
-        self.assertEqual(len(picks.action_lines(sec)), 2)  # the watchlist pick is told by its own line
 
     def test_no_free_slot(self):
         top = picks.save(self.dir, "2026-12-16", screen(["10000", "20000"]))
@@ -55,7 +53,8 @@ class ShortFilterTest(TestCase):
             code = f"{1000 + i}0"
             rows[code] = dict(place=i + 1, code=code, name=f"N{code}", sector=(sectors or {}).get(code, f"S{i}"),
                               close=1000.0, lot_cost_yen=100000.0, forward_per=9.5, pbr=1.0,
-                              returns_pct={"20": 1.0}, score=1 - i / 1000)
+                              returns_pct={"20": 1.0}, score=1 - i / 1000,
+                              ranks=dict(quality=0.5, revision=0.6))
         return dict(status="completed", as_of="2026-12-17", rules={}, eligible=n, eligible_codes=sorted(rows),
                     scored=rows, candidates=list(rows.values())[:20])
 
@@ -75,6 +74,9 @@ class ShortFilterTest(TestCase):
         self.assertEqual(codes[-2:], ["10200", "10210"])  # the next in the screen's order fill the places
         body = picks.save(tempfile.mkdtemp(), "2026-12-17", out, short)
         self.assertEqual(body["short_filter"]["status"], "applied")
+        self.assertEqual((len(body["pool"]), body["pool"][0]["code"]), (24, "10010"))  # all but the six left out
+        self.assertEqual({k: body["pool"][0][k] for k in ("sector", "quality", "revision")},
+                         dict(sector="S1", quality=0.5, revision=0.6))
         # The reserve continues the order after the 20, without the stocks left out (10250-10280).
         self.assertEqual([r["code"] for r in body["reserve"]], ["10220", "10230", "10240", "10290"])
         text = "\n".join(picks.lines(picks.section(body, set(), None, 5)))

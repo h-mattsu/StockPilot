@@ -88,7 +88,8 @@ class Run(unittest.TestCase):
                                  SWING=self.records / "swing-ledger",
                                  JQuantsMarketData=Calendar, load_env_file=lambda: None, datetime=clock,
                                  SWING_START=DAY, agent_judgment=self.agent, share_judgment=self.share,
-                                 due_days=lambda *a: [], cli=mock.Mock(return_value=True),
+                                 due_days=lambda *a: [], HOLDINGS=self.repo / "data" / "holdings",
+                                 cli=mock.Mock(return_value=True),
                                  update_supply_cache=lambda: None), \
                 mock.patch.dict("os.environ", {"JQUANTS_API_KEY": "key"}):
             return dr.main()
@@ -371,3 +372,29 @@ class HoldingsHookTests(unittest.TestCase):
             (folder / "reports" / "2026-12-16-preopen.json").write_text("{}")
             dr.check_preopen(at(8, 30), [day])
             self.assertEqual(cli.call_count, 1)
+
+    def test_the_disclosure_check_runs_every_weekday_morning_and_never_fails_silently(self):
+        from datetime import datetime, time
+        from stockpilot.market import JAPAN
+        folder = Path(tempfile.mkdtemp())
+        (folder / "reports").mkdir()
+        at = lambda d, h, m=0: datetime.combine(date(2026, 12, d), time(h, m), JAPAN.timezone)
+        saved = folder / "reports" / "2026-12-21-disclosures.json"
+        with mock.patch.object(dr, "HOLDINGS", folder), mock.patch.object(dr, "cli", return_value=True) as cli:
+            dr.check_disclosures(at(21, 7))  # no watchlist
+            (folder / "watchlist.json").write_text('{"rules": {}, "entries": []}')
+            for when in (at(19, 7), at(21, 6, 59), at(21, 9)):  # Saturday, too early, after the open
+                dr.check_disclosures(when)
+            cli.assert_not_called()
+            dr.check_disclosures(at(21, 7))
+            dr.check_disclosures(at(21, 8, 40))
+            self.assertEqual(cli.call_args_list, [mock.call("holdings", "disclosures")] * 2)
+            self.assertFalse(saved.exists())
+            cli.return_value = False  # stopped without writing anything
+            dr.check_disclosures(at(21, 8, 40))
+            self.assertEqual(json.loads(saved.read_text())["status"], "failed")
+
+    def test_the_disclosure_check_comes_before_anything_that_stops_the_run(self):
+        with mock.patch.object(dr, "check_disclosures") as check, mock.patch.dict("os.environ", {"JQUANTS_API_KEY": ""}):
+            self.assertEqual(dr.record(), 1)
+        check.assert_called_once()

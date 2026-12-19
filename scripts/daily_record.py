@@ -18,7 +18,8 @@
    is logged and retried by the next run, and never changes the exit code. ``run-daily.sh`` then shows what needs
    action (``holdings alerts``) as a macOS notification. Before the open of a session day (07:00-09:00 JST),
    ``holdings preopen`` writes last night's US session next to the evening's actions, once a day, for the same
-   notification.
+   notification. Every weekday run in those hours first reads the TDnet disclosures of the watched and held stocks
+   since the last close (``holdings disclosures``), before the key, ledger and calendar steps that can stop a run.
    After the check, ``watch-page`` writes the watchlist in buying order with limit prices (``data/watch``) and, when
    ``data/watch/doc.json`` names the user's doc, copies it there with a headless ``claude -p`` that may only read
    that folder and use the Claude Docs tools (``stockpilot/watch_publish.py``). ``trades`` sums up the broker CSV
@@ -124,6 +125,24 @@ def check_preopen(now, sessions):
     cli("holdings", "preopen", "--date", str(now.date()))
 
 
+def check_disclosures(now, only_outdated=False):
+    """Every weekday run between 07:00 and 09:00 JST: the disclosures of the watched and held stocks since the last
+    close. The user requires it every morning, so it needs neither the market data key nor the ledgers, is read again by
+    each run of the morning, and a check that did not finish is written down as not done. ``only_outdated``: only when
+    the last one follows an older session or misses a stock (a late evening check or a list filled this morning)."""
+    if now.weekday() > 4 or not (time(7) <= now.time() < SESSION_OPEN) or not (HOLDINGS / "watchlist.json").exists():
+        return
+    from stockpilot import morning_news
+
+    reports = HOLDINGS / "reports"
+    if only_outdated and not morning_news.outdated(reports, HOLDINGS / "watchlist.json", now.date()):
+        return
+    before = morning_news.path(reports, now.date())
+    stamp = before.stat().st_mtime_ns if before.exists() else None
+    if not cli("holdings", "disclosures") and (before.stat().st_mtime_ns if before.exists() else None) == stamp:
+        morning_news.mark_failed(reports, now.date(), now, "確認の処理が途中で止まった")
+
+
 def check_trades():
     """The user's own trades from the broker CSV files in data/ (``trades``), every run: files arrive any time."""
     if any((REPO / "data").glob("stockorder(JP)_*.csv")):
@@ -133,9 +152,9 @@ def check_trades():
 def check_watch_page(latest):
     """The watchlist page from the evening check, made once (again when the watchlist changed) and copied into the
     user's doc (``watch_publish``). The first time for a session it also drops ended entries and fills the list to
-    its size from the day's top 20 (``watch_fill``). It waits for the swing ledger of the session, whose recording
+    its size with the day's choice (``watch_fill``). It waits for the swing ledger of the session, whose recording
     refreshes the cached daily bars the page and the fill read, and is made again when the next session's morning check
-    (last night's US session) arrives. Outside the ledgers: a failure is logged and retried
+    (last night's US session, company disclosures) arrives. Outside the ledgers: a failure is logged and retried
     by the next run."""
     report = HOLDINGS / "reports" / f"{latest}.json"
     if latest is None or not report.exists() or not (SWING / f"{latest}.json").exists():
@@ -143,10 +162,15 @@ def check_watch_page(latest):
     page = WATCH / f"{latest}-doc.md"
     watchlist = HOLDINGS / "watchlist.json"
     # Last night's US session arrives with the morning check of the next session: the page is made again with it.
-    newer = [watchlist] + [p for p in (HOLDINGS / "reports").glob("????-??-??-preopen.json") if p.name[:10] > str(latest)]
+    newer = [watchlist] + [p for kind in ("preopen", "disclosures")
+                           for p in (HOLDINGS / "reports").glob(f"????-??-??-{kind}.json") if p.name[:10] > str(latest)]
     stale = not page.exists() or any(p.exists() and p.stat().st_mtime > page.stat().st_mtime for p in newer)
     fill = ("--fill",) if not page.exists() and (HOLDINGS / "reports" / f"{latest}-top20.json").exists() else ()
     if stale and not cli("watch-page", "--date", str(latest), *fill):
+        return
+    check_disclosures(datetime.now(JAPAN.timezone), only_outdated=True)
+    if any(p.stat().st_mtime > page.stat().st_mtime for p in (HOLDINGS / "reports").glob("????-??-??-disclosures.json")
+           if page.exists() and p.name[:10] > str(latest)) and not cli("watch-page", "--date", str(latest)):
         return
     if (WATCH / "doc.json").exists():
         publish_watch_page(REPO, latest, log)
@@ -496,6 +520,7 @@ def main():
 
 
 def record():
+    check_disclosures(datetime.now(JAPAN.timezone))  # before anything that can stop the run
     key = os.environ.get("JQUANTS_API_KEY", "").strip()
     if not key:
         log("JQUANTS_API_KEY がありません")
@@ -537,6 +562,8 @@ def record():
     check_holdings(latest)
     check_trades()
     check_preopen(now, calendar_sessions)
+    if now.time() < SESSION_OPEN:  # the morning's page must not wait for the ledgers and the AI views
+        check_watch_page(latest)
     if not (pending or forward_due or context_due or swing_due or decision_due or recovered):
         check_watch_page(latest)
         log("記録済み。することはありません")

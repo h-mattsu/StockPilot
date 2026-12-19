@@ -116,10 +116,11 @@ def main() -> int:
     screen_check.add_argument("--rule", choices=("v1", "v2"), default="v2")
     held = commands.add_parser("holdings", help="Record the user's real holdings and check them once a day")
     held.add_argument("holdings_step", choices=("add", "fill", "sell", "plan", "check", "alerts", "show", "precheck", "top20",
-                                                "preopen"),
+                                                "preopen", "disclosures"),
                       help="alerts: print what the newest check asks the user to act on, once (for the notification); "
                            "precheck: cost, cash left, concentration and loss in yen before buying --shares at --price; "
                            "preopen: before the open, last night's US session and the actions of the latest check; "
+                           "disclosures: before the open, the TDnet disclosures of the watched and held stocks; "
                            "top20: the evening's candidate screen saved for the check (stockpilot.daily_picks)")
     held.add_argument("--file", default="data/holdings/holdings.json", help="Holdings file (personal, not in git)")
     held.add_argument("--reports", default="data/holdings/reports")
@@ -464,6 +465,13 @@ def main() -> int:
                 print("\n".join(book.preopen(args.reports, day, datetime.now(JAPAN.timezone), download, earlier[-1],
                                              search=search)))
                 return 0
+            if args.holdings_step == "disclosures":
+                from . import morning_news
+                from .evidence import download
+
+                saved = morning_news.check(args.reports, args.watchlist, datetime.now(JAPAN.timezone), download)
+                print("\n".join(morning_news.lines(saved)))
+                return 0 if saved["status"] == "ok" else 1
             if args.holdings_step == "alerts":
                 print("\n".join(book.pending_alerts(args.reports)))
                 return 0
