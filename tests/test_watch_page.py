@@ -48,14 +48,14 @@ class WatchPageTest(TestCase):
         self.assertEqual(rows[2]["pick"]["price"], 960)
         text = "\n".join(wp.lines("2026-12-17", rows, 3))
         self.assertIn("**終値条件達成** 1銘柄", text)
-        self.assertIn("| +2.5%<br>で売る | +3%<br>で売る（基本） | +3.5%<br>で売る | 損切り<br>−5% |", text)
+        self.assertIn("| +2.5%<br>で売る | +3%<br>で売る（基本） | +3.5%<br>で売る | 損切り<br>−2% | 損切り<br>−5%（基本） |", text)
         stock = "| **1 N20000（2000）**<br>買ってもいい<br>終値 1,000円 | "
-        self.assertIn(stock + "**目安 990円**<br>−1.0% | 100% | 1,014円<br>0% | **1,019円**<br>0% | 1,024円<br>0% | "
-                      "940円<br>0% |", text)
+        self.assertIn(stock + "**目安 990円**<br>−1.0% | 100% | 1,014円<br>届く 0% | **1,019円**<br>届く 0% | 1,024円<br>届く 0% | "
+                      "970円<br>下げた 0% | **940円**<br>下げた 0% |", text)
         # A row for each buy limit, sold from its own price: +3% of 995 is 1,024.
         self.assertIn(stock + "上げる 995円<br>−0.5% | 100% | 1,019円<br>", text)
         self.assertIn("**1,024円**<br>", text)
-        self.assertIn(stock + "下げる 985円<br>−1.5% | 0% | 1,009円<br>— |", text)
+        self.assertIn(stock + "下げる 985円<br>−1.5% | 0% | 1,009円<br>届く — |", text)
         self.assertIn("**今は買い注文を置かない4銘柄**", text)
         self.assertIn("| 3 | N10000（1000） | 待つ | 1,000円 | 960円（−4.0%） | 0% |", text)
         for n in range(1, 6):  # every stock of the list is there
@@ -94,13 +94,14 @@ class WatchPageTest(TestCase):
         self.assertEqual((up["price"], up["fill_pct"], round(up["depth_pct"], 6)), (995, 100, 0.5))
         self.assertEqual(wp.raised_limit(1000.0, dict(price=995), history)["price"], 1000)  # the close, no higher
         self.assertIsNone(wp.raised_limit(1000.0, dict(price=1000), history))
-        option = dict(name="上げる", price=1439, depth_pct=0.03, fill_pct=78, sells=[], exits=None, stop=1367)
+        option = dict(name="上げる", price=1439, depth_pct=0.03, fill_pct=78, sells=[], exits=None, stop=1367,
+                      tight=dict(price=1410, exits=None))
         one = dict(code="23310", name="N", group=0, status="buy", close=1439.5, cancel=[], earnings_in_plan=False,
                    max_yen=None, options=[option], plan=dict(stop_pct=-5.0))
-        self.assertIn("| 上げる 1,439円<br>終値と同じ | 78% | なし | なし | なし | 1,367円<br>— |", wp.buy_table([(1, one)])[-1])
+        self.assertIn("| 上げる 1,439円<br>終値と同じ | 78% | なし | なし | なし | 1,410円<br>下げた — | **1,367円**<br>下げた — |", wp.buy_table([(1, one)])[-1])
         # A stock with its own plan says so in the cell.
         own = dict(one, plan=dict(stop_pct=-8.0))
-        self.assertIn("1,367円（−8%）<br>", wp.buy_table([(1, one), (2, one), (3, own)])[-1])
+        self.assertIn("**1,367円**（−8%）<br>", wp.buy_table([(1, one), (2, one), (3, own)])[-1])
         self.assertTrue(wp.buy_table([])[-1].startswith("| 該当なし |"))  # the widget keeps its place
         self.assertIsNone(wp.raised_limit(1000.0, dict(price=990), history, ceiling=992))  # the user's own price
 

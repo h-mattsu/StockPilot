@@ -199,6 +199,9 @@ def simulate(bars, depth, plan, lookback=LOOKBACK):
 SELL_STEPS = (("下げる", -0.5), ("基本", 0), ("上げる", 0.5))  # points added to the plan's target
 
 
+TIGHT_STOP = -2.0  # shown beside the plan's stop for comparison (the user, 2026-12-19); the plan keeps its own
+
+
 def sell_limits(price, depth, plan, history):
     """The plan's target and half a point either side: price and past reach (``exit_rates``); empty without a target."""
     if plan.get("target_pct") is None:
@@ -327,7 +330,10 @@ def build(report, watch_entries, bars, screen_rank=None, waiting=None):
         row["options"] = [dict(name=name, **{k: limit.get(k) for k in ("price", "depth_pct", "fill_pct")},
                                sells=sell_limits(limit["price"], limit["depth_pct"] / 100, r["plan"], history),
                                exits=exit_rates(history, limit["depth_pct"] / 100, r["plan"]),
-                               stop=plan_prices(limit["price"], r["plan"])[1])
+                               stop=plan_prices(limit["price"], r["plan"])[1],
+                               tight=dict(price=plan_prices(limit["price"], dict(r["plan"], stop_pct=TIGHT_STOP))[1],
+                                          exits=exit_rates(history, limit["depth_pct"] / 100,
+                                                           dict(r["plan"], stop_pct=TIGHT_STOP))))
                           for name, limit in (("上げる", row["raised"]), ("目安", pick), ("下げる", row["lowered"])) if limit]
         row["hard_fill"] = pick.get("fill_pct") is None or pick["fill_pct"] < 100 * CANDIDATE_MIN
         moves = daily_range(history)
@@ -488,8 +494,8 @@ def buy_table(numbered):
     target = max(targets, key=targets.count, default=None) or 1.0  # the plan most of them share names the columns
     stop = max(stops, key=stops.count, default=-3.0)
     heads = [f"+{target + step:g}%<br>で売る" + ("（基本）" if step == 0 else "") for _, step in SELL_STEPS]
-    out = ["| 銘柄 | 買いの指値<br>（終値から） | 届いた<br>割合 | " + " | ".join(heads) + f" | 損切り<br>−{-stop:g}% |",
-           "|" + " --- |" * 7]
+    out = ["| 銘柄 | 買いの指値<br>（終値から） | 届いた<br>割合 | " + " | ".join(heads) + f" | 損切り<br>−{-TIGHT_STOP:g}% | 損切り<br>−{-stop:g}%（基本） |",
+           "|" + " --- |" * 8]
     for n, r in numbered:
         start = f"| **{n} {label(r)}**<br>{verdict(r)}<br>終値 {yen(r['close'])}円"
         for x in r["options"]:
@@ -498,7 +504,7 @@ def buy_table(numbered):
             cells = sell_cells(x, r["plan"], target, stop)
             out.append(f"{start} | {bold}{x['name']} {yen(x['price'])}円{bold}<br>{option_text(x)}{over} | {fill_text(x)} | "
                        f"{' | '.join(cells)} |")
-    return out if numbered else out + ["| 該当なし" + " | —" * 6 + " |"]
+    return out if numbered else out + ["| 該当なし" + " | —" * 7 + " |"]
 
 
 def rest_table(numbered):
@@ -514,7 +520,7 @@ def rest_table(numbered):
 
 
 def sell_cells(option, plan, target, stop):
-    """The three sell limits and the stop for a purchase at one buy limit, each over its past reach; the percentage is
+    """The three sell limits and the two stops for a purchase at one buy limit, each over its past reach; the percentage is
     written only where the stock's own plan differs from the column (``target``, ``stop``)."""
     found = {x["name"]: x for x in option["sells"]}
     cells = []
@@ -522,9 +528,11 @@ def sell_cells(option, plan, target, stop):
         x = found.get(name)
         bold = "**" if name == "基本" else ""
         own = f"（+{x['target_pct']:g}%）" if x and x["target_pct"] != target + step else ""
-        cells.append(f"{bold}{yen(x['price'])}円{bold}{own}<br>{reach(x['exits'])}" if x else "なし")
+        cells.append(f"{bold}{yen(x['price'])}円{bold}{own}<br>届く {reach(x['exits'])}" if x else "なし")
     own = f"（−{-plan['stop_pct']:g}%）" if plan["stop_pct"] != stop else ""
-    return cells + [f"{yen(option['stop'])}円{own}<br>{share(option['exits'], 'stop')}"]
+    tight = option["tight"]
+    return cells + [f"{yen(tight['price'])}円<br>下げた {share(tight['exits'], 'stop')}",
+                    f"**{yen(option['stop'])}円**{own}<br>下げた {share(option['exits'], 'stop')}"]
 
 
 def ordered(rows):
@@ -639,11 +647,15 @@ def body(rows, market=(), history=()):
         "下の表の「待つ」の指値は参考値で、まだ注文しません。終値条件を満たした日の終値で計算し直します。",
         "1日の値幅が平均3%以上の銘柄には、ここでは指値を出しません。下の「深い指値・当日売り」の表で、おすすめか見送りかを出します。",
         "「届いた割合」は過去60日のうち翌日にその値段まで下がった日の割合です。100株の金額は、指値の100倍です。",
-        "赤い列の％は終値から、青い列の見出しの％は買えた値段（その行の買いの指値）から見たもので、値段の下の％は過去に届いた割合です。違う値段で買えたら、買えた値段から計算し直します。"
-        "利益確定は3つのうち1つだけを選び、損切りの逆指値と一緒に置きます。迷ったら「基本」です。",
+        "赤い列の％は終値から、青い列の見出しの％は買えた値段（その行の買いの指値）から見たもので、値段の下の％は、買えた日のうち「届く」はその値段まで上がった割合、「下げた」はその値段まで下がった割合です。違う値段で買えたら、買えた値段から計算し直します。"
+        "利益確定は3つのうち1つだけを選び、損切りの逆指値と一緒に置きます。損切りも2つのうち1つで、迷ったら「基本」です。",
+        "銘柄ごとの割合は買えた回数が少なく、「下げた 0%」でも起きないという意味ではありません。この選び方全体の過去（2017〜2026年の既に見たデータ、1,462回）では、"
+        "+0.5%に届いたのは36〜85%、+1%は17〜53%、+1.5%は8〜26%、−2%まで下げたのは約7%、−3%は約2%でした。"
+        "−2%の損切りは1回の負けが小さい代わりに回数が約3倍で、平均の損益は−3%とほぼ同じでした。",
         "売りの割合は、過去60日のうちその行の指値と同じ深さで買えた日を、売りの条件どおりに期限まで追って、届いた割合です。"
         "残りは、どちらにも届かず期限の引けで売った分です（損切りの割合は「基本」で置いた場合）。同じ日に両方に届いたら損切りに数えます。"
-        "利益確定に幅があるのは、その日の高値が買えた前か後かを日足では分けられないためです。小さい方は終値も上回った日だけの割合なので、**小さい方を基準に**見てください。"
+        "「届く」の幅は、本当の割合がその間のどこかにあるという意味です。日足では、その日の高値が買えた前か後か分かりません。"
+        "小さい方は終値もその値段を上回っていて確実に売れた日だけ、大きい方は高値がその値段を超えた日を全部数えた割合です。**小さい方を基準に**見てください。"
         "回数が少なく、続いた日は同じ値動きを重ねて数えるので、銘柄どうしの数%の差に意味はありません。",
         "",
         *sim_section(rows),
