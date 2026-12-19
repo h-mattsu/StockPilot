@@ -49,7 +49,7 @@ class WatchPageTest(TestCase):
         text = "\n".join(wp.lines("2026-12-17", rows, 3))
         self.assertIn("**終値条件達成** 1銘柄", text)
         self.assertIn("| 1 | N20000（2000） | **買ってもいい** | 1,000円 | **990円**（−1.0%） | 100%（60/60日） | 995円（−0.5%・100%） | 985円（−1.5%・0%） | 9.9万円 | "
-                      "1,019円 | 940円 |", text)
+                      "1,019円（0%・0/58回） | 940円（0%・0/58回） |", text)
         self.assertIn("| 3 | N10000（1000） | 待つ | 1,000円 | 960円・条件を満たしてから（−4.0%） |", text)
         self.assertIn("**空き枠までの上位候補** N20000（2000）", text)
         self.assertIn("**監視** 5銘柄", text)
@@ -161,6 +161,25 @@ class WatchPageTest(TestCase):
         self.assertEqual(wp.lowered_limit(1000.0, dict(price=995), history)["price"], 990)
         self.assertEqual(wp.lowered_limit(1000.0, dict(price=985), history)["fill_pct"], 0)  # 980 was never reached
         self.assertIsNone(wp.lowered_limit(1000.0, dict(price=950), history))
+
+    def test_exit_rates_follow_the_plan_after_a_fill(self):
+        plan = dict(target_pct=3.0, stop_pct=-5.0, max_sessions=3)
+        d = date(2026, 9, 1)
+        base, flat = (d, 1000.0, 1000.0, 1000.0, 1000.0), (d, 990.0, 1000.0, 985.0, 990.0)
+
+        def after(*days):  # one signal day, then the three sessions: limit 990, target 1,019, stop 940
+            return wp.exit_rates([base, *days], 0.01, plan)
+
+        self.assertEqual(after(flat, (d, 1000.0, 1020.0, 990.0, 1000.0), flat), dict(fills=1, target=1, stop=0))
+        self.assertEqual(after(flat, (d, 1000.0, 1019.0, 990.0, 1000.0), flat)["target"], 0)  # only touched
+        self.assertEqual(after(flat, (d, 1000.0, 1030.0, 940.0, 1000.0), flat), dict(fills=1, target=0, stop=1))  # both
+        self.assertEqual(after((d, 1000.0, 1030.0, 985.0, 1000.0), flat, flat)["target"], 0)  # high before the fill?
+        self.assertEqual(after((d, 1000.0, 1030.0, 985.0, 1025.0), flat, flat)["target"], 1)
+        # Opened at 950, below the limit: bought there, so the target is 978 and the stop 902.
+        self.assertEqual(after((d, 950.0, 975.0, 930.0, 960.0), (d, 960.0, 980.0, 950.0, 970.0), flat),
+                         dict(fills=1, target=1, stop=0))
+        self.assertIsNone(after(base, flat, flat))  # never filled
+        self.assertIsNone(after(flat, flat))  # the holding period is not over
 
     def test_touching_the_limit_is_not_a_fill(self):
         # Lows exactly 1% under each close: the -1% limit (990) is touched, never gone through.

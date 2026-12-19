@@ -26,6 +26,8 @@ The order and the prices are arithmetic, not a validated method:
   wait; it buys higher when it fills.
 - Lowered limit (2026-12-19, the user's choice, not tested): the next step below the suggested limit on
   ``LOWER_DEPTHS``, with its fill share, for days when the user would rather buy cheaper and often not fill.
+- Exit rates (2026-12-19, the user's choice): of the last 60 sessions with a full holding period after them, those in
+  which the suggested depth would have filled, and how many then met the target, the stop or neither (``exit_rates``).
 - Deep limits (2026-12-19, the user's choice, not validated): a stock moving ``RANGE_MAX`` (3%) or more a day gets no
   ordinary limit. Once its buy conditions are met it goes to a table of its own with one limit, as deep as the largest
   fall from a close to the next low in the last 60 sessions, to be sold at the close of the day it fills. Over
@@ -93,6 +95,32 @@ def fill_rates(bars, depths=DEPTHS, lookback=LOOKBACK):
     if not pairs:
         return {}
     return {d: sum(nxt[3] < tick_floor(now[4] * (1 - d)) for now, nxt in pairs) / len(pairs) for d in depths}
+
+
+def exit_rates(bars, depth, plan, lookback=LOOKBACK):
+    """What happened after a limit ``depth`` below the close filled: ``dict(fills, target, stop)`` in days, or None
+    without a fill. The rest were sold at the close of the last session.
+
+    Bought at the limit, or at the open when that is lower. On daily bars the order within a day is unknown: a day that
+    reaches both counts as the stop, and on the fill day the target counts only when the close is above it (the high may
+    have come before the fill). Touching the target is not a fill; touching the stop triggers it. Days without a full
+    holding period after them are left out, so that a quick target or stop is not counted more than a slow exit."""
+    hold = plan["max_sessions"]
+    fills = target_hits = stop_hits = 0
+    for i in range(max(0, len(bars) - hold - lookback), len(bars) - hold):
+        limit, days = tick_floor(bars[i][4] * (1 - depth)), bars[i + 1:i + 1 + hold]
+        if days[0][3] >= limit:
+            continue
+        fills += 1
+        target, stop = plan_prices(min(limit, days[0][1]), plan)
+        for n, b in enumerate(days):
+            if b[3] <= stop:
+                stop_hits += 1
+                break
+            if target is not None and (b[4] if n == 0 else b[2]) > target:
+                target_hits += 1
+                break
+    return dict(fills=fills, target=target_hits, stop=stop_hits) if fills else None
 
 
 def daily_range(bars):
@@ -203,6 +231,7 @@ def build(report, watch_entries, bars, screen_rank=None):
             pick = dict(depth_pct=100 * depth, price=tick_floor(ceiling), own=True,
                         fill_pct=None if own is None else round(100 * own))
         pick["depth_pct"] = 100 * (1 - pick["price"] / close)  # from the close to the price actually shown
+        row["exits"] = exit_rates(history, pick["depth_pct"] / 100, r["plan"])
         row["raised"] = raised_limit(close, pick, history, ceiling)
         row["lowered"] = lowered_limit(close, pick, history)
         row["hard_fill"] = pick.get("fill_pct") is None or pick["fill_pct"] < 100 * CANDIDATE_MIN
@@ -302,6 +331,11 @@ def other_limit(limit):
     return f"{yen(limit['price'])}円（{depth}・{fill}）"
 
 
+def exit_share(exits, key):
+    """The share of the past fills that reached the target or the stop, with the counts."""
+    return f"（{100 * exits[key] / exits['fills']:.0f}%・{exits[key]}/{exits['fills']}回）" if exits else "（—）"
+
+
 def summary_row(n, row):
     name = label(row)
     if row["close"] is None:
@@ -328,8 +362,9 @@ def summary_row(n, row):
         raised, lowered = other_limit(row.get("raised")), other_limit(row.get("lowered"))
         lot = f"{row['lot_yen'] / 10000:.1f}万円" + ("（上限超え）" if row["over_yen"] else "")
         tp, sl = row["plan_prices"]
+        exits = row.get("exits")
         return (f"| {n} | {name} | {judged} | {yen(row['close'])}円 | {limit}（{depth}） | {fill} | {raised} | {lowered} | {lot} | "
-                f"{yen(tp) + '円' if tp else 'なし'} | {yen(sl)}円 | {earnings} |")
+                f"{yen(tp) + '円' + exit_share(exits, 'target') if tp else 'なし'} | {yen(sl)}円{exit_share(exits, 'stop')} | {earnings} |")
     return f"| {n} | {name} | {judged} | {yen(row['close'])}円 | — | — | — | — | — | — | — | {earnings} |"
 
 
@@ -369,7 +404,7 @@ def deep_section(rows):
 def body(rows, market=(), history=()):
     order = ordered(rows)
     out = list(market) + ["## 監視銘柄と指値", "",
-           "| 順 | 銘柄 | 判定 | 終値 | 指値の目安（終値から） | 過去60日で届いた割合 | 上げる場合（未検証・届いた割合） | 下げる場合（未検証・届いた割合） | 100株の金額 | 利益確定の指値 | 損切りの逆指値 | 次の決算（推定） |",
+           "| 順 | 銘柄 | 判定 | 終値 | 指値の目安（終値から） | 過去60日で届いた割合 | 上げる場合（未検証・届いた割合） | 下げる場合（未検証・届いた割合） | 100株の金額 | 利益確定の指値（買えた後に届いた割合） | 損切りの逆指値（買えた後に届いた割合） | 次の決算（推定） |",
            "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     out += [summary_row(n, r) for n, r in enumerate(order, 1)]
     out += [
@@ -380,6 +415,9 @@ def body(rows, market=(), history=()):
         "届きやすくなる代わりに高く買い、平均が良くなるかは検証していません。利益確定・損切りの値段は、上げた指値で買えたら計算し直します。",
         "「下げる場合」は、約定しなくてもよいので安く買いたい日のための1段深い指値と、過去60日で届いた割合です。"
         "安く買えますが約定は減り、過去の日足では深くしても1回平均はほぼ変わりませんでした。利益確定・損切りの値段は、買えた値段から計算し直します。",
+        "利益確定・損切りの割合は、過去60日のうち指値の目安と同じ深さで買えた日を、売りの条件どおりに期限まで追って数えたものです。"
+        "残りは、どちらにも届かず期限の引けで売った分です。同じ日に両方に届いたら損切りに数え、買えた日の利益確定は終値が上回ったときだけ数えます。"
+        "回数が少なく、続いた日は同じ値動きを重ねて数えるので、銘柄どうしの数%の差に意味はありません。「上げる場合」「下げる場合」で買ったときの割合ではありません。",
         "「待つ」の指値は参考値です。終値条件を満たした日の終値で計算し直します。",
         "1日の値幅が平均3%以上の銘柄には、ここでは指値を出しません。条件を満たしたら、下の「深い指値・当日売り」の表に出します。",
         "売りの値段は買いの指値を基に呼値へ切り下げた目安です。実際の買い約定値に合わせて確認します。",
