@@ -21,8 +21,11 @@ DOC_TOOLS = ("mcp__claude_ai_Claude_Docs__read", "mcp__claude_ai_Claude_Docs__up
              "mcp__claude_ai_Claude_Docs__guide")
 DONE = "PUBLISHED"
 TIMEOUT = 15 * 60
-# Table header fills (the editor's own palette), as Japanese brokers colour them: buying red, selling blue.
-BUY, SELL, STOP, PLAIN = "#f9bebe", "#cce3fd", "#f7d9ca", "#e0e0e0"
+# Table header fills (the editor's own palette), as Japanese brokers colour them: buying red, selling blue;
+# the columns that only identify the stock or describe it (up to its close) stay gray (the user, 2026-12-19).
+BUY, SELL, PLAIN = "#f9bebe", "#cce3fd", "#e0e0e0"
+PLAIN_COLUMNS = ("順", "銘柄", "判定", "注文", "1日の値幅", "終値", "買えた値段（目安）", "買った日の引け（買値から）",
+                 "次の決算（推定）", "20日平均", "20日の安値")
 SECTION_COLORS = (("監視銘柄と指値", BUY), ("深い指値", BUY), ("指値ごとの届きやすさ", BUY), ("売りの指値", SELL),
                   ("買えた後の売り方", SELL))
 
@@ -36,7 +39,7 @@ def header_colors(markdown):
         elif line.startswith("|") and following.startswith("| ---"):
             base = next((c for name, c in SECTION_COLORS if heading.startswith(name)), PLAIN)
             names = [c.strip() for c in line.strip().strip("|").split("|")]
-            out.append((heading, [STOP if base == SELL and n.startswith("損切り") else base for n in names]))
+            out.append((heading, [PLAIN if n in PLAIN_COLUMNS else base for n in names]))
     return out
 
 
@@ -86,7 +89,8 @@ def publish(repo, day, log, runner=subprocess.run):
     config, page, mark = folder / "doc.json", folder / f"{day}-doc.md", folder / "published.json"
     if not (config.exists() and page.exists()):
         return False
-    digest = sha256(page.read_bytes()).hexdigest()
+    colors = header_colors(page.read_text(encoding="utf-8"))
+    digest = sha256(page.read_bytes() + json.dumps(colors).encode()).hexdigest()  # new colours are copied too
     try:
         last = json.loads(mark.read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -100,8 +104,7 @@ def publish(repo, day, log, runner=subprocess.run):
     doc = json.loads(config.read_text(encoding="utf-8"))
     env = {k: v for k, v in os.environ.items() if not k.startswith(("CLAUDE_CODE_", "CLAUDECODE"))}
     env.setdefault("CLAUDE_CONFIG_DIR", str(Path.home() / ".claude"))
-    text = prompt(day, doc, (FOLDER / page.name).as_posix(),
-                  header_colors(page.read_text(encoding="utf-8")))
+    text = prompt(day, doc, (FOLDER / page.name).as_posix(), colors)
     try:
         run = runner([binary, "-p", text, *tool_args(folder.resolve())], cwd=repo, env=env, capture_output=True,
                      text=True, timeout=TIMEOUT, stdin=subprocess.DEVNULL)

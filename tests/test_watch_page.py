@@ -264,10 +264,10 @@ class PublishTest(TestCase):
         self.assertIn("2026-12-17", args[2])
 
     def test_header_colors_by_table(self):
-        text = ("## 監視銘柄と指値\n\n| 順 | 銘柄 |\n| --- | --- |\n| 1 | A |\n\n## 売りの指値（買えた後）\n\n"
+        text = ("## 監視銘柄と指値\n\n| 順 | 終値 | 指値の目安（終値から） |\n| --- | --- | --- |\n| 1 | A | b |\n\n## 売りの指値（買えた後）\n\n"
                 "| 順 | 利益確定：基本 | 損切りの逆指値 |\n| --- | --- | --- |\n| 1 | a | b |\n\n## ほか\n\n| x |\n| --- |\n| y |")
         self.assertEqual(pub.header_colors(text), [
-            ("監視銘柄と指値", [pub.BUY, pub.BUY]), ("売りの指値（買えた後）", [pub.SELL, pub.SELL, pub.STOP]),
+            ("監視銘柄と指値", [pub.PLAIN, pub.PLAIN, pub.BUY]), ("売りの指値（買えた後）", [pub.PLAIN, pub.SELL, pub.SELL]),
             ("ほか", [pub.PLAIN])])
 
     def test_uncolored_headers_still_count_as_copied(self):
