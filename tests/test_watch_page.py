@@ -167,6 +167,26 @@ class WatchPageTest(TestCase):
         fills = pub.header_fills("深い指値・当日売り", ["銘柄", "おすすめ", "深い指値<br>（終値から）", "+1%<br>当日", "さらに−5%<br>当日"])
         self.assertEqual(fills, [pub.PLAIN, pub.PLAIN, pub.BUY, pub.SELL, pub.SELL])
 
+    def test_nearly_met_stocks_are_ordered_in_advance(self):
+        unmet = lambda level: [dict(key="below_sma", label="終値が20日平均より下", met=False, level=level)]
+        entries = [row("10000", "wait", 1000.0, unmet(990.0)), row("20000", "wait", 1000.0, unmet(996.0)),
+                   row("30000", "wait", 1000.0, unmet(984.0)),  # 1.6% above
+                   row("40000", "wait", 1000.0, unmet(996.0)),  # no target: the ETF
+                   row("50000", "wait", 1000.0, unmet(996.0) + [dict(key="not_before", label="日付", met=False)]),
+                   row("60000", "buy", 1000.0, [dict(key="above_sma", label="20日平均", met=True)]),
+                   row("70000", "wait", 1000.0, unmet(996.0)),  # moves 4% a day
+                   row("80000", "wait", 1000.0, unmet(996.0), cancel=["やめる"])]
+        entries[3]["plan"] = dict(stop_pct=-3.0, max_sessions=20)
+        history = {e["code"]: bars([1000.0] * 61, low_gap=0.03 if e["code"] == "70000" else 0.015) for e in entries}
+        rows = wp.build(dict(watchlist=dict(slots_free=3, entries=entries)), [], history)
+        self.assertEqual([r["code"] for r in wp.ordered(rows) if wp.is_candidate(r)], ["60000", "20000", "10000"])
+        self.assertTrue(all(x["price"] <= 996 for r in rows if r["code"] == "20000" for x in r["options"]))
+        self.assertEqual([r["code"] for r in wp.ordered(rows)][:3], ["60000", "20000", "10000"])
+        text = "\n".join(wp.lines("2026-12-17", rows, 3, max_orders=10))
+        self.assertIn("**終値条件達成** 1銘柄 ／ **条件の手前で先に指値を置く** 2銘柄", text)
+        self.assertIn("（10銘柄まで）** N60000（6000）・N20000（2000）・N10000（1000）（", text)
+        self.assertIn("| **2 N20000（2000）**<br>先に指値を置く（20日平均まであと0.4%）<br>終値 1,000円 | ", text)
+
     def test_deep_limit_keeps_to_the_price_limit(self):
         self.assertEqual(wp.deep_limit(1000.0)["price"], 930)
         self.assertEqual(wp.deep_limit(1000.0, ceiling=900)["price"], 900)  # never above the user's own price

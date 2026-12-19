@@ -38,6 +38,10 @@ The order and the prices are arithmetic, not a validated method:
 - Selling guide (2026-12-19, the user's choice: keep the +3%/-5%/3-session plan, do not force a same-day sale):
   ``SELL_GUIDE``, fixed text. Its figures are exploratory (2017-2026, seen data: a -1% limit filled on a stock below its
   20-day average moving 0.5-3% a day), not a validated rule.
+- Ordered in advance (2026-12-19, the user's choice, not validated): a stock that only waits to close under its 20-day
+  average and is within ``NEAR_MAX`` (1.5%) of it joins the candidates, after those whose conditions were met, the
+  nearest first (``is_near``). Its limit is never above the average, so a fill is under it. Over 2017-2026 (seen data)
+  such limits filled on 37-38% of the days and averaged -0.05/+0.09%, like the ordinary candidates (about 0).
 - Deep limits (2026-12-19, the user's choice, not validated): a stock moving ``RANGE_MAX`` (3%) or more a day gets no
   ordinary limit but one ``DEEP_DEPTH`` (7%) under the close, to be sold at the close of the day it fills; recommended
   only once its buy conditions are met and it closed below its 20-day average, the others are listed as passed over.
@@ -59,6 +63,7 @@ CANDIDATE_MIN = 0.4  # under this share (or unknown) a stock is not a candidate 
 RANGE_DAYS = 20
 RANGE_MIN = 0.005  # a stock moving less than this a day (high - low) hardly trades: not a candidate (the user, 2026-12-19)
 RANGE_MAX = 0.03  # from this daily range on: only the deep limit, sold the same day
+NEAR_MAX = 0.015  # a stock at most this far above the 20-day average it waits to fall under is ordered in advance
 DEEP_MAX = 2  # deep limits resting at once, apart from the ordinary orders
 DEEP_DEPTH = 0.07
 # After a deep fill: the change from the purchase, the share there at that day's close (for the fall: touched that day),
@@ -390,7 +395,9 @@ def lead(day, rows, slots_free=None, next_sessions=None, max_orders=None):
     """The head of the page. With ``max_orders`` (the user's rule) more limits than free slots may rest at once, and
     the rest are cancelled by hand when the free slots are filled; without it, only as many as the free slots."""
     met = [r for r in ordered(rows) if r["group"] == 0]
-    buyable = [r for r in met if not (r.get("hard_fill") or r.get("still") or r.get("wide"))]
+    buyable = [r for r in ordered(rows) if is_candidate(r)]
+    near = sum(r["group"] == 1 for r in buyable)
+    left_out = len(met) - (len(buyable) - near)
     target = short_day(next_sessions[0]) if next_sessions else "未確認"
     deadline = "未確認"
     if next_sessions and len(next_sessions) >= 3:
@@ -399,7 +406,8 @@ def lead(day, rows, slots_free=None, next_sessions=None, max_orders=None):
     out = [
         f"- **基準の終値** {day} ／ **注文対象日** {target}",
         f"- **監視** {len(rows)}銘柄 ／ **終値条件達成** {len(met)}銘柄"
-        + (f"（うち届きにくい・値動きが小さすぎる・大きすぎる {len(met) - len(buyable)}銘柄は候補から外す）" if len(met) > len(buyable) else "")
+        + (f"（うち届きにくい・値動きが小さすぎる・大きすぎる {left_out}銘柄は候補から外す）" if left_out else "")
+        + (f" ／ **条件の手前で先に指値を置く** {near}銘柄" if near else "")
         + f" ／ **保有の空き枠** {slots}",
         f"- **注文対象日に買った場合の売却期限** {deadline}",
     ]
@@ -425,9 +433,18 @@ def share(exits, key):
     return f"{100 * exits[key] / exits['fills']:.0f}%" if exits else "—"
 
 
+def is_near(row):
+    """Waiting only to close under its 20-day average, within ``NEAR_MAX`` of it, on the target and stop plan."""
+    unmet = [c for c in row["conditions"] if not c["met"]]
+    return (row["group"] == 1 and bool(unmet) and all(c["key"] == "below_sma" and c.get("level") is not None for c in unmet)
+            and row.get("gap_pct") is not None and row["gap_pct"] <= 100 * NEAR_MAX
+            and row["plan"].get("target_pct") is not None)
+
+
 def is_candidate(row):
-    """Its buy conditions met, and neither hard to fill, hardly moving nor a wide mover: gets rows in the main table."""
-    return row["group"] == 0 and not (row.get("hard_fill") or row.get("still") or row.get("wide"))
+    """Its buy conditions met or nearly so (``is_near``), and neither hard to fill, hardly moving nor a wide mover:
+    gets rows in the main table."""
+    return (row["group"] == 0 or is_near(row)) and not (row.get("hard_fill") or row.get("still") or row.get("wide"))
 
 
 def verdict(row):
@@ -438,6 +455,8 @@ def verdict(row):
         judged = "条件達成・届きにくい（候補外）"
     if row["group"] == 0 and row.get("still"):
         judged = "条件達成・ほとんど動かない（候補外）"
+    if row["group"] == 1 and is_candidate(row):
+        judged = f"先に指値を置く（20日平均まであと{row['gap_pct']:.1f}%）"
     if row["group"] in (0, 1) and row.get("wide"):
         judged = "条件達成・値動き大（別の表へ）" if row["group"] == 0 else "待つ（値動き大）"
     if row.get("earnings_in_plan"):
@@ -500,7 +519,9 @@ def sell_cells(option, plan, target, stop):
 
 
 def ordered(rows):
-    return [r for group in (0, 1, 2, 3) for r in rows if r["group"] == group]
+    """The candidates first (conditions met, then nearly met), then the rest by group."""
+    by_group = [r for group in (0, 1, 2, 3) for r in rows if r["group"] == group]
+    return sorted(by_group, key=lambda r: not is_candidate(r))
 
 
 def span(low, high, text, unit):
@@ -596,8 +617,10 @@ def body(rows, market=(), history=()):
     if rest:
         out += [f"**今は買い注文を置かない{len(rest)}銘柄**", "", *rest_table(rest), ""]
     out += [
+        f"「先に指値を置く」は、終値が20日平均の下に来るのを待っている銘柄のうち、あと{100 * NEAR_MAX:g}%以内のものです。"
+        "指値は20日平均より上にしないので、買えた時点で平均を下回っています。過去の成績は「買ってもいい」と同じくほぼ0で、買える機会を増やすためのものです（正式な検証ではありません）。",
         "「買ってもいい」は終値条件を満たした候補です。朝の確認後、発注済みの注文も含めて保有枠と現金を確認します。",
-        "買う条件を満たした銘柄は、買いの指値ごとに「上げる・目安・下げる」の行があります。**1銘柄で置く買い注文はどれか1つ**で、迷ったら「目安」です。",
+        "候補の銘柄は、買いの指値ごとに「上げる・目安・下げる」の行があります（20日平均を超える「上げる」は出しません）。**1銘柄で置く買い注文はどれか1つ**で、迷ったら「目安」です。",
         "「目安」は過去60日で45%以上届いた中で一番安い値段です。届いた割合が40%未満（または不明）の銘柄は「届きにくい」とし、1日の値幅（高値と安値の差、20日平均）が0.5%未満の銘柄とともに候補から外します。",
         "「上げる」は、届かずに終わるより買いたい朝のための1段浅い指値（終値より上にはしない）と、過去60日で届いた割合です。"
         "届きやすくなる代わりに高く買い、平均が良くなるかは検証していません。",
