@@ -84,14 +84,14 @@ def sample(codes, day):
     return ranked[:PER_DAY]
 
 
-def bootstrap_low(months, rounds=2000, seed=1):
-    """Lower 5% point of the mean of monthly means, resampling months."""
+def bootstrap_low(months, rounds=2000, seed=1, point=0.05):
+    """Lower ``point`` (5%) of the mean of monthly means, resampling months."""
     values = list(months.values())
     if len(values) < 2:
         return None
     rng = random.Random(seed)
     means = sorted(fmean(rng.choices(values, k=len(values))) for _ in range(rounds))
-    return means[int(0.05 * rounds)]
+    return means[int(point * rounds)]
 
 
 def summarize(trades, cost):
@@ -1012,13 +1012,13 @@ def limit_price(bar, depth):
     return tick_floor(bar[6] * (1 - depth)) / scale if bar[6] else bar[C] * (1 - depth)
 
 
-def page_depth(history):
+def page_depth(history, fill_min=V6_FILL_MIN):
     """The page's depth from the last ``V6_LOOKBACK`` (close, next low) pairs; None without 60 pairs."""
     pairs = list(zip(history[:-1], history[1:]))[-V6_LOOKBACK:]
     if len(pairs) < V6_LOOKBACK or any(a is None or b is None for a, b in pairs):
         return None
     usable = [d for d in V6_DEPTHS
-              if sum(nxt[L] < limit_price(now, d) for now, nxt in pairs) / len(pairs) >= V6_FILL_MIN]
+              if sum(nxt[L] < limit_price(now, d) for now, nxt in pairs) / len(pairs) >= fill_min]
     return usable[-1] if usable else V6_DEPTHS[0]
 
 
@@ -1328,4 +1328,225 @@ def run_f1(root, out, supply_root="data/supply"):
     Path(out).mkdir(parents=True, exist_ok=True)
     (Path(out) / "scorecard.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
                                               encoding="utf-8")
+    return result
+
+
+V7 = "mini-swing-v7"
+V7_BARS = 120
+V7_FILL_MIN = 0.45  # the page's rule since 2026-12-17
+V7_POINT = 0.05 / 3  # three tests at once
+V7_RANGE = (0.005, 0.03)  # the page's buy candidates
+V7_ORDERS = (("rsi_low", lambda p: p["rsi"]), ("macd_high", lambda p: -p["hist"]), ("hash", None),
+             ("rsi_high", lambda p: -p["rsi"]), ("macd_low", lambda p: p["hist"]),
+             ("macd_rising", lambda p: -p["hist_change"]), ("least_gap", lambda p: -p["gap"]))
+
+
+def ema(values, n):
+    """EMA from the simple mean of the first ``n`` values: one output per value from the ``n``-th on."""
+    out = [fmean(values[:n])]
+    for v in values[n:]:
+        out.append(out[-1] + (v - out[-1]) * 2 / (n + 1))
+    return out
+
+
+def macd_histogram(closes):
+    """MACD(12, 26) minus its 9-day signal line, one value per close from the 34th on."""
+    slow = ema(closes, 26)
+    line = [a - b for a, b in zip(ema(closes, 12)[-len(slow):], slow)]
+    signal = ema(line, 9)
+    return [a - b for a, b in zip(line[-len(signal):], signal)]
+
+
+def atr_share(history, days=14):
+    """Mean true range of the last ``days`` bars over the last close."""
+    pairs = list(zip(history[-days - 1:-1], history[-days:]))
+    return fmean(max(b[H] - b[L], abs(b[H] - a[C]), abs(b[L] - a[C])) for a, b in pairs) / history[-1][C]
+
+
+def indicators(history):
+    from .swing import rsi
+
+    closes = [b[C] for b in history]
+    hist = macd_histogram(closes)
+    return dict(rsi=rsi(closes, 14)[-1], hist=hist[-1] / closes[-1], hist_change=(hist[-1] - hist[-2]) / closes[-1],
+                atr=atr_share(history), range=fmean((b[H] - b[L]) / b[C] for b in history[-20:]))
+
+
+def replay_v7(root, supply_root, first=PERIOD_A[0], last=PERIOD_B[1]):
+    """``(rows, check)``: per buy day the below-average stocks in hash order. ``rows`` have every indicator, the
+    decision bar and the path (the ATR limit needs ``k``, fixed afterwards from period A's depths); ``check`` is
+    v6's pool, before the ``V7_BARS`` condition."""
+    from collections import deque
+
+    from . import supply_data
+    from .supply_backtest import ShortReports
+    from .swing_data import load
+
+    _, bars, masters, _ = load(root)
+    shorts = ShortReports(strict=True)
+    order_days, hold = PLANS["P1"]
+    rows_out, check = {}, {}
+    back6 = V6_LOOKBACK + 1
+    window = deque(maxlen=V7_BARS + hold + 1)
+    for day, rows in bars():
+        window.append((day, rows))
+        shorts.add(supply_data.read(supply_root, "short_positions", day))
+        if len(window) < back6 + hold + 1:
+            continue
+        frames = list(window)
+        past, future = frames[:-hold - 1], frames[-hold - 1:]
+        decided, prev = past[-1]
+        trade_day = future[0][0]
+        if not (first <= trade_day <= last):
+            continue
+        common = masters.get(f"{decided:%Y-%m}", {})
+        eligible = [c for c, b in prev.items() if c in common and b[C] and b[5] and b[6]
+                    and b[5] >= MIN_TURNOVER and b[6] <= MAX_PRICE]
+        s3_top, _ = short_flags(eligible, shorts.totals(decided))
+        clean = lambda b: None if b is None or None in b[:4] else b
+        pool6, pool = [], []
+        for code in sample(eligible, decided):
+            if code in s3_top:
+                continue
+            history = [clean(r.get(code)) for _, r in past]
+            closes = [b[C] for b in history[-V6_SMA:] if b is not None]
+            if len(closes) < V6_SMA:
+                continue
+            gap = prev[code][C] / fmean(closes) - 1
+            if gap >= 0:
+                continue
+            path = [clean(r.get(code)) for _, r in future]
+            p1 = simulate_order(path, None, order_days, hold)
+            pool6.append(dict(gap=gap, P1=p1))
+            if len(history) < V7_BARS or None in history:
+                continue
+            pool.append(dict(code=code, gap=gap, P1=p1, day=simulate_order(path, None, 0, 0), bar=prev[code],
+                             path=path, depth=page_depth(history, V7_FILL_MIN), **indicators(history)))
+        check[trade_day] = pool6
+        if len(past) == V7_BARS:
+            rows_out[trade_day] = pool
+    return rows_out, check
+
+
+def v7_split(rows):
+    return tuple([r for r in rows if lo <= r[0] <= hi] for lo, hi in (PERIOD_A, PERIOD_B))
+
+
+def v7_picks(order, key, kind, cost):
+    rows = []
+    for d, pool in order.items():
+        chosen = pool if key is None else sorted(pool, key=key)
+        rows += [(d, net(*p[kind][:2], cost)) for p in chosen[:V6_PICK] if p[kind] is not None]
+    return rows
+
+
+def atr_multiple(order):
+    """``k`` giving the ATR rule the page rule's mean depth over period A's orders, to the nearest 0.05."""
+    rows = [p for d, pool in order.items() if d <= PERIOD_A[1] for p in pool]
+    return round(round(fmean(p["depth"] for p in rows) / fmean(p["atr"] for p in rows) / 0.05) * 0.05, 2)
+
+
+def v7_limits(order, k, kind):
+    """``{rule: [(day, result or None, depth), ...]}`` of one order per stock and day."""
+    args = PLANS["P1"] if kind == "P1" else (0, 0)
+    depths = dict(atr=lambda p: k * p["atr"], page=lambda p: p["depth"], fixed=lambda p: V6_FIXED)
+    return {name: [(d, simulate_order(p["path"], limit_price(p["bar"], depth(p)), *args), depth(p))
+                   for d, pool in order.items() for p in pool] for name, depth in depths.items()}
+
+
+def v7_compare(mine, theirs):
+    """The protocol's verdict for ``mine`` over ``theirs`` (``(day, value)`` rows) and the difference in B."""
+    (ma, mb), (ta, tb) = v7_split(mine), v7_split(theirs)
+    if not (ma and mb and ta and tb):
+        return "差を確認できない", dict(months=0)
+    mean = lambda rows: fmean(v for _, v in rows)
+    monthly = lambda rows: {m: fmean(v) for m, v in _group(rows, lambda d: d.strftime("%Y-%m")).items()}
+    m, t = monthly(mb), monthly(tb)
+    diffs = {x: m[x] - t[x] for x in sorted(m) if x in t}
+    low = bootstrap_low(diffs, point=V7_POINT)
+    high = bootstrap_low({x: -v for x, v in diffs.items()}, point=V7_POINT)
+    diff = dict(value_difference(mb, tb), a_mean_pct=round(100 * (mean(ma) - mean(ta)), 3),
+                month_low_1_67_pct=None if low is None else round(100 * low, 3),
+                month_high_1_67_pct=None if high is None else round(-100 * high, 3))
+    up = diff["years_positive"]
+    down = sum(v < 0 for v in diff["by_year_pct"].values())
+    if mean(ma) > mean(ta) and mean(mb) > mean(tb) and low is not None and low > 0 and up >= 3:
+        return "良い", diff
+    if mean(ma) < mean(ta) and mean(mb) < mean(tb) and high is not None and high > 0 and down >= 3:
+        return "悪い", diff
+    return "差を確認できない", diff
+
+
+def v7_stats(rows):
+    out = value_stats(rows)
+    if rows:
+        values = [v for _, v in rows]
+        out.update(win_pct=round(100 * sum(v > 0 for v in values) / len(values), 1),
+                   worst_pct=round(100 * min(values), 2))
+    return out
+
+
+def score_v7(order, k):
+    result, verdicts = {}, {}
+    inside = {d: [p for p in pool if V7_RANGE[0] <= p["range"] < V7_RANGE[1]] for d, pool in order.items()}
+    for scope, pools in (("all", order), ("page_range", inside)):
+        for kind in ("P1", "day"):
+            limits = v7_limits(pools, k, kind)
+            for cost in (0.0, 0.0005):
+                picks = {name: v7_picks(pools, key, kind, cost) for name, key in V7_ORDERS}
+                orders = {name: [(d, per_order(r, cost)) for d, r, _ in rows] for name, rows in limits.items()}
+                part = {name: {p: v7_stats(v) for p, v in zip("AB", v7_split(rows))}
+                        for name, rows in picks.items()}
+                part["limit"] = {}
+                for name, rows in limits.items():
+                    entry = {}
+                    for p, v, raw in zip("AB", v7_split(orders[name]), v7_split(rows)):
+                        done = [(r[0], net(*r[1][:2], cost)) for r in raw if r[1] is not None]
+                        entry[p] = dict(v7_stats(v), fill_pct=round(100 * len(done) / len(raw), 1) if raw else None,
+                                        depth_pct=round(100 * fmean(r[2] for r in raw), 2) if raw else None,
+                                        per_fill=v7_stats(done))
+                    part["limit"][name] = entry
+                part["versus"] = {}
+                for name, mine, theirs in (("rsi_low", picks["rsi_low"], picks["hash"]),
+                                           ("macd_high", picks["macd_high"], picks["hash"]),
+                                           ("atr_limit", orders["atr"], orders["page"]),
+                                           ("ref_rsi_high", picks["rsi_high"], picks["hash"]),
+                                           ("ref_macd_low", picks["macd_low"], picks["hash"]),
+                                           ("ref_macd_rising", picks["macd_rising"], picks["hash"]),
+                                           ("ref_least_gap", picks["least_gap"], picks["hash"]),
+                                           ("ref_macd_high_minus_least_gap", picks["macd_high"], picks["least_gap"]),
+                                           ("ref_atr_minus_fixed", orders["atr"], orders["fixed"])):
+                    verdict, diff = v7_compare(mine, theirs)
+                    part["versus"][name] = dict(diff, meets=verdict)
+                    if scope == "all" and kind == "P1" and cost == 0.0 and not name.startswith("ref_"):
+                        verdicts[name] = verdict
+                result[f"{scope}/{kind}/{cost:g}"] = part
+    return verdicts, result
+
+
+def check_v6(check, reference):
+    """Hash and least-gap picks of v6's pool in B at 0.05% equal results-v6.json."""
+    for name, key in (("hash", None), ("least", lambda p: -p["gap"])):
+        stats = value_stats(v7_split(v7_picks(check, key, "P1", 0.0005))[1])
+        if (stats["n"], stats["mean_pct"]) != (reference[f"{name}_B"]["n"], reference[f"{name}_B"]["mean_pct"]):
+            return False
+    return True
+
+
+def run_v7(root, out, supply_root="data/supply"):
+    docs = Path("docs/analysis/mini-swing")
+    order, check = replay_v7(root, supply_root)
+    reference = json.loads((docs / "results-v6.json").read_text(encoding="utf-8"))["results"]["0.0005"]["order"]["P1"]
+    if not check_v6(check, reference):
+        raise ValueError("照合：v6 の並び順の件数・平均と一致しません。結果は書きません")
+    k = atr_multiple(order)
+    verdicts, table = score_v7(order, k)
+    days = [d for d in order if order[d]]
+    result = dict(version=V7, protocol_sha256=(docs / "protocol-v7-sha256.txt").read_text().strip(),
+                  first_buy_day=str(min(days)), last_buy_day=str(max(days)), period_b_from=str(PERIOD_B[0]),
+                  v6_match=True, atr_multiple=k, pool_per_day=round(fmean(len(p) for p in order.values()), 1),
+                  verdicts=verdicts, results=table)
+    Path(out).mkdir(parents=True, exist_ok=True)
+    (Path(out) / "results-v7.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n",
+                                               encoding="utf-8")
     return result
