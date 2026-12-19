@@ -28,6 +28,9 @@ The order and the prices are arithmetic, not a validated method:
   ``LOWER_DEPTHS``, with its fill share, for days when the user would rather buy cheaper and often not fill.
 - Exit rates (2026-12-19, the user's choice): of the last 60 sessions with a full holding period after them, those in
   which the suggested depth would have filled, and how many then met the target, the stop or neither (``exit_rates``).
+- Selling guide (2026-12-19, the user's choice: keep the +3%/-5%/3-session plan, do not force a same-day sale):
+  ``SELL_GUIDE``, fixed text. Its figures are exploratory (2017-2026, seen data: a -1% limit filled on a stock below its
+  20-day average moving 0.5-3% a day), not a validated rule.
 - Deep limits (2026-12-19, the user's choice, not validated): a stock moving ``RANGE_MAX`` (3%) or more a day gets no
   ordinary limit. Once its buy conditions are met it goes to a table of its own with one limit, as deep as the largest
   fall from a close to the next low in the last 60 sessions, to be sold at the close of the day it fills. Over
@@ -62,6 +65,26 @@ NOTE = ("「買ってもいい」の並び順は、その日の候補スクリ�
         "約定しない日が増える（買わない日があってよい）。過去の検証（mini-swing-v1）では、前日の終値より1〜2%下の指値で買っても、"
         "寄付きで買う場合と1回あたりの平均はほぼ同じだった。売りの条件は監視リストに決めた値（利益確定の指値・損切りの逆指値・期限）を、"
         "指値で買えた値段から計算したもの")
+
+
+SELL_GUIDE = (
+    "## 買えた後の売り方（目安）", "",
+    "上の表の銘柄を買えたときの目安です。「深い指値・当日売り」の銘柄は、その日の引けで必ず売ります。", "",
+    "1. **買えたらすぐ** 買えた値段から計算した利益確定の指値（+3%）と損切りの逆指値（−5%）を、3営業日目まで有効で置く。"
+    "監視リストで別の値に決めた銘柄は、その値を使う。",
+    "2. **買った日の引けで+2%以上** 売ってもよい。過去は、そこから2日持っても平均は増えなかった。",
+    "3. **それ未満** 含み損でも慌てて売らずに待つ。逆指値は外さず、下げない。",
+    "4. **3営業日目の引け** 残っていれば注文を取り消し、勝ち負けに関係なく引けで売る。",
+    "5. **早めに売る** 保有中に決算をまたぐ場合や、下方修正などの悪い開示が出た場合。", "",
+    "| 買った日の引け（買値から） | その後2日で買値を一度でも上回った | 同じく+3%を超えた | 同じく−5%まで下げた |",
+    "| --- | --- | --- | --- |",
+    "| +1〜+2% | 97〜98% | 49% | 4〜5% |",
+    "| 0〜+1% | 91〜93% | 24〜27% | 4〜5% |",
+    "| −1〜0% | 75〜79% | 15〜16% | 7〜9% |",
+    "| −2〜−1% | 54〜56% | 12% | 15〜23% |",
+    "| −2%以下 | 35〜38% | 9〜13% | **43〜51%** |", "",
+    "2017〜2026年の既に見たデータで、20日平均より下・1日の値幅0.5〜3%の銘柄を、終値の−1%の指値で買えた場合の集計です"
+    "（2017〜21年と2022年以降の幅）。正式な検証ではなく、相場全体の上げ下げも含みます。", "")
 
 
 def tick_floor(price):
@@ -422,6 +445,7 @@ def body(rows, market=(), history=()):
         "1日の値幅が平均3%以上の銘柄には、ここでは指値を出しません。条件を満たしたら、下の「深い指値・当日売り」の表に出します。",
         "売りの値段は買いの指値を基に呼値へ切り下げた目安です。実際の買い約定値に合わせて確認します。",
         "",
+        *SELL_GUIDE,
         *deep_section(rows),
         "## 買う条件・やめる理由・メモ", "",
         "| 銘柄 | 買う条件（終値で判定） | 監視をやめる値段・期限 | やめる理由（朝に確かめる） | メモ |",

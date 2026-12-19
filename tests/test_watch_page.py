@@ -215,6 +215,9 @@ class WatchPageTest(TestCase):
         self.assertEqual(morning[2], "**朝版** ／ 更新 2026-12-18 07:02 JST")
         sections = [line for line in evening if line.startswith("## ")]
         self.assertEqual(sections, [line for line in morning if line.startswith("## ")])
+        order = [sections.index(x) for x in ("## 監視銘柄と指値", "## 買えた後の売り方（目安）",
+                                             "## 深い指値・当日売り（値動きの大きい銘柄）", "## 買う条件・やめる理由・メモ")]
+        self.assertEqual(order, sorted(order))
         self.assertEqual(evening[evening.index("## 監視銘柄と指値"):], morning[morning.index("## 監視銘柄と指値"):])
 
     def test_waiting_for_a_rise_still_has_a_limit(self):
