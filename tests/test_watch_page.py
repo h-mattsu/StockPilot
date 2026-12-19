@@ -299,19 +299,27 @@ class PublishTest(TestCase):
         args = self.calls[0]
         self.assertIn("mcp__claude_ai_Claude_Docs__update", args)
         self.assertIn("Bash", args[args.index("--disallowedTools"):])
-        self.assertIn("2026-12-17", args[2])
+        self.assertIn("2026-12-17-doc.html", args[2])
+        self.assertEqual((self.repo / "data/watch/2026-12-17-doc.html").read_text(), "<p>本文</p>\n")
 
-    def test_header_colors_by_table(self):
-        text = ("## 監視銘柄と指値\n\n| 順 | 終値 | 買いの指値（終値から） | 利益確定：基本 | 損切りの逆指値 |\n| --- | --- |\n| 1 | A |\n\n"
-                "## ほか\n\n| x |\n| --- |\n| y |")
-        self.assertEqual(pub.header_colors(text), [
-            ("監視銘柄と指値", [pub.PLAIN, pub.PLAIN, pub.BUY, pub.SELL, pub.SELL]),
-            ("ほか", [pub.PLAIN])])
+    def test_html_has_fills_and_merged_cells(self):
+        text = ("**夕方版** S&P\n\n- **a** b\n- c\n\n## 監視銘柄と指値\n\n"
+                "| 順 | 銘柄 | 買いの指値（終値から） | 損切りの逆指値（買値から） |\n| --- | --- | ---: | --- |\n"
+                "| 1 | A | x | p |\n| 1 | A | **y** | p |\n| 2 | B | z | p |\n\n1. one\n2. two\n")
+        self.assertEqual(pub.to_html(text).splitlines(), [
+            "<p><strong>夕方版</strong> S&amp;P</p>", "<ul>", "<li><strong>a</strong> b</li>", "<li>c</li>", "</ul>",
+            "<h2>監視銘柄と指値</h2>", "<table>",
+            f'<tr><th style="background-color:{pub.PLAIN}">順</th><th style="background-color:{pub.PLAIN}">銘柄</th>'
+            f'<th style="background-color:{pub.BUY}">買いの指値（終値から）</th>'
+            f'<th style="background-color:{pub.SELL}">損切りの逆指値（買値から）</th></tr>',
+            '<tr><td rowspan="2">1</td><td rowspan="2">A</td><td style="text-align:right">x</td><td>p</td></tr>',
+            '<tr><td style="text-align:right"><strong>y</strong></td><td>p</td></tr>',
+            '<tr><td>2</td><td>B</td><td style="text-align:right">z</td><td>p</td></tr>', "</table>",
+            "<ol>", "<li>one</li>", "<li>two</li>", "</ol>"])
 
-    def test_uncolored_headers_still_count_as_copied(self):
-        pub.claude_binary = lambda: "claude"
-        self.assertTrue(pub.publish(self.repo, "2026-12-17", lambda m: None,
-                                    self.runner("COLORS FAILED x\nPUBLISHED rev=5")))
+    def test_html_links(self):
+        self.assertEqual(pub.inline("確認済み・[a.com](<https://a.com/x_(y)?p=1&q=2>)・[b](https://b.jp/)"),
+                         '確認済み・<a href="https://a.com/x_(y)?p=1&amp;q=2">a.com</a>・<a href="https://b.jp/">b</a>')
 
     def test_failure_is_retried(self):
         pub.claude_binary = lambda: "claude"
