@@ -5,8 +5,8 @@ daily run starts Claude Code headless (``claude -p``) with nothing but reading t
 read, update and guide tools. It keeps the doc's title, sets the date in its byline and replaces everything under it
 with the file, turned into HTML here (``to_html``: header fills, and the cells that repeat for a stock's rows merged),
 so the agent only copies it. The wide tables named in ``doc.json``'s ``widgets`` (section heading: widget id) are
-drawn by widgets of the doc instead (``widget_code``), which scroll sideways under fixed leading columns; a Docs
-table can do neither. ``data/watch/doc.json`` names the doc (``doc_id``, the tab body ``node``, ``url``); the hash of the
+drawn by widgets of the doc instead (``widget_code``), which fit the page's width and shrink on a phone; only a
+section's first table is. ``data/watch/doc.json`` names the doc (``doc_id``, the tab body ``node``, ``url``); the hash of the
 last file copied is kept in ``data/watch/published.json`` so a day is copied once. Outside every ledger: a failure
 is logged and retried by the next run.
 """
@@ -47,6 +47,7 @@ def header_fills(heading, names):
 
 def inline(text):
     text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", escape(text, quote=False))
+    text = text.replace("&lt;br&gt;", "<br>")
     link = r"\[([^\]]+)\]\((?:&lt;(https://.+?)&gt;|(https://[^)\s]+))\)"  # [name](<url>) or [name](url), escaped above
     return re.sub(link, lambda m: f'<a href="{(m[2] or m[3]).replace(chr(34), "%22")}">{m[1]}</a>', text)
 
@@ -66,26 +67,23 @@ def table_html(heading, lines):
     return out + ["</table>"]
 
 
-PIN_WIDTHS = {"順": 32, "銘柄": 112, "判定": 84, "終値": 76}  # px of the columns that stay while a widget scrolls
-PIN_NARROW = 2  # how many of them stay on a screen narrower than 600px (a phone)
 WIDGET = """export default () => <claude.Visualize data-claude-component='watch-table' sources={{rows:{kind:'data', data:[
 %(rows)s
 ]}}}>{({rows, datum}) => {
 const line = '1px solid color-mix(in srgb, CanvasText 18%%, Canvas)';
-const base = {padding:'8px 10px', borderBottom:line, borderRight:line, whiteSpace:'nowrap', textAlign:'left', verticalAlign:'top'};
-const lefts = %(lefts)s, widths = %(widths)s;
-const pin = i => ({...base, position:'sticky', left:lefts.at(i), zIndex:1, minWidth:widths.at(i), maxWidth:widths.at(i), boxSizing:'border-box', whiteSpace:'normal', background:'Canvas'});
+const base = {padding:'6px clamp(3px, 1.2vw, 8px)', borderBottom:line, borderRight:line, wordBreak:'keep-all', textAlign:'left', verticalAlign:'top', lineHeight:1.45};
+const stock = {...base, width:'24%%', minWidth:76, wordBreak:'normal', overflowWrap:'anywhere'};
 const tint = c => c === 'g' ? 'color-mix(in srgb, gray 28%%, Canvas)' : c === 'r' ? 'color-mix(in srgb, red 28%%, Canvas)' : 'color-mix(in srgb, dodgerblue 28%%, Canvas)';
-const look = i => i < widths.length ? pin(i) : base;
-const words = t => t.split('**').map((w, j) => j %% 2 === 1 ? <b key={j}>{w}</b> : w);
+const bold = t => t.split('**').map((w, j) => j %% 2 === 1 ? <b key={j}>{w}</b> : w);
+const words = t => t.split('<br>').map((w, j) => <div key={j}>{bold(w)}</div>);
 const head = rows.at(1);
-return <div style={{fontSize:13, color:'var(--cds-text-primary)'}}>
+return <div style={{fontSize:'clamp(10px, 2.9vw, 13px)', color:'var(--cds-text-primary)'}}>
 <div style={{padding:'0 0 6px', color:'var(--cds-text-secondary)'}}>{rows.at(0).r}</div>
-<div style={{overflowX:'auto', maxWidth:'100%%', WebkitOverflowScrolling:'touch'}}><table style={{borderCollapse:'separate', borderSpacing:0}}>
-<thead><tr {...datum(head, 'r')}>{head.r.split('|').map((t, i) => <th key={i} style={{...look(i), whiteSpace:'normal', background:tint(head.c.charAt(i))}}>{t}</th>)}</tr></thead>
-<tbody>{rows.slice(2).map((row, n) => <tr key={n} {...datum(row, 'r')}>{row.r.split('|').map((t, i) => row.s === 0
-? <td key={i} style={base}>{words(t)}</td>
-: <td key={i} rowSpan={i < widths.length ? row.s : 1} style={look(i)}>{words(t)}</td>)}</tr>)}</tbody>
+<div style={{overflowX:'auto', maxWidth:'100%%'}}><table style={{borderCollapse:'separate', borderSpacing:0, width:'100%%'}}>
+<thead><tr {...datum(head, 'r')}>{head.r.split('|').map((t, i) => <th key={i} style={{...(i === 0 ? stock : base), background:tint(head.c.charAt(i))}}>{words(t)}</th>)}</tr></thead>
+<tbody>{rows.slice(2).map((row, n) => <tr key={n} {...datum(row, 'r')}>{row.r.split('|').map((t, i) => row.s > 0 && i === 0
+? <td key={i} rowSpan={row.s} style={stock}>{words(t)}</td>
+: <td key={i} style={base}>{words(t)}</td>)}</tr>)}</tbody>
 </table></div></div>;
 }}</claude.Visualize>;
 """
@@ -109,18 +107,16 @@ def merged_rows(names, rows):
 
 
 def widget_code(day, heading, lines):
-    """The module of a scrolling table: the leading columns of ``MERGED`` stay in place and are written once a stock."""
+    """The module of a table whose first column (the stock) is written once over its rows; ``<br>`` breaks a line."""
     names, _, *rows = table_cells(lines)
     lead, merged = merged_rows(names, rows)
-    widths = [PIN_WIDTHS[n] for n in names[:lead]]
-    # On a narrow screen the third and later columns get a far negative offset, so they scroll away with the rest.
-    lefts = [str(sum(widths[:i])) if i < PIN_NARROW else f"'min({sum(widths[:i])}px, calc((100vw - 600px) * 9999))'"
-             for i in range(lead)]
+    if lead != 1:
+        raise ValueError(f"a widget's table merges its first column only: {heading}")
     quote = lambda t: "'" + t.replace("\\", "\\\\").replace("'", "\\'") + "'"
     colors = "".join({BUY: "r", SELL: "b"}.get(fill, "g") for fill in header_fills(heading, names))
     data = [f"{{s:1, r:{quote(f'{day} の終値から計算')}}}", f"{{s:1, c:'{colors}', r:{quote('|'.join(names))}}}"]
     data += [f"{{s:{span}, r:{quote('|'.join(cells))}}}" for span, cells in merged]
-    return WIDGET % dict(rows=",\n".join(data), lefts="[" + ", ".join(lefts) + "]", widths=json.dumps(widths))
+    return WIDGET % dict(rows=",\n".join(data))
 
 
 def page_parts(markdown, day, widgets):
@@ -209,7 +205,7 @@ def prompt(day, doc, files):
     ]
     if widgets:
         lines += [
-            "2. 横に動かせる表（ウィジェット）を先に書き換える。1つずつ、read( ref = {\"object\":\"node\",\"id\":\"<id>\"}, engine = \"widget\", "
+            "2. 幅に合わせる表（ウィジェット）を先に書き換える。1つずつ、read( ref = {\"object\":\"node\",\"id\":\"<id>\"}, engine = \"widget\", "
             f"container = {container} ) で今の pub を見て、update( 同じ ref・engine・container, payload = "
             "{\"kind\":\"draft\",\"basePub\":<pub>,\"code\": ファイルの中身をそのまま} )。コードも数字も、変えない・足さない・削らない。"
             "返事の outcome が \"published\" なら済み。\"staged\" なら payload = {\"kind\":\"publish\"} で公開する。"

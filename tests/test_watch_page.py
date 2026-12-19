@@ -48,15 +48,18 @@ class WatchPageTest(TestCase):
         self.assertEqual(rows[2]["pick"]["price"], 960)
         text = "\n".join(wp.lines("2026-12-17", rows, 3))
         self.assertIn("**終値条件達成** 1銘柄", text)
-        self.assertIn("| 1 | N20000（2000） | **買ってもいい** | 1,000円 | **目安 990円**（−1.0%） | 100%（60/60日） | 9.9万円 | "
-                      "1,009円（+2%）・100%（58/58回） | **1,019円**（+3%）・0%（0/58回） | "
-                      "1,029円（+4%）・0%（0/58回） | 940円（−5%）・0%（0/58回） |", text)
+        self.assertIn("| +2%<br>で売る | +3%<br>で売る（基本） | +4%<br>で売る | 損切り<br>−5% |", text)
+        stock = "| **1 N20000（2000）**<br>買ってもいい<br>終値 1,000円 | "
+        self.assertIn(stock + "**目安 990円**<br>−1.0% | 100% | 1,009円<br>100% | **1,019円**<br>0% | 1,029円<br>0% | "
+                      "940円<br>0% |", text)
         # A row for each buy limit, sold from its own price: +3% of 995 is 1,024.
-        self.assertIn("| 1,000円 | 上げる 995円（−0.5%） | 100%（60/60日） | 9.9万円 | 1,014円（+2%）", text)
-        self.assertIn("**1,024円**（+3%）", text)
-        self.assertIn("| 1,000円 | 下げる 985円（−1.5%） | 0%（0/60日） | 9.8万円 | 1,004円（+2%）・— |", text)
-        self.assertEqual(sum(x.startswith("| 3 | N10000（1000） | 待つ") for x in text.splitlines()), 1)  # waiting: one
-        self.assertIn("| 3 | N10000（1000） | 待つ | 1,000円 | 目安 960円（−4.0%）・条件を満たしてから |", text)
+        self.assertIn(stock + "上げる 995円<br>−0.5% | 100% | 1,014円<br>", text)
+        self.assertIn("**1,024円**<br>", text)
+        self.assertIn(stock + "下げる 985円<br>−1.5% | 0% | 1,004円<br>— |", text)
+        self.assertIn("**今は買い注文を置かない4銘柄**", text)
+        self.assertIn("| 3 | N10000（1000） | 待つ | 1,000円 | 960円（−4.0%） | 0% |", text)
+        for n in range(1, 6):  # every stock of the list is there
+            self.assertTrue(f"| **{n} N" in text or f"| {n} | N" in text, n)
         self.assertIn("**空き枠までの上位候補** N20000（2000）", text)
         self.assertIn("**監視** 5銘柄", text)
 
@@ -83,7 +86,7 @@ class WatchPageTest(TestCase):
         text = "\n".join(wp.lines("2026-12-17", rows, 3))
         self.assertIn("**終値条件達成** 3銘柄（うち届きにくい・値動きが小さすぎる・大きすぎる 1銘柄は候補から外す）", text)
         self.assertIn("**空き枠までの上位候補** N20000（2000）・N10000（1000）（", text)
-        self.assertIn("| 3 | N30000（3000） | 条件達成・届きにくい（候補外） | 1,000円 | 目安 995円（−0.5%） | 0%（0/60日） |", text)
+        self.assertIn("| 3 | N30000（3000） | 条件達成・届きにくい（候補外） | 1,000円 | 995円（−0.5%） | 0% |", text)
 
     def test_raised_limit_is_one_step_up_and_never_above_the_close_or_own_price(self):
         history = bars([1000.0] * 61, low_gap=0.015)
@@ -92,10 +95,13 @@ class WatchPageTest(TestCase):
         self.assertEqual(wp.raised_limit(1000.0, dict(price=995), history)["price"], 1000)  # the close, no higher
         self.assertIsNone(wp.raised_limit(1000.0, dict(price=1000), history))
         option = dict(name="上げる", price=1439, depth_pct=0.03, fill_pct=78, sells=[], exits=None, stop=1367)
-        found = wp.summary_rows(1, dict(code="23310", name="N", group=0, status="buy", close=1439.5, cancel=[],
-                                        earnings_in_plan=False, fill_days=60, max_yen=None, options=[option],
-                                        plan=dict(stop_pct=-5.0)))
-        self.assertIn("| 上げる 1,439円（終値） | 78%（47/60日） |", found[0])
+        one = dict(code="23310", name="N", group=0, status="buy", close=1439.5, cancel=[], earnings_in_plan=False,
+                   max_yen=None, options=[option], plan=dict(stop_pct=-5.0))
+        self.assertIn("| 上げる 1,439円<br>終値と同じ | 78% | なし | なし | なし | 1,367円<br>— |", wp.buy_table([(1, one)])[-1])
+        # A stock with its own plan says so in the cell.
+        own = dict(one, plan=dict(stop_pct=-8.0))
+        self.assertIn("1,367円（−8%）<br>", wp.buy_table([(1, one), (2, one), (3, own)])[-1])
+        self.assertTrue(wp.buy_table([])[-1].startswith("| 該当なし |"))  # the widget keeps its place
         self.assertIsNone(wp.raised_limit(1000.0, dict(price=990), history, ceiling=992))  # the user's own price
 
     def test_more_orders_than_slots_with_the_cancel_rule(self):
@@ -224,9 +230,9 @@ class WatchPageTest(TestCase):
             self.assertEqual((sim["fills"], sim["targets"][3.0]["hits"][0]), (exits["fills"], exits["target"]))
         table = [x for x in wp.sim_section(rows) if x.startswith("| N")]
         self.assertEqual(len(table), 5)  # the lowered limit of the calm one (985) never filled: no row
-        self.assertTrue(table[0].startswith("| N20000（2000） | 上げる 995円 | 58/58回 | 0% |"), table[0])
-        self.assertIn("| **目安 990円** |", table[1])
-        self.assertIn("・100%", table[1])
+        self.assertTrue(table[0].startswith("| N20000（2000） | 上げる 995円<br>58/58回 | 0% |"), table[0])
+        self.assertIn("| **目安 990円**<br>", table[1])
+        self.assertIn("<br>100%", table[1])
         self.assertEqual(wp.span(62.4, 87.2, lambda v: f"{v:.0f}", "%"), "62〜87%")
 
     def test_touching_the_limit_is_not_a_fill(self):
@@ -244,7 +250,7 @@ class WatchPageTest(TestCase):
         text = wp.lead("2026-12-17", rows, 1, [date(2026, 12, 18), date(2026, 12, 21), date(2026, 12, 22)])
         self.assertIn("**注文対象日** 12/18（金）", text)
         self.assertIn("**注文対象日に買った場合の売却期限** 12/22（火）の引け", text)
-        self.assertIn("（上限超え）", "\n".join(wp.body(rows)))
+        self.assertIn("100株は上限超え", "\n".join(wp.body(rows)))
 
     def test_evening_and_morning_keep_the_same_page_sections_and_orders(self):
         day = date(2026, 12, 17)
@@ -273,7 +279,7 @@ class WatchPageTest(TestCase):
             row("10000", "wait", 1000.0, [dict(key="above_sma", label="20日平均", met=False)])]))
         rows = wp.build(report, [dict(code="10000", buy=dict(above_sma=20))],
                         {"10000": bars([1000.0] * 61, low_gap=0.015)})
-        self.assertIn("目安 990円（−1.0%）・条件を満たしてから", "\n".join(wp.body(rows)))
+        self.assertIn("| 待つ | 1,000円 | 990円（−1.0%） |", "\n".join(wp.body(rows)))
 
 
 class PublishTest(TestCase):
@@ -318,15 +324,17 @@ class PublishTest(TestCase):
             "<ol>", "<li>one</li>", "<li>two</li>", "</ol>"])
 
     def test_wide_tables_become_widgets(self):
-        text = ("前文\n\n## 監視銘柄と指値\n\n| 順 | 銘柄 | 判定 | 終値 | 買いの指値（終値から） | 損切り |\n| --- | --- | --- | --- | --- | --- |\n"
-                "| 1 | A'社 | x | 1円 | a | p |\n| 1 | A'社 | x | 1円 | **b** | q |\n| 2 | B | x | 2円 | c | r |\n\n後文\n")
+        text = ("前文\n\n## 監視銘柄と指値\n\n| 銘柄 | 買いの指値<br>（終値から） | 損切り |\n| --- | --- | --- |\n"
+                "| **1 A'社**<br>1円 | a | p |\n| **1 A'社**<br>1円 | **b** | q |\n| 2 B | c | r |\n\n"
+                "| 銘柄 | 参考 |\n| --- | --- |\n| C | d<br>e |\n")
         parts = pub.page_parts(text, "2026-12-17", {"監視銘柄と指値": "w1"})
         self.assertEqual([p[0] for p in parts], ["html", "widget", "html"])
-        self.assertEqual((parts[0][1], parts[2][1]), ("<p>前文</p>\n<h2>監視銘柄と指値</h2>\n", "<p>後文</p>\n"))
+        self.assertEqual(parts[0][1], "<p>前文</p>\n<h2>監視銘柄と指値</h2>\n")
+        self.assertIn("<td>d<br>e</td>", parts[2][1])  # the section's second table stays a Docs table
         code = parts[1][2]
         self.assertEqual(parts[1][1], "w1")
-        self.assertIn("{s:1, c:'ggggrb', r:'順|銘柄|判定|終値|買いの指値（終値から）|損切り'},", code)
-        self.assertIn("{s:2, r:'1|A\\'社|x|1円|a|p'},\n{s:0, r:'**b**|q'},\n{s:1, r:'2|B|x|2円|c|r'}\n", code)
+        self.assertIn("{s:1, c:'grb', r:'銘柄|買いの指値<br>（終値から）|損切り'},", code)
+        self.assertIn("{s:2, r:'**1 A\\'社**<br>1円|a|p'},\n{s:0, r:'**b**|q'},\n{s:1, r:'2 B|c|r'}\n", code)
         self.assertIn("2026-12-17 の終値から計算", code)
         self.assertLess(max(map(len, code.splitlines())), 1500)  # the agent's Read cuts long lines
         self.assertEqual([p[0] for p in pub.page_parts(text, "2026-12-17", None)], ["html"])  # none named: Docs tables
