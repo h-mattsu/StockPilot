@@ -24,6 +24,8 @@ The order and the prices are arithmetic, not a validated method:
   0.5%-3% ladder, or the close itself above -0.5%, with its fill share; never above the close or the user's own
   price, and none when the suggested limit is already that price. For mornings when the user would rather fill than
   wait; it buys higher when it fills.
+- Lowered limit (2026-12-19, the user's choice, not tested): the next step below the suggested limit on
+  ``LOWER_DEPTHS``, with its fill share, for days when the user would rather buy cheaper and often not fill.
 - Deep limits (2026-12-19, the user's choice, not validated): a stock moving ``RANGE_MAX`` (3%) or more a day gets no
   ordinary limit. Once its buy conditions are met it goes to a table of its own with one limit, as deep as the largest
   fall from a close to the next low in the last 60 sessions, to be sold at the close of the day it fills. Over
@@ -38,6 +40,7 @@ import json
 
 DEPTHS = (0.005, 0.01, 0.02, 0.03)
 LOOKBACK = 60
+LOWER_DEPTHS = (0.005, 0.01, 0.015, 0.02, 0.03, 0.05)  # the steps of the lowered limit
 FILL_MIN = 0.45  # the deepest limit that filled on at least this share of the last 60 sessions
 CANDIDATE_MIN = 0.4  # under this share (or unknown) a stock is not a candidate for the free slots
 RANGE_DAYS = 20
@@ -148,6 +151,17 @@ def raised_limit(close, pick, history, ceiling=None):
     return None
 
 
+def lowered_limit(close, pick, history):
+    """The first step of ``LOWER_DEPTHS`` whose price is below ``pick``, with its fill share; None below the last."""
+    for d in LOWER_DEPTHS:
+        price = tick_floor(close * (1 - d))
+        if price < pick["price"]:
+            rate = fill_rates(history, (d,)).get(d)
+            return dict(depth_pct=100 * (1 - price / close), price=price,
+                        fill_pct=None if rate is None else round(100 * rate))
+    return None
+
+
 def plan_prices(price, plan):
     target = tick_floor(price * (1 + plan["target_pct"] / 100)) if plan.get("target_pct") is not None else None
     stop = tick_floor(price * (1 + plan["stop_pct"] / 100))
@@ -190,6 +204,7 @@ def build(report, watch_entries, bars, screen_rank=None):
                         fill_pct=None if own is None else round(100 * own))
         pick["depth_pct"] = 100 * (1 - pick["price"] / close)  # from the close to the price actually shown
         row["raised"] = raised_limit(close, pick, history, ceiling)
+        row["lowered"] = lowered_limit(close, pick, history)
         row["hard_fill"] = pick.get("fill_pct") is None or pick["fill_pct"] < 100 * CANDIDATE_MIN
         moves = daily_range(history)
         row["still"] = moves is not None and moves < RANGE_MIN
@@ -278,10 +293,19 @@ def cell(text):
     return str(text).replace("|", "／").replace("\n", " ")
 
 
+def other_limit(limit):
+    """The cell of a raised or lowered limit: price, depth from the close and fill share."""
+    if limit is None:
+        return "—"
+    depth = "終値" if limit["depth_pct"] < 0.05 else f"−{limit['depth_pct']:.1f}%"
+    fill = "—" if limit["fill_pct"] is None else f"{limit['fill_pct']}%"
+    return f"{yen(limit['price'])}円（{depth}・{fill}）"
+
+
 def summary_row(n, row):
     name = label(row)
     if row["close"] is None:
-        return f"| {n} | {name} | 値段なし | — | — | — | — | — | — | — | — |"
+        return f"| {n} | {name} | 値段なし | — | — | — | — | — | — | — | — | — |"
     judged = {0: "**買ってもいい**", 1: "待つ"}.get(row["group"], STATUS.get(row["status"], row["status"]))
     if row["group"] == 0 and row.get("hard_fill"):
         judged = "条件達成・届きにくい（候補外）"
@@ -301,15 +325,12 @@ def summary_row(n, row):
         depth = f"−{pick['depth_pct']:.1f}%"
         hits = None if pick.get("fill_pct") is None else round(pick["fill_pct"] * row["fill_days"] / 100)
         fill = "—" if hits is None else f"{pick['fill_pct']}%（{hits}/{row['fill_days']}日）"
-        up = row.get("raised")
-        raised = "—" if up is None else (f"{yen(up['price'])}円（"
-                                         + ("終値" if up["depth_pct"] < 0.05 else f"−{up['depth_pct']:.1f}%") + "・"
-                                         + ("—" if up["fill_pct"] is None else f"{up['fill_pct']}%") + "）")
+        raised, lowered = other_limit(row.get("raised")), other_limit(row.get("lowered"))
         lot = f"{row['lot_yen'] / 10000:.1f}万円" + ("（上限超え）" if row["over_yen"] else "")
         tp, sl = row["plan_prices"]
-        return (f"| {n} | {name} | {judged} | {yen(row['close'])}円 | {limit}（{depth}） | {fill} | {raised} | {lot} | "
+        return (f"| {n} | {name} | {judged} | {yen(row['close'])}円 | {limit}（{depth}） | {fill} | {raised} | {lowered} | {lot} | "
                 f"{yen(tp) + '円' if tp else 'なし'} | {yen(sl)}円 | {earnings} |")
-    return f"| {n} | {name} | {judged} | {yen(row['close'])}円 | — | — | — | — | — | — | {earnings} |"
+    return f"| {n} | {name} | {judged} | {yen(row['close'])}円 | — | — | — | — | — | — | — | {earnings} |"
 
 
 def ordered(rows):
@@ -348,8 +369,8 @@ def deep_section(rows):
 def body(rows, market=(), history=()):
     order = ordered(rows)
     out = list(market) + ["## 監視銘柄と指値", "",
-           "| 順 | 銘柄 | 判定 | 終値 | 指値の目安（終値から） | 過去60日で届いた割合 | 上げる場合（未検証・届いた割合） | 100株の金額 | 利益確定の指値 | 損切りの逆指値 | 次の決算（推定） |",
-           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+           "| 順 | 銘柄 | 判定 | 終値 | 指値の目安（終値から） | 過去60日で届いた割合 | 上げる場合（未検証・届いた割合） | 下げる場合（未検証・届いた割合） | 100株の金額 | 利益確定の指値 | 損切りの逆指値 | 次の決算（推定） |",
+           "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     out += [summary_row(n, r) for n, r in enumerate(order, 1)]
     out += [
         "",
@@ -357,6 +378,8 @@ def body(rows, market=(), history=()):
         "指値は過去60日で45%以上届いた中で一番安い値段です。届いた割合が40%未満（または不明）の銘柄は「届きにくい」とし、1日の値幅（高値と安値の差、20日平均）が0.5%未満の銘柄とともに候補から外します。",
         "「上げる場合」は、届かずに終わるより買いたい朝のための1段浅い指値（終値より上にはしない）と、過去60日で届いた割合です。"
         "届きやすくなる代わりに高く買い、平均が良くなるかは検証していません。利益確定・損切りの値段は、上げた指値で買えたら計算し直します。",
+        "「下げる場合」は、約定しなくてもよいので安く買いたい日のための1段深い指値と、過去60日で届いた割合です。"
+        "安く買えますが約定は減り、過去の日足では深くしても1回平均はほぼ変わりませんでした。利益確定・損切りの値段は、買えた値段から計算し直します。",
         "「待つ」の指値は参考値です。終値条件を満たした日の終値で計算し直します。",
         "1日の値幅が平均3%以上の銘柄には、ここでは指値を出しません。条件を満たしたら、下の「深い指値・当日売り」の表に出します。",
         "売りの値段は買いの指値を基に呼値へ切り下げた目安です。実際の買い約定値に合わせて確認します。",
