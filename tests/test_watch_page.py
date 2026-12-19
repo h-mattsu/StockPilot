@@ -191,6 +191,37 @@ class WatchPageTest(TestCase):
         self.assertEqual([x["name"] for x in low], ["基本", "上げる"])  # never a target of 0%
         self.assertEqual(wp.sell_limits(990, 0.01, dict(stop_pct=-5.0, max_sessions=3), history), [])
 
+    def test_simulation_bounds_the_fill_day_high(self):
+        plan = dict(target_pct=3.0, stop_pct=-5.0, max_sessions=3)
+        d = date(2026, 9, 1)
+        base, flat = (d, 1000.0, 1000.0, 1000.0, 1000.0), (d, 990.0, 995.0, 985.0, 990.0)
+        # Bought at 990 on a day whose high (1,005) may have come first; +1% is 999. Then flat: sold at 990.
+        one = wp.simulate([base, (d, 1000.0, 1005.0, 985.0, 990.0), flat, flat], 0.01, plan)
+        self.assertEqual((one["fills"], one["days"], one["drop"]), (1, 1, 0))
+        self.assertEqual(one["targets"][1.0], dict(hits=[0, 1], mean=[0.0, 9.0]))
+        # A gap above the target sells at the open; a gap below the stop (940) too.
+        up = wp.simulate([base, flat, (d, 1010.0, 1020.0, 1005.0, 1010.0), flat], 0.01, plan)
+        self.assertEqual(up["targets"][1.0], dict(hits=[1, 1], mean=[20.0, 20.0]))
+        down = wp.simulate([base, flat, (d, 930.0, 1020.0, 920.0, 1010.0), flat], 0.01, plan)
+        self.assertEqual((down["targets"][1.0], down["drop"]), (dict(hits=[0, 0], mean=[-60.0, -60.0]), 1))
+        self.assertIsNone(wp.simulate([base, base, flat, flat], 0.01, plan))
+
+    def test_simulation_agrees_with_the_exit_rates_and_lists_the_calm_first(self):
+        met = [dict(key="above_sma", label="20日平均", met=True)]
+        report = dict(watchlist=dict(slots_free=2, entries=[row(c, "buy", 1000.0, met) for c in ("10000", "20000")]))
+        calm = bars([1000.0] * 61, low_gap=0.015)
+        falls = [b[:3] + (960.0,) + b[4:] if i % 10 == 5 else b for i, b in enumerate(calm)]  # 3% under the purchase
+        rows = wp.build(report, [], {"10000": falls, "20000": calm})
+        for r in rows:
+            sim = next(s for name, _, s in r["sims"] if name == "目安")
+            self.assertEqual((sim["fills"], sim["targets"][3.0]["hits"][0]), (r["exits"]["fills"], r["exits"]["target"]))
+        table = [x for x in wp.sim_section(rows) if x.startswith("| N")]
+        self.assertEqual(len(table), 5)  # the lowered limit of the calm one (985) never filled: no row
+        self.assertTrue(table[0].startswith("| N20000（2000） | 上げる 995円 | 58/58回 | 0% |"), table[0])
+        self.assertIn("| **目安 990円** |", table[1])
+        self.assertIn("・100%", table[1])
+        self.assertEqual(wp.span(62.4, 87.2, lambda v: f"{v:.0f}", "%"), "62〜87%")
+
     def test_touching_the_limit_is_not_a_fill(self):
         # Lows exactly 1% under each close: the -1% limit (990) is touched, never gone through.
         rates = wp.fill_rates(bars([1000.0] * 61, low_gap=0.01))
@@ -225,7 +256,7 @@ class WatchPageTest(TestCase):
         self.assertEqual(morning[2], "**朝版** ／ 更新 2026-12-18 07:02 JST")
         sections = [line for line in evening if line.startswith("## ")]
         self.assertEqual(sections, [line for line in morning if line.startswith("## ")])
-        order = [sections.index(x) for x in ("## 監視銘柄と指値", "## 買えた後の売り方（目安）",
+        order = [sections.index(x) for x in ("## 監視銘柄と指値", "## 指値ごとのシミュレーション（過去60日で買えていたら）", "## 買えた後の売り方（目安）",
                                              "## 深い指値・当日売り（値動きの大きい銘柄）", "## 買う条件・やめる理由・メモ")]
         self.assertEqual(order, sorted(order))
         self.assertEqual(evening[evening.index("## 監視銘柄と指値"):], morning[morning.index("## 監視銘柄と指値"):])

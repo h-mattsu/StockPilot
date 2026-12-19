@@ -30,6 +30,10 @@ The order and the prices are arithmetic, not a validated method:
   which the suggested depth would have filled, and how many then met the target, the stop or neither (``exit_rates``).
 - Sell limits (2026-12-19, the user's choice): beside the buy limits, the plan's target and one point below and above
   it (+2%/+3%/+4%), each with its reach after past fills; the plan itself stays the same (``sell_limits``).
+- Simulation by limit (2026-12-19, the user's choice): for each candidate, what followed a purchase at the raised, the
+  suggested and the lowered limit over the last 60 sessions, with sell limits of ``SIM_TARGETS`` (``simulate``). Listed
+  by how seldom the price then fell 2%: over 2017-2026 (seen data) that share carried over to the next purchases, the
+  share reaching +1% hardly did. It changes neither the order of the candidates nor the plan.
 - Selling guide (2026-12-19, the user's choice: keep the +3%/-5%/3-session plan, do not force a same-day sale):
   ``SELL_GUIDE``, fixed text. Its figures are exploratory (2017-2026, seen data: a -1% limit filled on a stock below its
   20-day average moving 0.5-3% a day), not a validated rule.
@@ -146,6 +150,46 @@ def exit_rates(bars, depth, plan, lookback=LOOKBACK):
                 target_hits += 1
                 break
     return dict(fills=fills, target=target_hits, stop=stop_hits) if fills else None
+
+
+SIM_TARGETS = (1.0, 1.5, 2.0, 3.0)
+SIM_DROP = 0.02
+
+
+def simulate(bars, depth, plan, lookback=LOOKBACK):
+    """Purchases at a limit ``depth`` below the close over the last ``lookback`` sessions, replayed under the plan's
+    stop and deadline with each sell limit of ``SIM_TARGETS``; None without a fill.
+
+    ``drop`` counts the purchases after which a low came ``SIM_DROP`` under the purchase price. Each target has two
+    counts and two mean results (yen a share): on the fill day the high may have come before the purchase, so the first
+    counts the target only when the close is above it (as ``exit_rates``) and the second whenever the high is. Otherwise
+    as ``exit_rates``; a later open beyond the stop or the target trades at that open."""
+    hold = plan["max_sessions"]
+    start = max(0, len(bars) - hold - lookback)
+    bought = []
+    for i in range(start, len(bars) - hold):
+        limit, days = tick_floor(bars[i][4] * (1 - depth)), bars[i + 1:i + 1 + hold]
+        if days[0][3] < limit:
+            bought.append((min(limit, days[0][1]), days))
+    if not bought:
+        return None
+
+    def result(buy, days, pct, high_counts):
+        target, stop = tick_floor(buy * (1 + pct / 100)), tick_floor(buy * (1 + plan["stop_pct"] / 100))
+        for n, b in enumerate(days):
+            if b[3] <= stop:
+                return False, (min(b[1], stop) if n else stop) - buy
+            if (b[2] if n or high_counts else b[4]) > target:
+                return True, (max(b[1], target) if n else target) - buy
+        return False, days[-1][4] - buy
+
+    targets = {}
+    for pct in SIM_TARGETS:
+        runs = [[result(buy, days, pct, high_counts) for buy, days in bought] for high_counts in (False, True)]
+        targets[pct] = dict(hits=[sum(hit for hit, _ in r) for r in runs],
+                            mean=[sum(gain for _, gain in r) / len(r) for r in runs])
+    return dict(fills=len(bought), days=len(bars) - hold - start, targets=targets,
+                drop=sum(min(b[3] for b in days) <= buy * (1 - SIM_DROP) for buy, days in bought))
 
 
 SELL_STEPS = (("下げる", -1), ("基本", 0), ("上げる", 1))  # points added to the plan's target
@@ -277,6 +321,8 @@ def build(report, watch_entries, bars, screen_rank=None):
         row["sells"] = sell_limits(pick["price"], pick["depth_pct"] / 100, r["plan"], history)
         row["raised"] = raised_limit(close, pick, history, ceiling)
         row["lowered"] = lowered_limit(close, pick, history)
+        row["sims"] = [(name, limit, simulate(history, limit["depth_pct"] / 100, r["plan"]))
+                       for name, limit in (("上げる", row["raised"]), ("目安", pick), ("下げる", row["lowered"])) if limit]
         row["hard_fill"] = pick.get("fill_pct") is None or pick["fill_pct"] < 100 * CANDIDATE_MIN
         moves = daily_range(history)
         row["still"] = moves is not None and moves < RANGE_MIN
@@ -424,6 +470,50 @@ def ordered(rows):
     return [r for group in (0, 1, 2, 3) for r in rows if r["group"] == group]
 
 
+def span(low, high, text, unit):
+    """``low〜high`` and the unit, the number once when both read the same."""
+    low, high = text(min(low, high)), text(max(low, high))
+    return (low if low == high else f"{low}〜{high}") + unit
+
+
+def sim_section(rows):
+    """One block of rows per candidate: a row per buy limit, a column per sell limit."""
+    out = ["## 指値ごとのシミュレーション（過去60日で買えていたら）", "",
+           "買い注文の候補を、買いの指値ごとに過去60日で試した結果です。**買った後に−2%以上下げた割合が低い順**に並べています"
+           "（候補の順番とは別です）。", ""]
+    found = []
+    for r in ordered(rows):
+        if r["group"] != 0 or r.get("hard_fill") or r.get("still") or r.get("wide"):
+            continue
+        base = next((sim for name, _, sim in r["sims"] if name == "目安"), None)
+        if base:
+            found.append((base["drop"] / base["fills"], r))
+    if not found:
+        return out + ["今日の該当はありません。", ""]
+    out += ["| 銘柄 | 買いの指値 | 買えた回数 | −2%以上下げた | "
+            + " | ".join(f"+{pct:g}%で売る" for pct in SIM_TARGETS) + " | 100株の損益（+1%で売る・1回平均） |",
+            "|" + " --- |" * (5 + len(SIM_TARGETS))]
+    for _, r in sorted(found, key=lambda x: x[0]):
+        for name, limit, sim in r["sims"]:
+            if sim is None:
+                continue
+            bold = "**" if name == "目安" else ""
+            cells = [f"{yen(tick_floor(limit['price'] * (1 + pct / 100)))}円・"
+                     + span(*(100 * h / sim["fills"] for h in sim["targets"][pct]["hits"]), lambda v: f"{v:.0f}", "%")
+                     for pct in SIM_TARGETS]
+            gain = span(*(100 * m for m in sim["targets"][SIM_TARGETS[0]]["mean"]),
+                        lambda v: f"{v:+,.0f}".replace("-", "−"), "円")
+            out.append(f"| {label(r)} | {bold}{name} {yen(limit['price'])}円{bold} | {sim['fills']}/{sim['days']}回 | "
+                       f"{100 * sim['drop'] / sim['fills']:.0f}% | {' | '.join(cells)} | {gain} |")
+    return out + [
+        "",
+        "「で売る」の列は、売る値段と、損切りより先にそこへ届いた割合（実現率）です。届かなければ、売りの条件どおり損切りか期限の引けで売ったとして数えます。",
+        "幅があるのは、買った日の高値が買う前か後か、日足では分からないためです。**悪い方の数字を基準に**見てください。",
+        "過去（2017〜2026年の既に見たデータ）では、「下がりにくさ」はその後も続きやすく、下がりにくい組は1回の平均も上でした。"
+        "「実現率の高さ」で選んでも、その後の差はほとんどありませんでした。下がりにくい組でも平均はほぼ0で、利益が出る証明ではありません。",
+        ""]
+
+
 def deep_section(rows):
     """The stocks that move 3% or more a day and met their conditions: one deep limit each, sold the same day."""
     out = ["## 深い指値・当日売り（値動きの大きい銘柄）", "",
@@ -478,6 +568,7 @@ def body(rows, market=(), history=()):
         "過去の日足（2017〜2026年の既に見たデータ）では、+2%に下げると勝率は55〜59%（+3%は52〜56%、+4%は50〜55%）に上がりましたが、"
         "1回の平均は上がらず、3つの差は小さいものでした。正式な検証ではありません。",
         "",
+        *sim_section(rows),
         *SELL_GUIDE,
         *deep_section(rows),
         "## 買う条件・やめる理由・メモ", "",
