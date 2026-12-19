@@ -1,0 +1,3489 @@
+{
+ "version": "mini-swing-v7",
+ "protocol_sha256": "b87b3f13e9039129083e4c3828fa0474651b6b3644eefe62eabbc24b48f70d2d",
+ "first_buy_day": "2017-06-02",
+ "last_buy_day": "2026-11-30",
+ "period_b_from": "2022-01-01",
+ "v6_match": true,
+ "atr_multiple": 0.3,
+ "pool_per_day": 10.1,
+ "verdicts": {
+  "rsi_low": "差を確認できない",
+  "macd_high": "差を確認できない",
+  "atr_limit": "差を確認できない"
+ },
+ "results": {
+  "all/P1/0": {
+   "rsi_low": {
+    "A": {
+     "n": 3808,
+     "mean_pct": -0.002,
+     "month_low_pct": -0.152,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 51.3,
+     "worst_pct": -11.65
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": 0.064,
+     "month_low_pct": -0.025,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 54.4,
+     "worst_pct": -13.77
+    }
+   },
+   "macd_high": {
+    "A": {
+     "n": 3809,
+     "mean_pct": 0.031,
+     "month_low_pct": -0.116,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 52.2,
+     "worst_pct": -18.1
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": 0.068,
+     "month_low_pct": -0.02,
+     "years_positive": 4,
+     "years": 5,
+     "win_pct": 54.0,
+     "worst_pct": -17.09
+    }
+   },
+   "hash": {
+    "A": {
+     "n": 3808,
+     "mean_pct": 0.003,
+     "month_low_pct": -0.151,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 51.2,
+     "worst_pct": -57.11
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": 0.07,
+     "month_low_pct": -0.01,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 54.1,
+     "worst_pct": -20.8
+    }
+   },
+   "rsi_high": {
+    "A": {
+     "n": 3809,
+     "mean_pct": -0.017,
+     "month_low_pct": -0.147,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 52.0,
+     "worst_pct": -18.1
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": 0.053,
+     "month_low_pct": -0.033,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 53.4,
+     "worst_pct": -21.05
+    }
+   },
+   "macd_low": {
+    "A": {
+     "n": 3808,
+     "mean_pct": -0.057,
+     "month_low_pct": -0.204,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 51.9,
+     "worst_pct": -15.35
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": 0.026,
+     "month_low_pct": -0.068,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 53.6,
+     "worst_pct": -21.33
+    }
+   },
+   "macd_rising": {
+    "A": {
+     "n": 3809,
+     "mean_pct": -0.012,
+     "month_low_pct": -0.154,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 51.5,
+     "worst_pct": -57.11
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": 0.06,
+     "month_low_pct": -0.026,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 54.4,
+     "worst_pct": -21.33
+    }
+   },
+   "least_gap": {
+    "A": {
+     "n": 3809,
+     "mean_pct": 0.024,
+     "month_low_pct": -0.108,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 52.3,
+     "worst_pct": -18.1
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": 0.108,
+     "month_low_pct": 0.023,
+     "years_positive": 4,
+     "years": 5,
+     "win_pct": 54.0,
+     "worst_pct": -17.09
+    }
+   },
+   "limit": {
+    "atr": {
+     "A": {
+      "n": 10998,
+      "mean_pct": -0.109,
+      "month_low_pct": -0.148,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 25.6,
+      "worst_pct": -57.08,
+      "fill_pct": 51.8,
+      "depth_pct": 0.88,
+      "per_fill": {
+       "n": 5693,
+       "mean_pct": -0.211,
+       "month_low_pct": -0.207,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 49.4,
+       "worst_pct": -57.08
+      }
+     },
+     "B": {
+      "n": 12404,
+      "mean_pct": 0.046,
+      "month_low_pct": 0.01,
+      "years_positive": 4,
+      "years": 5,
+      "win_pct": 27.9,
+      "worst_pct": -21.33,
+      "fill_pct": 50.5,
+      "depth_pct": 0.87,
+      "per_fill": {
+       "n": 6270,
+       "mean_pct": 0.091,
+       "month_low_pct": 0.046,
+       "years_positive": 4,
+       "years": 5,
+       "win_pct": 55.1,
+       "worst_pct": -21.33
+      }
+     }
+    },
+    "page": {
+     "A": {
+      "n": 10998,
+      "mean_pct": -0.118,
+      "month_low_pct": -0.153,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 25.7,
+      "worst_pct": -57.11,
+      "fill_pct": 51.8,
+      "depth_pct": 0.85,
+      "per_fill": {
+       "n": 5693,
+       "mean_pct": -0.228,
+       "month_low_pct": -0.211,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 49.6,
+       "worst_pct": -57.11
+      }
+     },
+     "B": {
+      "n": 12404,
+      "mean_pct": 0.047,
+      "month_low_pct": 0.011,
+      "years_positive": 4,
+      "years": 5,
+      "win_pct": 28.2,
+      "worst_pct": -21.33,
+      "fill_pct": 50.8,
+      "depth_pct": 0.83,
+      "per_fill": {
+       "n": 6298,
+       "mean_pct": 0.093,
+       "month_low_pct": 0.047,
+       "years_positive": 4,
+       "years": 5,
+       "win_pct": 55.5,
+       "worst_pct": -21.33
+      }
+     }
+    },
+    "fixed": {
+     "A": {
+      "n": 10998,
+      "mean_pct": -0.097,
+      "month_low_pct": -0.13,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 22.7,
+      "worst_pct": -57.05,
+      "fill_pct": 44.9,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 4941,
+       "mean_pct": -0.217,
+       "month_low_pct": -0.193,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 50.6,
+       "worst_pct": -57.05
+      }
+     },
+     "B": {
+      "n": 12404,
+      "mean_pct": 0.02,
+      "month_low_pct": -0.017,
+      "years_positive": 4,
+      "years": 5,
+      "win_pct": 23.7,
+      "worst_pct": -21.33,
+      "fill_pct": 43.0,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 5338,
+       "mean_pct": 0.047,
+       "month_low_pct": -0.001,
+       "years_positive": 4,
+       "years": 5,
+       "win_pct": 55.0,
+       "worst_pct": -21.33
+      }
+     }
+    }
+   },
+   "versus": {
+    "rsi_low": {
+     "months": 59,
+     "mean_pct": -0.009,
+     "month_low_pct": -0.081,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.018,
+      "2023": -0.111,
+      "2024": 0.01,
+      "2025": -0.055,
+      "2026": 0.119
+     },
+     "a_mean_pct": -0.005,
+     "month_low_1_67_pct": -0.097,
+     "month_high_1_67_pct": 0.086,
+     "meets": "差を確認できない"
+    },
+    "macd_high": {
+     "months": 59,
+     "mean_pct": -0.007,
+     "month_low_pct": -0.082,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.027,
+      "2023": -0.086,
+      "2024": -0.037,
+      "2025": -0.074,
+      "2026": 0.232
+     },
+     "a_mean_pct": 0.027,
+     "month_low_1_67_pct": -0.103,
+     "month_high_1_67_pct": 0.087,
+     "meets": "差を確認できない"
+    },
+    "atr_limit": {
+     "months": 59,
+     "mean_pct": -0.0,
+     "month_low_pct": -0.015,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.002,
+      "2023": -0.016,
+      "2024": -0.012,
+      "2025": 0.012,
+      "2026": 0.009
+     },
+     "a_mean_pct": 0.009,
+     "month_low_1_67_pct": -0.02,
+     "month_high_1_67_pct": 0.021,
+     "meets": "差を確認できない"
+    },
+    "ref_rsi_high": {
+     "months": 59,
+     "mean_pct": -0.018,
+     "month_low_pct": -0.075,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.037,
+      "2023": -0.128,
+      "2024": -0.075,
+      "2025": -0.044,
+      "2026": 0.22
+     },
+     "a_mean_pct": -0.02,
+     "month_low_1_67_pct": -0.091,
+     "month_high_1_67_pct": 0.058,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_low": {
+     "months": 59,
+     "mean_pct": -0.038,
+     "month_low_pct": -0.116,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.128,
+      "2023": -0.049,
+      "2024": -0.02,
+      "2025": 0.011,
+      "2026": -0.033
+     },
+     "a_mean_pct": -0.06,
+     "month_low_1_67_pct": -0.136,
+     "month_high_1_67_pct": 0.054,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_rising": {
+     "months": 59,
+     "mean_pct": -0.008,
+     "month_low_pct": -0.08,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.008,
+      "2023": -0.055,
+      "2024": -0.005,
+      "2025": -0.05,
+      "2026": 0.057
+     },
+     "a_mean_pct": -0.015,
+     "month_low_1_67_pct": -0.1,
+     "month_high_1_67_pct": 0.076,
+     "meets": "差を確認できない"
+    },
+    "ref_least_gap": {
+     "months": 59,
+     "mean_pct": 0.035,
+     "month_low_pct": -0.033,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.002,
+      "2023": -0.076,
+      "2024": -0.025,
+      "2025": -0.0,
+      "2026": 0.315
+     },
+     "a_mean_pct": 0.02,
+     "month_low_1_67_pct": -0.05,
+     "month_high_1_67_pct": 0.124,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_high_minus_least_gap": {
+     "months": 59,
+     "mean_pct": -0.043,
+     "month_low_pct": -0.09,
+     "years_positive": 0,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.024,
+      "2023": -0.011,
+      "2024": -0.012,
+      "2025": -0.073,
+      "2026": -0.083
+     },
+     "a_mean_pct": 0.007,
+     "month_low_1_67_pct": -0.102,
+     "month_high_1_67_pct": 0.02,
+     "meets": "差を確認できない"
+    },
+    "ref_atr_minus_fixed": {
+     "months": 59,
+     "mean_pct": 0.032,
+     "month_low_pct": 0.014,
+     "years_positive": 4,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.014,
+      "2023": 0.035,
+      "2024": -0.001,
+      "2025": 0.044,
+      "2026": 0.04
+     },
+     "a_mean_pct": -0.012,
+     "month_low_1_67_pct": 0.009,
+     "month_high_1_67_pct": 0.054,
+     "meets": "差を確認できない"
+    }
+   }
+  },
+  "all/P1/0.0005": {
+   "rsi_low": {
+    "A": {
+     "n": 3808,
+     "mean_pct": -0.102,
+     "month_low_pct": -0.252,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 50.5,
+     "worst_pct": -11.74
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.036,
+     "month_low_pct": -0.125,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 53.4,
+     "worst_pct": -13.86
+    }
+   },
+   "macd_high": {
+    "A": {
+     "n": 3809,
+     "mean_pct": -0.069,
+     "month_low_pct": -0.216,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 51.4,
+     "worst_pct": -18.18
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.032,
+     "month_low_pct": -0.12,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 52.6,
+     "worst_pct": -17.18
+    }
+   },
+   "hash": {
+    "A": {
+     "n": 3808,
+     "mean_pct": -0.097,
+     "month_low_pct": -0.251,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 50.6,
+     "worst_pct": -57.16
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.03,
+     "month_low_pct": -0.11,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 53.1,
+     "worst_pct": -20.88
+    }
+   },
+   "rsi_high": {
+    "A": {
+     "n": 3809,
+     "mean_pct": -0.117,
+     "month_low_pct": -0.247,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 51.2,
+     "worst_pct": -18.18
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.047,
+     "month_low_pct": -0.133,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 52.1,
+     "worst_pct": -21.13
+    }
+   },
+   "macd_low": {
+    "A": {
+     "n": 3808,
+     "mean_pct": -0.157,
+     "month_low_pct": -0.304,
+     "years_positive": 1,
+     "years": 5,
+     "win_pct": 51.3,
+     "worst_pct": -15.43
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.074,
+     "month_low_pct": -0.168,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 52.7,
+     "worst_pct": -21.41
+    }
+   },
+   "macd_rising": {
+    "A": {
+     "n": 3809,
+     "mean_pct": -0.112,
+     "month_low_pct": -0.254,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 50.6,
+     "worst_pct": -57.16
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.04,
+     "month_low_pct": -0.126,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 53.1,
+     "worst_pct": -21.41
+    }
+   },
+   "least_gap": {
+    "A": {
+     "n": 3809,
+     "mean_pct": -0.076,
+     "month_low_pct": -0.208,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 51.4,
+     "worst_pct": -18.18
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": 0.008,
+     "month_low_pct": -0.077,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 52.5,
+     "worst_pct": -17.18
+    }
+   },
+   "limit": {
+    "atr": {
+     "A": {
+      "n": 10998,
+      "mean_pct": -0.161,
+      "month_low_pct": -0.199,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 25.2,
+      "worst_pct": -57.13,
+      "fill_pct": 51.8,
+      "depth_pct": 0.88,
+      "per_fill": {
+       "n": 5693,
+       "mean_pct": -0.311,
+       "month_low_pct": -0.307,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 48.6,
+       "worst_pct": -57.13
+      }
+     },
+     "B": {
+      "n": 12404,
+      "mean_pct": -0.005,
+      "month_low_pct": -0.041,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 27.3,
+      "worst_pct": -21.41,
+      "fill_pct": 50.5,
+      "depth_pct": 0.87,
+      "per_fill": {
+       "n": 6270,
+       "mean_pct": -0.009,
+       "month_low_pct": -0.054,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 54.1,
+       "worst_pct": -21.41
+      }
+     }
+    },
+    "page": {
+     "A": {
+      "n": 10998,
+      "mean_pct": -0.17,
+      "month_low_pct": -0.203,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 25.3,
+      "worst_pct": -57.16,
+      "fill_pct": 51.8,
+      "depth_pct": 0.85,
+      "per_fill": {
+       "n": 5693,
+       "mean_pct": -0.328,
+       "month_low_pct": -0.311,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 48.8,
+       "worst_pct": -57.16
+      }
+     },
+     "B": {
+      "n": 12404,
+      "mean_pct": -0.004,
+      "month_low_pct": -0.039,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 27.6,
+      "worst_pct": -21.41,
+      "fill_pct": 50.8,
+      "depth_pct": 0.83,
+      "per_fill": {
+       "n": 6298,
+       "mean_pct": -0.007,
+       "month_low_pct": -0.053,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 54.4,
+       "worst_pct": -21.41
+      }
+     }
+    },
+    "fixed": {
+     "A": {
+      "n": 10998,
+      "mean_pct": -0.142,
+      "month_low_pct": -0.174,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 22.4,
+      "worst_pct": -57.1,
+      "fill_pct": 44.9,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 4941,
+       "mean_pct": -0.317,
+       "month_low_pct": -0.293,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 49.8,
+       "worst_pct": -57.1
+      }
+     },
+     "B": {
+      "n": 12404,
+      "mean_pct": -0.023,
+      "month_low_pct": -0.06,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 23.2,
+      "worst_pct": -21.41,
+      "fill_pct": 43.0,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 5338,
+       "mean_pct": -0.053,
+       "month_low_pct": -0.101,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 53.9,
+       "worst_pct": -21.41
+      }
+     }
+    }
+   },
+   "versus": {
+    "rsi_low": {
+     "months": 59,
+     "mean_pct": -0.009,
+     "month_low_pct": -0.081,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.018,
+      "2023": -0.111,
+      "2024": 0.01,
+      "2025": -0.055,
+      "2026": 0.119
+     },
+     "a_mean_pct": -0.005,
+     "month_low_1_67_pct": -0.097,
+     "month_high_1_67_pct": 0.086,
+     "meets": "差を確認できない"
+    },
+    "macd_high": {
+     "months": 59,
+     "mean_pct": -0.007,
+     "month_low_pct": -0.082,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.026,
+      "2023": -0.086,
+      "2024": -0.037,
+      "2025": -0.074,
+      "2026": 0.231
+     },
+     "a_mean_pct": 0.027,
+     "month_low_1_67_pct": -0.102,
+     "month_high_1_67_pct": 0.087,
+     "meets": "差を確認できない"
+    },
+    "atr_limit": {
+     "months": 59,
+     "mean_pct": -0.0,
+     "month_low_pct": -0.015,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.001,
+      "2023": -0.016,
+      "2024": -0.012,
+      "2025": 0.013,
+      "2026": 0.01
+     },
+     "a_mean_pct": 0.009,
+     "month_low_1_67_pct": -0.02,
+     "month_high_1_67_pct": 0.021,
+     "meets": "差を確認できない"
+    },
+    "ref_rsi_high": {
+     "months": 59,
+     "mean_pct": -0.018,
+     "month_low_pct": -0.075,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.037,
+      "2023": -0.128,
+      "2024": -0.075,
+      "2025": -0.044,
+      "2026": 0.22
+     },
+     "a_mean_pct": -0.02,
+     "month_low_1_67_pct": -0.091,
+     "month_high_1_67_pct": 0.058,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_low": {
+     "months": 59,
+     "mean_pct": -0.038,
+     "month_low_pct": -0.116,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.127,
+      "2023": -0.049,
+      "2024": -0.02,
+      "2025": 0.011,
+      "2026": -0.033
+     },
+     "a_mean_pct": -0.06,
+     "month_low_1_67_pct": -0.136,
+     "month_high_1_67_pct": 0.054,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_rising": {
+     "months": 59,
+     "mean_pct": -0.008,
+     "month_low_pct": -0.079,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.008,
+      "2023": -0.055,
+      "2024": -0.005,
+      "2025": -0.05,
+      "2026": 0.057
+     },
+     "a_mean_pct": -0.015,
+     "month_low_1_67_pct": -0.1,
+     "month_high_1_67_pct": 0.076,
+     "meets": "差を確認できない"
+    },
+    "ref_least_gap": {
+     "months": 59,
+     "mean_pct": 0.035,
+     "month_low_pct": -0.033,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.002,
+      "2023": -0.076,
+      "2024": -0.025,
+      "2025": -0.0,
+      "2026": 0.314
+     },
+     "a_mean_pct": 0.02,
+     "month_low_1_67_pct": -0.05,
+     "month_high_1_67_pct": 0.124,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_high_minus_least_gap": {
+     "months": 59,
+     "mean_pct": -0.043,
+     "month_low_pct": -0.09,
+     "years_positive": 0,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.024,
+      "2023": -0.011,
+      "2024": -0.012,
+      "2025": -0.073,
+      "2026": -0.083
+     },
+     "a_mean_pct": 0.007,
+     "month_low_1_67_pct": -0.102,
+     "month_high_1_67_pct": 0.02,
+     "meets": "差を確認できない"
+    },
+    "ref_atr_minus_fixed": {
+     "months": 59,
+     "mean_pct": 0.024,
+     "month_low_pct": 0.006,
+     "years_positive": 4,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.008,
+      "2023": 0.025,
+      "2024": -0.008,
+      "2025": 0.034,
+      "2026": 0.037
+     },
+     "a_mean_pct": -0.019,
+     "month_low_1_67_pct": 0.001,
+     "month_high_1_67_pct": 0.046,
+     "meets": "差を確認できない"
+    }
+   }
+  },
+  "all/day/0": {
+   "rsi_low": {
+    "A": {
+     "n": 3816,
+     "mean_pct": 0.027,
+     "month_low_pct": -0.03,
+     "years_positive": 4,
+     "years": 5,
+     "win_pct": 48.5,
+     "worst_pct": -11.51
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.018,
+     "month_low_pct": -0.068,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 48.7,
+     "worst_pct": -13.02
+    }
+   },
+   "macd_high": {
+    "A": {
+     "n": 3816,
+     "mean_pct": 0.017,
+     "month_low_pct": -0.035,
+     "years_positive": 4,
+     "years": 5,
+     "win_pct": 47.8,
+     "worst_pct": -9.66
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": 0.007,
+     "month_low_pct": -0.031,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 48.6,
+     "worst_pct": -11.44
+    }
+   },
+   "hash": {
+    "A": {
+     "n": 3816,
+     "mean_pct": 0.004,
+     "month_low_pct": -0.042,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 47.6,
+     "worst_pct": -14.59
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.016,
+     "month_low_pct": -0.068,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 49.0,
+     "worst_pct": -18.91
+    }
+   },
+   "rsi_high": {
+    "A": {
+     "n": 3816,
+     "mean_pct": 0.005,
+     "month_low_pct": -0.039,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 47.2,
+     "worst_pct": -14.74
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.037,
+     "month_low_pct": -0.079,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 48.3,
+     "worst_pct": -18.91
+    }
+   },
+   "macd_low": {
+    "A": {
+     "n": 3816,
+     "mean_pct": -0.035,
+     "month_low_pct": -0.079,
+     "years_positive": 1,
+     "years": 5,
+     "win_pct": 48.0,
+     "worst_pct": -14.74
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.04,
+     "month_low_pct": -0.093,
+     "years_positive": 1,
+     "years": 5,
+     "win_pct": 48.8,
+     "worst_pct": -18.91
+    }
+   },
+   "macd_rising": {
+    "A": {
+     "n": 3816,
+     "mean_pct": 0.013,
+     "month_low_pct": -0.03,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 46.5,
+     "worst_pct": -14.74
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.004,
+     "month_low_pct": -0.051,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 48.7,
+     "worst_pct": -11.44
+    }
+   },
+   "least_gap": {
+    "A": {
+     "n": 3816,
+     "mean_pct": 0.033,
+     "month_low_pct": -0.004,
+     "years_positive": 4,
+     "years": 5,
+     "win_pct": 48.0,
+     "worst_pct": -8.57
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.007,
+     "month_low_pct": -0.051,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 48.3,
+     "worst_pct": -12.24
+    }
+   },
+   "limit": {
+    "atr": {
+     "A": {
+      "n": 10998,
+      "mean_pct": -0.002,
+      "month_low_pct": -0.023,
+      "years_positive": 3,
+      "years": 5,
+      "win_pct": 24.9,
+      "worst_pct": -11.51,
+      "fill_pct": 51.9,
+      "depth_pct": 0.88,
+      "per_fill": {
+       "n": 5703,
+       "mean_pct": -0.003,
+       "month_low_pct": -0.042,
+       "years_positive": 3,
+       "years": 5,
+       "win_pct": 48.1,
+       "worst_pct": -11.51
+      }
+     },
+     "B": {
+      "n": 12404,
+      "mean_pct": -0.01,
+      "month_low_pct": -0.027,
+      "years_positive": 1,
+      "years": 5,
+      "win_pct": 24.9,
+      "worst_pct": -14.46,
+      "fill_pct": 50.5,
+      "depth_pct": 0.87,
+      "per_fill": {
+       "n": 6270,
+       "mean_pct": -0.02,
+       "month_low_pct": -0.052,
+       "years_positive": 1,
+       "years": 5,
+       "win_pct": 49.2,
+       "worst_pct": -14.46
+      }
+     }
+    },
+    "page": {
+     "A": {
+      "n": 10998,
+      "mean_pct": -0.007,
+      "month_low_pct": -0.029,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 24.5,
+      "worst_pct": -13.28,
+      "fill_pct": 51.8,
+      "depth_pct": 0.85,
+      "per_fill": {
+       "n": 5701,
+       "mean_pct": -0.014,
+       "month_low_pct": -0.053,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 47.3,
+       "worst_pct": -13.28
+      }
+     },
+     "B": {
+      "n": 12404,
+      "mean_pct": -0.008,
+      "month_low_pct": -0.025,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 25.0,
+      "worst_pct": -16.34,
+      "fill_pct": 50.8,
+      "depth_pct": 0.83,
+      "per_fill": {
+       "n": 6298,
+       "mean_pct": -0.016,
+       "month_low_pct": -0.046,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 49.2,
+       "worst_pct": -16.34
+      }
+     }
+    },
+    "fixed": {
+     "A": {
+      "n": 10998,
+      "mean_pct": -0.005,
+      "month_low_pct": -0.029,
+      "years_positive": 3,
+      "years": 5,
+      "win_pct": 21.7,
+      "worst_pct": -14.52,
+      "fill_pct": 45.0,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 4952,
+       "mean_pct": -0.011,
+       "month_low_pct": -0.059,
+       "years_positive": 3,
+       "years": 5,
+       "win_pct": 48.1,
+       "worst_pct": -14.52
+      }
+     },
+     "B": {
+      "n": 12404,
+      "mean_pct": -0.013,
+      "month_low_pct": -0.033,
+      "years_positive": 1,
+      "years": 5,
+      "win_pct": 20.8,
+      "worst_pct": -17.94,
+      "fill_pct": 43.0,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 5339,
+       "mean_pct": -0.031,
+       "month_low_pct": -0.073,
+       "years_positive": 1,
+       "years": 5,
+       "win_pct": 48.3,
+       "worst_pct": -17.94
+      }
+     }
+    }
+   },
+   "versus": {
+    "rsi_low": {
+     "months": 59,
+     "mean_pct": -0.0,
+     "month_low_pct": -0.048,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.038,
+      "2023": 0.022,
+      "2024": -0.138,
+      "2025": -0.028,
+      "2026": 0.104
+     },
+     "a_mean_pct": 0.023,
+     "month_low_1_67_pct": -0.06,
+     "month_high_1_67_pct": 0.058,
+     "meets": "差を確認できない"
+    },
+    "macd_high": {
+     "months": 59,
+     "mean_pct": 0.024,
+     "month_low_pct": -0.025,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.031,
+      "2023": 0.032,
+      "2024": -0.047,
+      "2025": 0.038,
+      "2026": 0.133
+     },
+     "a_mean_pct": 0.013,
+     "month_low_1_67_pct": -0.043,
+     "month_high_1_67_pct": 0.083,
+     "meets": "差を確認できない"
+    },
+    "atr_limit": {
+     "months": 59,
+     "mean_pct": -0.003,
+     "month_low_pct": -0.012,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.005,
+      "2023": -0.009,
+      "2024": -0.024,
+      "2025": 0.016,
+      "2026": 0.014
+     },
+     "a_mean_pct": 0.006,
+     "month_low_1_67_pct": -0.015,
+     "month_high_1_67_pct": 0.009,
+     "meets": "差を確認できない"
+    },
+    "ref_rsi_high": {
+     "months": 59,
+     "mean_pct": -0.021,
+     "month_low_pct": -0.064,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.04,
+      "2023": -0.016,
+      "2024": -0.074,
+      "2025": -0.031,
+      "2026": 0.063
+     },
+     "a_mean_pct": 0.001,
+     "month_low_1_67_pct": -0.077,
+     "month_high_1_67_pct": 0.028,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_low": {
+     "months": 59,
+     "mean_pct": -0.023,
+     "month_low_pct": -0.069,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.013,
+      "2023": 0.011,
+      "2024": -0.108,
+      "2025": -0.049,
+      "2026": 0.042
+     },
+     "a_mean_pct": -0.039,
+     "month_low_1_67_pct": -0.084,
+     "month_high_1_67_pct": 0.036,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_rising": {
+     "months": 59,
+     "mean_pct": 0.014,
+     "month_low_pct": -0.04,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.044,
+      "2023": -0.01,
+      "2024": -0.07,
+      "2025": -0.015,
+      "2026": 0.121
+     },
+     "a_mean_pct": 0.009,
+     "month_low_1_67_pct": -0.056,
+     "month_high_1_67_pct": 0.074,
+     "meets": "差を確認できない"
+    },
+    "ref_least_gap": {
+     "months": 59,
+     "mean_pct": 0.01,
+     "month_low_pct": -0.042,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.041,
+      "2023": -0.012,
+      "2024": -0.015,
+      "2025": -0.011,
+      "2026": 0.135
+     },
+     "a_mean_pct": 0.029,
+     "month_low_1_67_pct": -0.062,
+     "month_high_1_67_pct": 0.073,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_high_minus_least_gap": {
+     "months": 59,
+     "mean_pct": 0.014,
+     "month_low_pct": -0.014,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.009,
+      "2023": 0.044,
+      "2024": -0.031,
+      "2025": 0.049,
+      "2026": -0.002
+     },
+     "a_mean_pct": -0.016,
+     "month_low_1_67_pct": -0.022,
+     "month_high_1_67_pct": 0.051,
+     "meets": "差を確認できない"
+    },
+    "ref_atr_minus_fixed": {
+     "months": 59,
+     "mean_pct": 0.007,
+     "month_low_pct": -0.002,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.003,
+      "2023": -0.002,
+      "2024": -0.02,
+      "2025": 0.023,
+      "2026": 0.016
+     },
+     "a_mean_pct": 0.003,
+     "month_low_1_67_pct": -0.005,
+     "month_high_1_67_pct": 0.02,
+     "meets": "差を確認できない"
+    }
+   }
+  },
+  "all/day/0.0005": {
+   "rsi_low": {
+    "A": {
+     "n": 3816,
+     "mean_pct": -0.073,
+     "month_low_pct": -0.13,
+     "years_positive": 1,
+     "years": 5,
+     "win_pct": 46.4,
+     "worst_pct": -11.59
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.118,
+     "month_low_pct": -0.168,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 46.7,
+     "worst_pct": -13.11
+    }
+   },
+   "macd_high": {
+    "A": {
+     "n": 3816,
+     "mean_pct": -0.083,
+     "month_low_pct": -0.135,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 46.1,
+     "worst_pct": -9.75
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.093,
+     "month_low_pct": -0.131,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 46.0,
+     "worst_pct": -11.53
+    }
+   },
+   "hash": {
+    "A": {
+     "n": 3816,
+     "mean_pct": -0.096,
+     "month_low_pct": -0.142,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 45.7,
+     "worst_pct": -14.67
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.116,
+     "month_low_pct": -0.168,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 46.4,
+     "worst_pct": -18.99
+    }
+   },
+   "rsi_high": {
+    "A": {
+     "n": 3816,
+     "mean_pct": -0.095,
+     "month_low_pct": -0.139,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 45.8,
+     "worst_pct": -14.82
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.137,
+     "month_low_pct": -0.179,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 45.6,
+     "worst_pct": -18.99
+    }
+   },
+   "macd_low": {
+    "A": {
+     "n": 3816,
+     "mean_pct": -0.135,
+     "month_low_pct": -0.179,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 46.4,
+     "worst_pct": -14.82
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.14,
+     "month_low_pct": -0.193,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 46.7,
+     "worst_pct": -18.99
+    }
+   },
+   "macd_rising": {
+    "A": {
+     "n": 3816,
+     "mean_pct": -0.087,
+     "month_low_pct": -0.129,
+     "years_positive": 1,
+     "years": 5,
+     "win_pct": 44.8,
+     "worst_pct": -14.82
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.104,
+     "month_low_pct": -0.151,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 46.6,
+     "worst_pct": -11.53
+    }
+   },
+   "least_gap": {
+    "A": {
+     "n": 3816,
+     "mean_pct": -0.067,
+     "month_low_pct": -0.104,
+     "years_positive": 1,
+     "years": 5,
+     "win_pct": 46.5,
+     "worst_pct": -8.66
+    },
+    "B": {
+     "n": 4634,
+     "mean_pct": -0.107,
+     "month_low_pct": -0.15,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 45.4,
+     "worst_pct": -12.33
+    }
+   },
+   "limit": {
+    "atr": {
+     "A": {
+      "n": 10998,
+      "mean_pct": -0.054,
+      "month_low_pct": -0.074,
+      "years_positive": 1,
+      "years": 5,
+      "win_pct": 23.7,
+      "worst_pct": -11.59,
+      "fill_pct": 51.9,
+      "depth_pct": 0.88,
+      "per_fill": {
+       "n": 5703,
+       "mean_pct": -0.103,
+       "month_low_pct": -0.142,
+       "years_positive": 1,
+       "years": 5,
+       "win_pct": 45.6,
+       "worst_pct": -11.59
+      }
+     },
+     "B": {
+      "n": 12404,
+      "mean_pct": -0.061,
+      "month_low_pct": -0.078,
+      "years_positive": 0,
+      "years": 5,
+      "win_pct": 23.6,
+      "worst_pct": -14.55,
+      "fill_pct": 50.5,
+      "depth_pct": 0.87,
+      "per_fill": {
+       "n": 6270,
+       "mean_pct": -0.12,
+       "month_low_pct": -0.152,
+       "years_positive": 0,
+       "years": 5,
+       "win_pct": 46.8,
+       "worst_pct": -14.55
+      }
+     }
+    },
+    "page": {
+     "A": {
+      "n": 10998,
+      "mean_pct": -0.059,
+      "month_low_pct": -0.079,
+      "years_positive": 1,
+      "years": 5,
+      "win_pct": 23.3,
+      "worst_pct": -13.37,
+      "fill_pct": 51.8,
+      "depth_pct": 0.85,
+      "per_fill": {
+       "n": 5701,
+       "mean_pct": -0.114,
+       "month_low_pct": -0.153,
+       "years_positive": 1,
+       "years": 5,
+       "win_pct": 45.0,
+       "worst_pct": -13.37
+      }
+     },
+     "B": {
+      "n": 12404,
+      "mean_pct": -0.059,
+      "month_low_pct": -0.076,
+      "years_positive": 0,
+      "years": 5,
+      "win_pct": 23.5,
+      "worst_pct": -16.43,
+      "fill_pct": 50.8,
+      "depth_pct": 0.83,
+      "per_fill": {
+       "n": 6298,
+       "mean_pct": -0.116,
+       "month_low_pct": -0.146,
+       "years_positive": 0,
+       "years": 5,
+       "win_pct": 46.4,
+       "worst_pct": -16.43
+      }
+     }
+    },
+    "fixed": {
+     "A": {
+      "n": 10998,
+      "mean_pct": -0.05,
+      "month_low_pct": -0.072,
+      "years_positive": 0,
+      "years": 5,
+      "win_pct": 20.7,
+      "worst_pct": -14.61,
+      "fill_pct": 45.0,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 4952,
+       "mean_pct": -0.111,
+       "month_low_pct": -0.158,
+       "years_positive": 0,
+       "years": 5,
+       "win_pct": 46.1,
+       "worst_pct": -14.61
+      }
+     },
+     "B": {
+      "n": 12404,
+      "mean_pct": -0.056,
+      "month_low_pct": -0.076,
+      "years_positive": 0,
+      "years": 5,
+      "win_pct": 19.8,
+      "worst_pct": -18.02,
+      "fill_pct": 43.0,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 5339,
+       "mean_pct": -0.131,
+       "month_low_pct": -0.173,
+       "years_positive": 0,
+       "years": 5,
+       "win_pct": 46.0,
+       "worst_pct": -18.02
+      }
+     }
+    }
+   },
+   "versus": {
+    "rsi_low": {
+     "months": 59,
+     "mean_pct": -0.0,
+     "month_low_pct": -0.048,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.038,
+      "2023": 0.022,
+      "2024": -0.138,
+      "2025": -0.028,
+      "2026": 0.104
+     },
+     "a_mean_pct": 0.023,
+     "month_low_1_67_pct": -0.059,
+     "month_high_1_67_pct": 0.058,
+     "meets": "差を確認できない"
+    },
+    "macd_high": {
+     "months": 59,
+     "mean_pct": 0.024,
+     "month_low_pct": -0.025,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.031,
+      "2023": 0.032,
+      "2024": -0.046,
+      "2025": 0.038,
+      "2026": 0.133
+     },
+     "a_mean_pct": 0.013,
+     "month_low_1_67_pct": -0.043,
+     "month_high_1_67_pct": 0.083,
+     "meets": "差を確認できない"
+    },
+    "atr_limit": {
+     "months": 59,
+     "mean_pct": -0.003,
+     "month_low_pct": -0.012,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.006,
+      "2023": -0.009,
+      "2024": -0.024,
+      "2025": 0.018,
+      "2026": 0.015
+     },
+     "a_mean_pct": 0.006,
+     "month_low_1_67_pct": -0.015,
+     "month_high_1_67_pct": 0.009,
+     "meets": "差を確認できない"
+    },
+    "ref_rsi_high": {
+     "months": 59,
+     "mean_pct": -0.021,
+     "month_low_pct": -0.064,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.04,
+      "2023": -0.016,
+      "2024": -0.074,
+      "2025": -0.031,
+      "2026": 0.063
+     },
+     "a_mean_pct": 0.001,
+     "month_low_1_67_pct": -0.077,
+     "month_high_1_67_pct": 0.028,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_low": {
+     "months": 59,
+     "mean_pct": -0.023,
+     "month_low_pct": -0.069,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.013,
+      "2023": 0.011,
+      "2024": -0.107,
+      "2025": -0.049,
+      "2026": 0.042
+     },
+     "a_mean_pct": -0.039,
+     "month_low_1_67_pct": -0.084,
+     "month_high_1_67_pct": 0.036,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_rising": {
+     "months": 59,
+     "mean_pct": 0.014,
+     "month_low_pct": -0.04,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.044,
+      "2023": -0.01,
+      "2024": -0.07,
+      "2025": -0.015,
+      "2026": 0.121
+     },
+     "a_mean_pct": 0.009,
+     "month_low_1_67_pct": -0.056,
+     "month_high_1_67_pct": 0.074,
+     "meets": "差を確認できない"
+    },
+    "ref_least_gap": {
+     "months": 59,
+     "mean_pct": 0.01,
+     "month_low_pct": -0.042,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.041,
+      "2023": -0.012,
+      "2024": -0.015,
+      "2025": -0.01,
+      "2026": 0.135
+     },
+     "a_mean_pct": 0.029,
+     "month_low_1_67_pct": -0.062,
+     "month_high_1_67_pct": 0.073,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_high_minus_least_gap": {
+     "months": 59,
+     "mean_pct": 0.014,
+     "month_low_pct": -0.014,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.009,
+      "2023": 0.044,
+      "2024": -0.031,
+      "2025": 0.049,
+      "2026": -0.002
+     },
+     "a_mean_pct": -0.016,
+     "month_low_1_67_pct": -0.022,
+     "month_high_1_67_pct": 0.051,
+     "meets": "差を確認できない"
+    },
+    "ref_atr_minus_fixed": {
+     "months": 59,
+     "mean_pct": -0.001,
+     "month_low_pct": -0.01,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.004,
+      "2023": -0.013,
+      "2024": -0.026,
+      "2025": 0.012,
+      "2026": 0.012
+     },
+     "a_mean_pct": -0.004,
+     "month_low_1_67_pct": -0.013,
+     "month_high_1_67_pct": 0.012,
+     "meets": "差を確認できない"
+    }
+   }
+  },
+  "page_range/P1/0": {
+   "rsi_low": {
+    "A": {
+     "n": 3589,
+     "mean_pct": -0.015,
+     "month_low_pct": -0.163,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 50.3,
+     "worst_pct": -11.58
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": 0.14,
+     "month_low_pct": 0.059,
+     "years_positive": 5,
+     "years": 5,
+     "win_pct": 53.9,
+     "worst_pct": -17.09
+    }
+   },
+   "macd_high": {
+    "A": {
+     "n": 3589,
+     "mean_pct": -0.015,
+     "month_low_pct": -0.149,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 51.1,
+     "worst_pct": -18.1
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": 0.092,
+     "month_low_pct": 0.012,
+     "years_positive": 5,
+     "years": 5,
+     "win_pct": 53.7,
+     "worst_pct": -17.09
+    }
+   },
+   "hash": {
+    "A": {
+     "n": 3589,
+     "mean_pct": 0.021,
+     "month_low_pct": -0.13,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 50.8,
+     "worst_pct": -16.91
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": 0.126,
+     "month_low_pct": 0.045,
+     "years_positive": 4,
+     "years": 5,
+     "win_pct": 53.6,
+     "worst_pct": -17.09
+    }
+   },
+   "rsi_high": {
+    "A": {
+     "n": 3589,
+     "mean_pct": -0.002,
+     "month_low_pct": -0.127,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 51.3,
+     "worst_pct": -18.1
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": 0.083,
+     "month_low_pct": -0.003,
+     "years_positive": 4,
+     "years": 5,
+     "win_pct": 53.0,
+     "worst_pct": -21.05
+    }
+   },
+   "macd_low": {
+    "A": {
+     "n": 3589,
+     "mean_pct": -0.004,
+     "month_low_pct": -0.16,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 50.6,
+     "worst_pct": -11.61
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": 0.157,
+     "month_low_pct": 0.061,
+     "years_positive": 4,
+     "years": 5,
+     "win_pct": 53.8,
+     "worst_pct": -21.05
+    }
+   },
+   "macd_rising": {
+    "A": {
+     "n": 3589,
+     "mean_pct": 0.006,
+     "month_low_pct": -0.135,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 50.8,
+     "worst_pct": -18.1
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": 0.132,
+     "month_low_pct": 0.039,
+     "years_positive": 4,
+     "years": 5,
+     "win_pct": 54.4,
+     "worst_pct": -21.05
+    }
+   },
+   "least_gap": {
+    "A": {
+     "n": 3589,
+     "mean_pct": -0.016,
+     "month_low_pct": -0.147,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 51.5,
+     "worst_pct": -18.1
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": 0.107,
+     "month_low_pct": 0.024,
+     "years_positive": 4,
+     "years": 5,
+     "win_pct": 53.7,
+     "worst_pct": -17.09
+    }
+   },
+   "limit": {
+    "atr": {
+     "A": {
+      "n": 8890,
+      "mean_pct": -0.103,
+      "month_low_pct": -0.15,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 25.2,
+      "worst_pct": -17.42,
+      "fill_pct": 51.9,
+      "depth_pct": 0.72,
+      "per_fill": {
+       "n": 4616,
+       "mean_pct": -0.199,
+       "month_low_pct": -0.176,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 48.6,
+       "worst_pct": -17.42
+      }
+     },
+     "B": {
+      "n": 9926,
+      "mean_pct": 0.071,
+      "month_low_pct": 0.012,
+      "years_positive": 5,
+      "years": 5,
+      "win_pct": 28.5,
+      "worst_pct": -21.05,
+      "fill_pct": 51.5,
+      "depth_pct": 0.71,
+      "per_fill": {
+       "n": 5111,
+       "mean_pct": 0.139,
+       "month_low_pct": 0.069,
+       "years_positive": 5,
+       "years": 5,
+       "win_pct": 55.3,
+       "worst_pct": -21.05
+      }
+     }
+    },
+    "page": {
+     "A": {
+      "n": 8890,
+      "mean_pct": -0.11,
+      "month_low_pct": -0.145,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 24.8,
+      "worst_pct": -17.61,
+      "fill_pct": 51.2,
+      "depth_pct": 0.73,
+      "per_fill": {
+       "n": 4550,
+       "mean_pct": -0.215,
+       "month_low_pct": -0.164,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 48.5,
+       "worst_pct": -17.61
+      }
+     },
+     "B": {
+      "n": 9926,
+      "mean_pct": 0.077,
+      "month_low_pct": 0.018,
+      "years_positive": 5,
+      "years": 5,
+      "win_pct": 28.5,
+      "worst_pct": -21.05,
+      "fill_pct": 51.1,
+      "depth_pct": 0.71,
+      "per_fill": {
+       "n": 5072,
+       "mean_pct": 0.15,
+       "month_low_pct": 0.082,
+       "years_positive": 5,
+       "years": 5,
+       "win_pct": 55.7,
+       "worst_pct": -21.05
+      }
+     }
+    },
+    "fixed": {
+     "A": {
+      "n": 8890,
+      "mean_pct": -0.093,
+      "month_low_pct": -0.132,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 20.4,
+      "worst_pct": -17.22,
+      "fill_pct": 41.4,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 3683,
+       "mean_pct": -0.224,
+       "month_low_pct": -0.145,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 49.2,
+       "worst_pct": -17.22
+      }
+     },
+     "B": {
+      "n": 9926,
+      "mean_pct": 0.051,
+      "month_low_pct": -0.011,
+      "years_positive": 5,
+      "years": 5,
+      "win_pct": 22.3,
+      "worst_pct": -21.05,
+      "fill_pct": 40.2,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 3993,
+       "mean_pct": 0.127,
+       "month_low_pct": 0.058,
+       "years_positive": 5,
+       "years": 5,
+       "win_pct": 55.3,
+       "worst_pct": -21.05
+      }
+     }
+    }
+   },
+   "versus": {
+    "rsi_low": {
+     "months": 59,
+     "mean_pct": 0.009,
+     "month_low_pct": -0.041,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.078,
+      "2023": -0.039,
+      "2024": 0.075,
+      "2025": -0.072,
+      "2026": 0.025
+     },
+     "a_mean_pct": -0.037,
+     "month_low_1_67_pct": -0.055,
+     "month_high_1_67_pct": 0.077,
+     "meets": "差を確認できない"
+    },
+    "macd_high": {
+     "months": 59,
+     "mean_pct": -0.036,
+     "month_low_pct": -0.087,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.041,
+      "2023": -0.148,
+      "2024": 0.035,
+      "2025": -0.137,
+      "2026": 0.049
+     },
+     "a_mean_pct": -0.036,
+     "month_low_1_67_pct": -0.102,
+     "month_high_1_67_pct": 0.033,
+     "meets": "差を確認できない"
+    },
+    "atr_limit": {
+     "months": 59,
+     "mean_pct": -0.005,
+     "month_low_pct": -0.017,
+     "years_positive": 0,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.005,
+      "2023": -0.009,
+      "2024": -0.0,
+      "2025": -0.0,
+      "2026": -0.014
+     },
+     "a_mean_pct": 0.006,
+     "month_low_1_67_pct": -0.021,
+     "month_high_1_67_pct": 0.011,
+     "meets": "差を確認できない"
+    },
+    "ref_rsi_high": {
+     "months": 59,
+     "mean_pct": -0.044,
+     "month_low_pct": -0.088,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.05,
+      "2023": -0.098,
+      "2024": -0.01,
+      "2025": -0.077,
+      "2026": 0.026
+     },
+     "a_mean_pct": -0.024,
+     "month_low_1_67_pct": -0.101,
+     "month_high_1_67_pct": 0.013,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_low": {
+     "months": 59,
+     "mean_pct": 0.031,
+     "month_low_pct": -0.029,
+     "years_positive": 4,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.042,
+      "2023": 0.029,
+      "2024": 0.074,
+      "2025": 0.069,
+      "2026": 0.025
+     },
+     "a_mean_pct": -0.025,
+     "month_low_1_67_pct": -0.045,
+     "month_high_1_67_pct": 0.103,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_rising": {
+     "months": 59,
+     "mean_pct": 0.002,
+     "month_low_pct": -0.046,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.065,
+      "2023": -0.008,
+      "2024": 0.055,
+      "2025": -0.023,
+      "2026": 0.082
+     },
+     "a_mean_pct": -0.015,
+     "month_low_1_67_pct": -0.064,
+     "month_high_1_67_pct": 0.064,
+     "meets": "差を確認できない"
+    },
+    "ref_least_gap": {
+     "months": 59,
+     "mean_pct": -0.02,
+     "month_low_pct": -0.063,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.012,
+      "2023": -0.046,
+      "2024": -0.04,
+      "2025": -0.06,
+      "2026": 0.043
+     },
+     "a_mean_pct": -0.038,
+     "month_low_1_67_pct": -0.073,
+     "month_high_1_67_pct": 0.037,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_high_minus_least_gap": {
+     "months": 59,
+     "mean_pct": -0.016,
+     "month_low_pct": -0.056,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.029,
+      "2023": -0.102,
+      "2024": 0.075,
+      "2025": -0.077,
+      "2026": 0.006
+     },
+     "a_mean_pct": 0.001,
+     "month_low_1_67_pct": -0.066,
+     "month_high_1_67_pct": 0.037,
+     "meets": "差を確認できない"
+    },
+    "ref_atr_minus_fixed": {
+     "months": 59,
+     "mean_pct": 0.028,
+     "month_low_pct": 0.011,
+     "years_positive": 5,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.007,
+      "2023": 0.051,
+      "2024": 0.002,
+      "2025": 0.029,
+      "2026": 0.011
+     },
+     "a_mean_pct": -0.011,
+     "month_low_1_67_pct": 0.005,
+     "month_high_1_67_pct": 0.051,
+     "meets": "差を確認できない"
+    }
+   }
+  },
+  "page_range/P1/0.0005": {
+   "rsi_low": {
+    "A": {
+     "n": 3589,
+     "mean_pct": -0.115,
+     "month_low_pct": -0.263,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 49.4,
+     "worst_pct": -11.67
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": 0.04,
+     "month_low_pct": -0.041,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 52.8,
+     "worst_pct": -17.18
+    }
+   },
+   "macd_high": {
+    "A": {
+     "n": 3589,
+     "mean_pct": -0.115,
+     "month_low_pct": -0.249,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 50.2,
+     "worst_pct": -18.18
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": -0.008,
+     "month_low_pct": -0.088,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 52.3,
+     "worst_pct": -17.18
+    }
+   },
+   "hash": {
+    "A": {
+     "n": 3589,
+     "mean_pct": -0.079,
+     "month_low_pct": -0.23,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 49.9,
+     "worst_pct": -17.0
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": 0.026,
+     "month_low_pct": -0.055,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 52.5,
+     "worst_pct": -17.18
+    }
+   },
+   "rsi_high": {
+    "A": {
+     "n": 3589,
+     "mean_pct": -0.102,
+     "month_low_pct": -0.227,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 50.5,
+     "worst_pct": -18.18
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": -0.017,
+     "month_low_pct": -0.103,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 51.7,
+     "worst_pct": -21.13
+    }
+   },
+   "macd_low": {
+    "A": {
+     "n": 3589,
+     "mean_pct": -0.104,
+     "month_low_pct": -0.26,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 49.8,
+     "worst_pct": -11.7
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": 0.057,
+     "month_low_pct": -0.039,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 52.7,
+     "worst_pct": -21.13
+    }
+   },
+   "macd_rising": {
+    "A": {
+     "n": 3589,
+     "mean_pct": -0.094,
+     "month_low_pct": -0.235,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 49.8,
+     "worst_pct": -18.18
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": 0.032,
+     "month_low_pct": -0.061,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 53.0,
+     "worst_pct": -21.13
+    }
+   },
+   "least_gap": {
+    "A": {
+     "n": 3589,
+     "mean_pct": -0.116,
+     "month_low_pct": -0.247,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 50.3,
+     "worst_pct": -18.18
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": 0.007,
+     "month_low_pct": -0.076,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 52.3,
+     "worst_pct": -17.18
+    }
+   },
+   "limit": {
+    "atr": {
+     "A": {
+      "n": 8890,
+      "mean_pct": -0.155,
+      "month_low_pct": -0.202,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 24.7,
+      "worst_pct": -17.5,
+      "fill_pct": 51.9,
+      "depth_pct": 0.72,
+      "per_fill": {
+       "n": 4616,
+       "mean_pct": -0.299,
+       "month_low_pct": -0.276,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 47.6,
+       "worst_pct": -17.5
+      }
+     },
+     "B": {
+      "n": 9926,
+      "mean_pct": 0.02,
+      "month_low_pct": -0.04,
+      "years_positive": 3,
+      "years": 5,
+      "win_pct": 27.9,
+      "worst_pct": -21.13,
+      "fill_pct": 51.5,
+      "depth_pct": 0.71,
+      "per_fill": {
+       "n": 5111,
+       "mean_pct": 0.039,
+       "month_low_pct": -0.031,
+       "years_positive": 3,
+       "years": 5,
+       "win_pct": 54.1,
+       "worst_pct": -21.13
+      }
+     }
+    },
+    "page": {
+     "A": {
+      "n": 8890,
+      "mean_pct": -0.161,
+      "month_low_pct": -0.197,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 24.4,
+      "worst_pct": -17.69,
+      "fill_pct": 51.2,
+      "depth_pct": 0.73,
+      "per_fill": {
+       "n": 4550,
+       "mean_pct": -0.314,
+       "month_low_pct": -0.264,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 47.6,
+       "worst_pct": -17.69
+      }
+     },
+     "B": {
+      "n": 9926,
+      "mean_pct": 0.026,
+      "month_low_pct": -0.033,
+      "years_positive": 3,
+      "years": 5,
+      "win_pct": 27.9,
+      "worst_pct": -21.13,
+      "fill_pct": 51.1,
+      "depth_pct": 0.71,
+      "per_fill": {
+       "n": 5072,
+       "mean_pct": 0.05,
+       "month_low_pct": -0.018,
+       "years_positive": 3,
+       "years": 5,
+       "win_pct": 54.5,
+       "worst_pct": -21.13
+      }
+     }
+    },
+    "fixed": {
+     "A": {
+      "n": 8890,
+      "mean_pct": -0.134,
+      "month_low_pct": -0.174,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 20.0,
+      "worst_pct": -17.3,
+      "fill_pct": 41.4,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 3683,
+       "mean_pct": -0.324,
+       "month_low_pct": -0.245,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 48.3,
+       "worst_pct": -17.3
+      }
+     },
+     "B": {
+      "n": 9926,
+      "mean_pct": 0.011,
+      "month_low_pct": -0.052,
+      "years_positive": 3,
+      "years": 5,
+      "win_pct": 21.7,
+      "worst_pct": -21.13,
+      "fill_pct": 40.2,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 3993,
+       "mean_pct": 0.027,
+       "month_low_pct": -0.042,
+       "years_positive": 3,
+       "years": 5,
+       "win_pct": 54.0,
+       "worst_pct": -21.13
+      }
+     }
+    }
+   },
+   "versus": {
+    "rsi_low": {
+     "months": 59,
+     "mean_pct": 0.009,
+     "month_low_pct": -0.041,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.078,
+      "2023": -0.039,
+      "2024": 0.075,
+      "2025": -0.072,
+      "2026": 0.025
+     },
+     "a_mean_pct": -0.037,
+     "month_low_1_67_pct": -0.055,
+     "month_high_1_67_pct": 0.077,
+     "meets": "差を確認できない"
+    },
+    "macd_high": {
+     "months": 59,
+     "mean_pct": -0.036,
+     "month_low_pct": -0.087,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.041,
+      "2023": -0.148,
+      "2024": 0.034,
+      "2025": -0.137,
+      "2026": 0.049
+     },
+     "a_mean_pct": -0.036,
+     "month_low_1_67_pct": -0.102,
+     "month_high_1_67_pct": 0.033,
+     "meets": "差を確認できない"
+    },
+    "atr_limit": {
+     "months": 59,
+     "mean_pct": -0.006,
+     "month_low_pct": -0.017,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.006,
+      "2023": -0.009,
+      "2024": -0.002,
+      "2025": 0.001,
+      "2026": -0.013
+     },
+     "a_mean_pct": 0.006,
+     "month_low_1_67_pct": -0.021,
+     "month_high_1_67_pct": 0.01,
+     "meets": "差を確認できない"
+    },
+    "ref_rsi_high": {
+     "months": 59,
+     "mean_pct": -0.044,
+     "month_low_pct": -0.088,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.05,
+      "2023": -0.098,
+      "2024": -0.01,
+      "2025": -0.077,
+      "2026": 0.026
+     },
+     "a_mean_pct": -0.024,
+     "month_low_1_67_pct": -0.101,
+     "month_high_1_67_pct": 0.013,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_low": {
+     "months": 59,
+     "mean_pct": 0.031,
+     "month_low_pct": -0.029,
+     "years_positive": 4,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.042,
+      "2023": 0.029,
+      "2024": 0.074,
+      "2025": 0.069,
+      "2026": 0.025
+     },
+     "a_mean_pct": -0.025,
+     "month_low_1_67_pct": -0.045,
+     "month_high_1_67_pct": 0.103,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_rising": {
+     "months": 59,
+     "mean_pct": 0.002,
+     "month_low_pct": -0.046,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.065,
+      "2023": -0.008,
+      "2024": 0.055,
+      "2025": -0.023,
+      "2026": 0.082
+     },
+     "a_mean_pct": -0.015,
+     "month_low_1_67_pct": -0.064,
+     "month_high_1_67_pct": 0.064,
+     "meets": "差を確認できない"
+    },
+    "ref_least_gap": {
+     "months": 59,
+     "mean_pct": -0.02,
+     "month_low_pct": -0.063,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.012,
+      "2023": -0.046,
+      "2024": -0.04,
+      "2025": -0.06,
+      "2026": 0.043
+     },
+     "a_mean_pct": -0.038,
+     "month_low_1_67_pct": -0.072,
+     "month_high_1_67_pct": 0.037,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_high_minus_least_gap": {
+     "months": 59,
+     "mean_pct": -0.016,
+     "month_low_pct": -0.056,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.029,
+      "2023": -0.102,
+      "2024": 0.075,
+      "2025": -0.077,
+      "2026": 0.006
+     },
+     "a_mean_pct": 0.001,
+     "month_low_1_67_pct": -0.066,
+     "month_high_1_67_pct": 0.037,
+     "meets": "差を確認できない"
+    },
+    "ref_atr_minus_fixed": {
+     "months": 59,
+     "mean_pct": 0.017,
+     "month_low_pct": -0.0,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.003,
+      "2023": 0.038,
+      "2024": -0.009,
+      "2025": 0.015,
+      "2026": 0.002
+     },
+     "a_mean_pct": -0.021,
+     "month_low_1_67_pct": -0.006,
+     "month_high_1_67_pct": 0.04,
+     "meets": "差を確認できない"
+    }
+   }
+  },
+  "page_range/day/0": {
+   "rsi_low": {
+    "A": {
+     "n": 3597,
+     "mean_pct": 0.004,
+     "month_low_pct": -0.036,
+     "years_positive": 4,
+     "years": 5,
+     "win_pct": 47.3,
+     "worst_pct": -8.75
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": -0.019,
+     "month_low_pct": -0.062,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 48.7,
+     "worst_pct": -11.68
+    }
+   },
+   "macd_high": {
+    "A": {
+     "n": 3597,
+     "mean_pct": 0.001,
+     "month_low_pct": -0.035,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 47.6,
+     "worst_pct": -7.04
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": -0.0,
+     "month_low_pct": -0.038,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 47.9,
+     "worst_pct": -6.91
+    }
+   },
+   "hash": {
+    "A": {
+     "n": 3597,
+     "mean_pct": 0.009,
+     "month_low_pct": -0.018,
+     "years_positive": 4,
+     "years": 5,
+     "win_pct": 47.5,
+     "worst_pct": -7.97
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": -0.009,
+     "month_low_pct": -0.047,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 48.6,
+     "worst_pct": -11.68
+    }
+   },
+   "rsi_high": {
+    "A": {
+     "n": 3597,
+     "mean_pct": -0.005,
+     "month_low_pct": -0.029,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 47.1,
+     "worst_pct": -7.04
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": -0.001,
+     "month_low_pct": -0.045,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 48.8,
+     "worst_pct": -6.86
+    }
+   },
+   "macd_low": {
+    "A": {
+     "n": 3597,
+     "mean_pct": -0.0,
+     "month_low_pct": -0.038,
+     "years_positive": 4,
+     "years": 5,
+     "win_pct": 48.1,
+     "worst_pct": -8.75
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": -0.006,
+     "month_low_pct": -0.05,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 49.2,
+     "worst_pct": -11.68
+    }
+   },
+   "macd_rising": {
+    "A": {
+     "n": 3597,
+     "mean_pct": 0.011,
+     "month_low_pct": -0.014,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 46.8,
+     "worst_pct": -7.04
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": 0.017,
+     "month_low_pct": -0.025,
+     "years_positive": 4,
+     "years": 5,
+     "win_pct": 48.9,
+     "worst_pct": -11.68
+    }
+   },
+   "least_gap": {
+    "A": {
+     "n": 3597,
+     "mean_pct": 0.005,
+     "month_low_pct": -0.016,
+     "years_positive": 2,
+     "years": 5,
+     "win_pct": 47.4,
+     "worst_pct": -7.04
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": 0.008,
+     "month_low_pct": -0.034,
+     "years_positive": 3,
+     "years": 5,
+     "win_pct": 48.5,
+     "worst_pct": -6.91
+    }
+   },
+   "limit": {
+    "atr": {
+     "A": {
+      "n": 8890,
+      "mean_pct": -0.006,
+      "month_low_pct": -0.02,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 25.0,
+      "worst_pct": -7.97,
+      "fill_pct": 52.0,
+      "depth_pct": 0.72,
+      "per_fill": {
+       "n": 4625,
+       "mean_pct": -0.011,
+       "month_low_pct": -0.037,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 48.1,
+       "worst_pct": -7.97
+      }
+     },
+     "B": {
+      "n": 9926,
+      "mean_pct": -0.006,
+      "month_low_pct": -0.048,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 25.6,
+      "worst_pct": -12.43,
+      "fill_pct": 51.5,
+      "depth_pct": 0.71,
+      "per_fill": {
+       "n": 5111,
+       "mean_pct": -0.012,
+       "month_low_pct": -0.078,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 49.7,
+       "worst_pct": -12.43
+      }
+     }
+    },
+    "page": {
+     "A": {
+      "n": 8890,
+      "mean_pct": -0.01,
+      "month_low_pct": -0.025,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 24.2,
+      "worst_pct": -7.97,
+      "fill_pct": 51.3,
+      "depth_pct": 0.73,
+      "per_fill": {
+       "n": 4558,
+       "mean_pct": -0.019,
+       "month_low_pct": -0.043,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 47.2,
+       "worst_pct": -7.97
+      }
+     },
+     "B": {
+      "n": 9926,
+      "mean_pct": -0.003,
+      "month_low_pct": -0.045,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 25.4,
+      "worst_pct": -12.43,
+      "fill_pct": 51.1,
+      "depth_pct": 0.71,
+      "per_fill": {
+       "n": 5072,
+       "mean_pct": -0.006,
+       "month_low_pct": -0.068,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 49.8,
+       "worst_pct": -12.43
+      }
+     }
+    },
+    "fixed": {
+     "A": {
+      "n": 8890,
+      "mean_pct": -0.004,
+      "month_low_pct": -0.022,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 20.0,
+      "worst_pct": -7.97,
+      "fill_pct": 41.5,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 3691,
+       "mean_pct": -0.009,
+       "month_low_pct": -0.035,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 48.2,
+       "worst_pct": -7.97
+      }
+     },
+     "B": {
+      "n": 9926,
+      "mean_pct": -0.009,
+      "month_low_pct": -0.053,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 19.6,
+      "worst_pct": -12.43,
+      "fill_pct": 40.2,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 3993,
+       "mean_pct": -0.022,
+       "month_low_pct": -0.094,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 48.6,
+       "worst_pct": -12.43
+      }
+     }
+    }
+   },
+   "versus": {
+    "rsi_low": {
+     "months": 59,
+     "mean_pct": -0.01,
+     "month_low_pct": -0.039,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.027,
+      "2023": 0.014,
+      "2024": -0.099,
+      "2025": -0.043,
+      "2026": 0.058
+     },
+     "a_mean_pct": -0.005,
+     "month_low_1_67_pct": -0.047,
+     "month_high_1_67_pct": 0.025,
+     "meets": "差を確認できない"
+    },
+    "macd_high": {
+     "months": 59,
+     "mean_pct": 0.009,
+     "month_low_pct": -0.02,
+     "years_positive": 4,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.022,
+      "2023": -0.038,
+      "2024": 0.008,
+      "2025": 0.003,
+      "2026": 0.055
+     },
+     "a_mean_pct": -0.008,
+     "month_low_1_67_pct": -0.03,
+     "month_high_1_67_pct": 0.046,
+     "meets": "差を確認できない"
+    },
+    "atr_limit": {
+     "months": 59,
+     "mean_pct": -0.002,
+     "month_low_pct": -0.009,
+     "years_positive": 0,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.001,
+      "2023": -0.01,
+      "2024": -0.002,
+      "2025": -0.002,
+      "2026": -0.001
+     },
+     "a_mean_pct": 0.004,
+     "month_low_1_67_pct": -0.01,
+     "month_high_1_67_pct": 0.007,
+     "meets": "差を確認できない"
+    },
+    "ref_rsi_high": {
+     "months": 59,
+     "mean_pct": 0.007,
+     "month_low_pct": -0.023,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.024,
+      "2023": -0.03,
+      "2024": 0.01,
+      "2025": -0.002,
+      "2026": 0.099
+     },
+     "a_mean_pct": -0.015,
+     "month_low_1_67_pct": -0.03,
+     "month_high_1_67_pct": 0.046,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_low": {
+     "months": 59,
+     "mean_pct": 0.003,
+     "month_low_pct": -0.026,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.038,
+      "2023": 0.02,
+      "2024": -0.032,
+      "2025": -0.004,
+      "2026": 0.081
+     },
+     "a_mean_pct": -0.009,
+     "month_low_1_67_pct": -0.035,
+     "month_high_1_67_pct": 0.038,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_rising": {
+     "months": 59,
+     "mean_pct": 0.026,
+     "month_low_pct": -0.004,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.025,
+      "2023": 0.008,
+      "2024": -0.013,
+      "2025": -0.002,
+      "2026": 0.126
+     },
+     "a_mean_pct": 0.002,
+     "month_low_1_67_pct": -0.013,
+     "month_high_1_67_pct": 0.067,
+     "meets": "差を確認できない"
+    },
+    "ref_least_gap": {
+     "months": 59,
+     "mean_pct": 0.015,
+     "month_low_pct": -0.015,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.018,
+      "2023": -0.003,
+      "2024": 0.022,
+      "2025": 0.013,
+      "2026": 0.079
+     },
+     "a_mean_pct": -0.004,
+     "month_low_1_67_pct": -0.025,
+     "month_high_1_67_pct": 0.054,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_high_minus_least_gap": {
+     "months": 59,
+     "mean_pct": -0.006,
+     "month_low_pct": -0.026,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.041,
+      "2023": -0.035,
+      "2024": -0.014,
+      "2025": -0.01,
+      "2026": -0.024
+     },
+     "a_mean_pct": -0.004,
+     "month_low_1_67_pct": -0.032,
+     "month_high_1_67_pct": 0.022,
+     "meets": "差を確認できない"
+    },
+    "ref_atr_minus_fixed": {
+     "months": 59,
+     "mean_pct": 0.007,
+     "month_low_pct": -0.001,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.0,
+      "2023": 0.005,
+      "2024": -0.003,
+      "2025": 0.015,
+      "2026": -0.003
+     },
+     "a_mean_pct": -0.002,
+     "month_low_1_67_pct": -0.003,
+     "month_high_1_67_pct": 0.018,
+     "meets": "差を確認できない"
+    }
+   }
+  },
+  "page_range/day/0.0005": {
+   "rsi_low": {
+    "A": {
+     "n": 3597,
+     "mean_pct": -0.096,
+     "month_low_pct": -0.136,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 45.1,
+     "worst_pct": -8.84
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": -0.119,
+     "month_low_pct": -0.162,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 46.4,
+     "worst_pct": -11.77
+    }
+   },
+   "macd_high": {
+    "A": {
+     "n": 3597,
+     "mean_pct": -0.098,
+     "month_low_pct": -0.135,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 45.5,
+     "worst_pct": -7.14
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": -0.1,
+     "month_low_pct": -0.138,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 45.3,
+     "worst_pct": -7.0
+    }
+   },
+   "hash": {
+    "A": {
+     "n": 3597,
+     "mean_pct": -0.091,
+     "month_low_pct": -0.118,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 45.3,
+     "worst_pct": -8.06
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": -0.109,
+     "month_low_pct": -0.147,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 46.0,
+     "worst_pct": -11.77
+    }
+   },
+   "rsi_high": {
+    "A": {
+     "n": 3597,
+     "mean_pct": -0.105,
+     "month_low_pct": -0.129,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 45.5,
+     "worst_pct": -7.14
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": -0.101,
+     "month_low_pct": -0.145,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 46.2,
+     "worst_pct": -6.95
+    }
+   },
+   "macd_low": {
+    "A": {
+     "n": 3597,
+     "mean_pct": -0.1,
+     "month_low_pct": -0.138,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 46.3,
+     "worst_pct": -8.84
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": -0.106,
+     "month_low_pct": -0.15,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 47.0,
+     "worst_pct": -11.77
+    }
+   },
+   "macd_rising": {
+    "A": {
+     "n": 3597,
+     "mean_pct": -0.089,
+     "month_low_pct": -0.114,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 44.9,
+     "worst_pct": -7.14
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": -0.083,
+     "month_low_pct": -0.124,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 46.3,
+     "worst_pct": -11.77
+    }
+   },
+   "least_gap": {
+    "A": {
+     "n": 3597,
+     "mean_pct": -0.095,
+     "month_low_pct": -0.116,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 45.8,
+     "worst_pct": -7.14
+    },
+    "B": {
+     "n": 4438,
+     "mean_pct": -0.092,
+     "month_low_pct": -0.134,
+     "years_positive": 0,
+     "years": 5,
+     "win_pct": 45.6,
+     "worst_pct": -7.0
+    }
+   },
+   "limit": {
+    "atr": {
+     "A": {
+      "n": 8890,
+      "mean_pct": -0.058,
+      "month_low_pct": -0.072,
+      "years_positive": 1,
+      "years": 5,
+      "win_pct": 23.6,
+      "worst_pct": -8.06,
+      "fill_pct": 52.0,
+      "depth_pct": 0.72,
+      "per_fill": {
+       "n": 4625,
+       "mean_pct": -0.111,
+       "month_low_pct": -0.137,
+       "years_positive": 1,
+       "years": 5,
+       "win_pct": 45.4,
+       "worst_pct": -8.06
+      }
+     },
+     "B": {
+      "n": 9926,
+      "mean_pct": -0.058,
+      "month_low_pct": -0.099,
+      "years_positive": 0,
+      "years": 5,
+      "win_pct": 24.2,
+      "worst_pct": -12.52,
+      "fill_pct": 51.5,
+      "depth_pct": 0.71,
+      "per_fill": {
+       "n": 5111,
+       "mean_pct": -0.112,
+       "month_low_pct": -0.178,
+       "years_positive": 0,
+       "years": 5,
+       "win_pct": 47.0,
+       "worst_pct": -12.52
+      }
+     }
+    },
+    "page": {
+     "A": {
+      "n": 8890,
+      "mean_pct": -0.061,
+      "month_low_pct": -0.075,
+      "years_positive": 1,
+      "years": 5,
+      "win_pct": 22.8,
+      "worst_pct": -8.06,
+      "fill_pct": 51.3,
+      "depth_pct": 0.73,
+      "per_fill": {
+       "n": 4558,
+       "mean_pct": -0.119,
+       "month_low_pct": -0.143,
+       "years_positive": 1,
+       "years": 5,
+       "win_pct": 44.6,
+       "worst_pct": -8.06
+      }
+     },
+     "B": {
+      "n": 9926,
+      "mean_pct": -0.054,
+      "month_low_pct": -0.096,
+      "years_positive": 0,
+      "years": 5,
+      "win_pct": 23.9,
+      "worst_pct": -12.52,
+      "fill_pct": 51.1,
+      "depth_pct": 0.71,
+      "per_fill": {
+       "n": 5072,
+       "mean_pct": -0.105,
+       "month_low_pct": -0.168,
+       "years_positive": 0,
+       "years": 5,
+       "win_pct": 46.8,
+       "worst_pct": -12.52
+      }
+     }
+    },
+    "fixed": {
+     "A": {
+      "n": 8890,
+      "mean_pct": -0.045,
+      "month_low_pct": -0.063,
+      "years_positive": 2,
+      "years": 5,
+      "win_pct": 19.1,
+      "worst_pct": -8.06,
+      "fill_pct": 41.5,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 3691,
+       "mean_pct": -0.109,
+       "month_low_pct": -0.135,
+       "years_positive": 2,
+       "years": 5,
+       "win_pct": 45.9,
+       "worst_pct": -8.06
+      }
+     },
+     "B": {
+      "n": 9926,
+      "mean_pct": -0.049,
+      "month_low_pct": -0.093,
+      "years_positive": 0,
+      "years": 5,
+      "win_pct": 18.6,
+      "worst_pct": -12.52,
+      "fill_pct": 40.2,
+      "depth_pct": 1.0,
+      "per_fill": {
+       "n": 3993,
+       "mean_pct": -0.122,
+       "month_low_pct": -0.194,
+       "years_positive": 0,
+       "years": 5,
+       "win_pct": 46.1,
+       "worst_pct": -12.52
+      }
+     }
+    }
+   },
+   "versus": {
+    "rsi_low": {
+     "months": 59,
+     "mean_pct": -0.01,
+     "month_low_pct": -0.039,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.027,
+      "2023": 0.014,
+      "2024": -0.099,
+      "2025": -0.043,
+      "2026": 0.057
+     },
+     "a_mean_pct": -0.005,
+     "month_low_1_67_pct": -0.047,
+     "month_high_1_67_pct": 0.025,
+     "meets": "差を確認できない"
+    },
+    "macd_high": {
+     "months": 59,
+     "mean_pct": 0.009,
+     "month_low_pct": -0.02,
+     "years_positive": 4,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.022,
+      "2023": -0.038,
+      "2024": 0.008,
+      "2025": 0.003,
+      "2026": 0.055
+     },
+     "a_mean_pct": -0.008,
+     "month_low_1_67_pct": -0.03,
+     "month_high_1_67_pct": 0.045,
+     "meets": "差を確認できない"
+    },
+    "atr_limit": {
+     "months": 59,
+     "mean_pct": -0.003,
+     "month_low_pct": -0.009,
+     "years_positive": 0,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.003,
+      "2023": -0.01,
+      "2024": -0.003,
+      "2025": -0.001,
+      "2026": -0.001
+     },
+     "a_mean_pct": 0.003,
+     "month_low_1_67_pct": -0.01,
+     "month_high_1_67_pct": 0.006,
+     "meets": "差を確認できない"
+    },
+    "ref_rsi_high": {
+     "months": 59,
+     "mean_pct": 0.007,
+     "month_low_pct": -0.023,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.024,
+      "2023": -0.03,
+      "2024": 0.01,
+      "2025": -0.002,
+      "2026": 0.099
+     },
+     "a_mean_pct": -0.015,
+     "month_low_1_67_pct": -0.03,
+     "month_high_1_67_pct": 0.046,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_low": {
+     "months": 59,
+     "mean_pct": 0.003,
+     "month_low_pct": -0.026,
+     "years_positive": 2,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.038,
+      "2023": 0.02,
+      "2024": -0.032,
+      "2025": -0.004,
+      "2026": 0.081
+     },
+     "a_mean_pct": -0.009,
+     "month_low_1_67_pct": -0.035,
+     "month_high_1_67_pct": 0.038,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_rising": {
+     "months": 59,
+     "mean_pct": 0.026,
+     "month_low_pct": -0.004,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.025,
+      "2023": 0.008,
+      "2024": -0.013,
+      "2025": -0.002,
+      "2026": 0.126
+     },
+     "a_mean_pct": 0.002,
+     "month_low_1_67_pct": -0.013,
+     "month_high_1_67_pct": 0.067,
+     "meets": "差を確認できない"
+    },
+    "ref_least_gap": {
+     "months": 59,
+     "mean_pct": 0.015,
+     "month_low_pct": -0.015,
+     "years_positive": 3,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.018,
+      "2023": -0.003,
+      "2024": 0.022,
+      "2025": 0.013,
+      "2026": 0.079
+     },
+     "a_mean_pct": -0.004,
+     "month_low_1_67_pct": -0.025,
+     "month_high_1_67_pct": 0.053,
+     "meets": "差を確認できない"
+    },
+    "ref_macd_high_minus_least_gap": {
+     "months": 59,
+     "mean_pct": -0.006,
+     "month_low_pct": -0.026,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": 0.04,
+      "2023": -0.035,
+      "2024": -0.014,
+      "2025": -0.01,
+      "2026": -0.024
+     },
+     "a_mean_pct": -0.004,
+     "month_low_1_67_pct": -0.032,
+     "month_high_1_67_pct": 0.022,
+     "meets": "差を確認できない"
+    },
+    "ref_atr_minus_fixed": {
+     "months": 59,
+     "mean_pct": -0.004,
+     "month_low_pct": -0.011,
+     "years_positive": 1,
+     "years": 5,
+     "by_year_pct": {
+      "2022": -0.01,
+      "2023": -0.008,
+      "2024": -0.014,
+      "2025": 0.001,
+      "2026": -0.012
+     },
+     "a_mean_pct": -0.013,
+     "month_low_1_67_pct": -0.014,
+     "month_high_1_67_pct": 0.006,
+     "meets": "差を確認できない"
+    }
+   }
+  }
+ }
+}
