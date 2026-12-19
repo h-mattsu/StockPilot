@@ -39,10 +39,11 @@ The order and the prices are arithmetic, not a validated method:
   ``SELL_GUIDE``, fixed text. Its figures are exploratory (2017-2026, seen data: a -1% limit filled on a stock below its
   20-day average moving 0.5-3% a day), not a validated rule.
 - Deep limits (2026-12-19, the user's choice, not validated): a stock moving ``RANGE_MAX`` (3%) or more a day gets no
-  ordinary limit. Once its buy conditions are met it goes to a table of its own with one limit, as deep as the largest
-  fall from a close to the next low in the last 60 sessions, to be sold at the close of the day it fills. Over
-  2017-2026 (seen data) such limits filled on about 3% of the days; sold at that close they averaged +0.06..+0.28%,
-  held under the +3%/-5%/3-session plan -0.35..-1.64%.
+  ordinary limit but one ``DEEP_DEPTH`` (7%) under the close, to be sold at the close of the day it fills; recommended
+  only once its buy conditions are met and it closed below its 20-day average, the others are listed as passed over.
+  Over 2017-2026 (seen data, stocks whose forecast was at least last year's profit and not cut) such limits filled on
+  4-10% of the days and sold at that close averaged +0.34..+0.52%. ``DEEP_AFTER`` is how often the price then came back
+  or fell further. Held three days they averaged more only through market-wide falls: about 0 on the other days.
 """
 
 from datetime import date, datetime, timedelta
@@ -59,6 +60,10 @@ RANGE_DAYS = 20
 RANGE_MIN = 0.005  # a stock moving less than this a day (high - low) hardly trades: not a candidate (the user, 2026-12-19)
 RANGE_MAX = 0.03  # from this daily range on: only the deep limit, sold the same day
 DEEP_MAX = 2  # deep limits resting at once, apart from the ordinary orders
+DEEP_DEPTH = 0.07
+# After a deep fill: the change from the purchase, the share there at that day's close (for the fall: touched that day),
+# the share that touched it within three sessions. The worse of 2017-2021 and 2022-2026 (exploratory, seen data).
+DEEP_AFTER = ((0.01, 38, 80), (0.03, 20, 66), (0.05, 9, 54), (-0.05, 16, 48))
 # TSE daily price limits by the previous close (below the first number: that many yen up or down).
 PRICE_LIMITS = ((100, 30), (200, 50), (500, 80), (700, 100), (1000, 150), (1500, 300), (2000, 400), (3000, 500),
                 (5000, 700), (7000, 1000), (10000, 1500), (15000, 3000), (20000, 4000), (30000, 5000), (50000, 7000))
@@ -216,17 +221,14 @@ def daily_range(bars):
     return sum((b[2] - b[3]) / b[4] for b in last) / len(last) if len(last) == RANGE_DAYS else None
 
 
-def deep_limit(close, history, ceiling=None):
-    """The limit as deep as the largest fall from a close to the next low in the last ``LOOKBACK`` sessions; None with
-    less history, at or below the day's price limit (the order would be refused) or without any fall."""
-    pairs = list(zip(history[:-1], history[1:]))[-LOOKBACK:]
+def deep_limit(close, ceiling=None):
+    """The limit ``DEEP_DEPTH`` under the close, never above the user's own price; None at or below the day's price
+    limit (the order would be refused)."""
     width = next((w for top, w in PRICE_LIMITS if close < top), None)
-    if len(pairs) < LOOKBACK or width is None:
-        return None
-    price = tick_floor(close * min(nxt[3] / now[4] for now, nxt in pairs))
+    price = tick_floor(round(close * (1 - DEEP_DEPTH), 6))  # 1,000 yen: 930, not 929.99
     if ceiling is not None:
         price = min(price, tick_floor(ceiling))
-    if not close - width < price < close:
+    if width is None or not close - width < price < close:
         return None
     return dict(price=price, depth_pct=100 * (1 - price / close))
 
@@ -332,7 +334,10 @@ def build(report, watch_entries, bars, screen_rank=None):
         row["still"] = moves is not None and moves < RANGE_MIN
         row["wide"] = moves is not None and moves >= RANGE_MAX
         row["range_pct"] = None if moves is None else 100 * moves
-        row["deep"] = deep_limit(close, history, ceiling) if row["wide"] else None
+        row["deep"] = deep_limit(close, ceiling) if row["wide"] else None
+        if row["deep"]:
+            depth = row["deep"]["depth_pct"] / 100
+            row["deep"]["fill"] = fill_rates(history, (depth,)).get(depth)
         max_yen = report["watchlist"].get("rules", {}).get("max_yen")
         row["lot_yen"] = round(pick["price"] * 100)
         row["max_yen"] = max_yen
@@ -543,31 +548,43 @@ def sim_section(rows):
 
 
 def deep_section(rows):
-    """The stocks that move 3% or more a day and met their conditions: one deep limit each, sold the same day."""
+    """The stocks that move 3% or more a day: which of them suit one deep limit sold the same day, and what followed
+    such purchases in the past."""
     out = ["## 深い指値・当日売り（値動きの大きい銘柄）", "",
-           f"1日の値幅が平均3%以上で、買う条件を満たした銘柄です。普通の注文とは別に、**最大{DEEP_MAX}銘柄**まで。", ""]
-    found = [r for r in ordered(rows) if r["group"] == 0 and r.get("wide")]
+           f"1日の値幅が平均3%以上のリスクが高い銘柄は、終値の−{100 * DEEP_DEPTH:g}%の指値だけをおすすめします。"
+           f"普通の注文とは別に、**最大{DEEP_MAX}銘柄**まで。**買えたら、その日の引けで売ります**。", ""]
+    found = [r for r in ordered(rows) if r["group"] in (0, 1) and r.get("wide")]
     if not found:
         return out + ["今日の該当はありません。", ""]
-    out += ["| 銘柄 | 注文 | 1日の値幅 | 終値 | 深い指値（終値から） | 100株の金額 |", "| --- | --- | --- | --- | --- | --- |"]
+    after = [f"{'さらに−' if pct < 0 else '+'}{100 * abs(pct):g}%<br>当日{day}%・3日{three}%" for pct, day, three in DEEP_AFTER]
+    out += [f"| 銘柄 | おすすめ | 深い指値<br>（終値から） | 届いた<br>割合 | {' | '.join(after)} |", "|" + " --- |" * (4 + len(after))]
     chosen = 0
     for r in found:
-        deep = r["deep"]
-        if deep is None:
-            out.append(f"| {label(r)} | 置かない（指値を出せない） | {r['range_pct']:.1f}% | {yen(r['close'])}円 | — | — |")
+        deep, stock = r["deep"], f"{label(r)}<br>終値 {yen(r['close'])}円<br>値幅 {r['range_pct']:.1f}%"
+        why = ("買う条件の前" if r["group"] == 1 else "20日平均より上" if r["sma20"] is None or r["close"] >= r["sma20"]
+               else "指値を出せない" if deep is None else "金額の上限超え" if r["deep_over_yen"] else None)
+        if why:
+            out.append(f"| {stock} | 見送り<br>{why}" + " | —" * (2 + len(after)) + " |")
             continue
-        use = not r["deep_over_yen"] and chosen < DEEP_MAX
+        use = chosen < DEEP_MAX
         chosen += use
-        order = "**候補**" if use else "置かない（上限超え）" if r["deep_over_yen"] else "控え"
-        out.append(f"| {label(r)} | {order} | {r['range_pct']:.1f}% | {yen(r['close'])}円 | "
-                   f"**{yen(deep['price'])}円**（−{deep['depth_pct']:.1f}%） | {deep['price'] / 100:.1f}万円 |")
+        stop = (r.get("cancel_terms") or {}).get("below")
+        note = f"<br>監視をやめる{yen(stop)}円より下" if stop and deep["price"] < stop else ""
+        prices = " | ".join(f"{yen(tick_floor(round(deep['price'] * (1 + pct), 6)))}円" for pct, _, _ in DEEP_AFTER)
+        fill = "—" if deep["fill"] is None else f"{100 * deep['fill']:.0f}%"
+        out.append(f"| {stock} | {'**おすすめ**' if use else '控え'}{note} | **{yen(deep['price'])}円**<br>"
+                   f"−{deep['depth_pct']:.1f}% | {fill} | {prices} |")
     return out + [
         "",
-        "- **指値の決め方** 過去60日で、終値から翌日の安値まで一番大きく下げた日と同じ深さ。それより下がらないという意味ではありません。",
-        "- **買えたら** その日の引けで必ず売ります（引成）。翌日に持ち越しません。約定に気づけない日は注文を置きません。",
+        "- **おすすめの条件** 買う条件を満たし、終値が20日平均より下の銘柄だけです。20日平均より上の銘柄は、過去に同じ買い方をしても利益がほぼ出ていません。",
+        "- **表の見方** 右の4列は、深い指値で買えた場合の値段と、過去にそこまで動いた割合です。「当日」は、上がる方は引け値、下がる方は安値で数えています。"
+        "「3日」は3営業日以内に一度でも届いた割合で、同じ取引が上と下の両方に入ることがあります。銘柄ごとではなく、似た銘柄全体の数字です（2つの期間の悪い方）。",
+        "- **戻らなかった場合** 3日以内に一度も買値を上回らず、−5%以下まで下げたのは13〜14%でした。",
+        "- **買えたら** その日の引けで必ず売ります（引成）。翌日に持ち越しません。約定に気づけない日は注文を置きません。"
+        "3日持つと戻る回数は増えますが、相場全体の急落の日を除くと平均はほぼ0で、20回に1回は−13%以上の損でした。",
         "- **取り消す** 朝と約定後に開示を確かめ、決算・下方修正などの悪い材料が出ていたら取り消します（約定後なら引けを待たずに売るか判断します）。",
-        "- **過去の数字** 2017〜2026年の既に見たデータで、約定は約3%の日。当日の引けで売ると1回平均 +0.06〜+0.28%、"
-        "20回に1回は −6〜−9%以上の損（損切りの逆指値なしで計算）。正式な検証ではなく、偶然の可能性があります。",
+        "- **過去の数字** 2017〜2026年の既に見たデータで、利益予想が前期以上・下方修正なしの銘柄の集計です。約定は4〜10%の日。"
+        "当日の引けで売ると1回平均 +0.3〜+0.5%、20回に1回は−6%以上の損（損切りの逆指値なしで計算）。正式な検証ではなく、偶然の可能性があります。",
         ""]
 
 
@@ -587,7 +604,7 @@ def body(rows, market=(), history=()):
         "「下げる」は、約定しなくてもよいので安く買いたい日のための1段深い指値と、過去60日で届いた割合です。"
         "安く買えますが約定は減り、過去の日足では深くしても1回平均はほぼ変わりませんでした。",
         "下の表の「待つ」の指値は参考値で、まだ注文しません。終値条件を満たした日の終値で計算し直します。",
-        "1日の値幅が平均3%以上の銘柄には、ここでは指値を出しません。条件を満たしたら、下の「深い指値・当日売り」の表に出します。",
+        "1日の値幅が平均3%以上の銘柄には、ここでは指値を出しません。下の「深い指値・当日売り」の表で、おすすめか見送りかを出します。",
         "「届いた割合」は過去60日のうち翌日にその値段まで下がった日の割合です。100株の金額は、指値の100倍です。",
         "赤い列の％は終値から、青い列の見出しの％は買えた値段（その行の買いの指値）から見たもので、値段の下の％は過去に届いた割合です。違う値段で買えたら、買えた値段から計算し直します。"
         "利益確定は3つのうち1つだけを選び、損切りの逆指値と一緒に置きます。迷ったら「基本」です。",
