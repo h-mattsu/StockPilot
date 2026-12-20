@@ -1,0 +1,643 @@
+{
+ "version": "mini-swing-v9",
+ "protocol_sha256": "342912f24454d67717a6928c6d31e9e189bb51abc8f9ad8b365a39a15fa10bc3",
+ "first_buy_day": "2024-12-20",
+ "last_buy_day": "2026-11-30",
+ "counts": {
+  "days": 470,
+  "orders": 4524,
+  "checked": 4524,
+  "fills": 1573,
+  "split": 0,
+  "matched_pct": 100.0
+ },
+ "verdicts": {
+  "今の売り方": {
+   "verdict": "確認できない",
+   "strict": {
+    "mean_pct": -0.016,
+    "first_half_pct": 0.034,
+    "second_half_pct": -0.068,
+    "low_1_pct": -0.09,
+    "high_1_pct": 0.064
+   },
+   "lenient": {
+    "mean_pct": -0.001,
+    "first_half_pct": 0.045,
+    "second_half_pct": -0.049,
+    "low_1_pct": -0.072,
+    "high_1_pct": 0.076
+   }
+  },
+  "損切り−2%": {
+   "verdict": "差を確認できない",
+   "strict": {
+    "mean_pct": -0.008,
+    "first_half_pct": -0.01,
+    "second_half_pct": -0.007,
+    "low_1_pct": -0.028,
+    "high_1_pct": 0.009
+   },
+   "lenient": {
+    "mean_pct": -0.005,
+    "first_half_pct": -0.01,
+    "second_half_pct": -0.0,
+    "low_1_pct": -0.024,
+    "high_1_pct": 0.01
+   }
+  },
+  "利益確定+0.5%": {
+   "verdict": "差を確認できない",
+   "strict": {
+    "mean_pct": -0.031,
+    "first_half_pct": -0.055,
+    "second_half_pct": -0.006,
+    "low_1_pct": -0.067,
+    "high_1_pct": 0.0
+   },
+   "lenient": {
+    "mean_pct": 0.003,
+    "first_half_pct": -0.034,
+    "second_half_pct": 0.042,
+    "low_1_pct": -0.038,
+    "high_1_pct": 0.037
+   }
+  },
+  "利益確定+1.5%": {
+   "verdict": "差を確認できない",
+   "strict": {
+    "mean_pct": 0.009,
+    "first_half_pct": 0.02,
+    "second_half_pct": -0.003,
+    "low_1_pct": -0.012,
+    "high_1_pct": 0.034
+   },
+   "lenient": {
+    "mean_pct": -0.001,
+    "first_half_pct": 0.01,
+    "second_half_pct": -0.012,
+    "low_1_pct": -0.028,
+    "high_1_pct": 0.027
+   }
+  },
+  "利益確定なし": {
+   "verdict": "差を確認できない",
+   "strict": {
+    "mean_pct": -0.005,
+    "first_half_pct": 0.015,
+    "second_half_pct": -0.027,
+    "low_1_pct": -0.035,
+    "high_1_pct": 0.024
+   },
+   "lenient": {
+    "mean_pct": -0.02,
+    "first_half_pct": 0.003,
+    "second_half_pct": -0.045,
+    "low_1_pct": -0.052,
+    "high_1_pct": 0.011
+   }
+  }
+ },
+ "reach": {
+  "strict": {
+   "0.5/-2.0": {
+    "pct": 52.8,
+    "low": 48.8,
+    "high": 56.7
+   },
+   "0.5/-3.0": {
+    "pct": 53.1,
+    "low": 49.0,
+    "high": 57.1
+   },
+   "0.5/なし": {
+    "pct": 53.3,
+    "low": 49.2,
+    "high": 57.3
+   },
+   "1.0/-2.0": {
+    "pct": 25.7,
+    "low": 22.0,
+    "high": 29.7
+   },
+   "1.0/-3.0": {
+    "pct": 26.1,
+    "low": 22.2,
+    "high": 30.3
+   },
+   "1.0/なし": {
+    "pct": 26.3,
+    "low": 22.3,
+    "high": 30.5
+   },
+   "1.5/-2.0": {
+    "pct": 11.6,
+    "low": 8.3,
+    "high": 15.2
+   },
+   "1.5/-3.0": {
+    "pct": 11.9,
+    "low": 8.4,
+    "high": 15.8
+   },
+   "1.5/なし": {
+    "pct": 12.1,
+    "low": 8.5,
+    "high": 16.0
+   },
+   "2.0/-2.0": {
+    "pct": 5.5,
+    "low": 3.3,
+    "high": 7.8
+   },
+   "2.0/-3.0": {
+    "pct": 5.6,
+    "low": 3.4,
+    "high": 8.0
+   },
+   "2.0/なし": {
+    "pct": 5.8,
+    "low": 3.5,
+    "high": 8.3
+   },
+   "下げる-2.0": {
+    "pct": 6.4,
+    "low": 4.5,
+    "high": 8.3
+   },
+   "下げる-3.0": {
+    "pct": 1.9,
+    "low": 1.0,
+    "high": 3.0
+   }
+  },
+  "lenient": {
+   "0.5/-2.0": {
+    "pct": 56.3,
+    "low": 52.4,
+    "high": 60.0
+   },
+   "0.5/-3.0": {
+    "pct": 56.6,
+    "low": 52.6,
+    "high": 60.4
+   },
+   "0.5/なし": {
+    "pct": 56.8,
+    "low": 52.7,
+    "high": 60.5
+   },
+   "1.0/-2.0": {
+    "pct": 27.0,
+    "low": 23.3,
+    "high": 30.8
+   },
+   "1.0/-3.0": {
+    "pct": 27.2,
+    "low": 23.3,
+    "high": 31.3
+   },
+   "1.0/なし": {
+    "pct": 27.4,
+    "low": 23.5,
+    "high": 31.5
+   },
+   "1.5/-2.0": {
+    "pct": 12.0,
+    "low": 8.7,
+    "high": 15.6
+   },
+   "1.5/-3.0": {
+    "pct": 12.3,
+    "low": 8.8,
+    "high": 16.2
+   },
+   "1.5/なし": {
+    "pct": 12.5,
+    "low": 8.9,
+    "high": 16.4
+   },
+   "2.0/-2.0": {
+    "pct": 5.5,
+    "low": 3.4,
+    "high": 7.8
+   },
+   "2.0/-3.0": {
+    "pct": 5.7,
+    "low": 3.5,
+    "high": 8.1
+   },
+   "2.0/なし": {
+    "pct": 5.8,
+    "low": 3.6,
+    "high": 8.3
+   },
+   "下げる-2.0": {
+    "pct": 6.4,
+    "low": 4.5,
+    "high": 8.3
+   },
+   "下げる-3.0": {
+    "pct": 1.9,
+    "low": 1.0,
+    "high": 3.0
+   }
+  }
+ },
+ "plans": {
+  "strict": {
+   "0.5/-2.0": {
+    "fills": 1573,
+    "mean_pct": -0.053,
+    "win_pct": 59.6,
+    "target_pct": 52.8,
+    "stop_pct": 5.5,
+    "close_pct": 41.7,
+    "p05_pct": -2.0,
+    "worst_pct": -2.47
+   },
+   "0.5/-3.0": {
+    "fills": 1573,
+    "mean_pct": -0.047,
+    "win_pct": 59.9,
+    "target_pct": 53.1,
+    "stop_pct": 1.5,
+    "close_pct": 45.4,
+    "p05_pct": -1.63,
+    "worst_pct": -3.09
+   },
+   "0.5/なし": {
+    "fills": 1573,
+    "mean_pct": -0.037,
+    "win_pct": 60.2,
+    "target_pct": 53.3,
+    "stop_pct": 0.0,
+    "close_pct": 46.7,
+    "p05_pct": -1.6,
+    "worst_pct": -5.73
+   },
+   "1.0/-2.0": {
+    "fills": 1573,
+    "mean_pct": -0.024,
+    "win_pct": 52.3,
+    "target_pct": 25.7,
+    "stop_pct": 6.0,
+    "close_pct": 68.3,
+    "p05_pct": -2.01,
+    "worst_pct": -2.47
+   },
+   "1.0/-3.0": {
+    "fills": 1573,
+    "mean_pct": -0.016,
+    "win_pct": 52.6,
+    "target_pct": 26.1,
+    "stop_pct": 1.5,
+    "close_pct": 72.4,
+    "p05_pct": -1.69,
+    "worst_pct": -3.09
+   },
+   "1.0/なし": {
+    "fills": 1573,
+    "mean_pct": -0.005,
+    "win_pct": 52.9,
+    "target_pct": 26.3,
+    "stop_pct": 0.0,
+    "close_pct": 73.7,
+    "p05_pct": -1.66,
+    "worst_pct": -5.73
+   },
+   "1.5/-2.0": {
+    "fills": 1573,
+    "mean_pct": -0.015,
+    "win_pct": 49.8,
+    "target_pct": 11.6,
+    "stop_pct": 6.2,
+    "close_pct": 82.2,
+    "p05_pct": -2.01,
+    "worst_pct": -2.47
+   },
+   "1.5/-3.0": {
+    "fills": 1573,
+    "mean_pct": -0.007,
+    "win_pct": 50.2,
+    "target_pct": 11.9,
+    "stop_pct": 1.7,
+    "close_pct": 86.4,
+    "p05_pct": -1.71,
+    "worst_pct": -3.09
+   },
+   "1.5/なし": {
+    "fills": 1573,
+    "mean_pct": 0.004,
+    "win_pct": 50.4,
+    "target_pct": 12.1,
+    "stop_pct": 0.0,
+    "close_pct": 87.9,
+    "p05_pct": -1.69,
+    "worst_pct": -5.73
+   },
+   "2.0/-2.0": {
+    "fills": 1573,
+    "mean_pct": -0.016,
+    "win_pct": 49.1,
+    "target_pct": 5.5,
+    "stop_pct": 6.4,
+    "close_pct": 88.2,
+    "p05_pct": -2.01,
+    "worst_pct": -2.47
+   },
+   "2.0/-3.0": {
+    "fills": 1573,
+    "mean_pct": -0.011,
+    "win_pct": 49.4,
+    "target_pct": 5.6,
+    "stop_pct": 1.8,
+    "close_pct": 92.6,
+    "p05_pct": -1.73,
+    "worst_pct": -3.09
+   },
+   "2.0/なし": {
+    "fills": 1573,
+    "mean_pct": 0.001,
+    "win_pct": 49.7,
+    "target_pct": 5.8,
+    "stop_pct": 0.0,
+    "close_pct": 94.2,
+    "p05_pct": -1.69,
+    "worst_pct": -5.73
+   },
+   "なし/-2.0": {
+    "fills": 1573,
+    "mean_pct": -0.025,
+    "win_pct": 48.9,
+    "target_pct": 0.0,
+    "stop_pct": 6.4,
+    "close_pct": 93.6,
+    "p05_pct": -2.01,
+    "worst_pct": -2.47
+   },
+   "なし/-3.0": {
+    "fills": 1573,
+    "mean_pct": -0.021,
+    "win_pct": 49.1,
+    "target_pct": 0.0,
+    "stop_pct": 1.9,
+    "close_pct": 98.1,
+    "p05_pct": -1.74,
+    "worst_pct": -3.09
+   },
+   "なし/なし": {
+    "fills": 1573,
+    "mean_pct": -0.01,
+    "win_pct": 49.4,
+    "target_pct": 0.0,
+    "stop_pct": 0.0,
+    "close_pct": 100.0,
+    "p05_pct": -1.69,
+    "worst_pct": -5.73
+   }
+  },
+  "lenient": {
+   "0.5/-2.0": {
+    "fills": 1573,
+    "mean_pct": -0.004,
+    "win_pct": 62.3,
+    "target_pct": 56.3,
+    "stop_pct": 4.5,
+    "close_pct": 39.2,
+    "p05_pct": -1.71,
+    "worst_pct": -2.07
+   },
+   "0.5/-3.0": {
+    "fills": 1573,
+    "mean_pct": 0.002,
+    "win_pct": 62.6,
+    "target_pct": 56.6,
+    "stop_pct": 1.1,
+    "close_pct": 42.3,
+    "p05_pct": -1.49,
+    "worst_pct": -3.09
+   },
+   "0.5/なし": {
+    "fills": 1573,
+    "mean_pct": 0.013,
+    "win_pct": 62.9,
+    "target_pct": 56.8,
+    "stop_pct": 0.0,
+    "close_pct": 43.2,
+    "p05_pct": -1.43,
+    "worst_pct": -4.73
+   },
+   "1.0/-2.0": {
+    "fills": 1573,
+    "mean_pct": -0.006,
+    "win_pct": 53.1,
+    "target_pct": 27.0,
+    "stop_pct": 5.7,
+    "close_pct": 67.4,
+    "p05_pct": -2.0,
+    "worst_pct": -2.47
+   },
+   "1.0/-3.0": {
+    "fills": 1573,
+    "mean_pct": -0.001,
+    "win_pct": 53.4,
+    "target_pct": 27.2,
+    "stop_pct": 1.5,
+    "close_pct": 71.3,
+    "p05_pct": -1.69,
+    "worst_pct": -3.09
+   },
+   "1.0/なし": {
+    "fills": 1573,
+    "mean_pct": 0.011,
+    "win_pct": 53.7,
+    "target_pct": 27.4,
+    "stop_pct": 0.0,
+    "close_pct": 72.6,
+    "p05_pct": -1.64,
+    "worst_pct": -5.73
+   },
+   "1.5/-2.0": {
+    "fills": 1573,
+    "mean_pct": -0.007,
+    "win_pct": 50.0,
+    "target_pct": 12.0,
+    "stop_pct": 6.2,
+    "close_pct": 81.8,
+    "p05_pct": -2.01,
+    "worst_pct": -2.47
+   },
+   "1.5/-3.0": {
+    "fills": 1573,
+    "mean_pct": -0.002,
+    "win_pct": 50.3,
+    "target_pct": 12.3,
+    "stop_pct": 1.7,
+    "close_pct": 86.0,
+    "p05_pct": -1.71,
+    "worst_pct": -3.09
+   },
+   "1.5/なし": {
+    "fills": 1573,
+    "mean_pct": 0.01,
+    "win_pct": 50.6,
+    "target_pct": 12.5,
+    "stop_pct": 0.0,
+    "close_pct": 87.5,
+    "p05_pct": -1.69,
+    "worst_pct": -5.73
+   },
+   "2.0/-2.0": {
+    "fills": 1573,
+    "mean_pct": -0.015,
+    "win_pct": 49.2,
+    "target_pct": 5.5,
+    "stop_pct": 6.4,
+    "close_pct": 88.1,
+    "p05_pct": -2.01,
+    "worst_pct": -2.47
+   },
+   "2.0/-3.0": {
+    "fills": 1573,
+    "mean_pct": -0.01,
+    "win_pct": 49.5,
+    "target_pct": 5.7,
+    "stop_pct": 1.8,
+    "close_pct": 92.5,
+    "p05_pct": -1.73,
+    "worst_pct": -3.09
+   },
+   "2.0/なし": {
+    "fills": 1573,
+    "mean_pct": 0.002,
+    "win_pct": 49.7,
+    "target_pct": 5.8,
+    "stop_pct": 0.0,
+    "close_pct": 94.2,
+    "p05_pct": -1.69,
+    "worst_pct": -5.73
+   },
+   "なし/-2.0": {
+    "fills": 1573,
+    "mean_pct": -0.025,
+    "win_pct": 48.9,
+    "target_pct": 0.0,
+    "stop_pct": 6.4,
+    "close_pct": 93.6,
+    "p05_pct": -2.01,
+    "worst_pct": -2.47
+   },
+   "なし/-3.0": {
+    "fills": 1573,
+    "mean_pct": -0.021,
+    "win_pct": 49.1,
+    "target_pct": 0.0,
+    "stop_pct": 1.9,
+    "close_pct": 98.1,
+    "p05_pct": -1.74,
+    "worst_pct": -3.09
+   },
+   "なし/なし": {
+    "fills": 1573,
+    "mean_pct": -0.01,
+    "win_pct": 49.4,
+    "target_pct": 0.0,
+    "stop_pct": 0.0,
+    "close_pct": 100.0,
+    "p05_pct": -1.69,
+    "worst_pct": -5.73
+   }
+  }
+ },
+ "reference": {
+  "daily_bar_range": {
+   "0.5": [
+    28.6,
+    85.1
+   ],
+   "1.0": [
+    13.5,
+    54.8
+   ],
+   "1.5": [
+    6.1,
+    24.5
+   ],
+   "2.0": [
+    2.4,
+    9.7
+   ]
+  },
+  "by_time": {
+   "寄付き": {
+    "fills": 366,
+    "mean_pct": 0.04,
+    "win_pct": 61.5,
+    "target_pct": 45.1,
+    "stop_pct": 3.3,
+    "close_pct": 51.6,
+    "p05_pct": -2.29,
+    "worst_pct": -3.07
+   },
+   "後場": {
+    "fills": 208,
+    "mean_pct": 0.066,
+    "win_pct": 48.6,
+    "target_pct": 3.4,
+    "stop_pct": 0.0,
+    "close_pct": 96.6,
+    "p05_pct": -0.54,
+    "worst_pct": -1.14
+   },
+   "前場": {
+    "fills": 999,
+    "mean_pct": -0.054,
+    "win_pct": 50.3,
+    "target_pct": 23.8,
+    "stop_pct": 1.2,
+    "close_pct": 75.0,
+    "p05_pct": -1.65,
+    "worst_pct": -3.09
+   }
+  },
+  "first_five": {
+   "fills": 1303,
+   "mean_pct": -0.026,
+   "win_pct": 52.0,
+   "target_pct": 26.0,
+   "stop_pct": 1.7,
+   "close_pct": 72.3,
+   "p05_pct": -1.71,
+   "worst_pct": -3.09
+  },
+  "stop_slip": {
+   "1.0/-3.0": {
+    "fills": 1573,
+    "mean_pct": -0.018,
+    "win_pct": 52.6,
+    "target_pct": 26.1,
+    "stop_pct": 1.5,
+    "close_pct": 72.4,
+    "p05_pct": -1.69,
+    "worst_pct": -3.19
+   },
+   "1.0/-2.0": {
+    "fills": 1573,
+    "mean_pct": -0.03,
+    "win_pct": 52.3,
+    "target_pct": 25.7,
+    "stop_pct": 6.0,
+    "close_pct": 68.3,
+    "p05_pct": -2.11,
+    "worst_pct": -2.47
+   }
+  },
+  "after_minus_2": {
+   "引けで買値より下": 63,
+   "−3%まで下げた": 24,
+   "+1%に届いた": 5,
+   "引けで買値以上": 2
+  }
+ }
+}
