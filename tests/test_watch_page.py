@@ -494,6 +494,59 @@ class PublishTest(TestCase):
         self.assertEqual(pub.inline("確認済み・[a.com](<https://a.com/x_(y)?p=1&q=2>)・[b](https://b.jp/)"),
                          '確認済み・<a href="https://a.com/x_(y)?p=1&amp;q=2">a.com</a>・<a href="https://b.jp/">b</a>')
 
+    def alert_page(self, made, last, extra="後"):
+        return (f"**朝版** ／ 更新 2026-12-17 {made} JST\n\n## 開示の警告\n\n| 状態 | 内容 |\n| --- | --- |\n"
+                f"| なし | 重要な開示はありません |\n| 最後の確認 | 2026-12-17 {last} |\n"
+                "| この後の確認 | 2026-12-17 14:30 |\n\n本文\n\n## 表\n\n| 銘柄 | x |\n| --- | --- |\n| A | 1 |\n\n" + extra)
+
+    def test_only_the_warning_and_the_update_time_are_written_when_nothing_else_changed(self):
+        (self.repo / "data/watch/doc.json").write_text(json.dumps(dict(
+            doc_id="d", node="n", widgets={"開示の警告": "wa", "表": "wt"})))
+        page = self.repo / "data/watch/2026-12-17-doc.md"
+        pub.claude_binary = lambda: "claude"
+        page.write_text(self.alert_page("07:01", "07:00"))
+        self.assertTrue(pub.publish(self.repo, "2026-12-17", lambda m: None, self.runner("PUBLISHED rev=5")))
+        self.assertIn("part-4.jsx → id wt", self.calls[-1][2])  # the first copy writes the whole page
+        page.write_text(self.alert_page("12:01", "12:00"))
+        self.assertTrue(pub.publish(self.repo, "2026-12-17", lambda m: None, self.runner("PUBLISHED")))
+        text = self.calls[-1][2]
+        self.assertIn("一部だけ", text)
+        self.assertIn("data/watch/2026-12-17-part-alert.jsx", text)
+        self.assertIn("「朝版 ／ 更新 2026-12-17 07:01 JST」", text)
+        self.assertNotIn("wt", text)
+        folder = self.repo / "data/watch"
+        self.assertIn("t:'12/17 12:00'", (folder / "2026-12-17-part-alert.jsx").read_text())
+        self.assertEqual((folder / "2026-12-17-part-stamp.html").read_text(),
+                         "<p><strong>朝版</strong> ／ 更新 2026-12-17 12:01 JST</p>\n")
+        self.assertIn("12:01", json.loads((folder / "published.json").read_text())["stamp"])
+        page.write_text(self.alert_page("14:31", "14:30", extra="変わった"))  # another part changed: the whole page
+        self.assertTrue(pub.publish(self.repo, "2026-12-17", lambda m: None, self.runner("PUBLISHED rev=7")))
+        self.assertIn("part-4.jsx → id wt", self.calls[-1][2])
+        self.assertEqual(len(self.calls), 3)
+
+    def test_a_failed_warning_write_falls_back_to_the_whole_page(self):
+        (self.repo / "data/watch/doc.json").write_text(json.dumps(dict(doc_id="d", node="n", widgets={"開示の警告": "wa"})))
+        page = self.repo / "data/watch/2026-12-17-doc.md"
+        pub.claude_binary = lambda: "claude"
+        page.write_text(self.alert_page("07:01", "07:00"))
+        self.assertTrue(pub.publish(self.repo, "2026-12-17", lambda m: None, self.runner("PUBLISHED rev=5")))
+        page.write_text(self.alert_page("12:01", "12:00"))
+        outs = iter(["FAILED stale", "PUBLISHED rev=6"])
+        def run(args, **kwargs):
+            self.calls.append(args)
+            return subprocess.CompletedProcess(args, 0, next(outs), "")
+        self.assertTrue(pub.publish(self.repo, "2026-12-17", lambda m: None, run))
+        self.assertIn("一部だけ", self.calls[1][2])
+        self.assertIn("part-1.html の中身", self.calls[2][2])
+
+    def test_another_day_or_an_old_record_writes_the_whole_page(self):
+        (self.repo / "data/watch/doc.json").write_text(json.dumps(dict(doc_id="d", node="n", widgets={"開示の警告": "wa"})))
+        (self.repo / "data/watch/2026-12-17-doc.md").write_text(self.alert_page("12:01", "12:00"))
+        (self.repo / "data/watch/published.json").write_text(json.dumps(dict(day="2026-12-17", sha256="x")))
+        pub.claude_binary = lambda: "claude"
+        self.assertTrue(pub.publish(self.repo, "2026-12-17", lambda m: None, self.runner("PUBLISHED rev=5")))
+        self.assertIn("part-1.html の中身", self.calls[-1][2])
+
     def test_failure_is_retried(self):
         pub.claude_binary = lambda: "claude"
         self.assertFalse(pub.publish(self.repo, "2026-12-17", lambda m: None, self.runner("FAILED guard")))
