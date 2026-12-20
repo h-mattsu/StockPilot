@@ -30,7 +30,7 @@ TIMEOUT = 15 * 60
 # the columns that only identify the stock or describe it (up to its close) stay gray (the user, 2026-12-19).
 BUY, SELL, PLAIN = "#f9bebe", "#cce3fd", "#e0e0e0"
 PLAIN_COLUMNS = ("順", "銘柄", "判定", "おすすめ", "終値", "買った日の引け（買値から）",
-                 "次の決算（推定）", "20日平均", "20日の安値")
+                 "次の決算", "20日平均", "20日の安値")
 SECTION_COLORS = (("監視銘柄と指値", BUY), ("米国急落の朝の指値", BUY), ("米国急騰の朝の注意", BUY),
                   ("深い指値", BUY), ("指値ごとの届きやすさ", BUY),
                   ("指値ごとのシミュレーション", BUY),

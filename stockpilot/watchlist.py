@@ -167,6 +167,8 @@ def weekdays_between(start, end):
 
 def evaluate(entry, day, bars, slots_free, held_codes, earnings=None, news=(), max_shares=None, max_yen=None):
     """One entry's row: each buy condition on the close of ``day``, the stop to end the watch, and the size."""
+    from .earnings_dates import in_plan
+
     row = dict(code=entry.code, name=entry.name, added_on=str(entry.added_on), reasons=entry.reasons,
                breaks=entry.breaks, plan=entry.plan, conditions=[], cancel=[], disclosures=list(news))
     if not bars or bars[-1][0] != day:
@@ -202,7 +204,8 @@ def evaluate(entry, day, bars, slots_free, held_codes, earnings=None, news=(), m
     if estimate is not None:
         row["next_earnings"] = str(estimate)
         # Bought at the next open and held for max_sessions: would the results come out while held?
-        row["earnings_in_plan"] = 0 <= weekdays_between(day, estimate) <= entry.plan["max_sessions"] + 1
+        row["earnings_in_plan"] = in_plan(earnings, day, entry.plan["max_sessions"])
+        row["earnings_announced"] = earnings.get("basis") == "announced"
     stop = abs(entry.plan["stop_pct"]) / 100
     # Shares: the loss the user accepts at the stop, capped at ``max_shares`` per stock; the cap alone when no loss
     # is set. ``max_yen`` does not cut the count (the user buys whole units): it marks a stock whose shares cost more.
@@ -291,7 +294,7 @@ def lines(section):
         from .daily_picks import plan_text
         extra.append(f"買った後 {plan_text(plan)}")
         if row.get("next_earnings"):
-            extra.append(f"次の決算 {row['next_earnings']}ごろ" + ("（保有期間中に来る）" if row.get("earnings_in_plan") else ""))
+            extra.append(f"次の決算 {row['next_earnings']}{'（会社発表）' if row.get('earnings_announced') else 'ごろ'}" + ("（保有期間中に来る）" if row.get("earnings_in_plan") else ""))
         out.append(f"  - {'、'.join(extra)}")
         for news in row["disclosures"]:
             out.append(f"  - {news['published_at'][:16]} {news['title']} {news['original_url']}")

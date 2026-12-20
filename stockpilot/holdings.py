@@ -415,7 +415,8 @@ def summary_lines(report):
         if row["next_milestone"]:
             plan.append(f"{row['next_milestone']['sessions']}営業日の見直しまで{row['next_milestone']['sessions_until']}営業日")
         if row["next_earnings"]:
-            plan.append(f"次の決算 {row['next_earnings']['estimated_date']}ごろ")
+            plan.append(f"次の決算 {row['next_earnings']['estimated_date']}"
+                        + ("（会社発表）" if row["next_earnings"].get("basis") == "announced" else "ごろ"))
         lines.append(f"- {label(row['name'], row['code'])}：{row['return_pct']}%、ETF比 {row['excess_pct']}pt、"
                      f"{row['sessions_held']}営業日目{basis}" + (f" → {'・'.join(alerts)}" if alerts else ""))
         if plan:
@@ -539,8 +540,10 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
     """
     from . import etf
     from . import watchlist as watch
+    from .earnings_dates import Dates
     from .valuation import dividend_schedule, next_earnings
 
+    dates = Dates(source, day, lambda text: missing.append(text))
     rules, positions = load(holdings_path)
     bought_so_far = [p for p in positions if p.bought_on <= day]
     open_positions = [p for p in bought_so_far if p.sold_on is None]
@@ -605,8 +608,8 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
     for p in open_positions:
         earnings = None
         try:
-            earnings = (earnings_for or (lambda code: next_earnings(
-                disclosures.get(code) or source.disclosures(code), day)))(p.code)
+            earnings = (earnings_for or (lambda code: dates.apply(code, next_earnings(
+                disclosures.get(code) or source.disclosures(code), day))))(p.code)
         except Exception as err:  # noqa: BLE001 - an estimate is optional
             missing.append(f"{p.code} 決算日の推定: {err}")
         bought = snapshots.get(p.bought_on, {})
@@ -647,7 +650,7 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
     report["market"] = market
     if watched:
         def earnings_of(code):
-            return (earnings_for or (lambda c: next_earnings(source.disclosures(c), day)))(code)
+            return (earnings_for or (lambda c: dates.apply(c, next_earnings(source.disclosures(c), day))))(code)
         news_of = lambda code: sorted(found.get(code[:4], []), key=lambda n: n["published_at"])
         try:
             report["watchlist"], gaps = watch.report(source, watchlist_path, day, {p.code for p in open_positions},

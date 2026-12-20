@@ -349,11 +349,15 @@ def main() -> int:
     if args.command == "watch-page":
         from . import watch_page as page
 
+        from .earnings_dates import Dates
+
         day = args.date or datetime.now(JAPAN.timezone).date()
+        key = (os.environ.get("JQUANTS_API_KEY") or "").strip()
+        dates = Dates(JQuantsMarketData(key), day, lambda text: print(text, file=sys.stderr)) if key else None
         if args.fill:
             from . import watch_fill
 
-            added, removed = watch_fill.run(args.reports, args.watchlist, args.data, day)
+            added, removed = watch_fill.run(args.reports, args.watchlist, args.data, day, dates=dates)
             for e in removed:
                 print(f"監視をやめた：{e.name}（{e.code[:4]}）{e.removed_reason}")
             for e in added:
@@ -365,7 +369,7 @@ def main() -> int:
             following = sorted(d for d, trading in ahead.items() if trading)
         except Exception as err:  # noqa: BLE001 - optional
             print(f"取引日の取得に失敗（売りの期限は書かない）：{err}", file=sys.stderr)
-        path = page.make(args.reports, args.watchlist, args.data, day, args.out, next_sessions=following)
+        path = page.make(args.reports, args.watchlist, args.data, day, args.out, next_sessions=following, dates=dates)
         print(path.read_text(encoding="utf-8"))
         if args.publish:
             from . import watch_publish

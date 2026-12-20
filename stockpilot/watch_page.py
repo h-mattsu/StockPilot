@@ -328,6 +328,7 @@ def build(report, watch_entries, bars, screen_rank=None, waiting=None):
         row = dict(code=r["code"], name=r["name"], status=r["status"], close=close, sma20=sma20, low20=low20,
                    conditions=r["conditions"], cancel=r["cancel"], breaks=r.get("breaks", []),
                    next_earnings=r.get("next_earnings"), earnings_in_plan=r.get("earnings_in_plan"),
+                   earnings_announced=r.get("earnings_announced"),
                    disclosures=r.get("disclosures", []), plan=r["plan"], size=r.get("size"), note=entry.get("note"),
                    cancel_terms=entry.get("cancel", {}), fill_days=days,
                    waiting=morning_news.results_reason(r.get("disclosures"), report.get("date"))
@@ -551,6 +552,12 @@ def verdict(row):
     return "やめる条件に当たった" if row["cancel"] else judged
 
 
+def results_text(row):
+    if not row.get("next_earnings"):
+        return "—"
+    return f"{row['next_earnings']}（{'会社発表' if row.get('earnings_announced') else '推定'}）"
+
+
 def option_text(x):
     return "終値と同じ" if x["depth_pct"] < 0.05 else f"−{x['depth_pct']:.1f}%"
 
@@ -750,7 +757,7 @@ def body(rows, market=(), history=()):
         *SELL_GUIDE,
         *deep_section(rows),
         "## 買う条件・やめる理由・メモ", "",
-        "| 銘柄 | 買う条件（終値で判定） | 監視をやめる値段・期限 | やめる理由（朝に確かめる） | 次の決算（推定） | メモ |",
+        "| 銘柄 | 買う条件（終値で判定） | 監視をやめる値段・期限 | やめる理由（朝に確かめる） | 次の決算 | メモ |",
         "| --- | --- | --- | --- | --- | --- |",
     ]
     for r in order:
@@ -761,7 +768,7 @@ def body(rows, market=(), history=()):
         terms = r.get("cancel_terms") or {}
         stop = "・".join(x for x in (f"終値 {yen(terms['below'])}円割れ" if terms.get("below") else "",
                                      f"{terms['until']} まで" if terms.get("until") else "") if x) or "—"
-        out.append(f"| {label(r)} | {cell(conds)} | {cell(stop)} | {cell(breaks)} | {r.get('next_earnings') or '—'} | {cell(note)} |")
+        out.append(f"| {label(r)} | {cell(conds)} | {cell(stop)} | {cell(breaks)} | {results_text(r)} | {cell(note)} |")
     out += ["", "## 指値ごとの届きやすさ", ""]
     priced = [r for r in order if r.get("levels")]
     if priced:
@@ -789,13 +796,15 @@ def lines(day, rows, slots_free=None, market=(), made_line=None, next_sessions=N
         + surge_section(surge) + body(rows, market, history)
 
 
-def current_rows(report, watchlist_path, bars, day, supply_root="data/supply"):
+def current_rows(report, watchlist_path, bars, day, supply_root="data/supply", dates=None):
     """The check's rows for the stocks still watched, plus a row judged here for each one added after the check.
 
     The added ones are judged on the cached daily closes (``watchlist.evaluate``); their next results date is
-    estimated from the cached financial summaries, which may be two sessions behind.
+    estimated from the cached financial summaries, which may be two sessions behind. ``dates``
+    (``earnings_dates.Dates``) puts the date the company has announced by now in place of every row's estimate.
     """
     from . import watchlist as watch
+    from .earnings_dates import in_plan
 
     rules, entries = watch.load(watchlist_path)
     active = [e for e in entries if e.removed_on is None and e.added_on <= day]
@@ -806,10 +815,18 @@ def current_rows(report, watchlist_path, bars, day, supply_root="data/supply"):
     for e in active:
         if e.code in by_code:
             row = by_code[e.code]  # the selling terms are the list's: they may have changed since the check
-            rows.append(dict(row, plan=dict(e.plan)))
+            row = dict(row, plan=dict(e.plan))
+            if dates is not None:
+                estimate = date.fromisoformat(row["next_earnings"]) if row.get("next_earnings") else None
+                found = dates.apply(e.code, dict(estimated_date=estimate))
+                if found.get("basis") == "announced":
+                    row.update(next_earnings=str(found["estimated_date"]), earnings_announced=True,
+                               earnings_in_plan=in_plan(found, day, e.plan["max_sessions"]))
+            rows.append(row)
             continue
         closes = [(b[0], b[5], b[4]) for b in bars.get(e.code, [])]
-        rows.append(watch.evaluate(e, day, closes, slots or 0, held, earnings_from_cache(supply_root, e.code, day),
+        earnings = earnings_from_cache(supply_root, e.code, day)
+        rows.append(watch.evaluate(e, day, closes, slots or 0, held, dates.apply(e.code, earnings) if dates else earnings,
                                    (), rules["max_shares"], rules["max_yen"]))
     return rows
 
@@ -831,7 +848,8 @@ def earnings_from_cache(supply_root, code, day, days=400):
     return next_earnings(reports, day) if reports else None
 
 
-def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/supply", made=None, next_sessions=None):
+def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/supply", made=None, next_sessions=None,
+         dates=None):
     """Write ``<out_dir>/<day>.md`` (the page) and ``<day>-doc.md`` (lead and body, for the doc under its title)."""
     day = date.fromisoformat(str(day))
     report = json.loads((Path(reports_dir) / f"{day}.json").read_text(encoding="utf-8"))
@@ -840,7 +858,7 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
                    | {e["code"] for e in entries if not e.get("removed_on")})
     bars = recent_bars(cache, codes, day)
     live = dict(report, watchlist=dict(report["watchlist"], entries=current_rows(report, watchlist_path, bars, day,
-                                                                                 supply_root)))
+                                                                                 supply_root, dates)))
     active = [e for e in entries if not e.get("removed_on")]
     from . import daily_picks
 

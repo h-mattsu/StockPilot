@@ -25,6 +25,7 @@ from pathlib import Path
 from . import watchlist as watch
 from .daily_picks import DEFAULT_PLAN
 from .files import publish
+from .earnings_dates import in_plan
 from .watch_page import NEAR_MAX, RANGE_MAX, RANGE_MIN, daily_range, earnings_from_cache, recent_bars, tick_floor, yen
 
 SMA_DAYS = 20
@@ -93,7 +94,7 @@ def new_entry(row, day, history, earnings):
     source = f"自動：業績と下がりにくさで選んだ{row['rank']}番目"
     note = (f"過去60日で、3日以内に−5%まで下げた日は{row['fall_pct']:.0f}%、1日の値幅は{row['range_pct']:.1f}%。"
             f"20日平均（約{yen(round(sma20))}円）より下で買う。"
-            + (f"次の決算 {estimate.month}/{estimate.day}ごろ。" if estimate else "")
+            + (f"次の決算 {estimate.month}/{estimate.day}{'（会社発表）' if earnings.get('basis') == 'announced' else 'ごろ'}。" if estimate else "")
             + f"100株で約{round(raw * 100 / 10000):,}万円")
     return watch.Entry.from_json(dict(
         code=row["code"], name=row["name"], added_on=str(day),
@@ -138,8 +139,7 @@ def fill(watchlist_path, top, cache, day, held, supply_root="data/supply", earni
             if row["code"] in out or (sector and sectors.get(sector, 0) >= MAX_PER_SECTOR):
                 continue
             earnings = earnings_for(row["code"])
-            estimate = (earnings or {}).get("estimated_date")
-            if estimate is not None and 0 <= watch.weekdays_between(day, estimate) <= DEFAULT_PLAN["max_sessions"] + 1:
+            if in_plan(earnings, day, DEFAULT_PLAN["max_sessions"]):
                 continue
             sectors[sector] = sectors.get(sector, 0) + 1
             wanted[row["code"]] = (row, earnings)
@@ -161,8 +161,9 @@ def fill(watchlist_path, top, cache, day, held, supply_root="data/supply", earni
     return added, removed
 
 
-def run(reports_dir, watchlist_path, cache, day, supply_root="data/supply"):
-    """``fill`` from the saved top 20 and the evening check of ``day`` (for the stocks held)."""
+def run(reports_dir, watchlist_path, cache, day, supply_root="data/supply", dates=None):
+    """``fill`` from the saved top 20 and the evening check of ``day`` (for the stocks held); ``dates``
+    (``earnings_dates.Dates``) puts the announced results dates in place of the estimates."""
     from . import daily_picks
 
     day = date.fromisoformat(str(day))
@@ -174,4 +175,5 @@ def run(reports_dir, watchlist_path, cache, day, supply_root="data/supply"):
     if report.exists():
         held = {p["code"] for p in json.loads(report.read_text(encoding="utf-8")).get("positions", [])
                 if not p.get("sold_on")}
-    return fill(watchlist_path, top, cache, day, held, supply_root, reports_dir=reports_dir)
+    earnings_for = None if dates is None else lambda code: dates.apply(code, earnings_from_cache(supply_root, code, day))
+    return fill(watchlist_path, top, cache, day, held, supply_root, earnings_for, reports_dir)
