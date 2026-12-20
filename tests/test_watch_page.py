@@ -21,10 +21,10 @@ def row(code, status, close, conditions, earnings=False, cancel=()):
                 plan=dict(target_pct=3.0, stop_pct=-5.0, max_sessions=3))
 
 
-class MeasuredReachTest(unittest.TestCase):
+class MeasuredReachTest(TestCase):
     def test_the_headings_carry_the_minute_bar_share_only_for_measured_targets(self):
         plan = dict(target_pct=1.0, stop_pct=-3.0)
-        row = dict(code="10000", name="N", plan=plan, options=[])
+        row = dict(code="10000", name="N", plan=plan, options=[], close=1000, group=0, status="buy", cancel=[])
         head = wp.buy_table([(1, row)])[0]
         self.assertIn("| +0.5%<br>で売る<br>実測 53% | +1%<br>で売る（基本）<br>実測 26% | +1.5%<br>で売る<br>実測 12% |", head)
         self.assertNotIn("実測", wp.buy_table([(1, dict(row, plan=dict(plan, target_pct=3.0)))])[0])
