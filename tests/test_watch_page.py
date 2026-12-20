@@ -21,13 +21,22 @@ def row(code, status, close, conditions, earnings=False, cancel=()):
                 plan=dict(target_pct=3.0, stop_pct=-5.0, max_sessions=3))
 
 
-class MeasuredReachTest(TestCase):
-    def test_the_headings_carry_the_minute_bar_share_only_for_measured_targets(self):
-        plan = dict(target_pct=1.0, stop_pct=-3.0)
-        row = dict(code="10000", name="N", plan=plan, options=[], close=1000, group=0, status="buy", cancel=[])
-        head = wp.buy_table([(1, row)])[0]
-        self.assertIn("| +0.5%<br>で売る<br>実測 53% | +1%<br>で売る（基本）<br>実測 26% | +1.5%<br>で売る<br>実測 12% |", head)
-        self.assertNotIn("実測", wp.buy_table([(1, dict(row, plan=dict(plan, target_pct=3.0)))])[0])
+class ReachSellsTest(TestCase):
+    def test_prices_follow_the_range_and_only_the_measured_plan_has_them(self):
+        plan = dict(target_pct=1.0, stop_pct=-3.0, max_sessions=1)
+        self.assertEqual(wp.reach_sells("目安", 1000, plan, 0.02), {50: 1006, 30: 1010, 10: 1019})
+        self.assertEqual(wp.reach_sells("目安", 1000, dict(plan, target_pct=3.0), 0.02), {})
+        self.assertEqual(wp.reach_sells("目安", 1000, plan, None), {})
+
+    def test_table_recommends_the_suggested_limit_and_three_in_ten(self):
+        met = [dict(key="above_sma", label="20日平均", met=True)]
+        entry = dict(row("10000", "buy", 1000.0, met), plan=dict(target_pct=1.0, stop_pct=-3.0, max_sessions=1))
+        rows = wp.build(dict(watchlist=dict(slots_free=1, entries=[entry])), [], {"10000": bars([1000.0] * 61, low_gap=0.015)})
+        table = wp.buy_table([(1, rows[0])])
+        self.assertIn("| 5割で届く<br>売値 | 3割で届く<br>売値<br>（おすすめ） | 1割で届く<br>売値 | 損切り<br>−2% | 損切り<br>−3%（基本） |", table[0])
+        # Bought at 990, daily range 2.5%: +0.82%, +1.32% and +2.39%, down to the tick.
+        self.assertIn("終値 1,000円<br>**おすすめ**<br>買い 990円<br>売り 1,003円<br>両方で約30% | ", table[2])
+        self.assertIn("**目安 990円**<br>−1.0% | 100% | 998円<br>+0.8% | **1,003円**<br>+1.3% | 1,013円<br>+2.3% | 970円", "\n".join(table))
 
 
 class WatchPageTest(TestCase):
@@ -57,14 +66,13 @@ class WatchPageTest(TestCase):
         self.assertEqual(rows[2]["pick"]["price"], 960)
         text = "\n".join(wp.lines("2026-12-17", rows, 3))
         self.assertIn("**終値条件達成** 1銘柄", text)
-        self.assertIn("| +2.5%<br>で売る | +3%<br>で売る（基本） | +3.5%<br>で売る | 損切り<br>−2% | 損切り<br>−5%（基本） |", text)
+        self.assertIn("| 5割で届く<br>売値 | 3割で届く<br>売値<br>（おすすめ） | 1割で届く<br>売値 | 損切り<br>−2% | 損切り<br>−5%（基本） |", text)
         stock = "| **1 N20000（2000）**<br>買ってもいい<br>終値 1,000円 | "
-        self.assertIn(stock + "**目安 990円**<br>−1.0% | 100% | 1,014円<br>届く 0% | **1,019円**<br>届く 0% | 1,024円<br>届く 0% | "
+        self.assertIn(stock + "**目安 990円**<br>−1.0% | 100% | — | **1,019円**<br>自分の決まり +3% | — | "
                       "970円<br>下げた 0% | **940円**<br>下げた 0% |", text)
         # A row for each buy limit, sold from its own price: +3% of 995 is 1,024.
-        self.assertIn(stock + "上げる 995円<br>−0.5% | 100% | 1,019円<br>", text)
-        self.assertIn("**1,024円**<br>", text)
-        self.assertIn(stock + "下げる 985円<br>−1.5% | 0% | 1,009円<br>届く — |", text)
+        self.assertIn(stock + "上げる 995円<br>−0.5% | 100% | — | **1,024円**<br>", text)
+        self.assertIn(stock + "下げる 985円<br>−1.5% | 0% | — | **1,014円**<br>", text)
         self.assertIn("**今は買い注文を置かない4銘柄**", text)
         self.assertIn("| 3 | N10000（1000） | 待つ | 1,000円 | 960円（−4.0%） | 0% |", text)
         for n in range(1, 6):  # every stock of the list is there
@@ -103,11 +111,11 @@ class WatchPageTest(TestCase):
         self.assertEqual((up["price"], up["fill_pct"], round(up["depth_pct"], 6)), (995, 100, 0.5))
         self.assertEqual(wp.raised_limit(1000.0, dict(price=995), history)["price"], 1000)  # the close, no higher
         self.assertIsNone(wp.raised_limit(1000.0, dict(price=1000), history))
-        option = dict(name="上げる", price=1439, depth_pct=0.03, fill_pct=78, sells=[], exits=None, stop=1367,
+        option = dict(name="上げる", price=1439, depth_pct=0.03, fill_pct=78, sells={}, exits=None, stop=1367,
                       tight=dict(price=1410, exits=None))
         one = dict(code="23310", name="N", group=0, status="buy", close=1439.5, cancel=[], earnings_in_plan=False,
                    max_yen=None, options=[option], plan=dict(stop_pct=-5.0))
-        self.assertIn("| 上げる 1,439円<br>終値と同じ | 78% | なし | なし | なし | 1,410円<br>下げた — | **1,367円**<br>下げた — |", wp.buy_table([(1, one)])[-1])
+        self.assertIn("| 上げる 1,439円<br>終値と同じ | 78% | — | — | — | 1,410円<br>下げた — | **1,367円**<br>下げた — |", wp.buy_table([(1, one)])[-1])
         # A stock with its own plan says so in the cell.
         own = dict(one, plan=dict(stop_pct=-8.0))
         self.assertIn("**1,367円**（−8%）<br>", wp.buy_table([(1, one), (2, one), (3, own)])[-1])
@@ -231,15 +239,6 @@ class WatchPageTest(TestCase):
                          dict(fills=1, target=1, target_max=1, stop=0))
         self.assertIsNone(after(base, flat, flat))  # never filled
         self.assertIsNone(after(flat, flat))  # the holding period is not over
-
-    def test_sell_limits_around_the_plan(self):
-        history = bars([1000.0] * 61, low_gap=0.015)
-        found = wp.sell_limits(990, 0.01, dict(target_pct=3.0, stop_pct=-5.0, max_sessions=3), history)
-        self.assertEqual([(x["name"], x["target_pct"], x["price"]) for x in found],
-                         [("下げる", 2.5, 1014), ("基本", 3.0, 1019), ("上げる", 3.5, 1024)])
-        low = wp.sell_limits(990, 0.01, dict(target_pct=0.5, stop_pct=-5.0, max_sessions=3), history)
-        self.assertEqual([x["name"] for x in low], ["基本", "上げる"])  # never a target of 0%
-        self.assertEqual(wp.sell_limits(990, 0.01, dict(stop_pct=-5.0, max_sessions=3), history), [])
 
     def test_simulation_bounds_the_fill_day_high(self):
         plan = dict(target_pct=3.0, stop_pct=-5.0, max_sessions=3)

@@ -34,7 +34,7 @@ PLAIN_COLUMNS = ("順", "銘柄", "判定", "おすすめ", "終値", "買った
 SECTION_COLORS = (("監視銘柄と指値", BUY), ("深い指値", BUY), ("指値ごとの届きやすさ", BUY),
                   ("指値ごとのシミュレーション", BUY),
                   ("買えた後の売り方", SELL))
-SELL_COLUMNS = ("利益確定", "損切り", "+", "さらに−", "100株の損益")  # how the selling columns of a buying table begin
+SELL_COLUMNS = ("利益確定", "損切り", "5割", "3割", "1割", "+", "さらに−", "100株の損益")  # how the selling columns of a buying table begin
 
 
 MERGED = ("順", "銘柄", "判定", "終値")  # leading columns written once for the rows of one stock (the user, 2026-12-19)

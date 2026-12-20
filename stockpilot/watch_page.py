@@ -14,7 +14,7 @@ The order and the prices are arithmetic, not a validated method:
   "at or below" price. A stock whose limit filled on fewer than ``CANDIDATE_MIN`` (25%) of the days (or whose rate is
   unknown) is shown as hard to fill and left out of the candidates. A lower limit buys cheaper and more often does not
   fill; the mean result did not improve with the depth in the past tests.
-- Same-day selling (2026-12-19, the user's choice, not validated): +1% limit, -3% stop order, else that day's close.
+- Same-day selling (2026-12-19, the user's choice, not validated): a limit (the price reached three times in ten; the saved plan keeps +1%), -3% stop order, else that day's close.
 - Morning disclosures (2026-12-19, the user's rule): a stock ``morning_news`` holds back is not a candidate.
 - Raised limit (2026-12-18, the user's choice, not tested): one step shallower than the suggested limit on
   ``LADDER``, or the close itself above -0.5%, with its fill share; never above the close or the user's own
@@ -24,9 +24,11 @@ The order and the prices are arithmetic, not a validated method:
   ``LADDER``, with its fill share, for days when the user would rather buy cheaper and often not fill.
 - Exit rates (2026-12-19, the user's choice): of the last 60 sessions with a full holding period after them, those in
   which the suggested depth would have filled, and how many then met the target, the stop or neither (``exit_rates``).
-- Sell limits (2026-12-19, the user's choice): beside the buy limits, the plan's target and half a point below and
-  above it (+0.5%/+1%/+1.5%), each with its reach after past fills; the plan itself stays the same (``sell_limits``). A stock whose
-  conditions are met has a row per buy limit (raised, suggested, lowered), each sold from its own price.
+- Sell limits (2026-12-20, the user's choice): prices a fill reaches later the same day, before the -3% stop, five, three
+  and one time in ten: multiples of the stock's daily range (``REACH_MULTIPLES``). Prices made this way from 2025 kept
+  their shares in 2026 (mini-swing-v10); they tell how often, not that the mean improves (about 0 for each). A stock whose
+  conditions are met has a row per buy limit (raised, suggested, lowered), each sold from its own price, and one
+  recommended pair: the suggested limit and the price reached three times in ten (``reach_sells``).
 - Simulation by limit (2026-12-19, the user's choice): for each candidate, what followed a purchase at the raised, the
   suggested and the lowered limit over the last 60 sessions, with sell limits of ``SIM_TARGETS`` (``simulate``). Listed
   by how seldom the price then fell 2%: over 2017-2026 (seen data) that share carried over to the next purchases, the
@@ -78,16 +80,16 @@ NOTE = ("監視リストの自動の銘柄は、予想ROEと会社の利益予�
 
 SELL_GUIDE = (
     "## 買えた後の売り方（当日中に売る）", "",
-    "1. **買えたらすぐ** 買えた値段から計算した利益確定の指値（+1%）と損切りの逆指値（−3%）を、当日限りで置く。"
+    "1. **買えたらすぐ** 利益確定の指値（表の「3割で届く売値」）と損切りの逆指値（買えた値段の−3%）を、当日限りで置く。"
     "監視リストで別の値に決めた銘柄は、その値を使う。",
-    "2. **+1%に届いた** そこで売り終わり。もっと上がりそうでも、持ち越さない。",
+    "2. **利益確定の値段に届いた** そこで売り終わり。もっと上がりそうでも、持ち越さない。",
     "3. **どちらにも届かない** 15:20ごろまでに残った売り注文を取り消し、勝ち負けに関係なくその日の引けで売る（引成）。",
     "4. **買えていない注文** その日で終わり。翌日は新しいページの指値で置き直す。",
     "5. **悪い開示が出た** 下方修正などが出たら、引けを待たずに売る。",
     "6. **約定に気づけない日** 買い注文を置かない。売り注文を置けないまま引けを迎えるためです。", "",
     "−3%の逆指値は、値が飛んだときは−3%より下で売れることがあります。すでに持っている銘柄は、買ったときに決めた売り方のままです。", "",
-    "分足で確かめた過去約2年（2024年12月〜2026年11月、買えた1,573回）では、当日中に+1%に届いたのは26%（4回に1回）、−3%まで下げたのは約2%、"
-    "1回の平均は−0.02%でほぼ0でした。利益が出る売り方とは確認できていません（mini-swing-v9）。"
+    "分足で確かめた過去約2年（2024年12月〜2026年11月、買えた1,573回）では、「3割で届く売値」で売っても、一律+1%で売っても、"
+    "1回の平均は−0.02〜−0.03%でほぼ0でした。利益が出る売り方とは確認できていません（mini-swing-v9・v10）。−3%まで下げたのは約2%です。"
     "−2%まで下げた94回のうち、その後+1%に届いたのは5回でした。", "")
 
 
@@ -197,14 +199,14 @@ def simulate(bars, depth, plan, lookback=LOOKBACK):
                 drop=sum(min(b[3] for b in days) <= buy * (1 - SIM_DROP) for buy, days in bought))
 
 
-SELL_STEPS = (("下げる", -0.5), ("基本", 0), ("上げる", 0.5))  # points added to the plan's target
-
-
 TIGHT_STOP = -2.0  # shown beside the plan's stop for comparison (the user, 2026-12-19); the plan keeps its own
 
-# Share of 1,573 fills chosen by these rules that reached each target later the same day, ordered on minute bars
-# (mini-swing-v9, 2024-12-20 to 2026-11-30): one figure for every stock, beside each stock's range from daily bars.
-MEASURED_REACH = {0.5: 53, 1.0: 26, 1.5: 12}
+# How many daily ranges above the purchase five, three and one in ten fills rose later the same day before the -3% stop,
+# by the kind of buy limit, on minute bars (mini-swing-v10, 2024-12-20 to 2026-11-30).
+REACH_MULTIPLES = {"上げる": {50: 0.335, 30: 0.553, 10: 0.953}, "目安": {50: 0.327, 30: 0.529, 10: 0.957},
+                   "下げる": {50: 0.344, 30: 0.587, 10: 1.137}}
+BEST_SHARE = 30
+MEASURED_PLAN = dict(target_pct=1.0, stop_pct=-3.0, max_sessions=1)  # the plan the shares were measured with
 
 
 def reach_price(buy, moves, multiple):
@@ -213,18 +215,11 @@ def reach_price(buy, moves, multiple):
     return price if price > buy else tick_floor(buy) + next((t for top, t in TICKS if buy < top), 1000)
 
 
-def sell_limits(price, depth, plan, history):
-    """The plan's target and half a point either side: price and past reach (``exit_rates``); empty without a target."""
-    if plan.get("target_pct") is None:
-        return []
-    out = []
-    for name, step in SELL_STEPS:
-        target = plan["target_pct"] + step
-        if target > 0:
-            other = dict(plan, target_pct=target)
-            out.append(dict(name=name, target_pct=target, price=plan_prices(price, other)[0],
-                            exits=exit_rates(history, depth, other)))
-    return out
+def reach_sells(name, price, plan, moves):
+    """``{share: price}`` of the sell limits for a purchase at ``price``; empty for another plan than the measured one."""
+    if not moves or any(plan.get(k) != v for k, v in MEASURED_PLAN.items()):
+        return {}
+    return {s: reach_price(price, moves, k) for s, k in REACH_MULTIPLES[name].items()}
 
 
 def daily_range(bars):
@@ -339,7 +334,8 @@ def build(report, watch_entries, bars, screen_rank=None, waiting=None):
         row["sims"] = [(name, limit, simulate(history, limit["depth_pct"] / 100, r["plan"]))
                        for name, limit in (("上げる", row["raised"]), ("目安", pick), ("下げる", row["lowered"])) if limit]
         row["options"] = [dict(name=name, **{k: limit.get(k) for k in ("price", "depth_pct", "fill_pct")},
-                               sells=sell_limits(limit["price"], limit["depth_pct"] / 100, r["plan"], history),
+                               sells=reach_sells(name, limit["price"], r["plan"], daily_range(history)),
+                               target=plan_prices(limit["price"], r["plan"])[0],
                                exits=exit_rates(history, limit["depth_pct"] / 100, r["plan"]),
                                stop=plan_prices(limit["price"], r["plan"])[1],
                                tight=dict(price=plan_prices(limit["price"], dict(r["plan"], stop_pct=TIGHT_STOP))[1],
@@ -449,13 +445,6 @@ def share(exits, key):
     return f"{100 * exits[key] / exits['fills']:.0f}%" if exits else "—"
 
 
-def reach(exits):
-    """The share that reached the target, from the cautious count to the most it can have been."""
-    if not exits:
-        return "—"
-    return span(100 * exits["target"] / exits["fills"], 100 * exits["target_max"] / exits["fills"], lambda v: f"{v:.0f}", "%")
-
-
 def is_near(row):
     """Waiting only to close under its 20-day average, within ``NEAR_MAX`` of it, on the target and stop plan."""
     unmet = [c for c in row["conditions"] if not c["met"]]
@@ -501,19 +490,17 @@ def fill_text(x):
 def buy_table(numbered):
     """The candidates, narrow enough for the page: the stock, its verdict and close in one cell, a row per buy limit."""
     plans = [r["plan"] for _, r in numbered]
-    targets, stops = [p.get("target_pct") for p in plans], [p["stop_pct"] for p in plans]
-    target = max(targets, key=targets.count, default=None) or 1.0  # the plan most of them share names the columns
-    stop = max(stops, key=stops.count, default=-3.0)
-    heads = [f"+{target + step:g}%<br>で売る" + ("（基本）" if step == 0 else "")
-             + (f"<br>実測 {MEASURED_REACH[target + step]}%" if target + step in MEASURED_REACH else "") for _, step in SELL_STEPS]
+    stops = [p["stop_pct"] for p in plans]
+    stop = max(stops, key=stops.count, default=-3.0)  # the plan most of them share names the column
+    heads = [f"{share // 10}割で届く<br>売値" + ("<br>（おすすめ）" if share == BEST_SHARE else "") for share in REACH_MULTIPLES["目安"]]
     out = ["| 銘柄 | 買いの指値<br>（終値から） | 届いた<br>割合 | " + " | ".join(heads) + f" | 損切り<br>−{-TIGHT_STOP:g}% | 損切り<br>−{-stop:g}%（基本） |",
            "|" + " --- |" * 8]
     for n, r in numbered:
-        start = f"| **{n} {label(r)}**<br>{verdict(r)}<br>終値 {yen(r['close'])}円"
+        start = f"| **{n} {label(r)}**<br>{verdict(r)}<br>終値 {yen(r['close'])}円{best_pair(r)}"
         for x in r["options"]:
             bold = "**" if x["name"] == "目安" else ""
             over = "<br>100株は上限超え" if r["max_yen"] and x["price"] * 100 > r["max_yen"] else ""
-            cells = sell_cells(x, r["plan"], target, stop)
+            cells = sell_cells(x, r["plan"], stop)
             out.append(f"{start} | {bold}{x['name']} {yen(x['price'])}円{bold}<br>{option_text(x)}{over} | {fill_text(x)} | "
                        f"{' | '.join(cells)} |")
     return out if numbered else out + ["| 該当なし" + " | —" * 7 + " |"]
@@ -531,16 +518,28 @@ def rest_table(numbered):
     return out
 
 
-def sell_cells(option, plan, target, stop):
-    """The three sell limits and the two stops for a purchase at one buy limit, each over its past reach; the percentage is
-    written only where the stock's own plan differs from the column (``target``, ``stop``)."""
-    found = {x["name"]: x for x in option["sells"]}
+def best_pair(row):
+    """The recommended purchase and sale of a candidate, and how often both happen."""
+    x = next((x for x in row["options"] if x["name"] == "目安"), None)
+    if x is None or not x["sells"]:
+        return ""
+    both = "" if x["fill_pct"] is None else f"<br>両方で約{x['fill_pct'] * BEST_SHARE / 100:.0f}%"
+    return f"<br>**おすすめ**<br>買い {yen(x['price'])}円<br>売り {yen(x['sells'][BEST_SHARE])}円{both}"
+
+
+def sell_cells(option, plan, stop):
+    """The three sell limits with their distance from the purchase, and the two stops over their past share; a stock with its
+    own plan shows that plan's target instead, whose reach was not measured."""
     cells = []
-    for name, step in SELL_STEPS:
-        x = found.get(name)
-        bold = "**" if name == "基本" else ""
-        own = f"（+{x['target_pct']:g}%）" if x and x["target_pct"] != target + step else ""
-        cells.append(f"{bold}{yen(x['price'])}円{bold}{own}<br>届く {reach(x['exits'])}" if x else "なし")
+    for share_pct in REACH_MULTIPLES["目安"]:
+        bold = "**" if share_pct == BEST_SHARE else ""
+        if option["sells"]:
+            price = option["sells"][share_pct]
+            cells.append(f"{bold}{yen(price)}円{bold}<br>+{100 * (price / option['price'] - 1):.1f}%")
+        elif bold and option.get("target") is not None:
+            cells.append(f"**{yen(option['target'])}円**<br>自分の決まり +{plan['target_pct']:g}%")
+        else:
+            cells.append("—")
     own = f"（−{-plan['stop_pct']:g}%）" if plan["stop_pct"] != stop else ""
     tight = option["tight"]
     return cells + [f"{yen(tight['price'])}円<br>下げた {share(tight['exits'], 'stop')}",
@@ -659,16 +658,16 @@ def body(rows, market=(), history=()):
         "下の表の「待つ」の指値は参考値で、まだ注文しません。終値条件を満たした日の終値で計算し直します。",
         "1日の値幅が平均3%以上の銘柄には、ここでは指値を出しません。下の「深い指値・当日売り」の表で、おすすめか見送りかを出します。",
         "「届いた割合」は過去60日のうち翌日にその値段まで下がった日の割合です。100株の金額は、指値の100倍です。",
-        "赤い列の％は終値から、青い列の見出しの％は買えた値段（その行の買いの指値）から見たもので、値段の下の％は、買えた日のうち「届く」はその値段まで上がった割合、「下げた」はその値段まで下がった割合です。違う値段で買えたら、買えた値段から計算し直します。"
-        "利益確定は3つのうち1つだけを選び、損切りの逆指値と一緒に置きます。損切りも2つのうち1つで、迷ったら「基本」です。",
-        "銘柄ごとの割合は買えた回数が少なく、「下げた 0%」でも起きないという意味ではありません。青い列の見出しの**「実測」**は、同じ選び方と「目安」の指値で買えた過去約2年の1,573回を分足で追い、"
-        "買えた後、当日中にその％へ届いた割合です。全銘柄共通の目安で、銘柄ごとの割合ではありません。−2%まで下げたのは約6%、−3%は約2%でした。"
-        "−2%の損切りは1回の負けが小さい代わりに回数が約3倍で、平均の損益は−3%とほぼ同じでした。",
-        "売りの割合は、過去60日のうちその行の指値と同じ深さで買えた日を、売りの条件どおりに期限まで追って、届いた割合です。"
-        "残りは、どちらにも届かず期限の引けで売った分です（損切りの割合は「基本」で置いた場合）。同じ日に両方に届いたら損切りに数えます。"
-        "「届く」の幅は、本当の割合がその間のどこかにあるという意味です。日足では、その日の高値が買えた前か後か分かりません。"
-        "小さい方は終値もその値段を上回っていて確実に売れた日だけ、大きい方は高値がその値段を超えた日を全部数えた割合です。分足で確かめた実際の割合は、幅の下から3〜4割のあたりでした。見出しの「実測」を基準に見てください。"
-        "回数が少なく、続いた日は同じ値動きを重ねて数えるので、銘柄どうしの数%の差に意味はありません。",
+        "赤い列の％は終値から、青い列の％は買えた値段（その行の買いの指値）から見たものです。",
+        "**「5割・3割・1割で届く売値」**は、買えた後、当日中に損切りより先にその値段へ届く割合です。過去約2年に同じ選び方で買えた取引を分足で追い、"
+        "その銘柄の1日の値幅（20日平均）に合わせて決めました。よく動く銘柄ほど高い値段になります。"
+        "2025年までの取引で作った売値は、2026年の取引でも5割が49〜51%、3割が28〜29%、1割が7〜9%届きました（mini-swing-v10）。",
+        "**「おすすめ」**は、「目安」の指値で買い、「3割で届く売値」で売る組み合わせです。「両方で」は、買いの指値に届いた割合に3割を掛けた、注文1回あたりの目安です。"
+        "届きやすい売値ほど勝つ回数は増えますが1回の利益は小さく、どの売値でも平均はほぼ0でした。一番もうかる組み合わせという意味ではありません。",
+        "利益確定は3つのうち1つだけを選び、損切りの逆指値と一緒に置きます。損切りも2つのうち1つで、迷ったら「基本」です。"
+        "寄付きで指値より安く買えたら、売値は青い列の％を、買えた値段に足して計算し直します。",
+        "損切りの「下げた」は、過去60日のうちその行の指値と同じ深さで買えた日に、その値段まで下がった割合です。回数が少なく、「下げた 0%」でも起きないという意味ではありません。"
+        "選び方全体の過去約2年では、−2%まで下げたのは約6%、−3%は約2%で、平均の損益は−2%で切っても−3%とほぼ同じでした。",
         "",
         *sim_section(rows),
         *SELL_GUIDE,
