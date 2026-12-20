@@ -344,6 +344,26 @@ class WatchPageTest(TestCase):
         self.assertIn("**950円**<br>−5.0% | 921円 | 95,000円 |", section)
         self.assertNotIn("N20000", section)  # held back by the morning's disclosures
 
+    def test_warning_only_after_a_us_surge(self):
+        met = [dict(key="above_sma", label="20日平均", met=True)]
+        report = dict(watchlist=dict(slots_free=4, entries=[row("10000", "buy", 1000.0, met)]))
+        rows = wp.build(report, [], {"10000": bars([1000.0] * 61, low_gap=0.015)}, None, lambda code: None)
+        calm = "\n".join(wp.lines("2026-12-17", rows, 4, max_orders=10))
+        self.assertNotIn("米国急騰", calm)
+        text = "\n".join(wp.lines("2026-12-17", rows, 4, max_orders=10, surge=3.4))
+        self.assertIn("- **米国急騰の朝（S&P 500 +3.40%）**", text)
+        self.assertLess(text.index("## 米国急騰の朝の注意"), text.index("## 監視銘柄と指値"))
+        self.assertNotIn("米国急落", text)
+        self.assertEqual(text[text.index("## 監視銘柄と指値"):], calm[calm.index("## 監視銘柄と指値"):])  # prices unchanged
+
+    def test_surge_numbers_are_the_measured_ones(self):
+        nights = json.loads((Path(wp.__file__).parent.parent / "docs/analysis/us-overnight/deep-limits.json").read_text())["nights"]
+        text = "\n".join(wp.surge_section(3.4))
+        self.assertEqual(nights["≥3%"]["days"], 21)
+        for depth, name in (("0", "寄付きで買う"), ("1", "終値の−1%の指値"), ("3", "終値の−3%の指値"), ("5", "終値の−5%の指値")):
+            d = nights["≥3%"]["depths"][depth]
+            self.assertIn(f"| {name} | {d['filled_pct']:.0f}% | −{-d['mean_pct']:.2f}% | {d['stop_pct']:.0f}% |", text)
+
     def test_results_after_the_close_hold_a_stock_back_in_the_evening(self):
         met = [dict(key="above_sma", label="20日平均", met=True)]
         news = lambda at, title: [dict(title=title, published_at=f"2026-12-17T{at}:00+09:00")]

@@ -161,7 +161,8 @@ def deep_limits(root, supply_root, nights, first=FIRST, last=None):
     orders, fills, days, prev = {}, {}, {}, None
     for day, today in bars():
         us = nights.before(day)
-        name = None if us is None else "≤-3%" if us <= -3 else "-3〜-2%" if us <= -2 else "-1〜1%" if abs(us) < 1 else None
+        name = None if us is None else "≤-3%" if us <= -3 else "-3〜-2%" if us <= -2 else "-1〜1%" if abs(us) < 1 \
+            else "≥3%" if us >= 3 else "2〜3%" if us >= 2 else None
         if prev is not None and name:
             sectors = read_sectors(supply_root, day) or {}
             days.setdefault(name, set()).add(day)

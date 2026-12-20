@@ -20,6 +20,7 @@ from .market_web import LABELS
 DROP_PCT = -2.0
 VIX_HIGH = 30.0
 CRASH_PCT = -3.0  # the S&P 500 night after which the page shows deep limits (the user, 2026-12-20)
+SURGE_PCT = 3.0  # the S&P 500 night after which the page warns against chasing the open (the user, 2026-12-20)
 RESPONSE = Path(__file__).resolve().parent.parent / "docs/analysis/us-overnight/sectors.json"
 ETF = "9999"
 WHEN = dict(boj="結果は昼ごろ（時刻は決まっていない。取引時間中に出ることが多い）、総裁の会見は15:30から（引けと同じ時刻）。"
@@ -63,13 +64,25 @@ def big_drop(us):
     return falls
 
 
-def crash(preopen, target=None):
-    """Last night's S&P 500 change when it was ``CRASH_PCT`` or worse; None otherwise, or when the value is not last night's."""
+def last_night(preopen, target=None):
+    """Last night's S&P 500 change; None when it is missing or the value is not last night's."""
     row = (preopen or {}).get("us", {}).get("SP500")
-    if row is None or row["change_1_obs_pct"] is None or row["change_1_obs_pct"] > CRASH_PCT:
+    if row is None or row["change_1_obs_pct"] is None:
         return None
     expected = preopen.get("expected_us_session") or str(last_us_session(target or date.fromisoformat(preopen["checked_at"][:10])))
     return row["change_1_obs_pct"] if row["date"] == expected else None
+
+
+def crash(preopen, target=None):
+    """Last night's S&P 500 change when it was ``CRASH_PCT`` or worse, else None."""
+    change = last_night(preopen, target)
+    return change if change is not None and change <= CRASH_PCT else None
+
+
+def surge(preopen, target=None):
+    """Last night's S&P 500 change when it was ``SURGE_PCT`` or better, else None."""
+    change = last_night(preopen, target)
+    return change if change is not None and change >= SURGE_PCT else None
 
 
 def us_text(us, expected=None):

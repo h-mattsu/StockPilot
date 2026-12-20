@@ -406,7 +406,7 @@ def short_day(d):
     return f"{d.month}/{d.day}（{WEEKDAYS[d.weekday()]}）"
 
 
-def lead(day, rows, slots_free=None, next_sessions=None, max_orders=None, news=None, crash=None):
+def lead(day, rows, slots_free=None, next_sessions=None, max_orders=None, news=None, crash=None, surge=None):
     """The head of the page. With ``max_orders`` (the user's rule) more limits than free slots may rest at once, and
     the rest are cancelled by hand when the free slots are filled; without it, only as many as the free slots."""
     met = [r for r in ordered(rows) if r["group"] == 0]
@@ -423,6 +423,9 @@ def lead(day, rows, slots_free=None, next_sessions=None, max_orders=None, news=N
     slots = f"{slots_free}銘柄" if slots_free is not None else "未確認"
     out = [f"- **米国急落の朝（S&P 500 {crash:+.2f}%）** 今日の指値は、すぐ下の「米国急落の朝の指値」の表を使う。"
            f"新しい約定は2〜{CRASH_FILLS}銘柄まで"] if crash is not None else []
+    if surge is not None:
+        out.append(f"- **米国急騰の朝（S&P 500 {surge:+.2f}%）** 寄付きで追いかけて買わない。指値を上げない。"
+                   "すぐ下の「米国急騰の朝の注意」を先に読む")
     out += [f"- **朝の開示確認** {news}"] if news else []
     fills = slots_free if crash is None or slots_free is None else min(slots_free, CRASH_FILLS)
     out += [
@@ -470,6 +473,25 @@ def crash_section(rows, crash):
         "", "過去（2017〜2026年、S&P 500が−3%以下の翌日34日、売買の多い銘柄全体）では、−4%の指値は約55%、−5%は約42%で買えました。"
         "−3%で損切り、残りは引けで売ると、1回平均は+0.7〜+0.9%でしたが、**4回に1回以上（約27%）は損切り**でした。"
         "日数が少なく、既に見たデータの集計で、検証ではありません。", ""]
+
+
+def surge_section(surge):
+    """Only on the morning after an S&P 500 night of +3% or better: a warning, no prices of its own (every depth lost)."""
+    if surge is None:
+        return []
+    return ["## 米国急騰の朝の注意", "",
+            f"前夜のS&P 500は{surge:+.2f}%でした。東京は高く始まりやすい一方、過去はそこから下がる日が多くありました。",
+            "- **寄付きで追いかけて買わない**。成行の買いも、高く始まった値段に合わせた指値も置きません",
+            "- **買うなら「監視銘柄と指値」の「おすすめ」の指値のまま**。届かなくても上げません",
+            "- **今日は新しく買わず、見送ってもかまいません**。指値で安く買えた場合も、過去の平均はマイナスでした", "",
+            "| 過去の買い方 | 買えた割合 | 1回平均 | −3%の損切り |", "| --- | --- | --- | --- |",
+            "| 寄付きで買う | 100% | −0.80% | 34% |",
+            "| 終値の−1%の指値 | 44% | −0.53% | 24% |",
+            "| 終値の−3%の指値 | 18% | −0.45% | 25% |",
+            "| 終値の−5%の指値 | 7% | −0.42% | 29% |", "",
+            "2017〜2026年、S&P 500が+3%以上の翌日21日、売買の多い銘柄全体の集計です（−3%で損切り、残りは引けで売る）。"
+            "寄付きは平均+2.0%高く始まり、寄付きから引けまでは平均−0.7%、上がったのは21日のうち3日でした。"
+            "日数が少なく、既に見たデータの集計で、検証ではありません。", ""]
 
 
 def cell(text):
@@ -741,10 +763,11 @@ def body(rows, market=(), history=()):
 
 
 def lines(day, rows, slots_free=None, market=(), made_line=None, next_sessions=None, history=(),
-          max_orders=None, news=None, crash=None):
+          max_orders=None, news=None, crash=None, surge=None):
     head = [made_line, ""] if made_line else []
     return [f"# 監視リスト：買ってもいい順と指値の目安（{day} の終値）", ""] + head \
-        + [lead(day, rows, slots_free, next_sessions, max_orders, news, crash), ""] + crash_section(rows, crash) + body(rows, market, history)
+        + [lead(day, rows, slots_free, next_sessions, max_orders, news, crash, surge), ""] + crash_section(rows, crash) \
+        + surge_section(surge) + body(rows, market, history)
 
 
 def current_rows(report, watchlist_path, bars, day, supply_root="data/supply"):
@@ -827,7 +850,8 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
 
     rendered = lines(day, rows, slots, market, made_line, next_sessions, history,
                      watch.load(watchlist_path)[0]["max_orders"], morning_news.summary(checked),
-                     watch_market.crash(preopen, next_sessions[0] if next_sessions else None))
+                     watch_market.crash(preopen, next_sessions[0] if next_sessions else None),
+                     watch_market.surge(preopen, next_sessions[0] if next_sessions else None))
     publish(target, "\n".join(rendered) + "\n")
     publish(Path(out_dir) / f"{day}-doc.md", "\n".join(rendered[2:]) + "\n")
     return target
