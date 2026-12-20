@@ -512,9 +512,9 @@ def cell(text):
     return str(text).replace("|", "／").replace("\n", " ")
 
 
-def share(exits, key):
-    """The share of the past fills that reached the target or the stop."""
-    return f"{100 * exits[key] / exits['fills']:.0f}%" if exits else "—"
+def stopped(exits):
+    """How many of the past fills ended at the stop, as counts: they are few, and a bare percentage hides that."""
+    return f"過去{exits['fills']}回中<br>{exits['stop']}回 損切り" if exits else "過去の例なし"
 
 
 def is_near(row):
@@ -616,8 +616,8 @@ def sell_cells(option, plan, stop):
             cells.append("—")
     own = f"（−{-plan['stop_pct']:g}%）" if plan["stop_pct"] != stop else ""
     tight = option["tight"]
-    return cells + [f"{yen(tight['price'])}円<br>下げた {share(tight['exits'], 'stop')}",
-                    f"**{yen(option['stop'])}円**{own}<br>下げた {share(option['exits'], 'stop')}"]
+    return cells + [f"{yen(tight['price'])}円<br>{stopped(tight['exits'])}",
+                    f"**{yen(option['stop'])}円**{own}<br>{stopped(option['exits'])}"]
 
 
 def ordered(rows):
@@ -635,7 +635,7 @@ def span(low, high, text, unit):
 def sim_section(rows):
     """One block of rows per candidate: a row per buy limit, a column per sell limit."""
     out = ["## 指値ごとのシミュレーション（過去60日で買えていたら）", "",
-           "買い注文の候補を、買いの指値ごとに過去60日で試した結果です。**買った後に−2%以上下げた割合が低い順**に並べています"
+           "買い注文の候補を、買いの指値ごとに過去60日で試した結果です。**買った後に−2%以上下がった割合が低い順**に並べています"
            "（候補の順番とは別です）。", ""]
     found = []
     for r in ordered(rows):
@@ -644,7 +644,7 @@ def sim_section(rows):
         base = next((sim for name, _, sim in r["sims"] if name == "目安"), None)
         if base:
             found.append((base["drop"] / base["fills"], r))
-    out += ["| 銘柄 | 買いの指値<br>（買えた回数） | −2%以上<br>下げた | "
+    out += ["| 銘柄 | 買いの指値<br>（買えた回数） | 買った後<br>−2%以上<br>下がった割合 | "
             + " | ".join(f"+{pct:g}%<br>で売る" for pct in SIM_TARGETS) + f" | 100株の損益<br>（+{SIM_BASE:g}%で売る） |",
             "|" + " --- |" * (4 + len(SIM_TARGETS))]
     if not found:
@@ -742,7 +742,7 @@ def body(rows, market=(), history=()):
         "届きやすい売値ほど勝つ回数は増えますが1回の利益は小さく、どの売値でも平均はほぼ0でした。一番もうかる組み合わせという意味ではありません。",
         "利益確定は3つのうち1つだけを選び、損切りの逆指値と一緒に置きます。損切りも2つのうち1つで、迷ったら「基本」です。"
         "寄付きで指値より安く買えたら、売値は青い列の％を、買えた値段に足して計算し直します。",
-        "損切りの「下げた」は、過去60日のうちその行の指値と同じ深さで買えた後、期限（標準は3営業日目）までにその値段まで下がった割合です。回数が少なく、「下げた 0%」でも起きないという意味ではありません。"
+        "損切りの「過去19回中 2回 損切り」は、その銘柄の過去60日で、その行の指値と同じ深さで買えたのが19回あり、そのうち2回は期限（標準は3営業日目）までに損切りの値段まで下がった、という意味です（先に利益確定、標準は+1%、に届いた回は損切りに数えません）。少ないほど良い数字ですが、回数が少ないので、0回でも起きないという意味ではありません。"
         "見出しの全体の割合（3日目までに−3%は14%）を基準に見てください。"
         "当日の引けで売る場合の平均の損益は、−2%で切っても−3%とほぼ同じでした。3日待つ場合の−2%は、平均を測っていません。",
         "",

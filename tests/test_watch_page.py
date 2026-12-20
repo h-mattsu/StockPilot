@@ -82,7 +82,7 @@ class WatchPageTest(TestCase):
         self.assertIn("| 5割で届く<br>売値<br>当日50%<br>3日目まで77% | 3割で届く<br>売値<br>（おすすめ）<br>当日32%<br>3日目まで66% | 1割で届く<br>売値<br>当日11%<br>3日目まで44% | 損切り<br>−2%<br>当日6%<br>3日目まで28% | 損切り<br>−5%（基本） |", text)
         stock = "| **1 N20000（2000）**<br>買ってもいい<br>終値 1,000円 | "
         self.assertIn(stock + "**目安 990円**<br>−1.0% | 100% | — | **1,019円**<br>自分の決まり +3% | — | "
-                      "970円<br>下げた 0% | **940円**<br>下げた 0% |", text)
+                      "970円<br>過去58回中<br>0回 損切り | **940円**<br>過去58回中<br>0回 損切り |", text)
         # A row for each buy limit, sold from its own price: +3% of 995 is 1,024.
         self.assertIn(stock + "上げる 995円<br>−0.5% | 100% | — | **1,024円**<br>", text)
         self.assertIn(stock + "下げる 985円<br>−1.5% | 0% | — | **1,014円**<br>", text)
@@ -128,7 +128,7 @@ class WatchPageTest(TestCase):
                       tight=dict(price=1410, exits=None))
         one = dict(code="23310", name="N", group=0, status="buy", close=1439.5, cancel=[], earnings_in_plan=False,
                    max_yen=None, options=[option], plan=dict(stop_pct=-5.0))
-        self.assertIn("| 上げる 1,439円<br>終値と同じ | 78% | — | — | — | 1,410円<br>下げた — | **1,367円**<br>下げた — |", wp.buy_table([(1, one)])[-1])
+        self.assertIn("| 上げる 1,439円<br>終値と同じ | 78% | — | — | — | 1,410円<br>過去の例なし | **1,367円**<br>過去の例なし |", wp.buy_table([(1, one)])[-1])
         # A stock with its own plan says so in the cell.
         own = dict(one, plan=dict(stop_pct=-8.0))
         self.assertIn("**1,367円**（−8%）<br>", wp.buy_table([(1, one), (2, one), (3, own)])[-1])
