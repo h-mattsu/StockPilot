@@ -27,3 +27,19 @@ class ReachTest(TestCase):
         self.assertEqual(mr.check(steady)["verdict"], "合格")
         changed = [made(date(y, 1 + i % 11, 6), 1001 + (i % 40) // (1 if y == 2025 else 4)) for y in (2025, 2026) for i in range(440)]
         self.assertEqual(mr.check(changed)["verdict"], "不合格")
+
+
+class HeldTest(TestCase):
+    def test_days_after_the_purchase(self):
+        row = dict(bars=[("09:00", 1000.0, 1000.0, 995.0, 998.0, 1), ("15:30", 998.0, 1004.0, 996.0, 1000.0, 1)], filled=(0, 1000.0, True))
+        later = [(1001.0, 1012.0, 990.0, 1005.0), (960.0, 1030.0, 950.0, 1020.0)]
+        best, stopped, gain = mr.held(row, later, 1, 1010)
+        self.assertEqual((round(best, 4), stopped, round(gain, 4)), (0.004, False, 0.0))
+        best, stopped, gain = mr.held(row, later, 2, 1010)
+        self.assertEqual((round(best, 4), stopped, round(gain, 4)), (0.012, False, 0.01))
+        # Not sold before: an open under the stop sells at that open, and the same day's high no longer counts.
+        best, stopped, gain = mr.held(row, later, 3, 1020)
+        self.assertEqual((round(best, 4), stopped, round(gain, 4)), (0.012, True, -0.04))
+        # A day touching both the sell limit and the stop counts as the stop.
+        best, stopped, gain = mr.held(row, [(1000.0, 1015.0, 969.0, 1000.0)], 2, 1010)
+        self.assertEqual((stopped, round(gain, 4)), (True, -0.03))

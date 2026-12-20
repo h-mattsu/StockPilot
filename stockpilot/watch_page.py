@@ -14,7 +14,8 @@ The order and the prices are arithmetic, not a validated method:
   "at or below" price. A stock whose limit filled on fewer than ``CANDIDATE_MIN`` (25%) of the days (or whose rate is
   unknown) is shown as hard to fill and left out of the candidates. A lower limit buys cheaper and more often does not
   fill; the mean result did not improve with the depth in the past tests.
-- Same-day selling (2026-12-19, the user's choice, not validated): a limit (the price reached three times in ten; the saved plan keeps +1%), -3% stop order, else that day's close.
+- Selling (2026-12-20, the user's choice, not validated): a limit (the price reached three times in ten on the day of the
+  purchase; the saved plan keeps +1%), -3% stop order, else the third session's close, the purchase day being the first.
 - Morning disclosures (2026-12-19, the user's rule): a stock ``morning_news`` holds back is not a candidate.
 - Raised limit (2026-12-18, the user's choice, not tested): one step shallower than the suggested limit on
   ``LADDER``, or the close itself above -0.5%, with its fill share; never above the close or the user's own
@@ -28,12 +29,13 @@ The order and the prices are arithmetic, not a validated method:
   and one time in ten: multiples of the stock's daily range (``REACH_MULTIPLES``). Prices made this way from 2025 kept
   their shares in 2026 (mini-swing-v10); they tell how often, not that the mean improves (about 0 for each). A stock whose
   conditions are met has a row per buy limit (raised, suggested, lowered), each sold from its own price, and one
-  recommended pair: the suggested limit and the price reached three times in ten (``reach_sells``).
+  recommended pair: the suggested limit and the price reached three times in ten (``reach_sells``). Their names keep the
+  same-day share; the headings add the share by the third session (``REACH_DAY3``, seen data).
 - Simulation by limit (2026-12-19, the user's choice): for each candidate, what followed a purchase at the raised, the
   suggested and the lowered limit over the last 60 sessions, with sell limits of ``SIM_TARGETS`` (``simulate``). Listed
   by how seldom the price then fell 2%: over 2017-2026 (seen data) that share carried over to the next purchases, the
   share reaching +1% hardly did. It changes neither the order of the candidates nor the plan.
-- Selling guide: ``SELL_GUIDE``, fixed text for the same-day plan. Its figures are exploratory (seen data).
+- Selling guide: ``SELL_GUIDE``, fixed text for the three-session plan. Its figures are exploratory (seen data).
 - Ordered in advance (2026-12-19, the user's choice, not validated): a stock that only waits to close under its 20-day
   average and is within ``NEAR_MAX`` (1.5%) of it joins the candidates, after those whose conditions were met, the
   nearest first (``is_near``). Its limit is never above the average, so a fill is under it. Over 2017-2026 (seen data)
@@ -76,25 +78,33 @@ TICKS = ((3000, 1), (5000, 5), (30000, 10), (50000, 50), (300000, 100))  # TSE s
 NOTE = ("監視リストの自動の銘柄は、予想ROEと会社の利益予想の修正を合わせた順位の上半分で、過去60日に3日以内で−5%まで下げた日が少ない半分のものです。"
         "並び順は、下がりにくい順（ご自分で入れた銘柄はその後）。"
         "2017〜2026年の既に見たデータでは、この選び方で20日平均より下の銘柄を買うと、−3%以上の負けは100回に1〜2回（選ばない場合は3〜5回）でしたが、"
-        "当日の引けで売った平均はほぼ0でした。大きな負けを減らす決まりで、利益が出る証明ではありません（正式な検証は未実施）。"
+        "当日の引けで売った平均はほぼ0でした。3営業日目まで待つと、−3%以上の負けは100回に12回ほどに増えます。利益が出る証明ではありません（正式な検証は未実施）。"
         "業績の良さや下がりにくさで平均の利益が増えることは、1〜3日の売買の検証（mini-swing-v8）で確認できていません。"
         "指値は計算で出した目安で、過去の検証（mini-swing-v6）では、いつも −1% で置く場合と差を確認できませんでした。安い指値ほど約定しない日が増えます（買わない日があってよい）。"
         "「20日平均からの離れ方が小さい順」は、このページとは別に前向きに比べています（mini-swing-f1、判定は2027年12月）")
 
 
 SELL_GUIDE = (
-    "## 買えた後の売り方（当日中に売る）", "",
-    "1. **買えたらすぐ** 利益確定の指値（表の「3割で届く売値」）と損切りの逆指値（買えた値段の−3%）を、当日限りで置く。"
+    "## 買えた後の売り方（3営業日目の引けまで）", "",
+    "1. **買えたらすぐ** 利益確定の指値（表の「3割で届く売値」）と損切りの逆指値（買えた値段の−3%）を置く。"
     "監視リストで別の値に決めた銘柄は、その値を使う。",
-    "2. **利益確定の値段に届いた** そこで売り終わり。もっと上がりそうでも、持ち越さない。",
-    "3. **どちらにも届かない** 15:20ごろまでに残った売り注文を取り消し、勝ち負けに関係なくその日の引けで売る（引成）。",
-    "4. **買えていない注文** その日で終わり。翌日は新しいページの指値で置き直す。",
-    "5. **悪い開示が出た** 下方修正などが出たら、引けを待たずに売る。",
-    "6. **約定に気づけない日** 買い注文を置かない。売り注文を置けないまま引けを迎えるためです。", "",
-    "−3%の逆指値は、値が飛んだときは−3%より下で売れることがあります。すでに持っている銘柄は、買ったときに決めた売り方のままです。", "",
-    "分足で確かめた過去約2年（2024年12月〜2026年11月、買えた1,573回）では、「3割で届く売値」で売っても、一律+1%で売っても、"
-    "1回の平均は−0.02〜−0.03%でほぼ0でした。利益が出る売り方とは確認できていません（mini-swing-v9・v10）。−3%まで下げたのは約2%です。"
-    "−2%まで下げた94回のうち、その後+1%に届いたのは5回でした。", "")
+    "2. **利益確定の値段に届いた** そこで売り終わり。",
+    "3. **その日に届かない** 売らずに持ち越し、次の日も同じ値段で待つ。**当日限りの注文は引けで消えるので、次の寄付き前に両方を置き直す**。"
+    "損切りの値段は下げない。",
+    "4. **3営業日目になっても届かない** 買った日を1日目と数え、3日目の15:20ごろまでに残った売り注文を取り消し、"
+    "**マイナスでもその日の引けで売る**（引成）。",
+    "5. **持ち越す前と毎朝** 開示を確かめる。決算発表の予定が3日目までにある銘柄は持ち越さず、その日の引けで売る。"
+    "下方修正など悪い開示が出たら、期限を待たずに売る。",
+    "6. **買えていない注文** その日で終わり。翌日は新しいページの指値で置き直す。持ち越した銘柄も保有の枠に数える。",
+    "7. **約定に気づけない日** 買い注文を置かない。損切りの注文を置けないまま持つことになるためです。", "",
+    "「その日の引けで売る」と書いてある表（深い指値など）の指値で買った銘柄は、持ち越さずに買った日の引けで売ります。"
+    "すでに持っている銘柄は、買ったときに決めた売り方のままです。", "",
+    "過去約2年（2024年12月〜2026年11月、「目安」の指値で買えた1,573回）を、「3割で届く売値」と−3%の損切りで数えた結果です。", "",
+    "| 届かないとき | 勝率 | 約−3%以下の負け | 1回平均 | 最悪 |", "| --- | --- | --- | --- | --- |",
+    "| 当日の引けで売る | 53% | 2% | −0.03% | −3.1% |",
+    "| 3営業日目の引けまで待つ | 69% | 12% | +0.04% | −7.4% |", "",
+    "待つと勝つ回数は増えますが、大きめの負けも増えます。平均が良かったのは2025年までで、2026年は−0.05%でした。利益が出る売り方とは確認できていません。"
+    "**−3%の逆指値は、翌朝に大きく下げて始まると−3%より下で売れます**。既に見たデータの集計で、検証ではありません（手数料0円）。", "")
 
 
 def tick_floor(price):
@@ -210,7 +220,11 @@ TIGHT_STOP = -2.0  # shown beside the plan's stop for comparison (the user, 2026
 REACH_MULTIPLES = {"上げる": {50: 0.335, 30: 0.553, 10: 0.953}, "目安": {50: 0.327, 30: 0.529, 10: 0.957},
                    "下げる": {50: 0.344, 30: 0.587, 10: 1.137}}
 BEST_SHARE = 30
-MEASURED_PLAN = dict(target_pct=1.0, stop_pct=-3.0, max_sessions=1)  # the plan the shares were measured with
+MEASURED_PLAN = dict(target_pct=1.0, stop_pct=-3.0, max_sessions=3)  # the plan the shares were measured with
+# In % of the fills at the suggested limit, held to the day's close and to the third session's: the same sell prices
+# reached before the -3% stop, and the stops touched (docs/analysis/mini-swing/reach-days.json, seen data).
+REACH_DAY1, REACH_DAY3 = {50: 50, 30: 32, 10: 11}, {50: 77, 30: 66, 10: 44}
+TOUCHED = {-2.0: (6, 28), -3.0: (2, 14)}
 
 
 def reach_price(buy, moves, multiple):
@@ -415,7 +429,7 @@ def lead(day, rows, slots_free=None, next_sessions=None, max_orders=None, news=N
     left_out = len(met) - (len(buyable) - near)
     target = short_day(next_sessions[0]) if next_sessions else "未確認"
     held_days = [r["plan"]["max_sessions"] for r in buyable] or [1]
-    hold = max(held_days, key=held_days.count)  # the plan most candidates share
+    hold = 1 if crash is not None else max(held_days, key=held_days.count)  # the plan most candidates share
     deadline = "未確認"
     if next_sessions and len(next_sessions) >= hold:
         deadline = f"{short_day(next_sessions[hold - 1])}の引け" + ("（買った当日。持ち越さない）" if hold == 1
@@ -550,8 +564,10 @@ def buy_table(numbered):
     plans = [r["plan"] for _, r in numbered]
     stops = [p["stop_pct"] for p in plans]
     stop = max(stops, key=stops.count, default=-3.0)  # the plan most of them share names the column
-    heads = [f"{share // 10}割で届く<br>売値" + ("<br>（おすすめ）" if share == BEST_SHARE else "") for share in REACH_MULTIPLES["目安"]]
-    out = ["| 銘柄 | 買いの指値<br>（終値から） | 届いた<br>割合 | " + " | ".join(heads) + f" | 損切り<br>−{-TIGHT_STOP:g}% | 損切り<br>−{-stop:g}%（基本） |",
+    heads = [f"{share // 10}割で届く<br>売値" + ("<br>（おすすめ）" if share == BEST_SHARE else "")
+             + f"<br>当日{REACH_DAY1[share]}%<br>3日目まで{REACH_DAY3[share]}%" for share in REACH_MULTIPLES["目安"]]
+    fell = lambda pct: f"<br>当日{TOUCHED[pct][0]}%<br>3日目まで{TOUCHED[pct][1]}%" if pct in TOUCHED else ""
+    out = ["| 銘柄 | 買いの指値<br>（終値から） | 届いた<br>割合 | " + " | ".join(heads) + f" | 損切り<br>−{-TIGHT_STOP:g}%{fell(TIGHT_STOP)} | 損切り<br>−{-stop:g}%（基本）{fell(stop)} |",
            "|" + " --- |" * 8]
     for n, r in numbered:
         start = f"| **{n} {label(r)}**<br>{verdict(r)}<br>終値 {yen(r['close'])}円{best_pair(r)}"
@@ -581,7 +597,7 @@ def best_pair(row):
     x = next((x for x in row["options"] if x["name"] == "目安"), None)
     if x is None or not x["sells"]:
         return ""
-    both = "" if x["fill_pct"] is None else f"<br>両方で約{x['fill_pct'] * BEST_SHARE / 100:.0f}%"
+    both = "" if x["fill_pct"] is None else f"<br>3日目までに<br>両方で約{x['fill_pct'] * REACH_DAY3[BEST_SHARE] / 100:.0f}%"
     return f"<br>**おすすめ**<br>買い {yen(x['price'])}円<br>売り {yen(x['sells'][BEST_SHARE])}円{both}"
 
 
@@ -647,7 +663,7 @@ def sim_section(rows):
                        f"{100 * sim['drop'] / sim['fills']:.0f}% | {' | '.join(cells)} | {gain} |")
     return out + [
         "",
-        "「で売る」の列は、売る値段と、損切りより先にそこへ届いた割合（実現率）です。届かなければ、損切りか期限の引け（標準は当日）で売ったとして数えます。右端は1回あたりの平均です。",
+        "「で売る」の列は、売る値段と、損切りより先にそこへ届いた割合（実現率）です。届かなければ、損切りか期限の引け（標準は3営業日目）で売ったとして数えます。右端は1回あたりの平均です。",
         "幅があるのは、買った日の高値が買う前か後か、日足では分からないためです。**悪い方の数字を基準に**見てください。",
         "過去（2017〜2026年の既に見たデータ）では、「下がりにくさ」はその後も続きやすく、下がりにくい組は1回の平均も上でした。"
         "「実現率の高さ」で選んでも、その後の差はほとんどありませんでした。下がりにくい組でも平均はほぼ0で、利益が出る証明ではありません。",
@@ -717,15 +733,18 @@ def body(rows, market=(), history=()):
         "1日の値幅が平均3%以上の銘柄には、ここでは指値を出しません。下の「深い指値・当日売り」の表で、おすすめか見送りかを出します。",
         "「届いた割合」は過去60日のうち翌日にその値段まで下がった日の割合です。100株の金額は、指値の100倍です。",
         "赤い列の％は終値から、青い列の％は買えた値段（その行の買いの指値）から見たものです。",
-        "**「5割・3割・1割で届く売値」**は、買えた後、当日中に損切りより先にその値段へ届く割合です。過去約2年に同じ選び方で買えた取引を分足で追い、"
+        "**「5割・3割・1割で届く売値」**の5割・3割・1割は、買った日のうちに、損切りより先にその値段へ届く割合です。過去約2年に同じ選び方で買えた取引を分足で追い、"
         "その銘柄の1日の値幅（20日平均）に合わせて決めました。よく動く銘柄ほど高い値段になります。"
         "2025年までの取引で作った売値は、2026年の取引でも5割が49〜51%、3割が28〜29%、1割が7〜9%届きました（mini-swing-v10）。",
-        "**「おすすめ」**は、「目安」の指値で買い、「3割で届く売値」で売る組み合わせです。「両方で」は、買いの指値に届いた割合に3割を掛けた、注文1回あたりの目安です。"
+        "**見出しの「当日」と「3日目まで」**は、同じ売値と損切りに届いた割合です（買った日を1日目と数えます）。銘柄ごとではなく、同じ選び方で「目安」の指値で買えた1,573回全体の数字です。"
+        "「上げる」「下げる」の行では、売値に届く割合が0〜4ポイントほど違います。3日目までの数字は既に見たデータの集計で、検証ではありません。",
+        "**「おすすめ」**は、「目安」の指値で買い、「3割で届く売値」で売る組み合わせです。「両方で」は、買いの指値に届いた割合に、売値へ3日目までに届く割合（66%）を掛けた、注文1回あたりの目安です。"
         "届きやすい売値ほど勝つ回数は増えますが1回の利益は小さく、どの売値でも平均はほぼ0でした。一番もうかる組み合わせという意味ではありません。",
         "利益確定は3つのうち1つだけを選び、損切りの逆指値と一緒に置きます。損切りも2つのうち1つで、迷ったら「基本」です。"
         "寄付きで指値より安く買えたら、売値は青い列の％を、買えた値段に足して計算し直します。",
-        "損切りの「下げた」は、過去60日のうちその行の指値と同じ深さで買えた日に、その値段まで下がった割合です。回数が少なく、「下げた 0%」でも起きないという意味ではありません。"
-        "選び方全体の過去約2年では、−2%まで下げたのは約6%、−3%は約2%で、平均の損益は−2%で切っても−3%とほぼ同じでした。",
+        "損切りの「下げた」は、過去60日のうちその行の指値と同じ深さで買えた後、期限（標準は3営業日目）までにその値段まで下がった割合です。回数が少なく、「下げた 0%」でも起きないという意味ではありません。"
+        "見出しの全体の割合（3日目までに−3%は14%）を基準に見てください。"
+        "当日の引けで売る場合の平均の損益は、−2%で切っても−3%とほぼ同じでした。3日待つ場合の−2%は、平均を測っていません。",
         "",
         *sim_section(rows),
         *SELL_GUIDE,

@@ -36,7 +36,7 @@ class DailyPicksTest(TestCase):
         text = "\n".join(picks.lines(sec))
         self.assertIn("空き 3枠", text)
         self.assertIn("監視リストの条件を満たした。100株、", text)
-        self.assertTrue(picks.plan_text(picks.DEFAULT_PLAN).endswith("当日の引け"))
+        self.assertTrue(picks.plan_text(picks.DEFAULT_PLAN).endswith("3営業日目の引け"))
         self.assertIn("← 保有中", text)
 
     def test_no_free_slot(self):

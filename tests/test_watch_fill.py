@@ -89,7 +89,7 @@ class FillTest(TestCase):
         by_code = {e.code: e for e in self.active()}
         self.assertEqual(by_code["10000"].plan["target_pct"], 3.0)  # the user's entry keeps its own plan
         self.assertEqual((by_code["40000"].plan["target_pct"], by_code["40000"].plan["stop_pct"],
-                          by_code["40000"].plan["max_sessions"]), (1.0, -3.0, 1))
+                          by_code["40000"].plan["max_sessions"]), (1.0, -3.0, 3))
         new = added[0]
         self.assertEqual(new.buy, dict(below_sma=20))
         self.assertTrue(wf.is_automatic(new))

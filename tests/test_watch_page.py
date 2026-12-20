@@ -23,20 +23,33 @@ def row(code, status, close, conditions, earnings=False, cancel=()):
 
 class ReachSellsTest(TestCase):
     def test_prices_follow_the_range_and_only_the_measured_plan_has_them(self):
-        plan = dict(target_pct=1.0, stop_pct=-3.0, max_sessions=1)
+        plan = dict(target_pct=1.0, stop_pct=-3.0, max_sessions=3)
         self.assertEqual(wp.reach_sells("目安", 1000, plan, 0.02), {50: 1006, 30: 1010, 10: 1019})
         self.assertEqual(wp.reach_sells("目安", 1000, dict(plan, target_pct=3.0), 0.02), {})
         self.assertEqual(wp.reach_sells("目安", 1000, plan, None), {})
 
     def test_table_recommends_the_suggested_limit_and_three_in_ten(self):
         met = [dict(key="above_sma", label="20日平均", met=True)]
-        entry = dict(row("10000", "buy", 1000.0, met), plan=dict(target_pct=1.0, stop_pct=-3.0, max_sessions=1))
+        entry = dict(row("10000", "buy", 1000.0, met), plan=dict(target_pct=1.0, stop_pct=-3.0, max_sessions=3))
         rows = wp.build(dict(watchlist=dict(slots_free=1, entries=[entry])), [], {"10000": bars([1000.0] * 61, low_gap=0.015)})
         table = wp.buy_table([(1, rows[0])])
-        self.assertIn("| 5割で届く<br>売値 | 3割で届く<br>売値<br>（おすすめ） | 1割で届く<br>売値 | 損切り<br>−2% | 損切り<br>−3%（基本） |", table[0])
+        self.assertIn("| 5割で届く<br>売値<br>当日50%<br>3日目まで77% | 3割で届く<br>売値<br>（おすすめ）<br>当日32%<br>3日目まで66% | 1割で届く<br>売値<br>当日11%<br>3日目まで44% | 損切り<br>−2%<br>当日6%<br>3日目まで28% | 損切り<br>−3%（基本）<br>当日2%<br>3日目まで14% |", table[0])
         # Bought at 990, daily range 2.5%: +0.82%, +1.32% and +2.39%, down to the tick.
-        self.assertIn("終値 1,000円<br>**おすすめ**<br>買い 990円<br>売り 1,003円<br>両方で約30% | ", table[2])
+        self.assertIn("終値 1,000円<br>**おすすめ**<br>買い 990円<br>売り 1,003円<br>3日目までに<br>両方で約66% | ", table[2])
         self.assertIn("**目安 990円**<br>−1.0% | 100% | 998円<br>+0.8% | **1,003円**<br>+1.3% | 1,013円<br>+2.3% | 970円", "\n".join(table))
+
+    def test_shares_by_session_are_the_measured_ones(self):
+        found = json.loads((Path(wp.__file__).parent.parent / "docs/analysis/mini-swing/reach-days.json").read_text())
+        days = found["results"]["目安"]["by_day"]
+        for shown, day in ((wp.REACH_DAY1, "1"), (wp.REACH_DAY3, "3")):
+            self.assertEqual(shown, {int(s): round(v) for s, v in days[day]["reached"].items()})
+        for n, day in enumerate(("1", "3")):
+            self.assertEqual({k: v[n] for k, v in wp.TOUCHED.items()}, {float(k): round(v) for k, v in days[day]["touched"].items()})
+        guide = "\n".join(wp.SELL_GUIDE)
+        for day, name in (("1", "当日の引けで売る"), ("3", "3営業日目の引けまで待つ")):
+            sale = days[day]["sale"]
+            mean = f"{sale['mean_pct']:+.2f}".replace("-", "−")
+            self.assertIn(f"| {name} | {sale['win_pct']:.0f}% | {sale['loss_3_pct']:.0f}% | {mean}% | −{-sale['worst_pct']:.1f}% |", guide)
 
 
 class WatchPageTest(TestCase):
@@ -66,7 +79,7 @@ class WatchPageTest(TestCase):
         self.assertEqual(rows[2]["pick"]["price"], 960)
         text = "\n".join(wp.lines("2026-12-17", rows, 3))
         self.assertIn("**終値条件達成** 1銘柄", text)
-        self.assertIn("| 5割で届く<br>売値 | 3割で届く<br>売値<br>（おすすめ） | 1割で届く<br>売値 | 損切り<br>−2% | 損切り<br>−5%（基本） |", text)
+        self.assertIn("| 5割で届く<br>売値<br>当日50%<br>3日目まで77% | 3割で届く<br>売値<br>（おすすめ）<br>当日32%<br>3日目まで66% | 1割で届く<br>売値<br>当日11%<br>3日目まで44% | 損切り<br>−2%<br>当日6%<br>3日目まで28% | 損切り<br>−5%（基本） |", text)
         stock = "| **1 N20000（2000）**<br>買ってもいい<br>終値 1,000円 | "
         self.assertIn(stock + "**目安 990円**<br>−1.0% | 100% | — | **1,019円**<br>自分の決まり +3% | — | "
                       "970円<br>下げた 0% | **940円**<br>下げた 0% |", text)
@@ -311,7 +324,7 @@ class WatchPageTest(TestCase):
         self.assertEqual(morning[2], "**朝版** ／ 更新 2026-12-18 07:02 JST")
         sections = [line for line in evening if line.startswith("## ")]
         self.assertEqual(sections, [line for line in morning if line.startswith("## ")])
-        order = [sections.index(x) for x in ("## 監視銘柄と指値", "## 指値ごとのシミュレーション（過去60日で買えていたら）", "## 買えた後の売り方（当日中に売る）",
+        order = [sections.index(x) for x in ("## 監視銘柄と指値", "## 指値ごとのシミュレーション（過去60日で買えていたら）", "## 買えた後の売り方（3営業日目の引けまで）",
                                              "## 深い指値・当日売り（値動きの大きい銘柄）", "## 買う条件・やめる理由・メモ")]
         self.assertEqual(order, sorted(order))
         self.assertEqual(evening[evening.index("## 監視銘柄と指値"):], morning[morning.index("## 監視銘柄と指値"):])
@@ -338,6 +351,7 @@ class WatchPageTest(TestCase):
         text = "\n".join(wp.lines("2026-12-17", rows, 4, max_orders=10, crash=-3.4))
         self.assertIn("- **米国急落の朝（S&P 500 -3.40%）**", text)
         self.assertIn("新しく3銘柄が約定したら（米国急落の朝の上限）", text)
+        self.assertIn("（買った当日。持ち越さない）", wp.lead("2026-12-17", rows, 4, [date(2026, 12, 18)], crash=-3.4))
         self.assertLess(text.index("## 米国急落の朝の指値"), text.index("## 監視銘柄と指値"))
         section = text[text.index("## 米国急落の朝の指値"):text.index("## 監視銘柄と指値")]
         self.assertIn("| **N10000（1000）**<br>終値 1,000円 | **960円**<br>−4.0% | 931円 | 96,000円 |", section)

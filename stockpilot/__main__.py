@@ -224,7 +224,7 @@ def main() -> int:
     mini = commands.add_parser("mini-swing", help="Replay the mini swing and the limit-buy day trade (mini-swing-v1)")
     mini.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
     mini.add_argument("--out", default="docs/analysis/mini-swing")
-    mini.add_argument("--version", default="v1", choices=("v1", "v1.1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v11", "v12", "f1"),
+    mini.add_argument("--version", default="v1", choices=("v1", "v1.1", "v2", "v3", "v4", "v5", "v6", "v7", "v8", "v9", "v10", "v10-days", "v11", "v12", "f1"),
                       help="v1.1: the +3%%/-5%%/3rd-session plan as actually ordered (protocol-v1.1.md); "
                            "v2: a buy limit above a lower wick and leaving out reported short positions (protocol-v2.md); "
                            "v3: leaving out stocks whose results are expected while held (protocol-v3.md); "
@@ -233,6 +233,7 @@ def main() -> int:
                            "v8: the candidate screen's score, value and past fall rate (protocol-v8.md); "
                            "v9: what happened after the limit filled, on minute bars (protocol-v9.md); "
                            "v10: do the sell prices named by their reach keep it (protocol-v10.md); "
+                           "v10-days: the same sell prices when held 2, 3 and 5 sessions (seen data, reach-days.json); "
                            "v11: the limit buys after a US night and after results (protocol-v11.md); "
                            "v12: the limit buys on Bank of Japan and US release days (protocol-v12.md); "
                            "f1: the forward check of the smallest-gap order (protocol-f1.md), writes scorecard.json")
@@ -410,6 +411,10 @@ def main() -> int:
             from . import minute_reach
 
             return write_result(minute_reach.run(args.data, args.out, args.supply)["verdicts"])
+        if args.version == "v10-days":
+            from . import minute_reach
+
+            return write_result(minute_reach.run_days(args.data, args.out, args.supply)["results"])
         if args.version == "v9":
             from . import minute_swing
 
