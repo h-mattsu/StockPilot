@@ -302,28 +302,31 @@ ACTIONS = dict(plan_target="利益確定の条件に到達。次の寄付きで�
                price_missing="株価がなく、売りの条件を判定できない")
 
 
-def action_lines(report):
-    """What the user has to act on: sale conditions met, and watchlist entries to buy or to drop."""
+def action_lines(report, morning=False):
+    """What the user has to act on: sale conditions met, and watchlist entries whose condition was met or to drop.
+
+    ``morning``: before the next open. The deadlines are then told by ``held_today`` for that day ("tomorrow" of the
+    evening is wrong by now), and the list may have been filled anew since the check, so its stocks are not named."""
     out, automatic = [], []
     for row in report["positions"]:
-        hit = [a for a in row["alerts"] if a in ACTIONS]
+        hit = [a for a in row["alerts"] if a in ACTIONS and not (morning and a.startswith("plan_time"))]
         if hit:
             change = "" if row["return_pct"] is None else f"（{signed(row['return_pct'])}）"
             out.append(f"{label(row['name'], row['code'])} {row['shares']}株・{row['bought_on']} 買付{change}："
                        + "／".join(ACTIONS[a] for a in hit))
         if "disclosure_to_read" in row["alerts"]:
             out.append(f"{label(row['name'], row['code'])}：確認が必要な開示がある")
-    for row in (report.get("watchlist") or {}).get("entries", []):
+    for row in [] if morning else (report.get("watchlist") or {}).get("entries", []):
         name = label(row["name"], row["code"])
         if row["status"] == "buy" and (row.get("reasons") or [""])[0].startswith("自動"):
             automatic.append(name)
         elif row["status"] == "buy":
             stop = f"。ただし先に「{'・'.join(row['breaks'])}」が起きていないか確かめる" if row["breaks"] else ""
-            out.append(f"監視の{name}：買う条件を満たした{stop}")
+            out.append(f"監視の{name}：終値の条件を満たした（候補。出す注文は監視リストのページの「今日の注文案」だけ）{stop}")
         elif row["status"] == "cancel":
             out.append(f"監視の{name}：監視をやめる条件に該当（{'・'.join(row['cancel'])}）")
     if automatic:
-        out.append(f"監視の自動の銘柄のうち{len(automatic)}銘柄が、買う条件を満たした。指値と朝の開示確認はページで見る")
+        out.append(f"監視の自動の銘柄のうち{len(automatic)}銘柄が、終値の条件を満たした（候補）。出す注文はページの「今日の注文案」だけ")
     return out
 
 
@@ -361,16 +364,24 @@ def pending_alerts(reports_dir):
     return out
 
 
-def preopen(reports_dir, today, now, fetch, previous, search=None):
+def preopen(reports_dir, today, now, fetch, previous, search=None, held=None):
     """The morning check before the open of ``today``: last night's US session and what the check of the previous
     session ``previous`` (made the evening before) asks to do at this open. Only that check counts: an older one
     would show conditions judged on an older close, so without it the orders are reported as undecided.
+    ``held`` are the cards of the stocks held for ``today`` (``held_today.cards``). No stock to buy is named here:
+    only the page's order plan, made from the list, the holdings and the orders of this morning, says what to order.
     Written once a day as ``<today>-preopen.md``/``.json``."""
     folder = Path(reports_dir)
     path = folder / f"{previous}.json"
-    actions = action_lines(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else None
+    actions = action_lines(json.loads(path.read_text(encoding="utf-8")), morning=True) if path.exists() else None
     view = market_view.preopen(fetch, today, now, search)
     view.update(actions=actions, previous_session=str(previous), summary=market_view.preopen_summary(view, actions))
+    if held is not None:
+        from . import held_today
+
+        view.update(held=held_today.tasks(held, today))
+        if held:
+            view["summary"] += f"。保有：{held_today.notice(held)}（ページで手順を見る）"
     lines = market_view.preopen_lines(view, actions)
     publish(folder / f"{today}-preopen.md", "\n".join(lines) + "\n")
     publish(folder / f"{today}-preopen.json", json.dumps(view, ensure_ascii=False, indent=1) + "\n")
@@ -378,7 +389,9 @@ def preopen(reports_dir, today, now, fetch, previous, search=None):
 
 
 def summary_lines(report):
-    lines = [f"# 保有銘柄の確認 {report['date']}（{report['checked_at'][:16]}）", ""]
+    lines = [f"# 保有銘柄の確認 {report['date']}（{report['checked_at'][:16]}）", "",
+             f"{report['date']} の終値での記録です。使うのは次の取引日の寄付きまでで、その後は過去の記録です。"
+             "新しい買いの注文と、保有株で今日することは、監視リストのページの一番上だけを見ます。", ""]
     total = report["total"]
     lines.append(f"評価額 {total['value_yen']:,.0f}円 / 損益 {total['return_pct']}%（同じ日に TOPIX 連動 ETF（1306）を買った場合"
                  f" {total['topix_pct']}%）" if total["return_pct"] is not None else "評価額を計算できません")

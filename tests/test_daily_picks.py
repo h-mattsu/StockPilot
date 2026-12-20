@@ -35,7 +35,7 @@ class DailyPicksTest(TestCase):
         self.assertEqual([e["tag"] for e in sec["entries"]], ["held", "watched", None, None, None])
         text = "\n".join(picks.lines(sec))
         self.assertIn("空き 3枠", text)
-        self.assertIn("監視リストの条件を満たした。100株、", text)
+        self.assertNotIn("W（9000）", text)  # the list may change after this check: only the page names orders
         self.assertTrue(picks.plan_text(picks.DEFAULT_PLAN).endswith("3営業日目の引け"))
         self.assertIn("← 保有中", text)
 
@@ -43,7 +43,7 @@ class DailyPicksTest(TestCase):
         top = picks.save(self.dir, "2026-12-16", screen(["10000", "20000"]))
         sec = picks.section(top, {f"{k}0000" for k in range(3, 8)}, None, 5)
         self.assertEqual((sec["free_slots"], sec["picks"]), (0, []))
-        self.assertIn("枠が空いていない", "\n".join(picks.lines(sec)))
+        self.assertIn("空き 0枠", "\n".join(picks.lines(sec)))
 
 
 class ShortFilterTest(TestCase):

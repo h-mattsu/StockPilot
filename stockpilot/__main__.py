@@ -116,12 +116,14 @@ def main() -> int:
     screen_check.add_argument("--rule", choices=("v1", "v2"), default="v2")
     held = commands.add_parser("holdings", help="Record the user's real holdings and check them once a day")
     held.add_argument("holdings_step", choices=("add", "fill", "sell", "plan", "check", "alerts", "show", "precheck", "top20",
-                                                "preopen", "disclosures"),
+                                                "preopen", "disclosures", "funds"),
                       help="alerts: print what the newest check asks the user to act on, once (for the notification); "
                            "precheck: cost, cash left, concentration and loss in yen before buying --shares at --price; "
                            "preopen: before the open, last night's US session and the actions of the latest check; "
                            "disclosures: before the open, the TDnet disclosures of the watched and held stocks; "
-                           "top20: the evening's candidate screen saved for the check (stockpilot.daily_picks)")
+                           "top20: the evening's candidate screen saved for the check (stockpilot.daily_picks); "
+                           "funds: the broker's buying power (--buying-power, or --cash before the resting buys) with "
+                           "the number (--open-buys) and yen (--open-buys-yen) of the resting buy orders, for the page's order plan")
     held.add_argument("--file", default="data/holdings/holdings.json", help="Holdings file (personal, not in git)")
     held.add_argument("--reports", default="data/holdings/reports")
     held.add_argument("--watchlist", default="data/holdings/watchlist.json",
@@ -148,7 +150,14 @@ def main() -> int:
                            "the check reports when the session high reaches it")
     held.add_argument("--stop-pct", type=float, help="Swing exit plan: cut the loss at this close return, e.g. -5")
     held.add_argument("--max-sessions", type=int, help="Swing exit plan: exit after this many sessions, e.g. 15")
-    held.add_argument("--cash", type=Decimal, help="For precheck: cash in the account now, in yen")
+    held.add_argument("--cash", type=Decimal, help="For precheck: cash in the account now, in yen; for funds: cash before "
+                                                   "the resting buy orders are taken off")
+    held.add_argument("--buying-power", type=int, help="For funds: the broker's buying power in yen, after its resting buy orders")
+    held.add_argument("--open-buys", type=int, help="For funds: buy orders resting at the broker now (0 when none)")
+    held.add_argument("--open-buys-yen", type=int, help="For funds: the yen of those orders together")
+    held.add_argument("--at", type=datetime.fromisoformat, help="For funds: when it was read (with a time zone; default: now)")
+    held.add_argument("--funds", default="data/holdings/funds.json", help="Buying power file (personal, not in git)")
+    held.add_argument("--broker", default="data", help="Folder of the broker's order CSV files (not in git)")
     acct = commands.add_parser("account", help="Month-end account total and deposits: the whole account against 1306")
     acct.add_argument("account_step", choices=("record", "flow", "report", "show"),
                       help="record: the account total and cash on --date; flow: a deposit (+) or withdrawal (-)")
@@ -210,6 +219,9 @@ def main() -> int:
     watch_page.add_argument("--watchlist", default="data/holdings/watchlist.json")
     watch_page.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
     watch_page.add_argument("--out", default="data/watch")
+    watch_page.add_argument("--holdings", default="data/holdings/holdings.json", help="Holdings file (personal, not in git)")
+    watch_page.add_argument("--broker", default="data", help="Folder of the broker's order CSV files (not in git)")
+    watch_page.add_argument("--funds", default="data/holdings/funds.json", help="Buying power entered with holdings funds")
     watch_page.add_argument("--fill", action="store_true",
                             help="First drop ended entries and fill the watchlist to max_entries from the day's top 20 "
                                  "and its reserve (stockpilot.watch_fill)")
@@ -362,14 +374,19 @@ def main() -> int:
                 print(f"監視をやめた：{e.name}（{e.code[:4]}）{e.removed_reason}")
             for e in added:
                 print(f"監視に追加：{e.name}（{e.code[:4]}）{e.reasons[0]}")
-        following = None
-        try:  # the sessions after ``day`` for the sell deadline; the page is made without it when unavailable
-            ahead = JQuantsMarketData(os.environ["JQUANTS_API_KEY"].strip()).calendar(day + timedelta(days=1),
-                                                                                      day + timedelta(days=20))
-            following = sorted(d for d, trading in ahead.items() if trading)
+        following = sessions = None
+        try:  # the sessions for the sell deadlines, from the oldest purchase on; the page is made without them when unavailable
+            from . import holdings as book
+
+            bought = [p.bought_on for p in book.load(args.holdings)[1] if p.sold_on is None] if Path(args.holdings).exists() else []
+            first = min([day, *bought])
+            calendar = JQuantsMarketData(os.environ["JQUANTS_API_KEY"].strip()).calendar(first, day + timedelta(days=40))
+            sessions = sorted(d for d, trading in calendar.items() if trading)
+            following = [d for d in sessions if d > day]
         except Exception as err:  # noqa: BLE001 - optional
             print(f"取引日の取得に失敗（売りの期限は書かない）：{err}", file=sys.stderr)
-        path = page.make(args.reports, args.watchlist, args.data, day, args.out, next_sessions=following, dates=dates)
+        path = page.make(args.reports, args.watchlist, args.data, day, args.out, next_sessions=following, dates=dates,
+                         holdings_path=args.holdings, broker_dir=args.broker, funds_path=args.funds, sessions=sessions)
         print(path.read_text(encoding="utf-8"))
         if args.publish:
             from . import watch_publish
@@ -482,17 +499,37 @@ def main() -> int:
             day = args.date or datetime.now(JAPAN.timezone).date()
             if args.holdings_step == "show":
                 return write_result(dict(rules=rules, positions=[p.to_json() for p in positions]))
+            if args.holdings_step == "funds":
+                from . import order_plan
+
+                if (args.buying_power is None) == (args.cash is None) or args.open_buys is None:
+                    parser.error("funds needs --open-buys and one of --buying-power and --cash")
+                if args.cash is not None and args.cash != int(args.cash):
+                    parser.error("--cash must be whole yen")
+                basis = "cash" if args.buying_power is None else "buying_power"
+                funds = order_plan.check_funds(args.at or datetime.now(JAPAN.timezone),
+                                               int(args.cash) if basis == "cash" else args.buying_power, basis,
+                                               args.open_buys, args.open_buys_yen)
+                order_plan.save_funds(args.funds, funds)
+                return write_result(dict(funds, at=funds["at"].isoformat()))
             if args.holdings_step == "preopen":
                 if not api_key:
                     parser.error("JQUANTS_API_KEY must be set")
                 from .evidence import download
                 from .market_web import search
-                calendar = JQuantsMarketData(api_key, retry_rate_limits=True).calendar(day - timedelta(days=14), day)
+                from . import held_today, trade_log
+
+                open_now = [p for p in positions if p.sold_on is None]
+                first = min([day - timedelta(days=14), *[p.bought_on for p in open_now]])
+                calendar = JQuantsMarketData(api_key, retry_rate_limits=True).calendar(first, day + timedelta(days=40))
                 earlier = sorted(d for d, trading in calendar.items() if trading and d < day)
                 if not earlier:
                     parser.error("no session before --date in the calendar")
+                orders, files = trade_log.load(args.broker)
+                cards = held_today.cards(open_now, day, sorted(d for d, trading in calendar.items() if trading), orders,
+                                         max((trade_log.file_day(f) for f in files), default=None))
                 print("\n".join(book.preopen(args.reports, day, datetime.now(JAPAN.timezone), download, earlier[-1],
-                                             search=search)))
+                                             search=search, held=cards)))
                 return 0
             if args.holdings_step == "disclosures":
                 from . import morning_news

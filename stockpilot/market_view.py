@@ -220,13 +220,15 @@ def preopen_lines(view, actions):
         out.append(f"- 米国 {view['expected_us_session'][5:]} の値がまだない：{'・'.join(unconfirmed)}"
                    "（米国が休場なら問題ない）")
     out += [f"- 取得できない：{m}" for m in view["missing"]]
-    out += ["", f"## 前営業日（{view['previous_session'][5:]}）の確認で対応が必要なこと（寄付きの注文）"]
+    out += ["", f"## 前営業日（{view['previous_session'][5:]}）の確認で対応が必要なこと"]
     if actions is None:
         out.append(f"- 前営業日（{view['previous_session']}）の確認がないため、寄付きの注文を判定できない。"
                    "古い確認の候補では注文しない（先に holdings check を実行する）")
     else:
         out += [f"- {a}" for a in actions] or ["- なし"]
-    out += ["", f"注：{view['note']}"]
+    if view.get("held") is not None:
+        out += ["", "## 保有株：今日すること"] + ([f"- {t}" for t in view["held"]] or ["- 保有中の個別株はない"])
+    out += ["", "新しい買いの注文は、ここには出さない。監視リストのページの「今日の注文案」だけを見る。", "", f"注：{view['note']}"]
     return out
 
 

@@ -354,8 +354,7 @@ def banner(checked, report, sessions, codes=()):
     due = [f"{d} {t}" for d in ahead[:2] for t in CHECKS if f"{d} {t}" > last]
     return [f"## {ALERT}", "", "| 状態 | 内容 |", "| --- | --- |", *out, f"| 最後の確認 | {last} |",
             f"| {NEXT} | {'・'.join(due) or '—'} |", "",
-            f"確認の予定時刻を{LATE}分過ぎても「最後の確認」が新しくならないときは、自動の確認が止まっています。TDnetを自分で確かめてください。"
-            "題名の言葉で拾うため、良い内容の開示も入ります。", ""]
+            f"予定を{LATE}分過ぎても「最後の確認」が新しくならないときは、TDnetを自分で確かめてください。良い内容の開示も入ります。", ""]
 
 
 ACTIONS = [

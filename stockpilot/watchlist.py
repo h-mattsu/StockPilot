@@ -24,7 +24,7 @@ BUY_KEYS = ("at_or_below", "at_or_above", "above_sma", "below_sma", "not_before"
 CANCEL_KEYS = ("below", "until")
 PLAN_KEYS = ("target_pct", "stop_pct", "max_sessions")
 NOTE = ("監視リストの買う条件は利用者が前もって決めたもので、検証していない（スイングの型・地合いの条件は過去検証で不採用）。"
-        "条件は引けの値で判定し、買うなら翌営業日の寄付きになる。保有が上限の銘柄数に達している間は、条件を満たしても買わない")
+        "条件は引けの値で判定し、買うなら翌営業日に指値で買う（寄付きの成行では買わない）。保有が上限の銘柄数に達している間は、条件を満たしても買わない")
 
 
 def code5(code):
@@ -253,8 +253,8 @@ def report(source, path, day, held_codes, earnings_for=None, news_for=None):
     return dict(rules=rules, held_names=len(held_codes), slots_free=slots_free, entries=rows, note=NOTE), missing
 
 
-STATUS = dict(buy="買う条件を満たした（翌営業日の寄付きで買う候補）",
-              buy_no_slot="買う条件を満たしたが、保有の枠が空いていないので買わない",
+STATUS = dict(buy="終値の条件を満たした（指値の候補。出す注文は監視リストのページの「今日の注文案」だけ）",
+              buy_no_slot="終値の条件を満たしたが、保有の枠が空いていないので買わない",
               wait="待つ", cancel="監視をやめる条件に該当（watchlist remove で外す）", held="保有中",
               data_short="平均を出す日数が足りない", price_missing="株価なし")
 

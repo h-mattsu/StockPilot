@@ -200,7 +200,9 @@ def check_watch_page(latest):
     page = WATCH / f"{latest}-doc.md"
     watchlist = HOLDINGS / "watchlist.json"
     # Last night's US session arrives with the morning check of the next session: the page is made again with it.
-    newer = [watchlist] + [p for kind in ("preopen", "disclosures")
+    # So do the user's own changes: a purchase or sale, the buying power, a new order CSV (they change the order plan).
+    newer = [watchlist, HOLDINGS / "holdings.json", HOLDINGS / "funds.json", *(REPO / "data").glob("stockorder(JP)_*.csv")] \
+        + [p for kind in ("preopen", "disclosures")
                            for p in (HOLDINGS / "reports").glob(f"????-??-??-{kind}.json") if p.name[:10] > str(latest)]
     stale = not page.exists() or any(p.exists() and p.stat().st_mtime > page.stat().st_mtime for p in newer)
     fill = ("--fill",) if not page.exists() and (HOLDINGS / "reports" / f"{latest}-top20.json").exists() else ()

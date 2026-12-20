@@ -75,11 +75,11 @@ class HoldingsTest(TestCase):
         self.assertEqual(report["top20"]["picks"], [])  # the top 20 is a reference: only watched stocks are bought
         text = (self.dir / "reports" / f"{DAY}.md").read_text()
         self.assertIn("## 自動の上位20", text)
-        self.assertIn("## 明日の買い注文の候補", text)
+        self.assertIn("「今日の注文案」だけを見る", text)
         row = lambda code, first: dict(code=code, name="N", status="buy", reasons=[first], plan=dict(stop_pct=-3.0), breaks=[],
                                        cancel=[], disclosures=[], conditions=[], size=None, close=1000.0)
         report["watchlist"] = dict(entries=[row("99990", "自動：x"), row("99980", "自動：y"), row("99970", "自分で")])
-        told = [a for a in book.action_lines(report) if "買う条件" in a]
+        told = [a for a in book.action_lines(report) if "終値の条件" in a]
         self.assertEqual(len(told), 2)  # the automatic ones share one line
         self.assertIn("自動の銘柄のうち2銘柄", told[1])
 
@@ -427,18 +427,43 @@ class HoldingsCliTest(TestCase):
 
         seen = {}
 
-        def preopen(reports, day, now, download, previous, search=None):
-            seen.update(day=day, previous=previous)
+        def preopen(reports, day, now, download, previous, search=None, held=None):
+            seen.update(day=day, previous=previous, held=held)
             return ["ok"]
 
         folder = Path(tempfile.mkdtemp())
         args = ["stockpilot", "holdings", "preopen", "--file", str(folder / "h.json"), "--reports", str(folder),
-                "--date", "2026-12-18"]
+                "--date", "2026-12-18", "--broker", str(folder)]
         with patch("sys.argv", args), patch.dict("os.environ", {"JQUANTS_API_KEY": "k"}), \
                 patch("stockpilot.__main__.JQuantsMarketData", Calendar), patch.object(book, "preopen", preopen), \
                 redirect_stdout(io.StringIO()):
             self.assertEqual(cli(), 0)
-        self.assertEqual(seen, dict(day=date(2026, 12, 18), previous=date(2026, 12, 17)))
+        self.assertEqual(seen, dict(day=date(2026, 12, 18), previous=date(2026, 12, 17), held=[]))
+
+    def test_the_morning_tells_what_to_do_with_the_stocks_held_and_names_no_purchase(self):
+        import json
+        from stockpilot import held_today
+
+        today, sessions = date(2026, 12, 21), [date(2026, 12, d) for d in (18, 21, 22)]
+        folder = Path(tempfile.mkdtemp())
+        position = dict(code="80200", name="兼松", shares=100, bought_on="2026-12-18", price="2548",
+                        plan=dict(target_pct=0.5, stop_pct=-5.0, max_sessions=3, target_limit=True, stop_order=True, exit_close=True))
+        old = dict(code="90000", name="古い候補", status="buy", reasons=["自分で"], breaks=[], cancel=[], disclosures=[])
+        (folder / "2026-12-18.json").write_text(json.dumps(dict(
+            positions=[dict(position, alerts=["plan_time_tomorrow"], return_pct=-1.0)], watchlist=dict(entries=[old]))))
+        cards = held_today.cards([book.Position.from_json(position)], today, sessions, [], None)
+
+        def failed(url):
+            raise OSError("down")
+
+        lines = "\n".join(book.preopen(folder, today, datetime(2026, 12, 21, 7, 0, tzinfo=JAPAN.timezone), failed,
+                                       date(2026, 12, 18), held=cards))
+        view = json.loads((folder / "2026-12-21-preopen.json").read_text())
+        for text in (lines, view["summary"]):
+            self.assertNotIn("古い候補", text)
+            self.assertIn("兼松（8020）", text)
+            self.assertIn("12/22（火）", text)
+        self.assertIn("12/21（月）は2営業日目", lines)
 
     def test_fill_and_sell_pick_one_purchase_by_date(self):
         import io

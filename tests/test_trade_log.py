@@ -61,6 +61,20 @@ class TradeLogTest(TestCase):
         self.assertEqual((t["bought_at"].date(), t["sold_at"].date(), t["net_yen"]), (date(2026, 12, 30), date(2027, 1, 5), 5000))
         self.assertEqual(t["held_sessions"], 4)  # weekdays, holidays not removed
 
+    def test_an_order_carried_over_keeps_its_fill_and_its_waiting_state(self):
+        stop = "市場価格が2,420円以下なら成行に訂正"
+        self.write("stockorder(JP)_20261219.csv", [
+            row("3", "12/18 10:00:00", "8020", "兼松", "売付", 100, 0, "-", 0, status="執行待ち", stop=stop),
+            row("3", "12/18 10:00:00", "8020", "兼松", "売付", 100, 0, "-", 0, status="出来ず（出来無）", stop=stop),
+            row("4", "12/18 10:00:00", "6762", "ＴＤＫ", "買付", 200, 100, "2,500.0", 0, status="執行中"),
+            row("4", "12/18 10:00:00", "6762", "ＴＤＫ", "買付", 200, 100, "2,480.0", 0),
+            row("5", "12/18 10:00:00", "7733", "オリンパス", "買付", 100, 100, "1,970.0", 0),
+            row("5", "12/18 10:00:00", "7733", "オリンパス", "買付", 100, 100, "1,970.0", 0)])
+        orders = {o["number"]: o for o in tl.load(self.dir)[0]}
+        self.assertEqual((orders["3"]["live"], orders["3"]["filled"], orders["3"]["stop_yen"]), (True, 0, 2420.0))
+        self.assertEqual((orders["4"]["live"], orders["4"]["filled"], orders["4"]["price"]), (True, 200, 2490.0))
+        self.assertEqual(orders["5"]["filled"], 100)  # the same fill told twice
+
     def test_sale_without_purchase_is_listed_apart(self):
         self.write("stockorder(JP)_20261217.csv", [row("1", "12/17 09:00:00", "2331", "ＡＬＳＯＫ", "売付", 10, 10, "1,490.0", 0)])
         result = tl.summary(self.dir)

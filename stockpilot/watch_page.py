@@ -6,6 +6,8 @@ the user's Docs artifact (``publish``).
 
 The order and the prices are arithmetic, not a validated method:
 
+- Orders for the day (``order_plan``, 2026-12-20, outside review): the candidates are not all ordered. The page opens with
+  the stocks held (``held_today``) and then the orders that keep every limit even when all of them fill.
 - Order: first the stocks whose own buy conditions were met on the close (not held, no results expected while held,
   no reason to stop watching), in the order ``watch_fill.choose`` ranked them (the calmest first; the user's own stocks
   after them, by code); then those still waiting, the one closest to its condition first; then the rest.
@@ -53,10 +55,10 @@ from math import floor
 from pathlib import Path
 import json
 
-from . import morning_news
+from . import held_today, morning_news, order_plan
 
 CRASH_DEPTHS = (0.04, 0.05)  # the limits after an S&P 500 night of -3% or worse (us_overnight.deep_limits, seen data)
-CRASH_FILLS = 3  # at most this many purchases on such a day (the user, 2026-12-20; not measured)
+CRASH_FILLS = 3  # at most this many purchases, so this many orders at once, on such a day (the user, 2026-12-20; not measured)
 DEPTHS = (0.005, 0.01, 0.02, 0.03)
 LOOKBACK = 60
 LADDER = (0.005, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05)  # the steps of the suggested, raised and lowered limits
@@ -66,7 +68,7 @@ RANGE_DAYS = 20
 RANGE_MIN = 0.005  # a stock moving less than this a day (high - low) hardly trades: not a candidate (the user, 2026-12-19)
 RANGE_MAX = 0.03  # from this daily range on: only the deep limit, sold the same day
 NEAR_MAX = 0.015  # a stock at most this far above the 20-day average it waits to fall under is ordered in advance
-DEEP_MAX = 2  # deep limits resting at once, apart from the ordinary orders
+DEEP_MAX = 2  # deep limits resting at once, within the same slots and cash as the ordinary orders
 DEEP_DEPTH = 0.07
 # After a deep fill: the change from the purchase, the share there at that day's close (for the fall: touched that day),
 # the share that touched it within three sessions. The worse of 2017-2021 and 2022-2026 (exploratory, seen data).
@@ -140,22 +142,31 @@ def fill_rates(bars, depths=DEPTHS, lookback=LOOKBACK):
     return {d: sum(nxt[3] < tick_floor(now[4] * (1 - d)) for now, nxt in pairs) / len(pairs) for d in depths}
 
 
-def exit_rates(bars, depth, plan, lookback=LOOKBACK):
-    """What happened after a limit ``depth`` below the close filled: ``dict(fills, target, target_max, stop)`` in days, or None
-    without a fill. The rest were sold at the close of the last session.
+def exit_rates(bars, depth, plan, lookback=LOOKBACK, multiple=None):
+    """What happened after a limit ``depth`` below the close filled: ``dict(fills, target, target_max, stop, stop_min)`` in
+    days, or None without a fill. The rest were sold at the close of the last session.
+
+    With ``multiple`` the sell limit is the page's: that many daily ranges, as known at the close before the purchase,
+    above the purchase (``reach_price``); otherwise the plan's target. ``stop_min`` leaves out the stops before which the
+    target may already have sold, on the fill day or on the day of the stop: daily bars do not tell which came first.
 
     Bought at the limit, or at the open when that is lower. On daily bars the order within a day is unknown: a day that
     reaches both counts as the stop, and on the fill day the target counts only when the close is above it (the high may
     have come before the fill); ``target_max`` counts it whenever the high is. Touching the target is not a fill; touching the stop triggers it. Days without a full
     holding period after them are left out, so that a quick target or stop is not counted more than a slow exit."""
     hold = plan["max_sessions"]
-    fills = target_hits = most = stop_hits = 0
+    fills = target_hits = most = stop_hits = stop_sure = 0
     for i in range(max(0, len(bars) - hold - lookback), len(bars) - hold):
         limit, days = tick_floor(bars[i][4] * (1 - depth)), bars[i + 1:i + 1 + hold]
         if days[0][3] >= limit:
             continue
-        fills += 1
         target, stop = plan_prices(min(limit, days[0][1]), plan)
+        if multiple is not None:
+            moves = daily_range(bars[:i + 1])
+            if not moves:
+                continue
+            target = reach_price(min(limit, days[0][1]), moves, multiple)
+        fills += 1
         for n, b in enumerate(days):
             if b[3] <= stop:
                 stop_hits += 1
@@ -169,7 +180,13 @@ def exit_rates(bars, depth, plan, lookback=LOOKBACK):
             if target is not None and b[2] > target:
                 most += 1
                 break
-    return dict(fills=fills, target=target_hits, target_max=most, stop=stop_hits) if fills else None
+        for b in days:
+            if target is not None and b[2] > target:
+                break
+            if b[3] <= stop:
+                stop_sure += 1
+                break
+    return dict(fills=fills, target=target_hits, target_max=most, stop=stop_hits, stop_min=stop_sure) if fills else None
 
 
 SIM_TARGETS = (0.5, 1.0, 1.5, 2.0)
@@ -355,14 +372,17 @@ def build(report, watch_entries, bars, screen_rank=None, waiting=None):
         row["lowered"] = lowered_limit(close, pick, history)
         row["sims"] = [(name, limit, simulate(history, limit["depth_pct"] / 100, r["plan"]))
                        for name, limit in (("上げる", row["raised"]), ("目安", pick), ("下げる", row["lowered"])) if limit]
+        # The stops are counted with the sell limit shown beside them (a past count with another target is another trade).
+        ranged = all(r["plan"].get(k) == v for k, v in MEASURED_PLAN.items())
+        of = {name: REACH_MULTIPLES[name][BEST_SHARE] if ranged else None for name in REACH_MULTIPLES}
         row["options"] = [dict(name=name, **{k: limit.get(k) for k in ("price", "depth_pct", "fill_pct")},
                                sells=reach_sells(name, limit["price"], r["plan"], daily_range(history)),
                                target=plan_prices(limit["price"], r["plan"])[0],
-                               exits=exit_rates(history, limit["depth_pct"] / 100, r["plan"]),
+                               exits=exit_rates(history, limit["depth_pct"] / 100, r["plan"], multiple=of[name]),
                                stop=plan_prices(limit["price"], r["plan"])[1],
                                tight=dict(price=plan_prices(limit["price"], dict(r["plan"], stop_pct=TIGHT_STOP))[1],
                                           exits=exit_rates(history, limit["depth_pct"] / 100,
-                                                           dict(r["plan"], stop_pct=TIGHT_STOP))))
+                                                           dict(r["plan"], stop_pct=TIGHT_STOP), multiple=of[name])))
                           for name, limit in (("上げる", row["raised"]), ("目安", pick), ("下げる", row["lowered"])) if limit]
         row["hard_fill"] = pick.get("fill_pct") is None or pick["fill_pct"] < 100 * CANDIDATE_MIN
         moves = daily_range(history)
@@ -395,7 +415,7 @@ def build(report, watch_entries, bars, screen_rank=None, waiting=None):
     return sorted(rows, key=lambda x: (x["group"], key[x["group"]](x), x["code"]))
 
 
-GROUPS = {0: "買ってもいい（自分で決めた買う条件を今日の終値で満たした）",
+GROUPS = {0: "終値条件を満たした（自分で決めた買う条件を、その日の終値で満たした）",
           1: "まだ待つ（条件まであと少しの順）",
           2: "今は買わない（保有中・保有期間中に決算・やめる条件に当たった）",
           3: "今日の値段がない"}
@@ -408,10 +428,10 @@ def label(row):
     return row["name"] if f"（{code}）" in row["name"] else f"{row['name']}（{code}）"
 
 
-def stamp(made, preopen=None):
+def stamp(made, preopen=None, target=None):
     """The edition indicates which check ran. Quote availability belongs in the market table."""
     edition = "夕方版" if preopen is None else "朝版"
-    return f"**{edition}** ／ 更新 {made:%Y-%m-%d %H:%M} JST"
+    return f"**{edition}** ／ 更新 {made:%Y-%m-%d %H:%M} JST" + (f" ／ **{short_day(target)}の注文用**" if target else "")
 
 
 WEEKDAYS = "月火水木金土日"
@@ -421,47 +441,66 @@ def short_day(d):
     return f"{d.month}/{d.day}（{WEEKDAYS[d.weekday()]}）"
 
 
-def lead(day, rows, slots_free=None, next_sessions=None, max_orders=None, news=None, crash=None, surge=None):
-    """The head of the page. With ``max_orders`` (the user's rule) more limits than free slots may rest at once, and
-    the rest are cancelled by hand when the free slots are filled; without it, only as many as the free slots."""
-    met = [r for r in ordered(rows) if r["group"] == 0]
-    buyable = [r for r in ordered(rows) if is_candidate(r)]
+def new_deadline(rows, next_sessions, crash=None):
+    """The last session of a purchase on the next session, under the plan most candidates share."""
+    held_days = [r["plan"]["max_sessions"] for r in rows if is_candidate(r)] or [1]
+    hold = 1 if crash is not None else max(held_days, key=held_days.count)
+    if not next_sessions or len(next_sessions) < hold:
+        return "未確認"
+    return f"{short_day(next_sessions[hold - 1])}の引け" + ("（買った当日。持ち越さない）" if hold == 1
+                                                       else f"（買付日を含む{hold}営業日目）")
+
+
+def lead(day, rows, slots_free=None, next_sessions=None, news=None, crash=None, surge=None):
+    """What the page stands on, under the stocks held and the day's orders."""
+    met = [r for r in rows if r["group"] == 0]
+    buyable = [r for r in rows if is_candidate(r)]
     near = sum(r["group"] == 1 for r in buyable)
     left_out = len(met) - (len(buyable) - near)
     target = short_day(next_sessions[0]) if next_sessions else "未確認"
-    held_days = [r["plan"]["max_sessions"] for r in buyable] or [1]
-    hold = 1 if crash is not None else max(held_days, key=held_days.count)  # the plan most candidates share
-    deadline = "未確認"
-    if next_sessions and len(next_sessions) >= hold:
-        deadline = f"{short_day(next_sessions[hold - 1])}の引け" + ("（買った当日。持ち越さない）" if hold == 1
-                                                             else f"（買付日を含む{hold}営業日目）")
     slots = f"{slots_free}銘柄" if slots_free is not None else "未確認"
-    out = [f"- **米国急落の朝（S&P 500 {crash:+.2f}%）** 今日の指値は、すぐ下の「米国急落の朝の指値」の表を使う。"
-           f"新しい約定は2〜{CRASH_FILLS}銘柄まで"] if crash is not None else []
+    out = [f"- **米国急落の朝（S&P 500 {crash:+.2f}%）** 今日の指値は「米国急落の朝の指値」の表を使う。"
+           f"同時に出す買い注文は{CRASH_FILLS}銘柄まで（深い指値も含む）"] if crash is not None else []
     if surge is not None:
         out.append(f"- **米国急騰の朝（S&P 500 {surge:+.2f}%）** 寄付きで追いかけて買わない。指値を上げない。"
-                   "すぐ下の「米国急騰の朝の注意」を先に読む")
+                   "「米国急騰の朝の注意」を先に読む")
     out += [f"- **朝の開示確認** {news}"] if news else []
-    fills = slots_free if crash is None or slots_free is None else min(slots_free, CRASH_FILLS)
-    out += [
-        f"- **基準の終値** {day} ／ **注文対象日** {target}",
-        f"- **監視** {len(rows)}銘柄 ／ **終値条件達成** {len(met)}銘柄"
-        + (f"（うち届きにくい・値動きが小さすぎる・大きすぎる・朝の開示で見送り {left_out}銘柄は候補から外す）" if left_out else "")
-        + (f" ／ **条件の手前で先に指値を置く** {near}銘柄" if near else "")
-        + f" ／ **保有の空き枠** {slots}",
-        f"- **注文対象日に買った場合の売却期限** {deadline}",
-    ]
-    if buyable and max_orders and slots_free is not None and slots_free > 0:
-        top = buyable[:max_orders]
-        out += [f"- **買い注文を置く候補（{max_orders}銘柄まで）** {'・'.join(label(r) for r in top)}"
-                f"（100株ずつ全部約定すると約{sum(r['lot_yen'] for r in top) / 10000:.0f}万円）",
-                f"- **残りの取り消し** 新しく{fills}銘柄が約定したら（{'保有の上限' if fills == slots_free else '米国急落の朝の上限'}）、残りの買い注文をすべて取り消す。"
-                "自動では取り消されない。相場が急に下げた日は、取り消す前にまとめて約定することがある"]
-    elif buyable and slots_free is not None and slots_free > 0:
-        top = buyable[:slots_free]
-        out.append(f"- **空き枠までの上位候補** {'・'.join(label(r) for r in top)}"
-                   f"（100株ずつ全部約定して約{sum(r['lot_yen'] for r in top) / 10000:.0f}万円）")
-    return "\n".join(out)
+    return "\n".join(out + [
+        f"- **基準の終値** {day} ／ **注文対象日** {target}。ほかの日のページや報告の候補は、この日の注文に使わない",
+        f"- **監視** {len(rows)}銘柄 ／ **終値条件を満たした** {len(met)}銘柄"
+        + (f"（うち届きにくい・値動きが小さすぎる・大きすぎる・開示で見送り {left_out}銘柄は候補から外す）" if left_out else "")
+        + (f" ／ **条件の手前で先に指値を置ける** {near}銘柄" if near else "")
+        + f" ／ **保有の空き枠** {slots}"])
+
+
+def offers(rows, crash=None):
+    """The candidates as orders in their order (``order_plan.make``): the standard limit and its sale, then the deep ones.
+
+    The morning after a US crash the ordinary ones use the shallower of that morning's two limits, sold the same day."""
+    out = []
+    for r in ordered(rows):
+        if not is_candidate(r):
+            continue
+        x = next(x for x in r["options"] if x["name"] == "目安")
+        if crash is None:
+            hold = r["plan"]["max_sessions"]
+            out.append(dict(code=r["code"], name=label(r), limit=x["price"], stop=x["stop"],
+                            target=x["sells"].get(BEST_SHARE) or x.get("target"),
+                            until="当日の引け" if hold == 1 else f"{hold}営業日目の引け"))
+            continue
+        price = crash_price(r, CRASH_DEPTHS[0])
+        out.append(dict(code=r["code"], name=label(r), limit=price, stop=plan_prices(price, dict(stop_pct=-3.0))[1],
+                        target=None, until="当日の引け"))
+    for r in deep_choice(rows)[:DEEP_MAX]:
+        price = r["deep"]["price"]
+        out.append(dict(code=r["code"], name=label(r), limit=price, stop=plan_prices(price, r["plan"])[1], target=None,
+                        until="当日の引け", kind="（深い指値）"))
+    return out
+
+
+def crash_price(row, depth):
+    """Never above the user's own price."""
+    return min(tick_floor(round(row["close"] * (1 - depth), 6)), row["pick"]["price"])
 
 
 def crash_section(rows, crash):
@@ -470,7 +509,7 @@ def crash_section(rows, crash):
         return []
     out = ["## 米国急落の朝の指値", "",
            f"前夜のS&P 500は{crash:+.2f}%でした。今日は下の「監視銘柄と指値」の値段ではなく、**終値の−4〜−5%の指値**を使います。",
-           f"- **約定は2〜{CRASH_FILLS}銘柄まで**。値動きの大きい銘柄の深い指値も数に入れ、そこまで買えたら残りの買い注文をすべて取り消します",
+           f"- **同時に出す買い注文は{CRASH_FILLS}銘柄まで**（深い指値も数に入れます）。出す銘柄は上の「今日の注文案」で絞っています",
            "- **1銘柄の買い注文は−4%か−5%のどちらか1つ**。届かなければ見送ります",
            "- **買えたら−3%の逆指値を置き、残ればその日の引けで売ります**。寄付きで指値より安く買えたら、買えた値段の−3%に置き直します", ""]
     found = [r for r in ordered(rows) if is_candidate(r)]
@@ -479,8 +518,7 @@ def crash_section(rows, crash):
     out += ["| 銘柄 | 買いの指値<br>（終値から） | 損切り<br>−3% | 100株の金額 |", "| --- | --- | --- | --- |"]
     for r in found:
         for depth in CRASH_DEPTHS:
-            price = tick_floor(round(r["close"] * (1 - depth), 6))
-            price = min(price, r["pick"]["price"])  # never above the user's own price
+            price = crash_price(r, depth)
             stop = plan_prices(price, dict(stop_pct=-3.0))[1]
             out.append(f"| **{label(r)}**<br>終値 {yen(r['close'])}円 | **{yen(price)}円**<br>−{100 * (1 - price / r['close']):.1f}% | "
                        f"{yen(stop)}円 | {yen(round(price * 100))}円 |")
@@ -497,7 +535,7 @@ def surge_section(surge):
     return ["## 米国急騰の朝の注意", "",
             f"前夜のS&P 500は{surge:+.2f}%でした。東京は高く始まりやすい一方、過去はそこから下がる日が多くありました。",
             "- **寄付きで追いかけて買わない**。成行の買いも、高く始まった値段に合わせた指値も置きません",
-            "- **買うなら「監視銘柄と指値」の「おすすめ」の指値のまま**。届かなくても上げません",
+            "- **買うなら「監視銘柄と指値」の「目安」の指値のまま**。届かなくても上げません",
             "- **今日は新しく買わず、見送ってもかまいません**。指値で安く買えた場合も、過去の平均はマイナスでした", "",
             "| 過去の買い方 | 買えた割合 | 1回平均 | −3%の損切り |", "| --- | --- | --- | --- |",
             "| 寄付きで買う | 100% | −0.80% | 34% |",
@@ -515,7 +553,10 @@ def cell(text):
 
 def stopped(exits):
     """How many of the past fills ended at the stop, as counts: they are few, and a bare percentage hides that."""
-    return f"過去{exits['fills']}回中<br>{exits['stop']}回 損切り" if exits else "過去の例なし"
+    if not exits:
+        return "過去の例なし"
+    low, high = exits["stop_min"], exits["stop"]
+    return f"過去{exits['fills']}回中<br>{high if low == high else f'{low}〜{high}'}回 損切り"
 
 
 def is_near(row):
@@ -538,7 +579,7 @@ def verdict(row):
         return "保有中・開示を確認できず" if row["waiting"] == "開示を確認できず" else "保有中・開示あり：すぐ読む"
     if row["close"] is None:
         return "値段なし"
-    judged = {0: "買ってもいい", 1: "待つ"}.get(row["group"], STATUS.get(row["status"], row["status"]))
+    judged = {0: "終値条件を満たした", 1: "待つ"}.get(row["group"], STATUS.get(row["status"], row["status"]))
     if row["group"] == 0 and row.get("hard_fill"):
         judged = "条件達成・届きにくい（候補外）"
     if row["group"] == 0 and row.get("still"):
@@ -573,10 +614,10 @@ def buy_table(numbered):
     plans = [r["plan"] for _, r in numbered]
     stops = [p["stop_pct"] for p in plans]
     stop = max(stops, key=stops.count, default=-3.0)  # the plan most of them share names the column
-    heads = [f"{share // 10}割で届く<br>売値" + ("<br>（おすすめ）" if share == BEST_SHARE else "")
-             + f"<br>当日{REACH_DAY1[share]}%<br>3日目まで{REACH_DAY3[share]}%" for share in REACH_MULTIPLES["目安"]]
-    fell = lambda pct: f"<br>当日{TOUCHED[pct][0]}%<br>3日目まで{TOUCHED[pct][1]}%" if pct in TOUCHED else ""
-    out = ["| 銘柄 | 買いの指値<br>（終値から） | 届いた<br>割合 | " + " | ".join(heads) + f" | 損切り<br>−{-TIGHT_STOP:g}%{fell(TIGHT_STOP)} | 損切り<br>−{-stop:g}%（基本）{fell(stop)} |",
+    heads = [f"{share // 10}割で届く<br>売値" + ("（標準）" if share == BEST_SHARE else "")
+             + f"<br>全銘柄計<br>当日{REACH_DAY1[share]}%<br>3日目まで{REACH_DAY3[share]}%" for share in REACH_MULTIPLES["目安"]]
+    out = ["| 銘柄 | 買いの指値<br>（終値から） | この銘柄が<br>指値まで<br>下げた日 | " + " | ".join(heads)
+           + f" | 損切り<br>−{-TIGHT_STOP:g}%<br>この銘柄 | 損切り<br>−{-stop:g}%（基本）<br>この銘柄 |",
            "|" + " --- |" * 8]
     for n, r in numbered:
         start = f"| **{n} {label(r)}**<br>{verdict(r)}<br>終値 {yen(r['close'])}円{best_pair(r)}"
@@ -602,12 +643,12 @@ def rest_table(numbered):
 
 
 def best_pair(row):
-    """The recommended purchase and sale of a candidate, and how often both happen."""
+    """The standard purchase and sale of a candidate. No share is shown for the pair: the buy share is the stock's own
+    and the sell share belongs to all stocks together, so their product would be nobody's."""
     x = next((x for x in row["options"] if x["name"] == "目安"), None)
     if x is None or not x["sells"]:
         return ""
-    both = "" if x["fill_pct"] is None else f"<br>3日目までに<br>両方で約{x['fill_pct'] * REACH_DAY3[BEST_SHARE] / 100:.0f}%"
-    return f"<br>**おすすめ**<br>買い {yen(x['price'])}円<br>売り {yen(x['sells'][BEST_SHARE])}円{both}"
+    return f"<br>標準の注文例<br>買い {yen(x['price'])}円<br>売り {yen(x['sells'][BEST_SHARE])}円"
 
 
 def sell_cells(option, plan, stop):
@@ -679,22 +720,32 @@ def sim_section(rows):
         ""]
 
 
+def deep_refusal(r):
+    """Why a wide mover gets no deep limit, or None."""
+    return (r["waiting"] if r.get("waiting") else "買う条件の前" if r["group"] == 1
+            else "20日平均より上" if r["sma20"] is None or r["close"] >= r["sma20"]
+            else "指値を出せない" if r["deep"] is None else "金額の上限超え" if r["deep_over_yen"] else None)
+
+
+def deep_choice(rows):
+    return [r for r in ordered(rows) if r["group"] in (0, 1) and r.get("wide") and not deep_refusal(r)]
+
+
 def deep_section(rows):
     """The stocks that move 3% or more a day: which of them suit one deep limit sold the same day, and what followed
     such purchases in the past."""
     out = ["## 深い指値・当日売り（値動きの大きい銘柄）", "",
-           f"1日の値幅が平均3%以上のリスクが高い銘柄は、終値の−{100 * DEEP_DEPTH:g}%の指値だけをおすすめします。"
-           f"普通の注文とは別に、**最大{DEEP_MAX}銘柄**まで。**買えたら、その日の引けで売ります**。", ""]
+           f"1日の値幅が平均3%以上のリスクが高い銘柄は、終値の−{100 * DEEP_DEPTH:g}%の指値だけを候補にします。"
+           f"保有の枠・現金・注文数は普通の注文と同じものを使い、その中で**最大{DEEP_MAX}銘柄**まで（今日出せるかは一番上の「今日の注文案」）。**買えたら、その日の引けで売ります**。", ""]
     found = [r for r in ordered(rows) if r["group"] in (0, 1) and r.get("wide")]
     if not found:
         return out + ["今日の該当はありません。", ""]
     after = [f"{'さらに−' if pct < 0 else '+'}{100 * abs(pct):g}%<br>当日{day}%・3日{three}%" for pct, day, three in DEEP_AFTER]
-    out += [f"| 銘柄 | おすすめ | 深い指値<br>（終値から） | 届いた<br>割合 | {' | '.join(after)} |", "|" + " --- |" * (4 + len(after))]
+    out += [f"| 銘柄 | 判定 | 深い指値<br>（終値から） | 届いた<br>割合 | {' | '.join(after)} |", "|" + " --- |" * (4 + len(after))]
     chosen = 0
     for r in found:
         deep, stock = r["deep"], f"{label(r)}<br>終値 {yen(r['close'])}円<br>値幅 {r['range_pct']:.1f}%"
-        why = (r["waiting"] if r.get("waiting") else "買う条件の前" if r["group"] == 1 else "20日平均より上" if r["sma20"] is None or r["close"] >= r["sma20"]
-               else "指値を出せない" if deep is None else "金額の上限超え" if r["deep_over_yen"] else None)
+        why = deep_refusal(r)
         if why:
             out.append(f"| {stock} | 見送り<br>{why}" + " | —" * (2 + len(after)) + " |")
             continue
@@ -704,11 +755,11 @@ def deep_section(rows):
         note = f"<br>監視をやめる{yen(stop)}円より下" if stop and deep["price"] < stop else ""
         prices = " | ".join(f"{yen(tick_floor(round(deep['price'] * (1 + pct), 6)))}円" for pct, _, _ in DEEP_AFTER)
         fill = "—" if deep["fill"] is None else f"{100 * deep['fill']:.0f}%"
-        out.append(f"| {stock} | {'**おすすめ**' if use else '控え'}{note} | **{yen(deep['price'])}円**<br>"
+        out.append(f"| {stock} | {'**条件を満たす**' if use else '控え'}{note} | **{yen(deep['price'])}円**<br>"
                    f"−{deep['depth_pct']:.1f}% | {fill} | {prices} |")
     return out + [
         "",
-        "- **おすすめの条件** 買う条件を満たし、終値が20日平均より下の銘柄だけです。20日平均より上の銘柄は、過去に同じ買い方をしても利益がほぼ出ていません。",
+        "- **候補にする条件** 買う条件を満たし、終値が20日平均より下の銘柄だけです。20日平均より上の銘柄は、過去に同じ買い方をしても利益がほぼ出ていません。",
         "- **表の見方** 右の4列は、深い指値で買えた場合の値段と、過去にそこまで動いた割合です。「当日」は、上がる方は引け値、下がる方は安値で数えています。"
         "「3日」は3営業日以内に一度でも届いた割合で、同じ取引が上と下の両方に入ることがあります。銘柄ごとではなく、似た銘柄全体の数字です（2つの期間の悪い方）。",
         "- **戻らなかった場合** 3日以内に一度も買値を上回らず、−5%以下まで下げたのは13〜14%でした。",
@@ -724,13 +775,16 @@ def body(rows, market=(), history=()):
     order = ordered(rows)
     numbered = list(enumerate(order, 1))
     rest = [(n, r) for n, r in numbered if not is_candidate(r)]
-    out = list(market) + ["## 監視銘柄と指値", "", *buy_table([(n, r) for n, r in numbered if is_candidate(r)]), ""]
+    out = list(market) + ["## 監視銘柄と指値", "",
+                          "**並びは「下がりにくい順」で、もうかりやすい順ではありません**（自分で入れた銘柄と、条件の手前の銘柄はその後）。"
+                          "ここは候補の一覧で、全部は注文しません。出せる注文は一番上の「今日の注文案」です。", "",
+                          *buy_table([(n, r) for n, r in numbered if is_candidate(r)]), ""]
     if rest:
         out += [f"**今は買い注文を置かない{len(rest)}銘柄**", "", *rest_table(rest), ""]
     out += [
         f"「先に指値を置く」は、終値が20日平均の下に来るのを待っている銘柄のうち、あと{100 * NEAR_MAX:g}%以内のものです。"
         "指値は20日平均より上にしないので、買えた時点で平均を下回っています。買える機会を増やすためのもので、成績が良くなる証明はありません。",
-        "「買ってもいい」は終値条件を満たした候補です。朝の確認後、発注済みの注文も含めて保有枠と現金を確認します。",
+        "「終値条件を満たした」は、買う条件を終値で満たしたという意味だけで、注文してよいという意味ではありません。注文は、保有枠・現金・出ている注文・開示を確かめた「今日の注文案」の分だけです。",
         "候補の銘柄は、買いの指値ごとに「上げる・目安・下げる」の行があります（20日平均を超える「上げる」は出しません）。**1銘柄で置く買い注文はどれか1つ**で、迷ったら「目安」です。",
         "「目安」は過去60日で30%以上届いた中で一番安い値段です。届いた割合が25%未満（または不明）の銘柄は「届きにくい」とし、1日の値幅（高値と安値の差、20日平均）が0.5%未満の銘柄とともに候補から外します。",
         "「上げる」は、届かずに終わるより買いたい朝のための1段浅い指値（終値より上にはしない）と、過去60日で届いた割合です。"
@@ -739,20 +793,23 @@ def body(rows, market=(), history=()):
         "安く買えますが約定は減り、過去の日足では深くしても1回平均はほぼ変わりませんでした。",
         "銘柄は、予想ROEと会社の利益予想の修正が良い半分と、急に下がることが少ない半分の両方に入るものから、下がりにくい順に選びます（ご自分で入れた銘柄は除く）。",
         "下の表の「待つ」の指値は参考値で、まだ注文しません。終値条件を満たした日の終値で計算し直します。",
-        "1日の値幅が平均3%以上の銘柄には、ここでは指値を出しません。下の「深い指値・当日売り」の表で、おすすめか見送りかを出します。",
-        "「届いた割合」は過去60日のうち翌日にその値段まで下がった日の割合です。100株の金額は、指値の100倍です。",
+        "1日の値幅が平均3%以上の銘柄には、ここでは指値を出しません。下の「深い指値・当日売り」の表に、候補か見送りかを出します。",
+        "**割合は2種類あります。**「この銘柄が指値まで下げた日」は、その銘柄だけの過去60日の割合です。青い列の見出しの％は「全銘柄計」で、買えた後に売値へ届いた割合を全銘柄まとめて数えたものです。"
+        "数え方の違う2つなので、掛けてもその銘柄の勝率や利益の確率にはなりません。",
         "赤い列の％は終値から、青い列の％は買えた値段（その行の買いの指値）から見たものです。",
         "**「5割・3割・1割で届く売値」**の5割・3割・1割は、買った日のうちに、損切りより先にその値段へ届く割合です。過去約2年に同じ選び方で買えた取引を分足で追い、"
         "その銘柄の1日の値幅（20日平均）に合わせて決めました。よく動く銘柄ほど高い値段になります。"
         "2025年までの取引で作った売値は、2026年の取引でも5割が49〜51%、3割が28〜29%、1割が7〜9%届きました（mini-swing-v10）。",
-        "**見出しの「当日」と「3日目まで」**は、同じ売値と損切りに届いた割合です（買った日を1日目と数えます）。銘柄ごとではなく、同じ選び方で「目安」の指値で買えた1,573回全体の数字です。"
-        "「上げる」「下げる」の行では、売値に届く割合が0〜4ポイントほど違います。3日目までの数字は既に見たデータの集計で、検証ではありません。",
-        "**「おすすめ」**は、「目安」の指値で買い、「3割で届く売値」で売る組み合わせです。「両方で」は、買いの指値に届いた割合に、売値へ3日目までに届く割合（66%）を掛けた、注文1回あたりの目安です。"
+        "**見出しの「当日」と「3日目まで」**は、−3%の損切りより先に、その売値へ届いた割合です（買った日を1日目と数えます）。同じ選び方で「目安」の指値で買えた1,573回全体の数字です。"
+        "「上げる」「下げる」の行では0〜4ポイントほど違います。3日目までの数字は既に見たデータの集計で、検証ではありません。",
+        "**「標準の注文例」**は、「目安」の指値で買い、「3割で届く売値」で売る組み合わせです。"
         "届きやすい売値ほど勝つ回数は増えますが1回の利益は小さく、どの売値でも平均はほぼ0でした。一番もうかる組み合わせという意味ではありません。",
         "利益確定は3つのうち1つだけを選び、損切りの逆指値と一緒に置きます。損切りも2つのうち1つで、迷ったら「基本」です。"
         "寄付きで指値より安く買えたら、売値は青い列の％を、買えた値段に足して計算し直します。",
-        "損切りの「過去19回中 2回 損切り」は、その銘柄の過去60日で、その行の指値と同じ深さで買えたのが19回あり、そのうち2回は期限（標準は3営業日目）までに損切りの値段まで下がった、という意味です（先に利益確定、標準は+1%、に届いた回は損切りに数えません）。少ないほど良い数字ですが、回数が少ないので、0回でも起きないという意味ではありません。"
-        "見出しの全体の割合（3日目までに−3%は14%）を基準に見てください。"
+        "損切りの「過去19回中 2回 損切り」は、その銘柄の過去60日で、その行の深さの指値で買えた19回のうち、2回は損切りで終わったという意味です。"
+        "**隣の標準の売値（3割で届く売値。当時の値幅で計算）と同じ利益確定・同じ期限で数えています**（自分で決めた売りの条件の銘柄は、その条件）。"
+        "「1〜2回」のように幅があるのは、同じ日に売値と損切りの両方へ届き、日足ではどちらが先か分からない回があるためです。回数が少ないので、0回でも起きないという意味ではありません。"
+        f"全銘柄をまとめた1,573回では、売れたかどうかに関係なく、3日目までに−2%へ{TOUCHED[-2.0][1]}%、−3%へ{TOUCHED[-3.0][1]}%が触れました。"
         "当日の引けで売る場合の平均の損益は、−2%で切っても−3%とほぼ同じでした。3日待つ場合の−2%は、平均を測っていません。",
         "",
         *sim_section(rows),
@@ -791,10 +848,11 @@ def body(rows, market=(), history=()):
 
 
 def lines(day, rows, slots_free=None, market=(), made_line=None, next_sessions=None, history=(),
-          max_orders=None, news=None, crash=None, surge=None, banner=()):
+          news=None, crash=None, surge=None, banner=(), today=()):
+    """``today`` is the section of the stocks held and that of the day's orders: what to do comes before what to read."""
     head = ([made_line, ""] if made_line else []) + list(banner)
-    return [f"# 監視リスト：買ってもいい順と指値の目安（{day} の終値）", ""] + head \
-        + [lead(day, rows, slots_free, next_sessions, max_orders, news, crash, surge), ""] + crash_section(rows, crash) \
+    return [f"# 監視リスト：今日の注文案と候補（{day} の終値）", ""] + head + list(today) \
+        + ["## この版の前提", "", lead(day, rows, slots_free, next_sessions, news, crash, surge), ""] + crash_section(rows, crash) \
         + surge_section(surge) + body(rows, market, history)
 
 
@@ -850,17 +908,65 @@ def earnings_from_cache(supply_root, code, day, days=400):
     return next_earnings(reports, day) if reports else None
 
 
+REACHED = ("plan_target", "plan_target_limit", "plan_stop", "plan_stop_order", "sell_rule", "price_missing")
+
+
+def disclosure_checks(checked):
+    """What the disclosures still ask before an order (the morning's check is the user's rule, 2026-12-19)."""
+    if checked is None:
+        return ["朝の開示確認がまだです（取引日の7:00と8:40に自動で確認）"]
+    if checked["status"] != "ok":
+        return ["今朝の開示を確認できていません。TDnetを自分で確かめるまで注文しない"]
+    return []
+
+
+def book_now(report, holdings_path, broker_dir):
+    """``(open positions, orders, day of the newest CSV, what does not fit)``: the user's files as they are now, or
+    the report's positions when no holdings file is given."""
+    from . import holdings, trade_log
+
+    if holdings_path and Path(holdings_path).exists():
+        positions = [p for p in holdings.load(holdings_path)[1] if p.sold_on is None]
+    else:
+        positions = [holdings.Position.from_json(dict({k: p.get(k) for k in ("code", "name", "shares", "bought_on", "plan")},
+                                                      price=p.get("entry_adjusted")))
+                     for p in report.get("positions", []) if not p.get("sold_on")]
+    if not broker_dir:
+        return positions, [], None, []
+    orders, files = trade_log.load(broker_dir)
+    if not files:
+        return positions, [], None, []
+    held = {p.code[:4] for p in positions}
+    unknown = [f"{p['name']}（{p['code'][:4]}）" for p in trade_log.match(orders)[1] if p["code"][:4] not in held]
+    gaps = [f"注文CSVでは{'・'.join(unknown)}も保有中です。アプリの保有の記録と合っていません"] if unknown else []
+    return positions, orders, max(trade_log.file_day(f) for f in files), gaps
+
+
 def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/supply", made=None, next_sessions=None,
-         dates=None):
-    """Write ``<out_dir>/<day>.md`` (the page) and ``<day>-doc.md`` (lead and body, for the doc under its title)."""
+         dates=None, holdings_path=None, broker_dir=None, funds_path=None, sessions=None):
+    """Write ``<out_dir>/<day>.md`` (the page) and ``<day>-doc.md`` (the same without its title, for the doc).
+
+    ``holdings_path``, ``broker_dir`` (the order CSVs) and ``funds_path`` are the user's files as they are now;
+    ``sessions`` the trading days from the oldest purchase on, ``next_sessions`` those after ``day``."""
     day = date.fromisoformat(str(day))
     report = json.loads((Path(reports_dir) / f"{day}.json").read_text(encoding="utf-8"))
     entries = json.loads(Path(watchlist_path).read_text(encoding="utf-8")).get("entries", [])
     codes = sorted({r["code"] for r in report["watchlist"]["entries"]}
                    | {e["code"] for e in entries if not e.get("removed_on")})
     bars = recent_bars(cache, codes, day)
-    live = dict(report, watchlist=dict(report["watchlist"], entries=current_rows(report, watchlist_path, bars, day,
-                                                                                 supply_root, dates)))
+    from . import watchlist as watch
+    from .holdings import ACTIONS
+
+    positions, orders, csv_day, gaps = book_now(report, holdings_path, broker_dir)
+    rules = watch.load(watchlist_path)[0]
+    slots = rules["max_names"] - len({p.code for p in positions})
+    found = current_rows(report, watchlist_path, bars, day, supply_root, dates)
+    for row in found:  # a purchase or sale recorded after the evening check changes who is held and whether a slot is free
+        if row["code"] in {p.code for p in positions}:
+            row["status"] = "held"
+        elif row["status"] in ("buy", "buy_no_slot"):
+            row["status"] = "buy" if slots > 0 else "buy_no_slot"
+    live = dict(report, watchlist=dict(report["watchlist"], entries=found))
     active = [e for e in entries if not e.get("removed_on")]
     from . import daily_picks
 
@@ -873,7 +979,6 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
     checked = morning_news.for_session(reports_dir, day)
     rows = build(live, active, bars, {r["code"]: r["rank"] for r in ranked},
                  lambda code: morning_news.reason(checked, report, code))
-    slots = report["watchlist"].get("slots_free")
     from . import watch_market
 
     found = watch_market.sectors(supply_root, day)
@@ -883,15 +988,27 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
     from .market import JAPAN
     from .files import publish
 
-    made_line = stamp(made or datetime.now(JAPAN.timezone), preopen or checked)
+    made = made or datetime.now(JAPAN.timezone)
+    order_day = next_sessions[0] if next_sessions else None
+    made_line = stamp(made, preopen or checked, order_day)
     target = Path(out_dir) / f"{day}.md"
-    from . import watchlist as watch
+    crash = watch_market.crash(preopen, order_day)
+    values = {(p["code"], p["bought_on"]): p.get("value_yen") for p in report.get("positions", [])}
+    worth = lambda p: values.get((p.code, str(p.bought_on))) or (float(p.price * p.shares) if p.price is not None else None)
+    plan = order_plan.make(offers(rows, crash), rules, [(p.code, worth(p)) for p in positions],
+                           order_plan.live_buys(orders, order_day or day), order_plan.load_funds(funds_path) if funds_path else None,
+                           day, order_day, made, CRASH_FILLS if crash is not None else None, gaps)
+    touched = [f"{held_today.label(p['name'], p['code'])}：{ACTIONS[a]}" for p in report.get("positions", [])
+               for a in p.get("alerts", []) if a in REACHED and p["code"] in {x.code for x in positions}]
+    cards, checks = held_today.cards(positions, order_day, sessions, orders, csv_day), disclosure_checks(checked)
+    today = ["## 今日のまとめ", "", held_today.digest(cards), *order_plan.digest(plan, checks), ""] \
+        + held_today.lines(cards, order_day, touched) \
+        + order_plan.lines(plan, short_day(order_day) if order_day else "注文日は未確認", new_deadline(rows, next_sessions, crash),
+                           checks)
 
     rendered = lines(day, rows, slots, market, made_line, next_sessions, history,
-                     watch.load(watchlist_path)[0]["max_orders"], morning_news.summary(checked),
-                     watch_market.crash(preopen, next_sessions[0] if next_sessions else None),
-                     watch_market.surge(preopen, next_sessions[0] if next_sessions else None),
-                     morning_news.banner(checked, report, next_sessions, [e["code"] for e in active]))
+                     morning_news.summary(checked), crash, watch_market.surge(preopen, order_day),
+                     morning_news.banner(checked, report, next_sessions, [e["code"] for e in active]), today)
     publish(target, "\n".join(rendered) + "\n")
     publish(Path(out_dir) / f"{day}-doc.md", "\n".join(rendered[2:]) + "\n")
     return target

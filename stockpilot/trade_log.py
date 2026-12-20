@@ -2,7 +2,9 @@
 
 The broker's export (Rakuten Securities, "注文照会" as CSV) lists every order: placed, filled, cancelled or not
 filled. Each file covers the days the user chose to export and files overlap, so an order is identified by its day,
-time, number, code and side, and the newest file's row wins (a waiting order may be filled later).
+time, number, code and side, and the newest file's row wins (a waiting order may be filled later). An order good for
+several days has a row per session in one file (the carried one, "繰越", and the finished session's): they are one order,
+whose fills are added up and whose state is the waiting row's (``merge``).
 
 Filled buys and sells are matched per code at the average cost (as the broker's specific account does): a sale
 closes shares at the running average of the shares held, and the purchase fees go with the shares sold in
@@ -56,22 +58,48 @@ def order_time(text, exported):
     return stamp.replace(year=year)
 
 
+def stop_yen(text):
+    """The trigger of a stop order ("市場価格が2,420円以下なら成行に訂正"), or None."""
+    found = re.search(r"([\d,.]+)\s*円", text or "")
+    return float(found[1].replace(",", "")) if found else None
+
+
+def merge(rows):
+    """One order from its rows in one file. Each row tells one session's fills; together never more than was ordered."""
+    live = next((r for r in rows if r["live"]), None)
+    done = [r for r in rows if r["filled"] and r["price"] is not None]
+    out = dict(live or (done or rows)[0])
+    if len(done) > 1 or (done and live and done[0] is not live):
+        total = sum(r["filled"] for r in done)
+        ordered = max(r["ordered"] for r in rows)
+        if total > ordered:  # the rows repeat the same fills
+            done = [max(done, key=lambda r: r["filled"])]
+            total = done[0]["filled"]
+        out.update(filled=total, price=sum(r["filled"] * r["price"] for r in done) / total, ordered=ordered,
+                   fee=sum(r["fee"] for r in done))
+    return out
+
+
 def load(folder):
     """Every order of every export in ``folder``, newest file first wins; sorted by time."""
     paths = sorted(Path(folder).glob(PATTERN), key=lambda p: (file_day(p), p.stat().st_mtime))
     orders = {}
     for path in paths:
-        exported = file_day(path)
+        exported, found = file_day(path), {}
         for row in read_file(path):
             when = order_time(row["注文日時"], exported)
             code = row["銘柄コード・市場"].split()[0]
             key = (when.isoformat(), row["注文番号"], code, row["売買"])
-            orders[key] = dict(
+            expires = re.fullmatch(r"\s*(\d{4})/(\d{1,2})/(\d{1,2})\s*", row.get("注文期限") or "")
+            found.setdefault(key, []).append(dict(
                 at=when, number=row["注文番号"], code=code, name=row["銘柄"], side="buy" if row["売買"] == "買付" else "sell",
                 status=row["状況"], method=row["注文方法"], stop=(row.get("逆指値条件") or "-") != "-",
                 odd_lot=row["注文方法"] == "単元未満", ordered=number(row["注文数量[株/口]"]) or 0,
                 filled=number(row["約定数量[株/口]"]) or 0, price=number(row["約定単価[円]"]),
-                limit=row["注文単価[円]"], fee=number(row["手数料[円]"]) or 0, file=path.name)
+                limit=row["注文単価[円]"], fee=number(row["手数料[円]"]) or 0, file=path.name,
+                live=row["状況"].startswith("執行"), condition=row.get("執行条件"), stop_yen=stop_yen(row.get("逆指値条件")),
+                limit_yen=number(row["注文単価[円]"]), expires=date(*map(int, expires.groups())) if expires else None))
+        orders.update({key: merge(rows) for key, rows in found.items()})
     return sorted(orders.values(), key=lambda o: (o["at"], o["number"])), [p.name for p in paths]
 
 
@@ -83,7 +111,7 @@ def match(orders):
     """Closed trades (one per sale) and the positions still open."""
     held, trades = {}, []
     for o in orders:
-        if o["status"] != "約定" or not o["filled"] or o["price"] is None:
+        if not o["filled"] or o["price"] is None:
             continue
         p = held.setdefault(o["code"], dict(code=o["code"], name=o["name"], shares=0.0, average=0.0, fees=0.0,
                                             since=None, odd_lot=False, buys=[]))
@@ -169,7 +197,7 @@ def summary(folder, max_shares=None, max_yen=None):
         d["fee_yen"] += t["fee_yen"]
     over = [t for t in closed if (max_shares and t["shares"] > max_shares and not t["odd_lot"])
             or (max_yen and t["cost_yen"] > max_yen)]
-    buys = [o for o in orders if o["side"] == "buy" and o["status"] != "執行待ち"]
+    buys = [o for o in orders if o["side"] == "buy" and not o["live"]]
     return dict(files=files, first=str(orders[0]["at"].date()) if orders else None,
                 last=str(orders[-1]["at"].date()) if orders else None,
                 all=stats(closed), day=stats([t for t in closed if t["kind"] == "day"]),

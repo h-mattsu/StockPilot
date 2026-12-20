@@ -103,7 +103,7 @@ def check(code, name, shares, price, cash, held, stop_pct, rules, entry_status=N
     if entry_status is None:
         warnings.append("監視リストにない銘柄。新しく買うのは監視リストの銘柄で、買う条件を満たしたときだけにする")
     elif entry_status != "buy" and entry_status != "held":
-        warnings.append(f"監視リストの状態が「買う条件を満たした」ではない（{entry_status}）")
+        warnings.append(f"監視リストの状態が「終値の条件を満たした」ではない（{entry_status}）")
     out["warnings"] = warnings
     return out
 
