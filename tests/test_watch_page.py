@@ -327,6 +327,17 @@ class WatchPageTest(TestCase):
         self.assertIn("（10銘柄まで）** N20000（2000）（", text)
         self.assertIn("- **朝の開示確認** 未確認", text)
 
+    def test_results_after_the_close_hold_a_stock_back_in_the_evening(self):
+        met = [dict(key="above_sma", label="20日平均", met=True)]
+        news = lambda at, title: [dict(title=title, published_at=f"2026-12-17T{at}:00+09:00")]
+        entries = [dict(row("10000", "buy", 1000.0, met), disclosures=news("15:30", "2027年3月期 第3四半期決算短信〔日本基準〕（連結）")),
+                   dict(row("20000", "buy", 1000.0, met), disclosures=news("14:00", "2027年3月期 第3四半期決算短信〔日本基準〕（連結）")),
+                   dict(row("30000", "buy", 1000.0, met), disclosures=news("16:00", "（訂正）決算短信の一部訂正"))]
+        rows = wp.build(dict(date="2026-12-17", watchlist=dict(slots_free=3, entries=entries)), [],
+                        {c: bars([1000.0] * 61, low_gap=0.015) for c in ("10000", "20000", "30000")}, None, lambda code: None)
+        self.assertEqual([r["code"] for r in rows if wp.is_candidate(r)], ["20000", "30000"])
+        self.assertIn("見送り（決算の直後）", "\n".join(wp.lines("2026-12-17", rows, 3)))
+
     def test_selling_terms_changed_after_the_check_are_used(self):
         path = Path(tempfile.mkdtemp()) / "w.json"
         path.write_text(json.dumps(dict(rules={}, entries=[dict(

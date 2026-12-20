@@ -51,6 +51,8 @@ from math import floor
 from pathlib import Path
 import json
 
+from . import morning_news
+
 DEPTHS = (0.005, 0.01, 0.02, 0.03)
 LOOKBACK = 60
 LADDER = (0.005, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04, 0.05)  # the steps of the suggested, raised and lowered limits
@@ -294,7 +296,8 @@ def plan_prices(price, plan):
 
 def build(report, watch_entries, bars, screen_rank=None, waiting=None):
     """Rows in page order with their prices; ``watch_entries`` are the watchlist file's entries (for buy limits),
-    ``waiting(code)`` why this morning's disclosures hold a stock back (``morning_news.reason_to_wait``)."""
+    ``waiting(code)`` why this morning's disclosures hold a stock back (``morning_news.reason_to_wait``).
+    Results that the evening check already read after the close hold it back in the evening's page too."""
     by_code = {e["code"]: e for e in watch_entries}
     rows = []
     for r in report["watchlist"]["entries"]:
@@ -310,7 +313,9 @@ def build(report, watch_entries, bars, screen_rank=None, waiting=None):
                    conditions=r["conditions"], cancel=r["cancel"], breaks=r.get("breaks", []),
                    next_earnings=r.get("next_earnings"), earnings_in_plan=r.get("earnings_in_plan"),
                    disclosures=r.get("disclosures", []), plan=r["plan"], size=r.get("size"), note=entry.get("note"),
-                   cancel_terms=entry.get("cancel", {}), fill_days=days, waiting=waiting(r["code"]) if waiting else None)
+                   cancel_terms=entry.get("cancel", {}), fill_days=days,
+                   waiting=morning_news.results_reason(r.get("disclosures"), report.get("date"))
+                   or (waiting(r["code"]) if waiting else None))
         if close is None:
             row["group"] = 3
             rows.append(row)
@@ -767,7 +772,7 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
     from . import daily_picks
 
     top = daily_picks.load(reports_dir, day) or {}
-    from . import morning_news, watch_fill
+    from . import watch_fill
 
     chosen = watch_fill.selection_path(reports_dir, day)
     ranked = json.loads(chosen.read_text(encoding="utf-8"))["rows"] if chosen.exists() else \

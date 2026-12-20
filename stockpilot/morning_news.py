@@ -22,10 +22,24 @@ HOLD_WORDS = ("決算", "業績", "予想", "修正", "訂正", "下方", "特�
               "公開買付", "株式交換", "合併", "買収", "延期", "債務", "債権", "継続企業", "火災", "事故", "漏えい", "不正アクセス", "サイバー",
               "希望退職", "リコール", "回収", "停止", "異動", "お詫び")
 SUFFIX = "-disclosures.json"
+RESULTS = "決算の直後"  # the user, 2026-12-20: no purchase on the session after results (mini-swing-v11)
 
 
 def must_read(title):
     return any(word in title for word in HOLD_WORDS)
+
+
+def is_results(title):
+    return "決算短信" in title and "訂正" not in title
+
+
+def results_reason(news, day):
+    """``RESULTS`` when a report of results came out after the close of ``day``, from any list of titles and times."""
+    if not news:
+        return None
+    close = datetime.combine(date.fromisoformat(str(day)), CLOSE, JAPAN.timezone)
+    out = any(is_results(n["title"]) and datetime.fromisoformat(n["published_at"]) >= close for n in news)
+    return RESULTS if out else None
 
 
 def path(reports_dir, today):
@@ -134,7 +148,8 @@ def reason_to_wait(saved, code):
         return None  # the page says at its head that nothing is checked
     if code in saved["unread"] or code not in saved["codes"]:
         return "開示を確認できず"
-    return "開示あり" if any(r["hold"] for r in saved["rows"].get(code, [])) else None
+    rows = saved["rows"].get(code, [])
+    return results_reason(rows, saved["previous_session"]) or ("開示あり" if any(r["hold"] for r in rows) else None)
 
 
 def name_of(saved, code):
@@ -167,11 +182,13 @@ def lines(saved):
         return out + ["監視中・保有中の銘柄に開示はありません。", ""]
     out += ["| 銘柄 | 判断 | 開示 |", "| --- | --- | --- |"]
     for code, r in rows:
-        own = "保有中：すぐ読む" if code in saved["held"] else "見送り（読むまで注文しない）"
+        own = "保有中：すぐ読む" if code in saved["held"] else \
+            f"見送り（{RESULTS}。今日は注文しない）" if results_reason([r], saved["previous_session"]) else "見送り（読むまで注文しない）"
         at = r["published_at"][5:16].replace("-", "/").replace("T", " ")
         title = r["title"].replace("|", "／").replace("[", "［").replace("]", "］")
         out.append(f"| {name_of(saved, code)} | {own if r['hold'] else '参考'} | {at} [{title}](<{r['url']}>) |")
     out += [f"| {name_of(saved, code)} | 見送り（読むまで注文しない） | 更新・削除された開示があり、内容を確認できない |"
             for code in saved["unread"]]
     return out + ["", "「見送り」は題名に決算・業績予想・配当・増資・損失などの言葉があるものです。良い内容のこともあるので、"
-                  "読んで問題がなければ自分の判断で注文できます。", ""]
+                  "読んで問題がなければ自分の判断で注文できます。ただし決算短信が出た銘柄は、内容が良くても次の取引日の1日は注文しません"
+                  "（過去約2年、決算の直後に買えた取引は3回に1回が−3%の逆指値にかかり、ふだんの約3倍でした。mini-swing-v11）。", ""]

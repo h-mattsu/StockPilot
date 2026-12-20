@@ -65,6 +65,12 @@ class MorningNewsTest(TestCase):
         self.assertEqual(mn.for_session(self.dir, "2026-12-18"), got)
         self.assertIsNone(mn.for_session(self.dir, "2026-12-17"))
 
+    def test_results_are_not_ordered_that_day_even_when_read(self):
+        got = self.check([("20261218", "15:30", "10000", "2027年3月期 第3四半期決算短信〔日本基準〕（連結）", ""),
+                          ("20261218", "16:00", "20000", "（訂正）決算短信の一部訂正について", "")])
+        self.assertEqual([mn.reason_to_wait(got, c) for c in ("10000", "20000")], ["決算の直後", "開示あり"])
+        self.assertIn("| N10000（1000） | 見送り（決算の直後。今日は注文しない） |", "\n".join(mn.lines(got)))
+
     def test_an_edited_row_holds_the_stock_back(self):
         got = self.check([("20261221", "08:00", "10000", "お知らせ", "更新"), ("20261218", "14:00", "20000", "お知らせ", "更新")])
         self.assertEqual((got["unread"], got["status"]), (["1000"], "ok"))
