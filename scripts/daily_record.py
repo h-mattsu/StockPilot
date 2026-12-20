@@ -28,6 +28,10 @@
    scorecards. They are interim figures computed from the fixed files: a failure is logged and retried by the next
    run, and never changes the exit code.
 
+``--intraday`` (launchd, about every 15 minutes from 9:00 to 15:30 on weekdays) only reads the TDnet disclosures of the
+watched and held stocks again, and ``--intraday-page`` copies the page into the user's doc when one that must be read
+came out. The two are separate so that the notification does not wait for the page. Neither touches the ledgers.
+
 Only one run works at a time (a lock in the records repository's git folder, shared by every checkout); a second
 one started meanwhile exits at once. A fixed ledger file that git already holds and that was changed, deleted or
 renamed stops the run before anything is written or committed. Every run then removes temporary files of a killed
@@ -65,6 +69,7 @@ from stockpilot.swing_ledger import START as SWING_START, check_saved as check_s
 from stockpilot.watch_publish import publish as publish_watch_page  # noqa: E402
 
 SESSION_OPEN = time(9, 0)
+INTRADAY_END = time(15, 45)
 FORWARD_ROOTS = ["docs/forward", "docs/forward-v2"]  # the first one's agent run is shared with the rest
 RECORDS = REPO / "records"
 SCREEN = RECORDS / "screen-ledger"
@@ -141,6 +146,35 @@ def check_disclosures(now, only_outdated=False):
     stamp = before.stat().st_mtime_ns if before.exists() else None
     if not cli("holdings", "disclosures") and (before.stat().st_mtime_ns if before.exists() else None) == stamp:
         morning_news.mark_failed(reports, now.date(), now, "確認の処理が途中で止まった")
+
+
+def in_session(now):
+    """A weekday between the open and shortly after the close (the 15:30 run starts a moment late)."""
+    return now.weekday() <= 4 and SESSION_OPEN <= now.time() < INTRADAY_END
+
+
+def intraday_check(now):
+    """The disclosures again during the session; a failed read is counted and told, never an error of the run."""
+    from stockpilot import morning_news
+
+    if in_session(now) and (HOLDINGS / "watchlist.json").exists():
+        morning_news.intraday(HOLDINGS / "reports", now.date(), lambda: cli("holdings", "disclosures"))
+
+
+def intraday_page(now):
+    """The page again, only when a disclosure that must be read is not on it yet; a failure is retried by the next run."""
+    from stockpilot import morning_news
+
+    reports, today = HOLDINGS / "reports", now.date()
+    if not in_session(now) or not morning_news.page_due(reports, today):
+        return
+    saved = morning_news.saved_check(reports, today)
+    previous = saved["previous_session"]
+    if not previous or not (WATCH / f"{previous}-doc.md").exists():
+        return
+    if cli("watch-page", "--date", previous) and (not (WATCH / "doc.json").exists()
+                                                  or publish_watch_page(REPO, previous, log)):
+        morning_news.page_done(reports, today, morning_news.important(saved))
 
 
 def check_trades():
@@ -506,7 +540,10 @@ def unpushed():
     return ahead.stdout.strip() not in ("", "0")
 
 
-def main():
+INTRADAY = {"--intraday": intraday_check, "--intraday-page": intraday_page}
+
+
+def main(args=()):
     load_env_file()
     if not (RECORDS / ".git").exists():
         log(f"{RECORDS} が git リポジトリではありません（records/README.md を参照）")
@@ -516,6 +553,9 @@ def main():
         log("別の日次記録が実行中のため、何もせずに終わります")
         return 0
     with lock:
+        if args:
+            INTRADAY[args[0]](datetime.now(JAPAN.timezone))
+            return 0
         return record()
 
 
@@ -620,4 +660,6 @@ def record():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    if sys.argv[1:] and (len(sys.argv) > 2 or sys.argv[1] not in INTRADAY):
+        sys.exit("usage: daily_record.py [--intraday | --intraday-page]")
+    sys.exit(main(sys.argv[1:]))

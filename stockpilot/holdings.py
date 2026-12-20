@@ -353,9 +353,11 @@ def pending_alerts(reports_dir):
         saved = json.loads(checks[-1].read_text(encoding="utf-8"))
         marker = folder / f"{checks[-1].stem}.notified"
         key = json.dumps([saved["status"], saved["rows"], saved["unread"]], ensure_ascii=False, sort_keys=True)
-        if not marker.exists() or marker.read_text(encoding="utf-8") != key:
-            out.append("朝の開示確認：" + morning_news.summary(saved).replace("**", ""))
+        told = marker.read_text(encoding="utf-8") if marker.exists() else None
+        if told != key:
+            out += morning_news.alerts(saved, json.loads(told) if told else None)
             marker.write_text(key, encoding="utf-8")
+        out += morning_news.failure_alert(folder, saved["date"])
     return out
 
 

@@ -310,6 +310,39 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class IntradayTests(unittest.TestCase):
+    def at(self, hour, minute, day=21):
+        return datetime(2026, 12, day, hour, minute, tzinfo=JAPAN.timezone)
+
+    def test_only_weekday_sessions(self):
+        self.assertEqual([dr.in_session(self.at(*t)) for t in ((8, 59), (9, 0), (15, 31), (15, 45), (10, 0, 20))],
+                         [False, True, True, False, False])
+
+    def test_page_is_made_once_per_disclosure_and_again_after_a_failure(self):
+        from stockpilot import morning_news as mn
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            reports, watch = root / "holdings" / "reports", root / "watch"
+            reports.mkdir(parents=True)
+            watch.mkdir()
+            (watch / "2026-12-18-doc.md").write_text("x")
+            (watch / "doc.json").write_text("{}")
+            row = dict(published_at="2026-12-21T13:00:00+09:00", title="業績予想の修正", hold=True)
+            saved = dict(status="ok", previous_session="2026-12-18", checked_at="x", rows={"1000": [row]}, unread=[])
+            mn.path(reports, "2026-12-21").write_text(json.dumps(saved))
+            mn.save_state(reports, "2026-12-21", dict(page=mn.important(dict(saved, rows={})), failed=0))
+            with mock.patch.multiple(dr, HOLDINGS=root / "holdings", WATCH=watch), \
+                    mock.patch.object(dr, "cli", return_value=True) as cli, \
+                    mock.patch.object(dr, "publish_watch_page", side_effect=[False, True]) as publish:
+                dr.intraday_page(self.at(16, 0))
+                self.assertEqual(cli.call_count, 0)
+                for minute in (15, 30, 45):
+                    dr.intraday_page(self.at(13, minute))
+            cli.assert_called_with("watch-page", "--date", "2026-12-18")
+            self.assertEqual(publish.call_count, 2)
+
+
 class HoldingsHookTests(unittest.TestCase):
     def test_runs_once_per_session_only_with_a_holdings_file(self):
         import tempfile

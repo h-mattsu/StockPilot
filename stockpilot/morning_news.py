@@ -5,6 +5,9 @@ for every watched and held stock and writes ``<reports>/<today>-disclosures.json
 dividend change, new shares, a loss or trouble takes the stock out of the day's candidates until the user has read it:
 a title does not say whether the news is good, so it is never judged as harmless by itself. Lists that could not be read
 are never shown as "no news": the page and the notification then say that the check is not done.
+
+From 9:00 to 15:30 the same check runs about every 15 minutes (the user, 2026-12-20). Only a disclosure that must be
+read is told and changes the page; ``<today>-intraday.json`` keeps the reads failed in a row and what the page shows.
 """
 
 from datetime import date, datetime, time, timedelta
@@ -16,7 +19,8 @@ from .company_news import tdnet
 from .files import publish
 from .market import JAPAN
 
-CLOSE = time(15, 30)
+OPEN, CLOSE = time(9, 0), time(15, 30)
+FAILED_READS = 2  # in a row during the session before the user is told
 HOLD_WORDS = ("決算", "業績", "予想", "修正", "訂正", "下方", "特別損失", "減損", "損失", "減配", "無配", "配当", "不正", "不適切",
               "不祥事", "調査", "訴訟", "行政処分", "課徴金", "勧告", "募集", "売出", "新株", "第三者割当", "転換社債", "監理", "上場",
               "公開買付", "株式交換", "合併", "買収", "延期", "債務", "債権", "継続企業", "火災", "事故", "漏えい", "不正アクセス", "サイバー",
@@ -157,6 +161,91 @@ def name_of(saved, code):
     return name if f"（{code}）" in name else f"{name}（{code}）"
 
 
+def important(saved):
+    """What the user must read, as one comparable text: the disclosures that hold a stock back and the unread rows."""
+    if saved is None:
+        return None
+    rows = sorted((c, r["published_at"], r["title"]) for c, found in saved["rows"].items() for r in found if r["hold"])
+    return json.dumps([rows, saved["unread"]], ensure_ascii=False)
+
+
+def state_path(reports_dir, today):
+    return Path(reports_dir) / f"{today}-intraday.json"
+
+
+def state(reports_dir, today):
+    try:
+        return json.loads(state_path(reports_dir, today).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(reports_dir, today, value):
+    publish(state_path(reports_dir, today), json.dumps(value, ensure_ascii=False) + "\n")
+
+
+def saved_check(reports_dir, today):
+    try:
+        return json.loads(path(reports_dir, today).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+
+def intraday(reports_dir, today, read_again):
+    """One check during the session: ``read_again()`` runs the check; a file it did not renew, or one without today's
+    list, counts as a failed read. The morning's page is what the first check of the session compares with."""
+    before, kept = saved_check(reports_dir, today), state(reports_dir, today)
+    kept.setdefault("page", important(before))
+    read_again()
+    after = saved_check(reports_dir, today)
+    good = after is not None and after["status"] == "ok" and (before is None or after["checked_at"] != before["checked_at"])
+    kept["failed"] = 0 if good else kept.get("failed", 0) + 1
+    if good:
+        kept["told"] = False
+    save_state(reports_dir, today, kept)
+    return good
+
+
+def page_due(reports_dir, today):
+    """Whether the page does not show yet what the newest check asks to read."""
+    kept, saved = state(reports_dir, today), saved_check(reports_dir, today)
+    return "page" in kept and saved is not None and kept["page"] != important(saved)
+
+
+def page_done(reports_dir, today, shown):
+    """The page now shows ``shown`` (``important`` of the check it was made from)."""
+    save_state(reports_dir, today, dict(state(reports_dir, today), page=shown))
+
+
+def failure_alert(reports_dir, today):
+    """Told once while the reads of the session keep failing."""
+    kept = state(reports_dir, today)
+    if kept.get("failed", 0) < FAILED_READS or kept.get("told"):
+        return []
+    save_state(reports_dir, today, dict(kept, told=True))
+    return ["取引時間中のTDnetの確認が続けて失敗しています。注文中・保有中の銘柄の開示を自分で確かめる"]
+
+
+def alerts(saved, told=None):
+    """The notification of a check; ``told`` is the key of the last one told (``[status, rows, unread]``).
+
+    Before the open it is the morning's summary. During the session only what is new and must be read, per stock."""
+    if told is None or datetime.fromisoformat(saved["checked_at"]).time() < OPEN:
+        return ["朝の開示確認：" + summary(saved).replace("**", "")]
+    _, rows, unread = told
+    out = []
+    for code in saved["codes"]:
+        known = {(r["published_at"], r["title"]) for r in rows.get(code, [])}
+        new = [r for r in saved["rows"].get(code, []) if r["hold"] and (r["published_at"], r["title"]) not in known]
+        what = [f"{r['published_at'][11:16]} {r['title']}" for r in sorted(new, key=lambda r: r["published_at"])]
+        if code in saved["unread"] and code not in unread:
+            what.append("更新・削除された開示があり、内容を確認できない")
+        if what:
+            act = "保有中。すぐ読む" if code in saved["held"] else "買い注文があれば取り消すか確認。買えていたらすぐ読む"
+            out.append(f"新しい開示 {name_of(saved, code)}：{'／'.join(what)}（{act}）")
+    return out
+
+
 def summary(saved):
     """One line for the head of the page and the notification."""
     if saved is None:
@@ -174,7 +263,9 @@ def summary(saved):
 def lines(saved):
     """The page's section, the same heading before and after the check."""
     out = ["## 朝の開示確認", "", f"- **結果** {summary(saved)}",
-           "- **範囲** 前営業日の15:30から確認時刻までのTDnetの開示。8:40の確認より後に出た開示は入りません", ""]
+           "- **範囲** 前営業日の15:30から確認時刻までのTDnetの開示",
+           "- **取引時間中** 9:00〜15:30も約15分おきに確認し、決算・業績修正などの開示が新しく出たときだけ、Macに通知してこのページを書き換えます。"
+           "Macが止まっている間は確認できません。買い注文は自動では取り消されません", ""]
     if saved is None or saved["status"] == "failed":
         return out
     rows = [(c, r) for c in saved["codes"] for r in sorted(saved["rows"].get(c, []), key=lambda r: r["published_at"])]

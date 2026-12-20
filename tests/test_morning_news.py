@@ -112,3 +112,34 @@ class MorningNewsTest(TestCase):
         saved = mn.for_session(self.dir, "2026-12-18")
         self.assertIn("未確認", mn.summary(saved))
         self.assertIsNone(mn.reason_to_wait(saved, "10000"))
+
+    def test_during_the_session_only_new_disclosures_to_read_are_told(self):
+        told = lambda: holdings.pending_alerts(self.dir)
+        at = lambda hour, minute: NOW.replace(hour=hour, minute=minute)
+        old = ("20261221", "08:30", "20000", "配当予想の修正", "")
+        step = lambda now, rows, missing=(): mn.intraday(self.dir, TODAY, lambda: self.check(rows, missing, now))
+        with patch.object(holdings, "action_lines", lambda report: []):
+            self.check([old])
+            self.assertEqual(len(told()), 1)
+            self.assertTrue(step(at(9, 15), [old, ("20261221", "09:10", "30000", "新製品のお知らせ", "")]))
+            self.assertEqual((told(), mn.page_due(self.dir, TODAY)), ([], False))  # nothing that must be read
+            rows = [old, ("20261221", "13:00", "80200", "業績予想の修正", ""), ("20261221", "13:05", "10000", "決算短信", "")]
+            self.assertTrue(step(at(13, 15), rows))
+            self.assertEqual(told(), ["新しい開示 N10000（1000）：13:05 決算短信（買い注文があれば取り消すか確認。買えていたらすぐ読む）",
+                                      "新しい開示 兼松（8020）：13:00 業績予想の修正（保有中。すぐ読む）"])
+            self.assertTrue(mn.page_due(self.dir, TODAY))
+            self.assertTrue(step(at(13, 30), rows))
+            self.assertEqual((told(), mn.page_due(self.dir, TODAY)), ([], True))  # the page was not made: still due
+            mn.page_done(self.dir, TODAY, mn.important(mn.saved_check(self.dir, TODAY)))
+            self.assertFalse(mn.page_due(self.dir, TODAY))
+
+    def test_reads_failing_in_a_row_are_told_once(self):
+        told = lambda: holdings.pending_alerts(self.dir)
+        step = lambda minute, missing=("20261221",): mn.intraday(
+            self.dir, TODAY, lambda: self.check([], missing, NOW.replace(hour=10, minute=minute)))
+        with patch.object(holdings, "action_lines", lambda report: []):
+            self.check([])
+            told()
+            self.assertEqual([(step(m), len(told())) for m in (0, 15, 30)], [(False, 0), (False, 1), (False, 0)])
+            self.assertEqual((step(45, ()), told()), (True, []))
+            self.assertEqual([(step(m), len(told())) for m in (50, 55)], [(False, 0), (False, 1)])
