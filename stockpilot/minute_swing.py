@@ -88,9 +88,10 @@ class Results:
         return estimate is not None and 0 <= weekdays_between(day, estimate) <= 2
 
 
-def orders(root, supply_root, store, first=FIRST_BUY, last=LAST_BUY, log=print, chosen_on=None):
+def orders(root, supply_root, store, first=FIRST_BUY, last=LAST_BUY, log=print, chosen_on=None, notes=None):
     """``{buy day: [(code, limit, the day's daily bar as traded)]}`` and the number of orders left out for a split.
 
+    ``notes`` (a dict) is given ``notes[buy day, code] = (adjusted history, limit)`` of every order.
     With ``chosen_on`` only the choice of that evening is returned (the check against the live list)."""
     from . import mini_swing as ms, supply_data
     from .candidates import Snapshots, gather, screen_candidates, v2_rules
@@ -148,6 +149,8 @@ def orders(root, supply_root, store, first=FIRST_BUY, last=LAST_BUY, log=print, 
             chosen, history = choose(n)
             waiting = [(code, limit, history[code][-1][5] / history[code][-1][4]) for code, limit in
                        daily_orders(chosen, history, lambda code: results.soon(code, day))]
+            if notes is not None:
+                notes.update({(sessions[n + 1], code): (history[code], limit) for code, limit, _ in waiting})
     return out, split
 
 

@@ -207,6 +207,12 @@ TIGHT_STOP = -2.0  # shown beside the plan's stop for comparison (the user, 2026
 MEASURED_REACH = {0.5: 53, 1.0: 26, 1.5: 12}
 
 
+def reach_price(buy, moves, multiple):
+    """The sell limit ``multiple`` times the stock's daily range (``daily_range``) over ``buy``, at least a tick above."""
+    price = tick_floor(round(buy * (1 + multiple * moves), 6))
+    return price if price > buy else tick_floor(buy) + next((t for top, t in TICKS if buy < top), 1000)
+
+
 def sell_limits(price, depth, plan, history):
     """The plan's target and half a point either side: price and past reach (``exit_rates``); empty without a target."""
     if plan.get("target_pct") is None:
