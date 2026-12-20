@@ -1,0 +1,393 @@
+{
+ "version": "mini-swing-v11",
+ "protocol_sha256": "9c5486122267139f2ec206767ba1ef4d20d2b9f28e5582860b81ea1df80f5667",
+ "spx_sha256": "98f203c47d83cca180f77d21400cabd42d8a6512e38f9da279c19cd60feb59b0",
+ "counts": {
+  "us": {
+   "days": 470,
+   "orders": 4524,
+   "checked": 4524,
+   "fills": 4524
+  },
+  "us_unknown": 0,
+  "results": {
+   "used": 123941,
+   "during trading": 29583
+  },
+  "left_out": {
+   "split": 1
+  },
+  "決算": {
+   "days": 225,
+   "orders": 1524,
+   "checked": 1523,
+   "fills": 1523,
+   "mismatch": 1
+  },
+  "ふだん": {
+   "days": 300,
+   "orders": 2549,
+   "checked": 2546,
+   "fills": 2546,
+   "mismatch": 3
+  }
+ },
+ "verdicts": {
+  "米国 下げ": {
+   "filled": {
+    "n": 498,
+    "base_n": 3487,
+    "value": 49.398,
+    "base": 32.636,
+    "verdict": "差を確認できない",
+    "diff": 16.762,
+    "first": 11.916,
+    "second": 22.457,
+    "low": -2.196,
+    "high": 31.742
+   },
+   "reach30": {
+    "n": 246,
+    "base_n": 1138,
+    "value": 42.683,
+    "base": 29.701,
+    "verdict": "差を確認できない",
+    "diff": 12.982,
+    "first": 13.566,
+    "second": 12.696,
+    "low": -10.806,
+    "high": 28.739
+   },
+   "stop": {
+    "n": 246,
+    "base_n": 1138,
+    "value": 3.659,
+    "base": 1.406,
+    "verdict": "差を確認できない",
+    "diff": 2.253,
+    "first": 2.538,
+    "second": 1.865,
+    "low": -1.556,
+    "high": 6.89
+   },
+   "result": {
+    "n": 246,
+    "base_n": 1138,
+    "value": 0.115,
+    "base": -0.033,
+    "verdict": "差を確認できない",
+    "diff": 0.148,
+    "first": 0.162,
+    "second": 0.143,
+    "low": -0.126,
+    "high": 0.376
+   }
+  },
+  "米国 上げ": {
+   "filled": {
+    "n": 539,
+    "base_n": 3487,
+    "value": 35.065,
+    "base": 32.636,
+    "verdict": "差を確認できない",
+    "diff": 2.429,
+    "first": -2.206,
+    "second": 6.641,
+    "low": -15.116,
+    "high": 18.368
+   },
+   "reach30": {
+    "n": 189,
+    "base_n": 1138,
+    "value": 29.63,
+    "base": 29.701,
+    "verdict": "差を確認できない",
+    "diff": -0.072,
+    "first": 2.361,
+    "second": -1.222,
+    "low": -16.922,
+    "high": 17.24
+   },
+   "stop": {
+    "n": 189,
+    "base_n": 1138,
+    "value": 2.646,
+    "base": 1.406,
+    "verdict": "差を確認できない",
+    "diff": 1.24,
+    "first": -0.824,
+    "second": 2.433,
+    "low": -1.838,
+    "high": 7.83
+   },
+   "result": {
+    "n": 189,
+    "base_n": 1138,
+    "value": -0.085,
+    "base": -0.033,
+    "verdict": "差を確認できない",
+    "diff": -0.052,
+    "first": 0.074,
+    "second": -0.125,
+    "low": -0.466,
+    "high": 0.264
+   }
+  },
+  "決算の直後": {
+   "filled": {
+    "n": 1523,
+    "base_n": 2546,
+    "value": 57.321,
+    "base": 32.404,
+    "verdict": "差がある",
+    "diff": 24.917,
+    "first": 26.147,
+    "second": 23.68,
+    "low": 16.187,
+    "high": 32.908
+   },
+   "reach30": {
+    "n": 873,
+    "base_n": 825,
+    "value": 56.701,
+    "base": 28.606,
+    "verdict": "差がある",
+    "diff": 28.095,
+    "first": 33.989,
+    "second": 23.941,
+    "low": 18.364,
+    "high": 36.141
+   },
+   "stop": {
+    "n": 873,
+    "base_n": 825,
+    "value": 32.99,
+    "base": 11.879,
+    "verdict": "差がある",
+    "diff": 21.111,
+    "first": 20.787,
+    "second": 21.111,
+    "low": 14.092,
+    "high": 29.297
+   },
+   "result": {
+    "n": 873,
+    "base_n": 825,
+    "value": -0.344,
+    "base": -0.08,
+    "verdict": "差を確認できない",
+    "diff": -0.264,
+    "first": -0.131,
+    "second": -0.357,
+    "low": -0.609,
+    "high": 0.093
+   }
+  },
+  "決算の日中": {
+   "窓 +3%以上": {
+    "n": 6431,
+    "base_n": 0,
+    "value": 0.17,
+    "base": 0.0,
+    "verdict": "差を確認できない",
+    "diff": 0.17,
+    "first": 0.327,
+    "second": 0.037,
+    "low": -0.051,
+    "high": 0.404
+   },
+   "窓 −3%以下": {
+    "n": 7055,
+    "base_n": 0,
+    "value": 0.067,
+    "base": 0.0,
+    "verdict": "差を確認できない",
+    "diff": 0.067,
+    "first": -0.176,
+    "second": 0.27,
+    "low": -0.141,
+    "high": 0.253
+   }
+  }
+ },
+ "us": {
+  "下げ": {
+   "days": 52,
+   "orders": 498,
+   "fills": 246,
+   "filled_pct": 49.4,
+   "reach30_pct": 42.7,
+   "stop_pct": 3.7,
+   "opening_fill_pct": 45.1,
+   "gap_pct": -0.42,
+   "intraday_pct": 0.1,
+   "result_pct": 0.115,
+   "result30_pct": 0.1,
+   "low_time_pct": {
+    "9:30まで": 50.0,
+    "後場": 29.3,
+    "前場の残り": 20.7
+   }
+  },
+  "普通": {
+   "days": 363,
+   "orders": 3487,
+   "fills": 1138,
+   "filled_pct": 32.6,
+   "reach30_pct": 29.7,
+   "stop_pct": 1.4,
+   "opening_fill_pct": 19.8,
+   "gap_pct": 0.14,
+   "intraday_pct": -0.01,
+   "result_pct": -0.033,
+   "result30_pct": -0.039,
+   "low_time_pct": {
+    "9:30まで": 47.0,
+    "後場": 31.8,
+    "前場の残り": 21.2
+   }
+  },
+  "上げ": {
+   "days": 55,
+   "orders": 539,
+   "fills": 189,
+   "filled_pct": 35.1,
+   "reach30_pct": 29.6,
+   "stop_pct": 2.6,
+   "opening_fill_pct": 16.4,
+   "gap_pct": 0.3,
+   "intraday_pct": -0.15,
+   "result_pct": -0.085,
+   "result30_pct": -0.115,
+   "low_time_pct": {
+    "9:30まで": 41.9,
+    "後場": 36.9,
+    "前場の残り": 21.2
+   }
+  },
+  "参考 −2%以下": {
+   "days": 10,
+   "orders": 97,
+   "fills": 70,
+   "filled_pct": 72.2,
+   "reach30_pct": 41.4,
+   "stop_pct": 10.0,
+   "opening_fill_pct": 57.1,
+   "gap_pct": -1.12,
+   "intraday_pct": 0.04,
+   "result_pct": 0.106,
+   "result30_pct": 0.077,
+   "low_time_pct": {
+    "9:30まで": 43.3,
+    "後場": 36.1,
+    "前場の残り": 20.6
+   }
+  },
+  "参考 +2%以上": {
+   "days": 10,
+   "orders": 98,
+   "fills": 23,
+   "filled_pct": 23.5,
+   "reach30_pct": 26.1,
+   "stop_pct": 4.3,
+   "opening_fill_pct": 13.0,
+   "gap_pct": 0.79,
+   "intraday_pct": -0.13,
+   "result_pct": -0.144,
+   "result30_pct": -0.091,
+   "low_time_pct": {
+    "9:30まで": 42.9,
+    "後場": 33.7,
+    "前場の残り": 23.5
+   }
+  }
+ },
+ "results": {
+  "決算": {
+   "days": 225,
+   "orders": 1523,
+   "fills": 873,
+   "filled_pct": 57.3,
+   "reach30_pct": 56.7,
+   "stop_pct": 33.0,
+   "opening_fill_pct": 66.2,
+   "gap_pct": 0.24,
+   "intraday_pct": -0.02,
+   "result_pct": -0.344,
+   "result30_pct": -0.19,
+   "low_time_pct": {
+    "9:30まで": 57.2,
+    "後場": 26.1,
+    "前場の残り": 16.7
+   }
+  },
+  "ふだん": {
+   "days": 300,
+   "orders": 2546,
+   "fills": 825,
+   "filled_pct": 32.4,
+   "reach30_pct": 28.6,
+   "stop_pct": 11.9,
+   "opening_fill_pct": 16.2,
+   "gap_pct": 0.1,
+   "intraday_pct": -0.02,
+   "result_pct": -0.08,
+   "result30_pct": -0.062,
+   "low_time_pct": {
+    "9:30まで": 46.1,
+    "後場": 31.9,
+    "前場の残り": 22.0
+   }
+  }
+ },
+ "results_daily": {
+  "窓 +3%以上": {
+   "n": 6431,
+   "gap_pct": 7.82,
+   "intraday_pct": 0.17,
+   "range_pct": 6.89,
+   "usual_range_pct": 3.34,
+   "intraday_up_pct": 51.5
+  },
+  "窓 −3〜+3%": {
+   "n": 11171,
+   "gap_pct": -0.04,
+   "intraday_pct": -0.08,
+   "range_pct": 5.08,
+   "usual_range_pct": 3.3,
+   "intraday_up_pct": 47.5
+  },
+  "窓 −3%以下": {
+   "n": 7055,
+   "gap_pct": -7.43,
+   "intraday_pct": 0.07,
+   "range_pct": 5.95,
+   "usual_range_pct": 3.34,
+   "intraday_up_pct": 49.0
+  },
+  "すべて": {
+   "n": 24657,
+   "gap_pct": -0.11,
+   "intraday_pct": 0.03,
+   "range_pct": 5.8,
+   "usual_range_pct": 3.32,
+   "intraday_up_pct": 49.0
+  },
+  "増益": {
+   "n": 13522,
+   "gap_pct": 0.61,
+   "intraday_pct": -0.05,
+   "range_pct": 6.11,
+   "usual_range_pct": 3.37,
+   "intraday_up_pct": 48.8
+  },
+  "減益": {
+   "n": 6929,
+   "gap_pct": -1.48,
+   "intraday_pct": 0.13,
+   "range_pct": 5.49,
+   "usual_range_pct": 3.38,
+   "intraday_up_pct": 49.3
+  }
+ }
+}
