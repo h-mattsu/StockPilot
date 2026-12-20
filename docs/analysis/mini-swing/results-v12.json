@@ -1,0 +1,320 @@
+{
+ "version": "mini-swing-v12",
+ "protocol_sha256": "57a5a369fd379a1042109933ff4a544239a57188d32214405a62116d116dc3af",
+ "counts": {
+  "orders": {
+   "days": 470,
+   "orders": 4524,
+   "checked": 4524,
+   "fills": 4524
+  },
+  "market_days": 2417,
+  "both_boj_and_fomc": 12
+ },
+ "verdicts": {
+  "指値 日銀": {
+   "filled": {
+    "n": 148,
+    "base_n": 3848,
+    "value": 33.108,
+    "base": 34.563,
+    "verdict": "差を確認できない",
+    "diff": -1.455,
+    "first": -10.16,
+    "second": 8.187,
+    "low": -21.36,
+    "high": 20.744
+   },
+   "reach30": {
+    "n": 49,
+    "base_n": 1330,
+    "value": 30.612,
+    "base": 30.526,
+    "verdict": "件数不足"
+   },
+   "stop": {
+    "n": 49,
+    "base_n": 1330,
+    "value": 2.041,
+    "base": 1.955,
+    "verdict": "件数不足"
+   },
+   "result": {
+    "n": 49,
+    "base_n": 1330,
+    "value": -0.14,
+    "base": -0.039,
+    "verdict": "件数不足"
+   }
+  },
+  "指値 米国の発表": {
+   "filled": {
+    "n": 568,
+    "base_n": 3848,
+    "value": 36.972,
+    "base": 34.563,
+    "verdict": "差を確認できない",
+    "diff": 2.408,
+    "first": 3.158,
+    "second": 1.493,
+    "low": -9.93,
+    "high": 17.656
+   },
+   "reach30": {
+    "n": 210,
+    "base_n": 1330,
+    "value": 39.524,
+    "base": 30.526,
+    "verdict": "差を確認できない",
+    "diff": 8.997,
+    "first": 14.453,
+    "second": 3.351,
+    "low": -3.775,
+    "high": 25.052
+   },
+   "stop": {
+    "n": 210,
+    "base_n": 1330,
+    "value": 1.429,
+    "base": 1.955,
+    "verdict": "差を確認できない",
+    "diff": -0.526,
+    "first": 0.849,
+    "second": -1.979,
+    "low": -2.805,
+    "high": 2.475
+   },
+   "result": {
+    "n": 210,
+    "base_n": 1330,
+    "value": 0.132,
+    "base": -0.039,
+    "verdict": "差を確認できない",
+    "diff": 0.171,
+    "first": 0.24,
+    "second": 0.101,
+    "low": -0.023,
+    "high": 0.385
+   }
+  },
+  "市場 日銀": {
+   "intraday": {
+    "n": 80,
+    "base_n": 2271,
+    "value": 0.175,
+    "base": -0.036,
+    "verdict": "差を確認できない",
+    "diff": 0.211,
+    "first": 0.029,
+    "second": 0.402,
+    "low": -0.095,
+    "high": 0.506
+   },
+   "size": {
+    "n": 80,
+    "base_n": 2271,
+    "value": 0.712,
+    "base": 0.564,
+    "verdict": "差を確認できない",
+    "diff": 0.148,
+    "first": 0.067,
+    "second": 0.234,
+    "low": -0.0,
+    "high": 0.325
+   },
+   "range": {
+    "n": 80,
+    "base_n": 2271,
+    "value": 3.103,
+    "base": 3.041,
+    "verdict": "差を確認できない",
+    "diff": 0.062,
+    "first": 0.002,
+    "second": 0.126,
+    "low": -0.105,
+    "high": 0.253
+   }
+  },
+  "市場 FOMC": {
+   "intraday": {
+    "n": 78,
+    "base_n": 2271,
+    "value": -0.208,
+    "base": -0.036,
+    "verdict": "差を確認できない",
+    "diff": -0.172,
+    "first": -0.177,
+    "second": -0.168,
+    "low": -0.465,
+    "high": 0.103
+   },
+   "size": {
+    "n": 78,
+    "base_n": 2271,
+    "value": 0.622,
+    "base": 0.564,
+    "verdict": "差を確認できない",
+    "diff": 0.058,
+    "first": 0.02,
+    "second": 0.096,
+    "low": -0.137,
+    "high": 0.277
+   },
+   "range": {
+    "n": 78,
+    "base_n": 2271,
+    "value": 3.096,
+    "base": 3.041,
+    "verdict": "差を確認できない",
+    "diff": 0.055,
+    "first": 0.03,
+    "second": 0.08,
+    "low": -0.121,
+    "high": 0.234
+   }
+  }
+ },
+ "orders": {
+  "日銀": {
+   "days": 15,
+   "orders": 148,
+   "fills": 49,
+   "filled_pct": 33.1,
+   "reach30_pct": 30.6,
+   "stop_pct": 2.0,
+   "opening_fill_pct": 26.5,
+   "gap_pct": -0.06,
+   "intraday_pct": 0.0,
+   "result_pct": -0.14,
+   "result30_pct": -0.114,
+   "low_time_pct": {
+    "9:30まで": 49.3,
+    "後場": 33.1,
+    "前場の残り": 17.6
+   }
+  },
+  "FOMC": {
+   "days": 15,
+   "orders": 140,
+   "fills": 71,
+   "filled_pct": 50.7,
+   "reach30_pct": 31.0,
+   "stop_pct": 0.0,
+   "opening_fill_pct": 19.7,
+   "gap_pct": -0.15,
+   "intraday_pct": -0.13,
+   "result_pct": -0.007,
+   "result30_pct": -0.055,
+   "low_time_pct": {
+    "9:30まで": 45.7,
+    "後場": 31.4,
+    "前場の残り": 22.9
+   }
+  },
+  "雇用統計": {
+   "days": 22,
+   "orders": 215,
+   "fills": 76,
+   "filled_pct": 35.3,
+   "reach30_pct": 53.9,
+   "stop_pct": 1.3,
+   "opening_fill_pct": 43.4,
+   "gap_pct": -0.0,
+   "intraday_pct": 0.19,
+   "result_pct": 0.354,
+   "result30_pct": 0.345,
+   "low_time_pct": {
+    "9:30まで": 53.5,
+    "後場": 28.8,
+    "前場の残り": 17.7
+   }
+  },
+  "CPI": {
+   "days": 22,
+   "orders": 213,
+   "fills": 63,
+   "filled_pct": 29.6,
+   "reach30_pct": 31.7,
+   "stop_pct": 3.2,
+   "opening_fill_pct": 30.2,
+   "gap_pct": 0.09,
+   "intraday_pct": 0.06,
+   "result_pct": 0.023,
+   "result30_pct": -0.004,
+   "low_time_pct": {
+    "9:30まで": 49.8,
+    "後場": 30.5,
+    "前場の残り": 19.7
+   }
+  },
+  "米国の発表": {
+   "days": 59,
+   "orders": 568,
+   "fills": 210,
+   "filled_pct": 37.0,
+   "reach30_pct": 39.5,
+   "stop_pct": 1.4,
+   "opening_fill_pct": 31.4,
+   "gap_pct": -0.0,
+   "intraday_pct": 0.06,
+   "result_pct": 0.132,
+   "result30_pct": 0.105,
+   "low_time_pct": {
+    "9:30まで": 50.2,
+    "後場": 30.1,
+    "前場の残り": 19.7
+   }
+  },
+  "ふだん": {
+   "days": 400,
+   "orders": 3848,
+   "fills": 1330,
+   "filled_pct": 34.6,
+   "reach30_pct": 30.5,
+   "stop_pct": 2.0,
+   "opening_fill_pct": 22.3,
+   "gap_pct": 0.12,
+   "intraday_pct": -0.03,
+   "result_pct": -0.039,
+   "result30_pct": -0.048,
+   "low_time_pct": {
+    "9:30まで": 46.2,
+    "後場": 32.4,
+    "前場の残り": 21.5
+   }
+  }
+ },
+ "market": {
+  "日銀": {
+   "gap": 0.02,
+   "intraday": 0.17,
+   "size": 0.71,
+   "range": 3.1,
+   "days": 80
+  },
+  "FOMC": {
+   "gap": 0.12,
+   "intraday": -0.21,
+   "size": 0.62,
+   "range": 3.1,
+   "days": 78
+  },
+  "ふだん": {
+   "gap": 0.06,
+   "intraday": -0.04,
+   "size": 0.56,
+   "range": 3.04,
+   "days": 2271
+  }
+ },
+ "half_day_range": {
+  "日銀": {
+   "前場": 1.31,
+   "後場": 0.9
+  },
+  "ほかの日": {
+   "前場": 1.4,
+   "後場": 0.85
+  }
+ }
+}
