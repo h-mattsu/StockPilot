@@ -126,10 +126,48 @@ def us_row(key, row, expected, checked):
     return f"| {name} | {value} | {change} | {state} |"
 
 
-def lines(market, preopen, target=None):
-    """Render the same market and events blocks for the evening and morning editions."""
+def overnight(fetch, target, now):
+    """The US session before ``target`` read when the evening page is made again after that session closed
+    (a weekend or late rebuild), or None before the close or when nothing could be read. Reference only: the
+    morning check still runs and its values replace these; the deep limits and the surge note wait for it."""
+    from datetime import datetime
+
+    from . import overseas
+    from .market_view import US_CLOSE, us_markets
+
+    expected = last_us_session(target)
+    if datetime.combine(expected, US_CLOSE, overseas.NEW_YORK) > now:
+        return None
+    try:
+        us, _ = us_markets(fetch, target, now)
+    except (OSError, ValueError, KeyError):
+        return None
+    return dict(checked_at=now.isoformat(), expected_us_session=str(expected), us=us) if us else None
+
+
+def lines(market, preopen, target=None, early=None):
+    """Render the same market and events blocks for the evening and morning editions.
+
+    ``early`` (from ``overnight``) fills the table of an evening page made after the US session closed."""
     market = market or {}
-    if preopen is None:
+    if preopen is None and early is not None:
+        us = early["us"]
+        expected = early["expected_us_session"]
+        current = {k: us[k] for k in US_ORDER if k in us and us[k]["date"] == expected}
+        status = (f"{early['checked_at'][5:16].replace('-', '/').replace('T', ' ')} JST時点・"
+                  f"{len(current)}/{len(US_ORDER)}指標（夕方版の作り直し時。朝7:00の確認で取り直す）")
+        if (drop := big_drop(current)):
+            move = "基準に該当（" + "、".join(drop) + "）"
+        elif {"SP500", "NASDAQCOM", "VIXCLS"} <= current.keys():
+            move = "基準に該当なし"
+        else:
+            move = "未確認（対象日の指標が不足）"
+        sp = current.get("SP500", {}).get("change_1_obs_pct")
+        if sp is not None and sp <= CRASH_PCT:
+            move += "。S&P 500が−3%以下のため、朝7:00の確認後の朝版に「米国急落の朝の指値」を出す"
+        elif sp is not None and sp >= SURGE_PCT:
+            move += "。S&P 500が+3%以上のため、朝7:00の確認後の朝版に「米国急騰の朝の注意」を出す"
+    elif preopen is None:
         us = {}
         expected = str(last_us_session(target)) if target else None
         status = "確認待ち（取引日の朝7:00 JSTに確認開始）"

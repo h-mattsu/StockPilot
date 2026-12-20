@@ -362,6 +362,7 @@ def main() -> int:
         from . import watch_page as page
 
         from .earnings_dates import Dates
+        from .evidence import download
 
         day = args.date or datetime.now(JAPAN.timezone).date()
         key = (os.environ.get("JQUANTS_API_KEY") or "").strip()
@@ -386,7 +387,8 @@ def main() -> int:
         except Exception as err:  # noqa: BLE001 - optional
             print(f"取引日の取得に失敗（売りの期限は書かない）：{err}", file=sys.stderr)
         path = page.make(args.reports, args.watchlist, args.data, day, args.out, next_sessions=following, dates=dates,
-                         holdings_path=args.holdings, broker_dir=args.broker, funds_path=args.funds, sessions=sessions)
+                         holdings_path=args.holdings, broker_dir=args.broker, funds_path=args.funds, sessions=sessions,
+                         fetch=download)
         print(path.read_text(encoding="utf-8"))
         if args.publish:
             from . import watch_publish

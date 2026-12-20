@@ -93,6 +93,28 @@ class WatchMarketTest(TestCase):
         self.assertIn("| NYダウ | — | — | 未確認 |", morning)
         self.assertIn("参考値 12/18 06:20 JST", "\n".join(morning))
 
+    def test_evening_page_made_after_the_us_close(self):
+        from datetime import datetime, timezone
+        from unittest.mock import patch
+
+        rows = dict(SP500=dict(label="S&P 500", date="2026-12-18", value=7301.33, source="Cboe", change_1_obs_pct=-3.2),
+                    VIXCLS=dict(label="VIX", date="2026-12-18", value=31.0, source="Cboe", change_1_obs_pct=40.0))
+        before = datetime(2026, 12, 18, 21, 0, tzinfo=timezone.utc)   # 16:00 in New York: not closed
+        after = datetime(2026, 12, 19, 6, 0, tzinfo=timezone.utc)     # Saturday 15:00 JST
+        with patch("stockpilot.market_view.us_markets", return_value=(rows, [])) as read:
+            self.assertIsNone(wm.overnight(object(), date(2026, 12, 21), before))
+            read.assert_not_called()
+            early = wm.overnight(object(), date(2026, 12, 21), after)
+        self.assertEqual(early["expected_us_session"], "2026-12-18")
+        text = "\n".join(wm.lines(MARKET, None, date(2026, 12, 21), early))
+        self.assertIn("| S&P 500 | 7,301.33 | -3.20% | 確認済み・Cboe |", text)
+        self.assertIn("夕方版の作り直し時。朝7:00の確認で取り直す", text)
+        self.assertIn("基準に該当（S&P 500 -3.20%、VIX 31.0）", text)
+        self.assertIn("朝版に「米国急落の朝の指値」を出す", text)
+        self.assertIn("| NASDAQ総合 | — | — | 確認待ち |", text)
+        with patch("stockpilot.market_view.us_markets", side_effect=OSError("down")):
+            self.assertIsNone(wm.overnight(object(), date(2026, 12, 21), after))
+
     def test_next_preopen_and_sectors(self):
         root = Path(tempfile.mkdtemp())
         self.assertIsNone(wm.next_preopen(root, date(2026, 12, 17)))

@@ -943,11 +943,12 @@ def book_now(report, holdings_path, broker_dir):
 
 
 def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/supply", made=None, next_sessions=None,
-         dates=None, holdings_path=None, broker_dir=None, funds_path=None, sessions=None):
+         dates=None, holdings_path=None, broker_dir=None, funds_path=None, sessions=None, fetch=None):
     """Write ``<out_dir>/<day>.md`` (the page) and ``<day>-doc.md`` (the same without its title, for the doc).
 
     ``holdings_path``, ``broker_dir`` (the order CSVs) and ``funds_path`` are the user's files as they are now;
-    ``sessions`` the trading days from the oldest purchase on, ``next_sessions`` those after ``day``."""
+    ``sessions`` the trading days from the oldest purchase on, ``next_sessions`` those after ``day``. With ``fetch``,
+    an evening page made after the next US session closed shows that session before the morning check runs."""
     day = date.fromisoformat(str(day))
     report = json.loads((Path(reports_dir) / f"{day}.json").read_text(encoding="utf-8"))
     entries = json.loads(Path(watchlist_path).read_text(encoding="utf-8")).get("entries", [])
@@ -983,12 +984,14 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
 
     found = watch_market.sectors(supply_root, day)
     preopen = watch_market.next_preopen(reports_dir, day)
-    market = morning_news.lines(checked) + watch_market.lines(report.get("market"), preopen, next_sessions[0] if next_sessions else None)
-    history = watch_market.sensitivity(watch_market.response(), ordered(rows), found.get, label)
     from .market import JAPAN
     from .files import publish
 
     made = made or datetime.now(JAPAN.timezone)
+    early = watch_market.overnight(fetch, next_sessions[0], made) if fetch and preopen is None and next_sessions else None
+    market = morning_news.lines(checked) + watch_market.lines(report.get("market"), preopen,
+                                                              next_sessions[0] if next_sessions else None, early)
+    history = watch_market.sensitivity(watch_market.response(), ordered(rows), found.get, label)
     order_day = next_sessions[0] if next_sessions else None
     made_line = stamp(made, preopen or checked, order_day)
     target = Path(out_dir) / f"{day}.md"
