@@ -148,6 +148,43 @@ def market_by_night(days, edges=(-2, -1, -0.3, 0.3, 1, 2)):
                     intraday_up_pct=round(100 * sum(r[1] > 0 for r in v) / len(v))) for k, v in groups.items() if v}
 
 
+DEPTHS = (0.0, 0.01, 0.02, 0.03, 0.04, 0.05, 0.07)
+MAX_LOT, STOP = 300_000, 0.03
+
+
+def deep_limits(root, supply_root, nights, first=FIRST, last=None):
+    """Per night bucket and depth under the previous close (0: at the open): how often the limit filled, and the mean of
+    selling at -3% or the day's close. On daily bars the order is certain: a low 3% under the purchase comes after it."""
+    from .swing_data import load
+
+    _, bars, _, _ = load(root, first, last)
+    orders, fills, days, prev = {}, {}, {}, None
+    for day, today in bars():
+        us = nights.before(day)
+        name = None if us is None else "≤-3%" if us <= -3 else "-3〜-2%" if us <= -2 else "-1〜1%" if abs(us) < 1 else None
+        if prev is not None and name:
+            sectors = read_sectors(supply_root, day) or {}
+            days.setdefault(name, set()).add(day)
+            for code, p in prev.items():
+                b = today.get(code)
+                if (p[5] or 0) < MIN_TURNOVER or not p[3] or not p[6] or p[6] * 100 > MAX_LOT \
+                        or sectors.get(code) in (None, "9999") or not b or None in b[:4]:
+                    continue
+                for depth in DEPTHS:
+                    key, limit = (name, depth), p[3] * (1 - depth)
+                    orders[key] = orders.get(key, 0) + 1
+                    if depth and b[2] >= limit:
+                        continue
+                    buy = min(b[0], limit) if depth else b[0]
+                    stopped = b[2] <= buy * (1 - STOP)
+                    fills.setdefault(key, []).append((-100 * STOP if stopped else 100 * (b[3] / buy - 1), stopped))
+        prev = today
+    return {name: dict(days=len(found), depths={f"{100 * d:g}": dict(
+        orders=orders[name, d], filled_pct=round(100 * len(v) / orders[name, d], 1), mean_pct=round(fmean(x for x, _ in v), 2),
+        stop_pct=round(100 * fmean(s for _, s in v), 1)) for d in DEPTHS if (v := fills.get((name, d)))})
+        for name, found in days.items()}
+
+
 def run(root, supply_root, out, last=None, refresh=False):
     closes, digest = spx(refresh=refresh)
     days = sector_days(root, supply_root, Nights(changes(closes)), FIRST, last)
@@ -155,5 +192,8 @@ def run(root, supply_root, out, last=None, refresh=False):
                   sessions=len(days), min_turnover_yen=MIN_TURNOVER, big_drop_pct=BIG_DROP,
                   market=market_by_night(days), sectors=sector_response(days))
     Path(out).mkdir(parents=True, exist_ok=True)
+    deep = dict(spx_sha256=digest, first=result["first"], last=result["last"], max_lot_yen=MAX_LOT, stop_pct=-100 * STOP,
+                nights=deep_limits(root, supply_root, Nights(changes(closes)), FIRST, last))
+    (Path(out) / "deep-limits.json").write_text(json.dumps(deep, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     (Path(out) / "sectors.json").write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return result

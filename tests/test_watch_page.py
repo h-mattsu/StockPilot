@@ -327,6 +327,23 @@ class WatchPageTest(TestCase):
         self.assertIn("（10銘柄まで）** N20000（2000）（", text)
         self.assertIn("- **朝の開示確認** 未確認", text)
 
+    def test_deep_limits_only_after_a_us_crash(self):
+        met = [dict(key="above_sma", label="20日平均", met=True)]
+        report = dict(watchlist=dict(slots_free=4, entries=[row(c, "buy", 1000.0, met) for c in ("10000", "20000")]))
+        rows = wp.build(report, [], {c: bars([1000.0] * 61, low_gap=0.015) for c in ("10000", "20000")}, None,
+                        lambda code: "開示あり" if code == "20000" else None)
+        calm = "\n".join(wp.lines("2026-12-17", rows, 4, max_orders=10))
+        self.assertNotIn("米国急落", calm)
+        self.assertIn("新しく4銘柄が約定したら（保有の上限）", calm)
+        text = "\n".join(wp.lines("2026-12-17", rows, 4, max_orders=10, crash=-3.4))
+        self.assertIn("- **米国急落の朝（S&P 500 -3.40%）**", text)
+        self.assertIn("新しく3銘柄が約定したら（米国急落の朝の上限）", text)
+        self.assertLess(text.index("## 米国急落の朝の指値"), text.index("## 監視銘柄と指値"))
+        section = text[text.index("## 米国急落の朝の指値"):text.index("## 監視銘柄と指値")]
+        self.assertIn("| **N10000（1000）**<br>終値 1,000円 | **960円**<br>−4.0% | 931円 | 96,000円 |", section)
+        self.assertIn("**950円**<br>−5.0% | 921円 | 95,000円 |", section)
+        self.assertNotIn("N20000", section)  # held back by the morning's disclosures
+
     def test_results_after_the_close_hold_a_stock_back_in_the_evening(self):
         met = [dict(key="above_sma", label="20日平均", met=True)]
         news = lambda at, title: [dict(title=title, published_at=f"2026-12-17T{at}:00+09:00")]

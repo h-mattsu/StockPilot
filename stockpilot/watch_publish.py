@@ -31,7 +31,7 @@ TIMEOUT = 15 * 60
 BUY, SELL, PLAIN = "#f9bebe", "#cce3fd", "#e0e0e0"
 PLAIN_COLUMNS = ("順", "銘柄", "判定", "おすすめ", "終値", "買った日の引け（買値から）",
                  "次の決算（推定）", "20日平均", "20日の安値")
-SECTION_COLORS = (("監視銘柄と指値", BUY), ("深い指値", BUY), ("指値ごとの届きやすさ", BUY),
+SECTION_COLORS = (("監視銘柄と指値", BUY), ("米国急落の朝の指値", BUY), ("深い指値", BUY), ("指値ごとの届きやすさ", BUY),
                   ("指値ごとのシミュレーション", BUY),
                   ("買えた後の売り方", SELL))
 SELL_COLUMNS = ("利益確定", "損切り", "5割", "3割", "1割", "+", "さらに−", "100株の損益")  # how the selling columns of a buying table begin

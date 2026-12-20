@@ -44,6 +44,14 @@ class WatchMarketTest(TestCase):
         self.assertTrue(text.index("| 銀行") < text.index("| 石油") < text.index("| 陸運"))
         self.assertIn("（87日）は寄付きが平均 -1.68% で始まり", text)
 
+    def test_crash_needs_last_nights_value(self):
+        pre = dict(checked_at="2026-12-18T07:30:00+09:00", us=us(-3.0, -2.0, 25.0), expected_us_session="2026-12-17")
+        self.assertEqual(wm.crash(pre), -3.0)
+        self.assertIsNone(wm.crash(dict(pre, us=us(-2.9, -5.0, 40.0))))
+        self.assertIsNone(wm.crash(dict(pre, expected_us_session="2026-12-18")))
+        self.assertIsNone(wm.crash(None))
+        self.assertIsNone(wm.crash(dict(pre, us={})))
+
     def test_big_drop_marked(self):
         pre = dict(checked_at="2026-12-18T07:30:00+09:00", us=us(-2.3, -3.1, 31.0), stale=[])
         text = "\n".join(wm.lines(MARKET, pre))
