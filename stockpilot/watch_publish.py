@@ -20,6 +20,7 @@ import re
 import subprocess
 
 from .agent_run import claude_binary
+from .morning_news import ALERT, LATE, NEXT
 
 FOLDER = Path("data/watch")
 DOC_TOOLS = ("mcp__claude_ai_Claude_Docs__read", "mcp__claude_ai_Claude_Docs__update",
@@ -90,6 +91,58 @@ return <div style={{fontSize:'clamp(10px, 2.9vw, 13px)', color:'var(--cds-text-p
 """
 
 
+ALERT_WIDGET = """export default () => <claude.Visualize data-claude-component='disclosure-alert' sources={{rows:{kind:'data', data:[
+%(rows)s
+]}}}>{({rows, datum}) => {
+const late = rows.filter(r => r.k === 'due' && Date.parse(r.u) + %(late)d * 60000 <= Date.now());
+const last = rows.find(r => r.k === 'last');
+const own = rows.filter(r => r.k === 'held'), watched = rows.filter(r => r.k === 'watched'), unread = rows.filter(r => r.k === 'unread');
+const calm = own.length + watched.length + unread.length + late.length === 0;
+const bold = t => t.split('**').map((w, j) => j %% 2 === 1 ? <b key={j}>{w}</b> : w);
+const box = c => ({padding:'10px 12px', marginBottom:8, borderRadius:8, lineHeight:1.5, borderLeft:`6px solid ${c}`, background:`color-mix(in srgb, ${c} 22%%, Canvas)`});
+const link = r => %(links)sr.n;
+const item = (r, n, c, icon) => <div key={n} style={box(c)} {...datum(r, 't')}><div>{icon} {bold(r.t)}{link(r)}</div><div><b>{r.a}</b></div></div>;
+return <div style={{fontSize:'clamp(13px, 3.6vw, 15px)', color:'var(--cds-text-primary)'}}>
+{own.map((r, n) => item(r, n, 'red', '🔴 購入済み'))}
+{watched.map((r, n) => item(r, n, 'orange', '🟠 買い候補・監視中'))}
+{unread.map((r, n) => item(r, n, 'gold', '🟡'))}
+{late.length > 0 ? <div style={box('gold')}><div>🟡 <b>開示の確認が止まっています</b>（予定 {late.at(-1).t} の確認が届いていません）</div><div><b>TDnetを自分で確かめる。確かめるまで新しい注文はしない</b></div></div> : null}
+{calm ? <div style={box('gray')}>⚪ {last.t} 時点で、{rows.filter(r => r.k === 'none').map(r => r.t)}</div> : null}
+<div style={{color:'var(--cds-text-secondary)', fontSize:'0.9em'}} {...datum(last, 't')}>最後の確認 {last.t}（このページを開いた時刻と比べて、古ければ黄色に変わります）</div>
+</div>;
+}}</claude.Visualize>;
+"""
+
+
+def quoted(text):
+    return "'" + text.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+
+def alert_code(lines):
+    """The module of the warning (``morning_news.banner``): it compares the announced checks with the time it is opened."""
+    kinds = {"保有中": "held", "監視中": "watched", "未確認": "unread", "なし": "none", "最後の確認": "last"}
+    links = []  # a widget's link must be written out as a literal
+    short = lambda t: f"{int(t[5:7])}/{int(t[8:10])} {t[11:]}"
+    out = []
+    for state, text in table_cells(lines)[2:]:
+        if state == NEXT:
+            out += [dict(k="due", t=short(t), u=f"{t.replace(' ', 'T')}:00+09:00") for t in text.split("・") if t != "—"]
+            continue
+        row = dict(k=kinds[state], t=short(text) if state == "最後の確認" else text)
+        if row["k"] in ("held", "watched", "unread"):
+            row["t"], _, row["a"] = text.partition("<br>")
+            link = re.search(r"\[([^\]]+)\]\(<(https://[^>]+)>\)", row["t"])
+            row.update(dict(t=row["t"][:link.start()], n=link[1], u=str(len(links))) if link else dict(n="", u=""))
+            if link:
+                url = link[2].replace("'", "%27").replace("\\", "%5C")
+                links.append(f"r.u === '{len(links)}' ? <a href='{url}'>{{r.n}}</a> : ")
+        out.append(row)
+    if "last" not in {r["k"] for r in out}:
+        raise ValueError("the warning names no last check")
+    rows = ["{" + ", ".join(f"{k}:{quoted(v)}" for k, v in r.items()) + "}" for r in out]
+    return ALERT_WIDGET % dict(rows=",\n".join(rows), late=LATE, links="".join(links))
+
+
 def table_cells(lines):
     return [[c.strip() for c in line.strip().strip("|").split("|")] for line in lines]
 
@@ -113,10 +166,9 @@ def widget_code(day, heading, lines):
     lead, merged = merged_rows(names, rows)
     if lead != 1:
         raise ValueError(f"a widget's table merges its first column only: {heading}")
-    quote = lambda t: "'" + t.replace("\\", "\\\\").replace("'", "\\'") + "'"
     colors = "".join({BUY: "r", SELL: "b"}.get(fill, "g") for fill in header_fills(heading, names))
-    data = [f"{{s:1, r:{quote(f'{day} の終値から計算')}}}", f"{{s:1, c:'{colors}', r:{quote('|'.join(names))}}}"]
-    data += [f"{{s:{span}, r:{quote('|'.join(cells))}}}" for span, cells in merged]
+    data = [f"{{s:1, r:{quoted(f'{day} の終値から計算')}}}", f"{{s:1, c:'{colors}', r:{quoted('|'.join(names))}}}"]
+    data += [f"{{s:{span}, r:{quoted('|'.join(cells))}}}" for span, cells in merged]
     return WIDGET % dict(rows=",\n".join(data), stock=24 if len(names) <= 7 else 14)  # room for the numbers
 
 
@@ -138,7 +190,8 @@ def page_parts(markdown, day, widgets):
         if lines[i].startswith("|") and name:
             end = next((j for j in range(i, len(lines)) if not lines[j].startswith("|")), len(lines))
             close()
-            parts.append(("widget", left.pop(name), widget_code(day, heading, lines[i:end])))
+            parts.append(("widget", left.pop(name), alert_code(lines[i:end]) if name == ALERT
+                          else widget_code(day, heading, lines[i:end])))
             heading_before, i = heading, end
             continue
         block.append(lines[i])

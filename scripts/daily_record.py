@@ -162,16 +162,20 @@ def intraday_check(now):
 
 
 def intraday_page(now):
-    """The page again, only when a disclosure that must be read is not on it yet; a failure is retried by the next run."""
+    """The page again when a disclosure that must be read is not on it yet, and after the checks it announces (noon and
+    14:30) so that it shows the time of the last one; a failure is retried by the next run."""
     from stockpilot import morning_news
 
     reports, today = HOLDINGS / "reports", now.date()
-    if not in_session(now) or not morning_news.page_due(reports, today):
-        return
     saved = morning_news.saved_check(reports, today)
-    previous = saved["previous_session"]
-    if not previous or not (WATCH / f"{previous}-doc.md").exists():
+    if not in_session(now) or saved is None or not saved["previous_session"]:
         return
+    previous = saved["previous_session"]
+    page = WATCH / f"{previous}-doc.md"
+    if not page.exists() or not (morning_news.page_due(reports, today)
+                                 or morning_news.renewal_due(page.read_text(encoding="utf-8"), saved)):
+        return
+    morning_news.page_behind(reports, today)
     if cli("watch-page", "--date", previous) and (not (WATCH / "doc.json").exists()
                                                   or publish_watch_page(REPO, previous, log)):
         morning_news.page_done(reports, today, morning_news.important(saved))

@@ -94,7 +94,7 @@ SELL_GUIDE = (
     "4. **3営業日目になっても届かない** 買った日を1日目と数え、3日目の15:20ごろまでに残った売り注文を取り消し、"
     "**マイナスでもその日の引けで売る**（引成）。",
     "5. **持ち越す前と毎朝** 開示を確かめる。決算発表の予定が3日目までにある銘柄は持ち越さず、その日の引けで売る。"
-    "下方修正など悪い開示が出たら、期限を待たずに売る。",
+    "下方修正など悪い開示や、読んでも良し悪しを判断できない開示が出たら、期限を待たずに売る。",
     "6. **買えていない注文** その日で終わり。翌日は新しいページの指値で置き直す。持ち越した銘柄も保有の枠に数える。",
     "7. **約定に気づけない日** 買い注文を置かない。損切りの注文を置けないまま持つことになるためです。", "",
     "「その日の引けで売る」と書いてある表（深い指値など）の指値で買った銘柄は、持ち越さずに買った日の引けで売ります。"
@@ -534,6 +534,8 @@ def is_candidate(row):
 
 
 def verdict(row):
+    if row["status"] == "held" and row.get("waiting"):
+        return "保有中・開示を確認できず" if row["waiting"] == "開示を確認できず" else "保有中・開示あり：すぐ読む"
     if row["close"] is None:
         return "値段なし"
     judged = {0: "買ってもいい", 1: "待つ"}.get(row["group"], STATUS.get(row["status"], row["status"]))
@@ -789,8 +791,8 @@ def body(rows, market=(), history=()):
 
 
 def lines(day, rows, slots_free=None, market=(), made_line=None, next_sessions=None, history=(),
-          max_orders=None, news=None, crash=None, surge=None):
-    head = [made_line, ""] if made_line else []
+          max_orders=None, news=None, crash=None, surge=None, banner=()):
+    head = ([made_line, ""] if made_line else []) + list(banner)
     return [f"# 監視リスト：買ってもいい順と指値の目安（{day} の終値）", ""] + head \
         + [lead(day, rows, slots_free, next_sessions, max_orders, news, crash, surge), ""] + crash_section(rows, crash) \
         + surge_section(surge) + body(rows, market, history)
@@ -870,7 +872,7 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
         [dict(code=r["code"], rank=r["place"]) for r in top.get("entries", []) + top.get("reserve", [])]
     checked = morning_news.for_session(reports_dir, day)
     rows = build(live, active, bars, {r["code"]: r["rank"] for r in ranked},
-                 lambda code: morning_news.reason_to_wait(checked, code))
+                 lambda code: morning_news.reason(checked, report, code))
     slots = report["watchlist"].get("slots_free")
     from . import watch_market
 
@@ -888,7 +890,8 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
     rendered = lines(day, rows, slots, market, made_line, next_sessions, history,
                      watch.load(watchlist_path)[0]["max_orders"], morning_news.summary(checked),
                      watch_market.crash(preopen, next_sessions[0] if next_sessions else None),
-                     watch_market.surge(preopen, next_sessions[0] if next_sessions else None))
+                     watch_market.surge(preopen, next_sessions[0] if next_sessions else None),
+                     morning_news.banner(checked, report, next_sessions, [e["code"] for e in active]))
     publish(target, "\n".join(rendered) + "\n")
     publish(Path(out_dir) / f"{day}-doc.md", "\n".join(rendered[2:]) + "\n")
     return target

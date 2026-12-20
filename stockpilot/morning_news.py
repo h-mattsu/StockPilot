@@ -8,6 +8,11 @@ are never shown as "no news": the page and the notification then say that the ch
 
 From 9:00 to 15:30 the same check runs about every 15 minutes (the user, 2026-12-20). Only a disclosure that must be
 read is told and changes the page; ``<today>-intraday.json`` keeps the reads failed in a row and what the page shows.
+
+A notification can be missed and a stopped Mac updates nothing, so the page opens with a warning (``banner``, the user,
+2026-12-20): what must be read, when the last check ran and when the next ones are due. The widget that draws it turns
+yellow by itself once a due check is ``LATE`` minutes overdue, and the page is renewed at noon and 14:30 even when no
+disclosure came out, so that "nothing found" can be told from "not running".
 """
 
 from datetime import date, datetime, time, timedelta
@@ -26,6 +31,13 @@ HOLD_WORDS = ("決算", "業績", "予想", "修正", "訂正", "下方", "特�
               "公開買付", "株式交換", "合併", "買収", "延期", "債務", "債権", "継続企業", "火災", "事故", "漏えい", "不正アクセス", "サイバー",
               "希望退職", "リコール", "回収", "停止", "異動", "お詫び")
 SUFFIX = "-disclosures.json"
+CHECKS = ("07:00", "08:40", "12:00", "14:30")  # the checks of a session day that renew the page
+LATE = 30  # minutes after which a check the page does not show counts as missed; writing the page takes about five
+ALERT = "開示の警告"  # the heading of the warning, also its key in data/watch/doc.json
+HELD_ACTION = "すぐ読む。悪い・判断できないなら、期限を待たずに売る"  # the user, 2026-12-20
+WATCHED_ACTION = "買い注文があれば取り消し、読むまで注文しない。もう買えていたら、すぐ読む。悪い・判断できないなら売る"
+NEXT = "この後の確認"  # the row of the warning with the checks to come
+UNREAD = "更新・削除された開示があり、内容を確認できない"
 RESULTS = "決算の直後"  # the user, 2026-12-20: no purchase on the session after results (mini-swing-v11)
 
 
@@ -156,6 +168,27 @@ def reason_to_wait(saved, code):
     return results_reason(rows, saved["previous_session"]) or ("開示あり" if any(r["hold"] for r in rows) else None)
 
 
+def evening_rows(report, code, held):
+    """The disclosures to read in the evening check: all it found of a held stock; of a watched one only those after
+    the close, the ones the next morning's check reads again."""
+    close = datetime.combine(date.fromisoformat(report["date"]), CLOSE, JAPAN.timezone)
+    rows = [n for p in report.get("positions", []) + (report.get("watchlist") or {}).get("entries", [])
+            if p["code"][:4] == code[:4] for n in p.get("disclosures") or []]
+    rows = {(n["published_at"], n["title"]): n for n in rows if must_read(n["title"])}
+    return [n for _, n in sorted(rows.items()) if held or datetime.fromisoformat(n["published_at"]) >= close]
+
+
+def held_codes(report):
+    return {p["code"][:4] for p in report.get("positions", []) if not p.get("sold_on")}
+
+
+def reason(checked, report, code):
+    """``reason_to_wait`` of the morning's check; before it was made, what the evening check found."""
+    if checked is not None:
+        return reason_to_wait(checked, code)
+    return "開示あり" if evening_rows(report, code, code[:4] in held_codes(report)) else None
+
+
 def name_of(saved, code):
     name = saved["names"].get(code) or ""
     return name if f"（{code}）" in name else f"{name}（{code}）"
@@ -217,6 +250,20 @@ def page_done(reports_dir, today, shown):
     save_state(reports_dir, today, dict(state(reports_dir, today), page=shown))
 
 
+def page_behind(reports_dir, today):
+    """The page is about to be made again: until ``page_done`` it counts as not showing the newest check."""
+    save_state(reports_dir, today, dict(state(reports_dir, today), page=None))
+
+
+def renewal_due(page_text, saved):
+    """Whether a check the page still announces (``banner``) has run by now: the page is renewed with its time."""
+    if saved is None or saved["status"] != "ok":
+        return False
+    at = saved["checked_at"][:16].replace("T", " ")
+    announced = "".join(x for x in page_text.splitlines() if x.startswith(f"| {NEXT} |"))
+    return any(f"{saved['date']} {t}" <= at and f"{saved['date']} {t}" in announced for t in CHECKS)
+
+
 def failure_alert(reports_dir, today):
     """Told once while the reads of the session keep failing."""
     kept = state(reports_dir, today)
@@ -239,9 +286,9 @@ def alerts(saved, told=None):
         new = [r for r in saved["rows"].get(code, []) if r["hold"] and (r["published_at"], r["title"]) not in known]
         what = [f"{r['published_at'][11:16]} {r['title']}" for r in sorted(new, key=lambda r: r["published_at"])]
         if code in saved["unread"] and code not in unread:
-            what.append("更新・削除された開示があり、内容を確認できない")
+            what.append(UNREAD)
         if what:
-            act = "保有中。すぐ読む" if code in saved["held"] else "買い注文があれば取り消すか確認。買えていたらすぐ読む"
+            act = f"保有中。{HELD_ACTION}" if code in saved["held"] else WATCHED_ACTION
             out.append(f"新しい開示 {name_of(saved, code)}：{'／'.join(what)}（{act}）")
     return out
 
@@ -253,18 +300,84 @@ def summary(saved):
     at = saved["checked_at"][11:16]
     if saved["status"] == "failed":
         return f"**未確認**（{at}に読み取り失敗）。TDnetを自分で確かめるまで注文しない"
-    held = [name_of(saved, c) for c in saved["codes"] if reason_to_wait(saved, c)]
-    text = f"{at}時点で{len(saved['codes'])}銘柄を確認。" + (f"**見送り** {'・'.join(held)}" if held else "見送りなし")
+    found = [c for c in saved["codes"] if reason_to_wait(saved, c)]
+    own = [name_of(saved, c) for c in found if c in saved["held"]]
+    left = [name_of(saved, c) for c in found if c not in saved["held"]]
+    text = f"{at}時点で{len(saved['codes'])}銘柄を確認。" + (f"**保有中で開示あり** {'・'.join(own)}（{HELD_ACTION}）。" if own else "") \
+        + (f"**見送り** {'・'.join(left)}" if left else "見送りなし")
     if saved["status"] == "partial":
         text += "。ただし**今朝の開示一覧はまだ読めていない**ので、注文前にTDnetを確かめる"
     return text
 
 
+def banner(checked, report, sessions, codes=()):
+    """The warning at the head of the page as a table: what to read, the last check and the next ones announced.
+
+    ``checked`` is the morning's check (renewed through the session) or None, when ``report``, the evening check,
+    stands in; ``sessions`` are the sessions after the report's day; ``codes`` the stocks watched now, of which those
+    added since the check have not been read."""
+    def entry(kind, name, rows, action):
+        for r in rows:
+            title = r["title"].replace("|", "／").replace("[", "［").replace("]", "］").replace("**", "＊＊")
+            at = r["published_at"][5:16].replace("-", "/").replace("T", " ")
+            out.append(f"| {kind} | **{name}** {at} [{title}](<{r.get('url') or r['original_url']}>)<br>{action} |")
+
+    out, held, read_codes = [], held_codes(report), set(checked["codes"]) if checked is not None else set()
+    if checked is not None:
+        last, own = checked["checked_at"], set(checked["held"])
+        for code in sorted(checked["codes"], key=lambda c: (c not in own, c)):
+            rows = [r for r in checked["rows"].get(code, []) if r["hold"]]
+            kind, action = ("保有中", HELD_ACTION) if code in own else ("監視中", WATCHED_ACTION)
+            entry(kind, name_of(checked, code), sorted(rows, key=lambda r: r["published_at"]), action)
+            if code in checked["unread"]:
+                out.append(f"| {kind} | **{name_of(checked, code)}** {UNREAD}<br>{action} |")
+        if checked["status"] != "ok":
+            out.append("| 未確認 | 開示の一覧を" + ("読めませんでした" if checked["status"] == "failed" else "一部読めていません")
+                       + "。TDnetを自分で確かめるまで注文しない |")
+    else:
+        last = (report.get("disclosures_read") or {}).get("until") or report["checked_at"]
+        names = {p["code"][:4]: p.get("name") or "" for p in
+                 (report.get("watchlist") or {}).get("entries", []) + report.get("positions", [])}
+        read_codes = set(names)
+        for code in sorted(names, key=lambda c: (c not in held, c)):
+            name = names[code] if f"（{code}）" in names[code] else f"{names[code]}（{code}）"
+            entry("保有中" if code in held else "監視中", name, evening_rows(report, code, code in held),
+                  HELD_ACTION if code in held else WATCHED_ACTION)
+        if not report.get("disclosures_read") or any("TDnet" in str(m) for m in report.get("missing") or []):
+            out.append("| 未確認 | 夕方の確認で、読めなかった開示があります。TDnetを自分で確かめる |")
+    if not out:
+        added = len({c[:4] for c in codes} - read_codes)
+        out = ["| なし | 重要な開示はありません" + (f"（後から監視に追加した{added}銘柄は未確認。次の確認で読む）" if added else "") + " |"]
+    last = last[:16].replace("T", " ")
+    day = date.fromisoformat(report["date"])
+    ahead = sessions or [d for d in (day + timedelta(days=k) for k in range(1, 8)) if d.weekday() < 5]
+    due = [f"{d} {t}" for d in ahead[:2] for t in CHECKS if f"{d} {t}" > last]
+    return [f"## {ALERT}", "", "| 状態 | 内容 |", "| --- | --- |", *out, f"| 最後の確認 | {last} |",
+            f"| {NEXT} | {'・'.join(due) or '—'} |", "",
+            f"確認の予定時刻を{LATE}分過ぎても「最後の確認」が新しくならないときは、自動の確認が止まっています。TDnetを自分で確かめてください。"
+            "題名の言葉で拾うため、良い内容の開示も入ります。", ""]
+
+
+ACTIONS = [
+    "### 開示が出たときの行動", "",
+    "| 開示の内容 | 購入済みの銘柄 |", "| --- | --- |",
+    "| **悪い**<br>下方修正・減配・赤字・特別損失・増資・不正など | **期限を待たずに売る**。取引時間中は、出してある売り注文を取り消してから成行で売る。引け後は次の寄付きで売る |",
+    "| **判断できない**<br>読んでも良し悪しが分からない | **悪い開示と同じ扱いで売る** |",
+    "| **良い・影響が小さい**<br>上方修正・増配・役員人事など | そのまま。利益確定・損切り・期限は変えない |", "",
+    "まだ買えていない銘柄は、先に買い注文を取り消してから読みます。悪い開示の後は、損切りの値段を飛び越えて安く始まることや、"
+    "ストップ安で売れないことがあります。この売り方で損が減るかは検証していません。", ""]
+
+
 def lines(saved):
-    """The page's section, the same heading before and after the check."""
+    """The page's section, the same heading before and after the check, with what to do about a disclosure."""
+    return found_lines(saved) + ACTIONS
+
+
+def found_lines(saved):
     out = ["## 朝の開示確認", "", f"- **結果** {summary(saved)}",
            "- **範囲** 前営業日の15:30から確認時刻までのTDnetの開示",
-           "- **取引時間中** 9:00〜15:30も約15分おきに確認し、決算・業績修正などの開示が新しく出たときだけ、Macに通知してこのページを書き換えます。"
+           "- **取引時間中** 9:00〜15:30も約15分おきに確認し、決算・業績修正などの開示が新しく出たら、Macに通知してこのページを書き換えます。"
+           "何も出なくても、12:00と14:30の確認の後に一番上の確認時刻を新しくします。"
            "Macが止まっている間は確認できません。買い注文は自動では取り消されません", ""]
     if saved is None or saved["status"] == "failed":
         return out
@@ -273,12 +386,12 @@ def lines(saved):
         return out + ["監視中・保有中の銘柄に開示はありません。", ""]
     out += ["| 銘柄 | 判断 | 開示 |", "| --- | --- | --- |"]
     for code, r in rows:
-        own = "保有中：すぐ読む" if code in saved["held"] else \
+        own = f"保有中：{HELD_ACTION}" if code in saved["held"] else \
             f"見送り（{RESULTS}。今日は注文しない）" if results_reason([r], saved["previous_session"]) else "見送り（読むまで注文しない）"
         at = r["published_at"][5:16].replace("-", "/").replace("T", " ")
         title = r["title"].replace("|", "／").replace("[", "［").replace("]", "］")
         out.append(f"| {name_of(saved, code)} | {own if r['hold'] else '参考'} | {at} [{title}](<{r['url']}>) |")
-    out += [f"| {name_of(saved, code)} | 見送り（読むまで注文しない） | 更新・削除された開示があり、内容を確認できない |"
+    out += [f"| {name_of(saved, code)} | {f'保有中：{HELD_ACTION}' if code in saved['held'] else '見送り（読むまで注文しない）'} | {UNREAD} |"
             for code in saved["unread"]]
     return out + ["", "「見送り」は題名に決算・業績予想・配当・増資・損失などの言葉があるものです。良い内容のこともあるので、"
                   "読んで問題がなければ自分の判断で注文できます。ただし決算短信が出た銘柄は、内容が良くても次の取引日の1日は注文しません"

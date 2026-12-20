@@ -53,6 +53,11 @@ class ReachSellsTest(TestCase):
 
 
 class WatchPageTest(TestCase):
+    def test_a_held_stock_with_a_disclosure_says_read_it(self):
+        held = dict(status="held", close=100.0, group=2, cancel=[], earnings_in_plan=False)
+        self.assertEqual([wp.verdict(dict(held, waiting=w)) for w in (None, "開示あり", "決算の直後", "開示を確認できず")],
+                         ["保有中", "保有中・開示あり：すぐ読む", "保有中・開示あり：すぐ読む", "保有中・開示を確認できず"])
+
     def test_ticks_and_fill_rates(self):
         self.assertEqual(wp.tick_floor(2561.5 * 0.99), 2535)
         self.assertEqual(wp.tick_floor(3567), 3565)  # 5-yen ticks above 3,000

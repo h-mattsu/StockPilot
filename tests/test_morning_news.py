@@ -57,10 +57,10 @@ class MorningNewsTest(TestCase):
         self.assertEqual((got["status"], sorted(got["rows"])), ("ok", ["2000", "3000", "8020"]))
         self.assertEqual([mn.reason_to_wait(got, c) for c in ("10000", "20000", "30000", "80200")],
                          [None, "開示あり", None, "開示あり"])
-        self.assertIn("08:40時点で4銘柄を確認。**見送り** N20000（2000）・兼松（8020）", mn.summary(got))
+        self.assertIn(f"08:40時点で4銘柄を確認。**保有中で開示あり** 兼松（8020）（{mn.HELD_ACTION}）。**見送り** N20000（2000）", mn.summary(got))
         text = "\n".join(mn.lines(got))
         self.assertIn("| N20000（2000） | 見送り（読むまで注文しない） | 12/18 16:00 [通期", text)
-        self.assertIn("| 兼松（8020） | 保有中：すぐ読む |", text)
+        self.assertIn(f"| 兼松（8020） | 保有中：{mn.HELD_ACTION} |", text)
         self.assertIn("| N30000（3000） | 参考 |", text)
         self.assertEqual(mn.for_session(self.dir, "2026-12-18"), got)
         self.assertIsNone(mn.for_session(self.dir, "2026-12-17"))
@@ -125,8 +125,8 @@ class MorningNewsTest(TestCase):
             self.assertEqual((told(), mn.page_due(self.dir, TODAY)), ([], False))  # nothing that must be read
             rows = [old, ("20261221", "13:00", "80200", "業績予想の修正", ""), ("20261221", "13:05", "10000", "決算短信", "")]
             self.assertTrue(step(at(13, 15), rows))
-            self.assertEqual(told(), ["新しい開示 N10000（1000）：13:05 決算短信（買い注文があれば取り消すか確認。買えていたらすぐ読む）",
-                                      "新しい開示 兼松（8020）：13:00 業績予想の修正（保有中。すぐ読む）"])
+            self.assertEqual(told(), [f"新しい開示 N10000（1000）：13:05 決算短信（{mn.WATCHED_ACTION}）",
+                                      f"新しい開示 兼松（8020）：13:00 業績予想の修正（保有中。{mn.HELD_ACTION}）"])
             self.assertTrue(mn.page_due(self.dir, TODAY))
             self.assertTrue(step(at(13, 30), rows))
             self.assertEqual((told(), mn.page_due(self.dir, TODAY)), ([], True))  # the page was not made: still due
@@ -143,3 +143,49 @@ class MorningNewsTest(TestCase):
             self.assertEqual([(step(m), len(told())) for m in (0, 15, 30)], [(False, 0), (False, 1), (False, 0)])
             self.assertEqual((step(45, ()), told()), (True, []))
             self.assertEqual([(step(m), len(told())) for m in (50, 55)], [(False, 0), (False, 1)])
+
+    def test_the_warning_names_what_to_read_and_the_checks_to_come(self):
+        report = dict(date="2026-12-18", checked_at="2026-12-18T17:30:00+09:00", positions=[dict(code="80200", name="兼松")])
+        sessions = [date(2026, 12, 21), date(2026, 12, 22)]
+        calm = "\n".join(mn.banner(self.check([]), report, sessions))
+        self.assertIn("| なし | 重要な開示はありません |\n| 最後の確認 | 2026-12-21 08:40 |\n"
+                      "| この後の確認 | 2026-12-21 12:00・2026-12-21 14:30・2026-12-22 07:00", calm)
+        found = mn.banner(self.check([("20261221", "08:00", "80200", "特別損失の計上", ""),
+                                      ("20261221", "08:10", "10000", "決算短信", "")]), report, sessions)
+        self.assertEqual([x.split(" ")[1] for x in found if x.startswith("| ")][2:],
+                         ["保有中", "監視中", "最後の確認", "この後の確認"])
+        self.assertNotIn("重要な開示はありません", "\n".join(found))
+        mn.path(self.dir, "2026-12-21").unlink()  # a complete check would stand
+        failed = "\n".join(mn.banner(self.check([], missing=["20261221"]), report, sessions))
+        self.assertIn("| 未確認 |", failed)
+        self.assertNotIn("重要な開示はありません", failed)
+
+    def test_the_warning_of_the_evening_check(self):
+        def news(clock, title):
+            return dict(title=title, published_at=f"2026-12-18T{clock}:00+09:00", original_url="https://example.com/a.pdf")
+        report = dict(date="2026-12-18", checked_at="2026-12-18T17:30:00+09:00", disclosures_read=dict(until="2026-12-18T17:30:00+09:00"),
+                      positions=[dict(code="80200", name="兼松", disclosures=[news("13:00", "業績予想の修正")])],
+                      watchlist=dict(entries=[dict(code="10000", name="N1", disclosures=[news("13:00", "決算短信")]),
+                                              dict(code="20000", name="N2", disclosures=[news("16:00", "配当の修正")])]))
+        text = "\n".join(mn.banner(None, report, [date(2026, 12, 21)]))
+        self.assertIn("| 保有中 | **兼松（8020）** 12/18 13:00 [業績予想の修正](<https://example.com/a.pdf>)", text)
+        self.assertIn("| 監視中 | **N2（2000）**", text)
+        calm = "\n".join(mn.banner(None, dict(report, positions=[], watchlist=dict(entries=[])), None, ["30000"]))
+        self.assertIn("重要な開示はありません（後から監視に追加した1銘柄は未確認。次の確認で読む）", calm)
+        self.assertNotIn("N1", text)  # before the close: the next morning does not hold it back either
+        self.assertEqual([mn.reason(None, report, c) for c in ("80200", "10000", "20000")], ["開示あり", None, "開示あり"])
+        self.assertIn("| 未確認 |", "\n".join(mn.banner(None, dict(report, missing=["TDnet 2026-12-18: 404"]), None)))
+
+    def test_the_warning_is_drawn_by_its_widget(self):
+        from stockpilot import watch_publish as wp
+
+        report = dict(date="2026-12-18", checked_at="2026-12-18T17:30:00+09:00", positions=[])
+        saved = self.check([("20261221", "08:00", "80200", "'特別'損失の計上", "")])
+        page = "\n".join(mn.banner(saved, report, [date(2026, 12, 21)]) + ["## 次", "", "本文"])
+        html, widget, rest = wp.page_parts(page, "2026-12-18", {mn.ALERT: "w-1"})
+        self.assertEqual((html[0], widget[:2], rest[0]), ("html", ("widget", "w-1"), "html"))
+        self.assertIn("{k:'held', t:'**兼松（8020）** 12/21 08:00 '", widget[2])
+        self.assertIn("n:'\\'特別\\'損失の計上', u:'0'}", widget[2])
+        self.assertIn("r.u === '0' ? <a href='https://www.release.tdnet.info/inbs/", widget[2])
+        self.assertIn("{k:'due', t:'12/21 12:00', u:'2026-12-21T12:00:00+09:00'}", widget[2])
+        self.assertIn("<table>", wp.to_html(page))  # without a widget it stays a table

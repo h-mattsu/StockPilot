@@ -329,7 +329,7 @@ class IntradayTests(unittest.TestCase):
             (watch / "2026-12-18-doc.md").write_text("x")
             (watch / "doc.json").write_text("{}")
             row = dict(published_at="2026-12-21T13:00:00+09:00", title="業績予想の修正", hold=True)
-            saved = dict(status="ok", previous_session="2026-12-18", checked_at="x", rows={"1000": [row]}, unread=[])
+            saved = dict(status="ok", date="2026-12-21", previous_session="2026-12-18", checked_at="2026-12-21T13:05:00+09:00", rows={"1000": [row]}, unread=[])
             mn.path(reports, "2026-12-21").write_text(json.dumps(saved))
             mn.save_state(reports, "2026-12-21", dict(page=mn.important(dict(saved, rows={})), failed=0))
             with mock.patch.multiple(dr, HOLDINGS=root / "holdings", WATCH=watch), \
@@ -341,6 +341,42 @@ class IntradayTests(unittest.TestCase):
                     dr.intraday_page(self.at(13, minute))
             cli.assert_called_with("watch-page", "--date", "2026-12-18")
             self.assertEqual(publish.call_count, 2)
+
+    def test_page_is_renewed_after_an_announced_check_without_any_disclosure(self):
+        from stockpilot import morning_news as mn
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            reports, watch = root / "holdings" / "reports", root / "watch"
+            reports.mkdir(parents=True)
+            watch.mkdir()
+            page = watch / "2026-12-18-doc.md"
+            report = dict(date="2026-12-18", checked_at="2026-12-18T17:30:00+09:00", positions=[])
+
+            def check(clock):
+                saved = dict(status="ok", date="2026-12-21", previous_session="2026-12-18", codes=[], held=[], names={},
+                             checked_at=f"2026-12-21T{clock}:05+09:00", rows={}, unread=[])
+                mn.path(reports, "2026-12-21").write_text(json.dumps(saved))
+                return saved
+
+            def cli(*args):
+                page.write_text("\n".join(mn.banner(mn.saved_check(reports, "2026-12-21"), report, [date(2026, 12, 21)])))
+                return True
+
+            mn.save_state(reports, "2026-12-21", dict(page=mn.important(check("08:40")), failed=0))
+            cli()
+            made = []
+            with mock.patch.multiple(dr, HOLDINGS=root / "holdings", WATCH=watch), \
+                    mock.patch.object(dr, "cli", side_effect=cli) as run:
+                (watch / "doc.json").write_text("{}")
+                with mock.patch.object(dr, "publish_watch_page", side_effect=[False, True, True]) as publish:
+                    for clock in ("11:45", "12:00", "12:15", "12:30", "14:30", "14:45"):
+                        check(clock)
+                        before = publish.call_count
+                        dr.intraday_page(self.at(*map(int, clock.split(":"))))
+                        made += [clock] * (publish.call_count - before)
+            self.assertEqual(made, ["12:00", "12:15", "14:30"])  # 12:00 failed and was retried; then quiet
+            self.assertEqual(run.call_count, 3)
 
 
 class HoldingsHookTests(unittest.TestCase):
