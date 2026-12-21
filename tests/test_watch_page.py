@@ -46,7 +46,7 @@ class ReachSellsTest(TestCase):
         for n, day in enumerate(("1", "3")):
             self.assertEqual({k: v[n] for k, v in wp.TOUCHED.items()}, {float(k): round(v) for k, v in days[day]["touched"].items()})
         guide = "\n".join(wp.SELL_GUIDE)
-        for day, name in (("1", "3割で届く売値・当日の引け"), ("3", "3割で届く売値・3営業日目の引けまで待つ")):
+        for day, name in (("1", "3割で届く売値・当日の引けで売る"), ("3", "3割で届く売値・3営業日目の引けまで待つ")):
             sale = days[day]["sale"]
             mean = f"{sale['mean_pct']:+.2f}".replace("-", "−")
             self.assertIn(f"| {name} | {sale['win_pct']:.0f}% | {sale['loss_3_pct']:.0f}% | {mean}% | −{-sale['worst_pct']:.1f}% |", guide)
@@ -339,7 +339,7 @@ class WatchPageTest(TestCase):
         self.assertEqual(morning[2], "**朝版** ／ 更新 2026-12-18 07:02 JST")
         sections = [line for line in evening if line.startswith("## ")]
         self.assertEqual(sections, [line for line in morning if line.startswith("## ")])
-        order = [sections.index(x) for x in ("## 監視銘柄と指値", "## 指値ごとのシミュレーション（過去60日で買えていたら）", "## 買えた後の売り方（その日のうちに売り終える）",
+        order = [sections.index(x) for x in ("## 監視銘柄と指値", "## 指値ごとのシミュレーション（過去60日で買えていたら）", "## 買えた後の売り方（3営業日目の引けまで）",
                                              "## 深い指値・当日売り（値動きの大きい銘柄）", "## 買う条件・やめる理由・メモ")]
         self.assertEqual(order, sorted(order))
         self.assertEqual(evening[evening.index("## 監視銘柄と指値"):], morning[morning.index("## 監視銘柄と指値"):])
