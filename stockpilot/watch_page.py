@@ -241,6 +241,7 @@ REACH_MULTIPLES = {"上げる": {50: 0.335, 30: 0.553, 10: 0.953}, "目安": {50
 # The sections "保有株：先にすること" and "今日の注文案" are left off the page (the user, 2026-12-21); the summary at the
 # head still gives the holdings' deadlines and how many new orders fit.
 ORDER_SECTIONS = False
+SIM_SECTION = False  # "指値ごとのシミュレーション" is left off too: the page is long (the user, 2026-12-21)
 BEST_SHARE = 50  # the standard take-profit: reached on half of the fills (the user, 2026-12-21; 30 from 2026-12-20)
 MEASURED_PLAN = {k: daily_picks.DEFAULT_PLAN[k] for k in ("target_pct", "stop_pct", "max_sessions")}
 # In % of the fills at the suggested limit, held to the day's close and to the third session's: the same sell prices
@@ -522,7 +523,7 @@ def crash_section(rows, crash):
     if crash is None:
         return []
     out = ["## 米国急落の朝の指値", "",
-           f"前夜のS&P 500は{crash:+.2f}%でした。今日は下の「監視銘柄と指値」の値段ではなく、**終値の−4〜−5%の指値**を使います。",
+           f"前夜のS&P 500は{crash:+.2f}%でした。今日は下の「買い候補の銘柄と指値」の値段ではなく、**終値の−4〜−5%の指値**を使います。",
            f"- **同時に出す買い注文は{CRASH_FILLS}銘柄まで**（深い指値も数に入れます）。出す銘柄数は上の「今日のまとめ」で絞っています",
            "- **1銘柄の買い注文は−4%か−5%のどちらか1つ**。届かなければ見送ります",
            "- **買えたら−3%の逆指値を置き、残ればその日の引けで売ります**。寄付きで指値より安く買えたら、買えた値段の−3%に置き直します", ""]
@@ -549,7 +550,7 @@ def surge_section(surge):
     return ["## 米国急騰の朝の注意", "",
             f"前夜のS&P 500は{surge:+.2f}%でした。東京は高く始まりやすい一方、過去はそこから下がる日が多くありました。",
             "- **寄付きで追いかけて買わない**。成行の買いも、高く始まった値段に合わせた指値も置きません",
-            "- **買うなら「監視銘柄と指値」の「目安」の指値のまま**。届かなくても上げません",
+            "- **買うなら「買い候補の銘柄と指値」の「目安」の指値のまま**。届かなくても上げません",
             "- **今日は新しく買わず、見送ってもかまいません**。指値で安く買えた場合も、過去の平均はマイナスでした", "",
             "| 過去の買い方 | 買えた割合 | 1回平均 | −3%の損切り |", "| --- | --- | --- | --- |",
             "| 寄付きで買う | 100% | −0.80% | 34% |",
@@ -789,7 +790,7 @@ def body(rows, market=(), history=()):
     order = ordered(rows)
     numbered = list(enumerate(order, 1))
     rest = [(n, r) for n, r in numbered if not is_candidate(r)]
-    out = list(market) + ["## 監視銘柄と指値", "",
+    out = list(market) + ["## 買い候補の銘柄と指値", "",
                           "**並びは「下がりにくい順」で、もうかりやすい順ではありません**（自分で入れた銘柄と、条件の手前の銘柄はその後）。"
                           "ここは候補の一覧で、全部は注文しません。出せる注文の数は一番上の「今日のまとめ」です。", "",
                           *buy_table([(n, r) for n, r in numbered if is_candidate(r)]), ""]
@@ -826,7 +827,7 @@ def body(rows, market=(), history=()):
         f"全銘柄をまとめた1,573回では、売れたかどうかに関係なく、3日目までに−2%へ{TOUCHED[-2.0][1]}%、−3%へ{TOUCHED[-3.0][1]}%が触れました。"
         "当日の引けで売る場合の平均の損益は、−2%で切っても−3%とほぼ同じでした。3日待つ場合の−2%は、平均を測っていません。",
         "",
-        *sim_section(rows),
+        *(sim_section(rows) if SIM_SECTION else ()),
         *SELL_GUIDE,
         *deep_section(rows),
         "## 買う条件・やめる理由・メモ", "",

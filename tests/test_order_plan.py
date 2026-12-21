@@ -281,7 +281,7 @@ class WholePageTest(TestCase):
 
     def test_from_the_files(self):
         text = self.page()
-        order = [text.index(x) for x in ("## 開示の警告", "## 今日のまとめ", "## 保有株：先にすること", "## 今日の注文案", "## この版の前提", "## 監視銘柄と指値")]
+        order = [text.index(x) for x in ("## 開示の警告", "## 今日のまとめ", "## 保有株：先にすること", "## 今日の注文案", "## この版の前提", "## 買い候補の銘柄と指値")]
         self.assertEqual(order, sorted(order))
         brief, held, plan = (text[a:b] for a, b in zip(order[1:], order[2:4] + [order[4]]))
         self.assertIn("12/22（火）の引け", held)

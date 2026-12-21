@@ -349,10 +349,11 @@ class WatchPageTest(TestCase):
         self.assertEqual(morning[2], "**朝版** ／ 更新 2026-12-18 07:02 JST")
         sections = [line for line in evening if line.startswith("## ")]
         self.assertEqual(sections, [line for line in morning if line.startswith("## ")])
-        order = [sections.index(x) for x in ("## 監視銘柄と指値", "## 指値ごとのシミュレーション（過去60日で買えていたら）", "## 買えた後の売り方（3営業日目の引けまで）",
+        order = [sections.index(x) for x in ("## 買い候補の銘柄と指値", "## 買えた後の売り方（3営業日目の引けまで）",
                                              "## 深い指値・当日売り（値動きの大きい銘柄）", "## 買う条件・やめる理由・メモ")]
         self.assertEqual(order, sorted(order))
-        self.assertEqual(evening[evening.index("## 監視銘柄と指値"):], morning[morning.index("## 監視銘柄と指値"):])
+        self.assertNotIn("## 指値ごとのシミュレーション（過去60日で買えていたら）", sections)  # left off (2026-12-21)
+        self.assertEqual(evening[evening.index("## 買い候補の銘柄と指値"):], morning[morning.index("## 買い候補の銘柄と指値"):])
 
     def test_a_stock_held_back_by_the_morning_check_is_no_candidate(self):
         met = [dict(key="above_sma", label="20日平均", met=True)]
@@ -378,8 +379,8 @@ class WatchPageTest(TestCase):
         self.assertEqual([(o["code"], o["limit"], o["stop"], o["until"]) for o in wp.offers(rows, -3.4)],
                          [("10000", 960, 931, "当日の引け")])  # that morning's limit, not the ordinary 990
         self.assertIn("（買った当日。持ち越さない）", wp.new_deadline(wp.offers(rows, -3.4), [date(2026, 12, 18)]))
-        self.assertLess(text.index("## 米国急落の朝の指値"), text.index("## 監視銘柄と指値"))
-        section = text[text.index("## 米国急落の朝の指値"):text.index("## 監視銘柄と指値")]
+        self.assertLess(text.index("## 米国急落の朝の指値"), text.index("## 買い候補の銘柄と指値"))
+        section = text[text.index("## 米国急落の朝の指値"):text.index("## 買い候補の銘柄と指値")]
         self.assertIn("| **N10000（1000）**<br>終値 1,000円 | **960円**<br>−4.0% | 931円 | 96,000円 |", section)
         self.assertIn("**950円**<br>−5.0% | 921円 | 95,000円 |", section)
         self.assertNotIn("N20000", section)  # held back by the morning's disclosures
@@ -392,9 +393,9 @@ class WatchPageTest(TestCase):
         self.assertNotIn("米国急騰", calm)
         text = "\n".join(wp.lines("2026-12-17", rows, 4, surge=3.4))
         self.assertIn("- **米国急騰の朝（S&P 500 +3.40%）**", text)
-        self.assertLess(text.index("## 米国急騰の朝の注意"), text.index("## 監視銘柄と指値"))
+        self.assertLess(text.index("## 米国急騰の朝の注意"), text.index("## 買い候補の銘柄と指値"))
         self.assertNotIn("米国急落", text)
-        self.assertEqual(text[text.index("## 監視銘柄と指値"):], calm[calm.index("## 監視銘柄と指値"):])  # prices unchanged
+        self.assertEqual(text[text.index("## 買い候補の銘柄と指値"):], calm[calm.index("## 買い候補の銘柄と指値"):])  # prices unchanged
 
     def test_surge_numbers_are_the_measured_ones(self):
         nights = json.loads((Path(wp.__file__).parent.parent / "docs/analysis/us-overnight/deep-limits.json").read_text())["nights"]
@@ -459,12 +460,12 @@ class PublishTest(TestCase):
         self.assertEqual((self.repo / "data/watch/2026-12-17-part-1.html").read_text(), "<p>本文</p>\n")
 
     def test_html_has_fills_and_merged_cells(self):
-        text = ("**夕方版** S&P\n\n- **a** b\n- c\n\n## 監視銘柄と指値\n\n"
+        text = ("**夕方版** S&P\n\n- **a** b\n- c\n\n## 買い候補の銘柄と指値\n\n"
                 "| 順 | 銘柄 | 買いの指値（終値から） | 損切りの逆指値（買値から） |\n| --- | --- | ---: | --- |\n"
                 "| 1 | A | x | p |\n| 1 | A | **y** | p |\n| 2 | B | z | p |\n\n1. one\n2. two\n")
         self.assertEqual(pub.to_html(text).splitlines(), [
             "<p><strong>夕方版</strong> S&amp;P</p>", "<ul>", "<li><strong>a</strong> b</li>", "<li>c</li>", "</ul>",
-            "<h2>監視銘柄と指値</h2>", "<table>",
+            "<h2>買い候補の銘柄と指値</h2>", "<table>",
             f'<tr><th style="background-color:{pub.PLAIN}">順</th><th style="background-color:{pub.PLAIN}">銘柄</th>'
             f'<th style="background-color:{pub.BUY}">買いの指値（終値から）</th>'
             f'<th style="background-color:{pub.SELL}">損切りの逆指値（買値から）</th></tr>',
@@ -474,12 +475,12 @@ class PublishTest(TestCase):
             "<ol>", "<li>one</li>", "<li>two</li>", "</ol>"])
 
     def test_wide_tables_become_widgets(self):
-        text = ("前文\n\n## 監視銘柄と指値\n\n| 銘柄 | 買いの指値<br>（終値から） | 損切り |\n| --- | --- | --- |\n"
+        text = ("前文\n\n## 買い候補の銘柄と指値\n\n| 銘柄 | 買いの指値<br>（終値から） | 損切り |\n| --- | --- | --- |\n"
                 "| **1 A'社**<br>1円 | a | p |\n| **1 A'社**<br>1円 | **b** | q |\n| 2 B | c | r |\n\n"
                 "| 銘柄 | 参考 |\n| --- | --- |\n| C | d<br>e |\n")
-        parts = pub.page_parts(text, "2026-12-17", {"監視銘柄と指値": "w1"})
+        parts = pub.page_parts(text, "2026-12-17", {"買い候補の銘柄と指値": "w1"})
         self.assertEqual([p[0] for p in parts], ["html", "widget", "html"])
-        self.assertEqual(parts[0][1], "<p>前文</p>\n<h2>監視銘柄と指値</h2>\n")
+        self.assertEqual(parts[0][1], "<p>前文</p>\n<h2>買い候補の銘柄と指値</h2>\n")
         self.assertIn("<td>d<br>e</td>", parts[2][1])  # the section's second table stays a Docs table
         code = parts[1][2]
         self.assertEqual(parts[1][1], "w1")
