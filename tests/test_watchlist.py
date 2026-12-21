@@ -67,6 +67,8 @@ class EvaluateTest(TestCase):
                                         1, set())["status"], "price_missing")
 
     def test_size_from_the_loss_at_the_stop_and_earnings_in_the_plan(self):
+        no_lot = entry(dict(at_or_below=4000), max_loss_yen=1)
+        self.assertEqual(watch.evaluate(no_lot, DAY, bars([3500]), 1, set())["size"]["shares"], 0)
         e = entry(dict(at_or_below=4000), max_loss_yen=4000)
         row = watch.evaluate(e, DAY, bars([3500]), 1, set(), dict(estimated_date=date(2027, 1, 5)))
         # 4,000 / (3,500 x 8%) = 14.3 -> 14 shares.

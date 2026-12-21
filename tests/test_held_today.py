@@ -46,6 +46,16 @@ class HeldTodayTest(TestCase):
         self.assertIn("期限（12/22（火））が来ています。** **引けの売り注文が未手配", brief)
         self.assertIn("期限を過ぎています", text(date(2026, 12, 23), [sell()]))
 
+    def test_only_the_whole_quantity_at_market_on_the_deadline_counts(self):
+        today = date(2026, 12, 22)
+        close = sell(limit=None, stop=None, condition="引成")
+        for order in (dict(close, ordered=10), dict(close, filled=10), dict(close, condition="引指", limit_yen=2700),
+                      dict(close, expires=None), dict(close, expires=date(2026, 12, 23))):
+            self.assertIn("未手配", text(today, [order]))
+        self.assertNotIn("未手配", text(today, [dict(close, ordered=60), dict(close, ordered=40)]))
+        cards = ht.cards([position(), position()], today, SESSIONS, [close], CSV_DAY)
+        self.assertTrue(all("未手配" in c["brief"] for c in cards))
+
     def test_expired_or_missing_orders_are_not_called_active(self):
         self.assertIn("出ている売り注文は見当たらない", text(date(2026, 12, 21), [sell(expires=date(2026, 12, 18))]))
         self.assertIn("注文CSVがなく、未確認", text(date(2026, 12, 21), csv_day=None))

@@ -517,6 +517,12 @@ def main() -> int:
                 funds = order_plan.check_funds(args.at or datetime.now(JAPAN.timezone),
                                                int(args.cash) if basis == "cash" else args.buying_power, basis,
                                                args.open_buys, args.open_buys_yen)
+                from . import trade_log
+
+                recorded = funds["at"].astimezone(JAPAN.timezone)
+                if recorded.hour >= 9 and recorded.time() < order_plan.CLOSE:
+                    orders, _ = trade_log.load(args.broker)
+                    funds["purchases"] = order_plan.purchase_snapshot(orders, positions, recorded.date())
                 order_plan.save_funds(args.funds, funds)
                 return write_result(dict(funds, at=funds["at"].isoformat()))
             if args.holdings_step == "preopen":
@@ -542,7 +548,8 @@ def main() -> int:
                 from . import morning_news
                 from .evidence import download
 
-                saved = morning_news.check(args.reports, args.watchlist, datetime.now(JAPAN.timezone), download)
+                saved = morning_news.check(args.reports, args.watchlist, datetime.now(JAPAN.timezone), download,
+                                           holdings_path=path, broker_dir=args.broker)
                 print("\n".join(morning_news.lines(saved)))
                 return 0 if saved["status"] == "ok" else 1
             if args.holdings_step == "alerts":
@@ -568,7 +575,9 @@ def main() -> int:
                 held, valued_on, missing = buy_check.latest_values(
                     args.reports, [p for p in positions if p.sold_on is None])
                 result = buy_check.check(code, args.name or (entry.name if entry else None), args.shares, args.price,
-                                         args.cash, held, stop, watch_rules, status)
+                                         args.cash, held, stop, watch_rules, status,
+                                         max_loss_yen=entry.max_loss_yen if entry else None,
+                                         stop_order=bool(entry and entry.plan.get("stop_order")))
                 print("\n".join(buy_check.lines(result, valued_on, missing)))
                 return 0
             if args.holdings_step == "top20":

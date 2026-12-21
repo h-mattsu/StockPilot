@@ -6,6 +6,7 @@ force now, which no CSV can tell. A limit with a stop that runs until the deadli
 close: that needs an order of its own, and it counts as placed only when the CSV shows it.
 """
 
+from collections import Counter
 from datetime import date
 
 from .holdings import limit_price, stop_price
@@ -61,12 +62,18 @@ def sold_in_csv(orders, position):
     return bought > 0 and sold >= bought
 
 
-def card(position, today, sessions, orders, csv_day):
+def card(position, today, sessions, orders, csv_day, due_shares=None):
     """One position: ``dict(name, due, number, last, next, facts)``; ``next`` is the action, ``facts`` what it rests on."""
     plan = position.plan or {}
     number, last = deadline(position, sessions, today)
     sells = live_sells(orders, position.code, today)
-    closing = [o for o in sells if at_close(o)]
+    # A closing limit may go unfilled. One order must not cover two lots of the same stock twice.
+    needed = position.shares if due_shares is None else due_shares
+    covered = sum(o["ordered"] - o["filled"] for o in sells
+                  if (o.get("condition") or "").strip() in ("引成", "引成行", "引け成行")
+                  and o["limit_yen"] is None and not o["stop"] and o["expires"] == last)
+    closing = last is not None and covered == needed
+    mismatch = not closing and any(at_close(o) for o in sells)
     closes = bool(plan.get("exit_close"))
     facts = []
     if csv_day is not None and sold_in_csv(orders, position):
@@ -80,6 +87,7 @@ def card(position, today, sessions, orders, csv_day):
     elif last is not None and today == last and closes:
         action = "**今日が期限。** " + (
             "引けで売る注文がCSVにある。今も有効か、ほかの売り注文と重ならないかを画面で確かめる" if closing else
+            "期限日の全株分の引成は未手配です。既存の引け注文を確認し、重複を避けて訂正する" if mismatch else
             "引けで売る注文（引成）が未手配。寄付き前に利確・損切りの注文を取り消して、引成の売りを出す"
             "（日中に注文を触れる日だけ、15:20ごろまでに切り替えてもよい）。引成に替えた後は、日中の損切りは効かない")
     elif last is not None and today == last:
@@ -118,6 +126,9 @@ def card(position, today, sessions, orders, csv_day):
         if closes and last is not None and today is not None and today < last:
             facts.append(f"**期限の引成** {'CSVにある' if closing else '未手配'}。{short_day(last)}の寄付き前に"
                          + ("有効か確かめる" if closing else "利確・損切りの注文から切り替える"))
+    if closes and last is not None and mismatch:
+        facts.append(f"**期限日の引成** 必要{needed:g}株のうちCSVで確認できた残数量は{covered:g}株。"
+                     "執行日・注文種別と残数量を確認し、重複を避けて訂正する")
     if position.note:
         facts.append(f"**メモ** {position.note}")
     if brief is None:
@@ -127,7 +138,13 @@ def card(position, today, sessions, orders, csv_day):
 
 
 def cards(positions, today, sessions, orders, csv_day):
-    found = [card(p, today, sessions, orders, csv_day) for p in positions if p.sold_on is None]
+    open_positions = [p for p in positions if p.sold_on is None]
+    due = Counter()
+    for p in open_positions:
+        if (p.plan or {}).get("exit_close"):
+            due[p.code, deadline(p, sessions, today)[1]] += p.shares
+    found = [card(p, today, sessions, orders, csv_day, due[p.code, deadline(p, sessions, today)[1]])
+             for p in open_positions]
     return sorted(found, key=lambda c: (not c["due"], c["last"] or date.max, c["name"]))
 
 
@@ -137,15 +154,18 @@ def head(c, today):
     return f"**{c['name']}** {c['shares']:g}株・{when}・{last}"
 
 
-def digest(found):
+def digest(found, gaps=()):
     """One line for the first screen of the phone."""
-    return "- **保有** " + ("　".join(f"{c['name']}：{c['brief']}" for c in found) or "個別株なし")
+    items = [f"{c['name']}：{c['brief']}" for c in found]
+    if gaps:
+        items.append("**注文CSVと保有記録の照合が必要**")
+    return "- **保有** " + ("　".join(items) or "個別株なし")
 
 
 def lines(found, today, reached=()):
     """The page's section; ``reached`` are lines of the evening check about a sell price that was touched."""
     out = ["## 保有株：先にすること", ""]
-    if not found:
+    if not found and not reached:
         return out + ["保有中の個別株はありません。", ""]
     out += [f"- **確認** {r}" for r in reached] + ([""] if reached else [])
     for c in found:

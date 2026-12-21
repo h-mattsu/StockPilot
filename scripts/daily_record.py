@@ -130,22 +130,38 @@ def check_preopen(now, sessions):
     cli("holdings", "preopen", "--date", str(now.date()))
 
 
+def stock_inputs():
+    return [HOLDINGS / "watchlist.json", HOLDINGS / "holdings.json", *HOLDINGS.parent.glob("stockorder(JP)_*.csv")]
+
+
+def changed_orders(page):
+    stamp = page.stat().st_mtime_ns
+    return any(p.exists() and p.stat().st_mtime_ns > stamp for p in [*stock_inputs(), HOLDINGS / "funds.json"])
+
+
+def refresh_disclosures(now):
+    from stockpilot import morning_news
+
+    reports = HOLDINGS / "reports"
+    before = morning_news.path(reports, now.date())
+    stamp = before.stat().st_mtime_ns if before.exists() else None
+    if not cli("holdings", "disclosures") and (before.stat().st_mtime_ns if before.exists() else None) == stamp:
+        morning_news.mark_failed(reports, now.date(), now, "確認の処理が途中で止まった")
+
+
 def check_disclosures(now, only_outdated=False):
     """Every weekday run between 07:00 and 09:00 JST: the disclosures of the watched and held stocks since the last
     close. The user requires it every morning, so it needs neither the market data key nor the ledgers, is read again by
     each run of the morning, and a check that did not finish is written down as not done. ``only_outdated``: only when
     the last one follows an older session or misses a stock (a late evening check or a list filled this morning)."""
-    if now.weekday() > 4 or not (time(7) <= now.time() < SESSION_OPEN) or not (HOLDINGS / "watchlist.json").exists():
+    if now.weekday() > 4 or not (time(7) <= now.time() < SESSION_OPEN) or not any(p.exists() for p in stock_inputs()):
         return
     from stockpilot import morning_news
 
     reports = HOLDINGS / "reports"
-    if only_outdated and not morning_news.outdated(reports, HOLDINGS / "watchlist.json", now.date()):
+    if only_outdated and not morning_news.outdated(reports, HOLDINGS / "watchlist.json", now.date(), broker_dir=HOLDINGS.parent):
         return
-    before = morning_news.path(reports, now.date())
-    stamp = before.stat().st_mtime_ns if before.exists() else None
-    if not cli("holdings", "disclosures") and (before.stat().st_mtime_ns if before.exists() else None) == stamp:
-        morning_news.mark_failed(reports, now.date(), now, "確認の処理が途中で止まった")
+    refresh_disclosures(now)
 
 
 def in_session(now):
@@ -157,8 +173,8 @@ def intraday_check(now):
     """The disclosures again during the session; a failed read is counted and told, never an error of the run."""
     from stockpilot import morning_news
 
-    if in_session(now) and (HOLDINGS / "watchlist.json").exists():
-        morning_news.intraday(HOLDINGS / "reports", now.date(), lambda: cli("holdings", "disclosures"))
+    if in_session(now) and any(p.exists() for p in stock_inputs()):
+        morning_news.intraday(HOLDINGS / "reports", now.date(), lambda: refresh_disclosures(now))
 
 
 def intraday_page(now):
@@ -172,7 +188,7 @@ def intraday_page(now):
         return
     previous = saved["previous_session"]
     page = WATCH / f"{previous}-doc.md"
-    if not page.exists() or not (morning_news.page_due(reports, today)
+    if not page.exists() or not (changed_orders(page) or morning_news.page_due(reports, today)
                                  or morning_news.renewal_due(page.read_text(encoding="utf-8"), saved)):
         return
     morning_news.page_behind(reports, today)
@@ -198,13 +214,11 @@ def check_watch_page(latest):
     if latest is None or not report.exists() or not (SWING / f"{latest}.json").exists():
         return
     page = WATCH / f"{latest}-doc.md"
-    watchlist = HOLDINGS / "watchlist.json"
     # Last night's US session arrives with the morning check of the next session: the page is made again with it.
     # So do the user's own changes: a purchase or sale, the buying power, a new order CSV (they change the order plan).
-    newer = [watchlist, HOLDINGS / "holdings.json", HOLDINGS / "funds.json", *(REPO / "data").glob("stockorder(JP)_*.csv")] \
-        + [p for kind in ("preopen", "disclosures")
-                           for p in (HOLDINGS / "reports").glob(f"????-??-??-{kind}.json") if p.name[:10] > str(latest)]
-    stale = not page.exists() or any(p.exists() and p.stat().st_mtime > page.stat().st_mtime for p in newer)
+    newer = [p for kind in ("preopen", "disclosures") for p in (HOLDINGS / "reports").glob(f"????-??-??-{kind}.json")
+             if p.name[:10] > str(latest)]
+    stale = not page.exists() or changed_orders(page) or any(p.stat().st_mtime_ns > page.stat().st_mtime_ns for p in newer)
     fill = ("--fill",) if not page.exists() and (HOLDINGS / "reports" / f"{latest}-top20.json").exists() else ()
     if stale and not cli("watch-page", "--date", str(latest), *fill):
         return

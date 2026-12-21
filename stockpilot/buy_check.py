@@ -1,8 +1,8 @@
 """Before a purchase: what it costs, the cash left, how much of the account one stock becomes, and the loss in yen.
 
 Only arithmetic on what the user enters (shares, the price expected, the cash in the account) and on the holdings
-valued at the newest daily check's close; it never trades. The stop is judged on the close and sold at the next open,
-so the loss can be larger than the stop: in plan-test-v1 (2017–2022, +10%/−8%/20 sessions) the trades sold at the
+valued at the newest daily check's close; it never trades. The loss can be larger than the stop,
+especially with exits at the next open: in plan-test-v1 (2017–2022, +10%/−8%/20 sessions) the trades sold at the
 stop lost −10.0% on average and the worst trade lost −32.6%. The losses below are therefore shown at the stop and at
 gaps of −10%, −20% and −33%, and for every stock held falling −10% on the same day.
 """
@@ -44,7 +44,8 @@ def latest_values(reports_dir, open_positions):
     return held, day, missing
 
 
-def check(code, name, shares, price, cash, held, stop_pct, rules, entry_status=None):
+def check(code, name, shares, price, cash, held, stop_pct, rules, entry_status=None, max_loss_yen=None,
+          stop_order=False):
     """The numbers for buying ``shares`` of ``code`` at ``price`` with ``cash`` in the account.
 
     ``held`` are the open purchases with ``value_yen`` (None when unknown). Counts of stocks and shares use every
@@ -80,6 +81,13 @@ def check(code, name, shares, price, cash, held, stop_pct, rules, entry_status=N
                common_drop=dict(pct=COMMON_DROP, yen=round(stocks_after * COMMON_DROP / 100),
                                 of_account_pct=share(stocks_after * COMMON_DROP / 100)),
                watchlist_status=entry_status, note=GAP_NOTE)
+    if stop_order:
+        from .watch_page import plan_prices
+
+        stop = plan_prices(float(price), dict(stop_pct=stop_pct))[1]
+        result = (stop - float(price)) * shares
+        out["losses"][0] = dict(pct=100 * result / cost, yen=round(result), of_account_pct=share(result), stop=stop)
+        out["note"] = "逆指値は注文案と同じ呼値に切り下げた。急落や翌朝の値飛びで、実際の損失は概算を超えることがある。手数料・スプレッドは含めない"
     warnings = []
     if out["cash_after_yen"] < 0:
         warnings.append(f"現金が {-out['cash_after_yen']:,}円 足りない")
@@ -91,7 +99,9 @@ def check(code, name, shares, price, cash, held, stop_pct, rules, entry_status=N
     cash_pct = share(max(out["cash_after_yen"], 0))
     if rules.get("min_cash_pct") and cash_pct is not None and cash_pct < rules["min_cash_pct"]:
         warnings.append(f"買った後の現金が口座の {cash_pct}% で、残すと決めた {rules['min_cash_pct']}% を下回る")
-    if out["shares_after"] > rules["max_shares"]:
+    if max_loss_yen is not None and abs(out["losses"][0]["yen"]) > max_loss_yen:
+        warnings.append(f"損切り時の概算損失が銘柄別の許容損失額 {max_loss_yen:,}円を超える")
+    if rules.get("max_shares") and out["shares_after"] > rules["max_shares"]:
         warnings.append(f"この銘柄が {out['shares_after']}株になり、上限 {rules['max_shares']}株を超える")
     for c, label, value, pct in weights:
         if pct is not None and pct > CONCENTRATION_PCT:
@@ -123,6 +133,8 @@ def lines(result, valued_on, missing):
             "## この買いで出うる損失"]
     for i, loss in enumerate(result["losses"]):
         label = "損切りの条件どおりに売れた場合" if i == 0 else "翌朝に急落して寄付きで売った場合"
+        if "stop" in loss:
+            label = f"逆指値 {loss['stop']:,}円で売れた場合"
         out.append(f"- {loss['pct']:g}%：{loss['yen']:,}円（口座の {loss['of_account_pct']}%）… {label}")
     drop = result["common_drop"]
     out += [f"- 保有する株がすべて同じ日に {drop['pct']}%：{drop['yen']:,}円{part}（口座の {drop['of_account_pct']}%）",

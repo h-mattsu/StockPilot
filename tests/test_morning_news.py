@@ -87,15 +87,41 @@ class MorningNewsTest(TestCase):
         self.assertIn("自分で確かめるまで注文しない", mn.summary(got))
         self.assertNotIn("開示はありません", "\n".join(mn.lines(got)))
 
-    def test_a_failure_does_not_replace_a_good_check_of_the_same_stocks(self):
-        good = self.check([])
-        self.assertEqual(self.check([], missing=("20261218", "20261221")), good)
+    def test_failed_dates_retain_warnings_without_hiding_new_ones(self):
+        old = ("20261218", "16:00", "20000", "配当予想の修正", "")
+        new = ("20261221", "08:30", "10000", "業績予想の修正", "")
+        good = self.check([old], now=NOW.replace(hour=7, minute=0))
+        mixed = self.check([new], missing=("20261218",))
+        self.assertEqual(mixed["status"], "failed")
+        self.assertEqual(mixed["successful"]["2026-12-18"], good["checked_at"])
+        self.assertEqual(mn.reason_to_wait(mixed, "10000"), "開示あり")
+        text = "\n".join(mn.lines(mixed))
+        for word in ("未確認", "配当予想の修正", "業績予想の修正", "07:00"):
+            self.assertIn(word, text)
+        self.assertIn("N10000", mn.summary(mixed))
         mn.mark_failed(self.dir, TODAY, NOW, "x")
+        self.assertEqual(mn.saved_check(self.dir, TODAY)["rows"], mixed["rows"])
+        self.assertEqual(self.check([new])["status"], "ok")
         self.assertFalse(mn.outdated(self.dir, self.list, TODAY))
-        self.write(["10000", "40000"])  # a new stock: the earlier check does not cover it
+        self.write(["10000", "40000"])
         self.assertTrue(mn.outdated(self.dir, self.list, TODAY))
         self.assertEqual(mn.reason_to_wait(good, "40000"), "開示を確認できず")
         self.assertEqual(self.check([], missing=("20261221",))["status"], "partial")
+
+    def test_new_holdings_and_broker_only_purchases_are_checked_after_the_evening_report(self):
+        self.check([])
+        positions = [dict(code="46810", name="リゾート", bought_on="2026-12-18", shares=200)]
+        (self.dir / "holdings.json").write_text(json.dumps(dict(positions=positions)))
+        self.assertTrue(mn.outdated(self.dir, self.list, TODAY))
+        with patch("stockpilot.trade_log.load", return_value=([], [])), \
+                patch("stockpilot.trade_log.match", return_value=([], [dict(code="4567", name="CSV")])):
+            got = mn.check(self.dir, self.list, NOW, feed([
+                ("20261221", "08:30", "46810", "業績予想の修正", ""),
+                ("20261221", "08:30", "45670", "決算短信", "")]), broker_dir=self.dir)
+            self.assertFalse(mn.outdated(self.dir, self.list, TODAY, broker_dir=self.dir))
+        self.assertEqual(got["held"], ["4567", "4681"])
+        self.assertEqual(sorted(got["rows"]), got["held"])
+        self.assertNotIn("8020", got["codes"])
 
     def test_the_notification_is_told_again_only_when_it_changed(self):
         told = lambda: [a for a in holdings.pending_alerts(self.dir) if a.startswith("朝の開示確認")]
@@ -132,6 +158,17 @@ class MorningNewsTest(TestCase):
             self.assertEqual((told(), mn.page_due(self.dir, TODAY)), ([], True))  # the page was not made: still due
             mn.page_done(self.dir, TODAY, mn.important(mn.saved_check(self.dir, TODAY)))
             self.assertFalse(mn.page_due(self.dir, TODAY))
+
+    def test_alert_changes_when_a_watched_stock_is_bought(self):
+        rows = [("20261221", "08:30", "10000", "業績予想の修正", "")]
+        with patch.object(holdings, "action_lines", lambda report: []):
+            self.check(rows)
+            holdings.pending_alerts(self.dir)
+            pos = dict(code="10000", name="N1", bought_on="2026-12-21", shares=100)
+            (self.dir / "holdings.json").write_text(json.dumps(dict(positions=[pos])))
+            self.check(rows, now=NOW.replace(hour=10))
+            self.assertIn("保有中。", holdings.pending_alerts(self.dir)[0])
+            self.assertEqual(holdings.pending_alerts(self.dir), [])
 
     def test_reads_failing_in_a_row_are_told_once(self):
         told = lambda: holdings.pending_alerts(self.dir)
@@ -171,7 +208,7 @@ class MorningNewsTest(TestCase):
         self.assertIn("| 保有中 | **兼松（8020）** 12/18 13:00 [業績予想の修正](<https://example.com/a.pdf>)", text)
         self.assertIn("| 監視中 | **N2（2000）**", text)
         calm = "\n".join(mn.banner(None, dict(report, positions=[], watchlist=dict(entries=[])), None, ["30000"]))
-        self.assertIn("重要な開示はありません（後から監視に追加した1銘柄は未確認。次の確認で読む）", calm)
+        self.assertIn("重要な開示はありません（後から追加した監視・保有1銘柄は未確認。次の確認で読む）", calm)
         self.assertNotIn("N1", text)  # before the close: the next morning does not hold it back either
         self.assertEqual([mn.reason(None, report, c) for c in ("80200", "10000", "20000")], ["開示あり", None, "開示あり"])
         self.assertIn("| 未確認 |", "\n".join(mn.banner(None, dict(report, missing=["TDnet 2026-12-18: 404"]), None)))

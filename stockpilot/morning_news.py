@@ -62,88 +62,114 @@ def path(reports_dir, today):
     return Path(reports_dir) / f"{today}{SUFFIX}"
 
 
-def stocks(reports_dir, watchlist_path, today):
+def stocks(reports_dir, watchlist_path, today, holdings_path=None, broker_dir=None):
     """``(last checked session before today, {4-digit code: (name, held)})`` from the newest evening check and the watchlist."""
-    from . import watchlist as watch
+    from . import holdings, trade_log, watchlist as watch
 
     days = [p.stem for p in sorted(Path(reports_dir).glob("????-??-??.json")) if p.stem < str(today)]
     if not days:
         raise ValueError("前営業日の確認がありません")
     report = json.loads((Path(reports_dir) / f"{days[-1]}.json").read_text(encoding="utf-8"))
     found = {e.code[:4]: (e.name, False) for e in watch.load(watchlist_path)[1] if e.removed_on is None}
-    found.update({p["code"][:4]: (p.get("name"), True) for p in report.get("positions", []) if not p.get("sold_on")})
+    holdings_path = Path(holdings_path or Path(watchlist_path).with_name("holdings.json"))
+    if holdings_path.exists():
+        found.update({p.code[:4]: (p.name, True) for p in holdings.load(holdings_path)[1] if p.sold_on is None})
+    else:
+        found.update({p["code"][:4]: (p.get("name"), True) for p in report.get("positions", []) if not p.get("sold_on")})
+    if broker_dir:
+        orders, _ = trade_log.load(broker_dir)
+        for p in trade_log.match(orders)[1]:
+            found[p["code"][:4]] = (p["name"], True)
     return date.fromisoformat(days[-1]), found
 
 
-def read(wanted, previous, now, fetch, tries=3, wait=20, pause=sleep):
-    """``(rows by code, codes with a row that could not be read, days whose list could not be read)``."""
+def read(wanted, previous, now, fetch, tries=3, wait=20, pause=sleep, earlier=None):
+    """Rows by code, unread codes, failed days, last successful check and unread codes per day."""
     start = datetime.combine(previous, CLOSE, JAPAN.timezone)
+    earlier = earlier or {}
     rows, unread, failed = {}, set(), {}
+    successful = {}
+    unread_by_day = {}
     for k in range((now.date() - previous).days + 1):
         on = previous + timedelta(days=k)
         cutoff = now if on == now.date() else datetime.combine(on, time(23, 59), JAPAN.timezone)
+        key = str(on)
+        collected, unread_today = {}, set()
         for attempt in range(tries):
             found, gaps = tdnet(cutoff, fetch)
+            for row in found:
+                code = row["code"][:4]
+                if code in wanted and row["published_at"] >= start:
+                    item = dict(title=row["title"], published_at=row["published_at"].isoformat(),
+                                url=row["original_url"], hold=must_read(row["title"]))
+                    collected[code, item["published_at"], item["title"]] = item
             of_stock = [g for g in gaps if len(g) > 5 and g[:5].isalnum() and g[5] == " "]  # "72030 08:00 ..."
             broken = [g for g in gaps if g not in of_stock]
+            gaps_today = {g[:4] for g in of_stock if not (on == previous and g[6:11] < f"{CLOSE:%H:%M}")} & set(wanted)
             if not broken:
+                unread_today = gaps_today
                 break
+            unread_today.update(gaps_today)
             if attempt + 1 < tries:
                 pause(wait)
         if broken:
-            failed[str(on)] = broken[0]
-        # What came out before the last close was already read by the evening check.
-        unread |= {g[:4] for g in of_stock if not (on == previous and g[6:11] < f"{CLOSE:%H:%M}")} & set(wanted)
-        for row in found:
-            if row["code"][:4] in wanted and row["published_at"] >= start:
-                rows.setdefault(row["code"][:4], []).append(
-                    dict(title=row["title"], published_at=row["published_at"].isoformat(), url=row["original_url"],
-                         hold=must_read(row["title"])))
-    return rows, sorted(unread), failed
+            failed[key] = broken[0]
+            # Retain evidence for this failed day only. A complete reread replaces that day's records.
+            for code, items in earlier.get("rows", {}).items():
+                for item in items:
+                    if code in wanted and item["published_at"][:10] == key:
+                        collected.setdefault((code, item["published_at"], item["title"]), item)
+            unread_today.update(set(earlier.get("unread_by_day", {}).get(key, earlier.get("unread", []))) & set(wanted))
+            last = earlier.get("successful", {}).get(key)
+            if last:
+                successful[key] = last
+        else:
+            successful[key] = now.isoformat()
+        unread_by_day[key] = sorted(unread_today)
+        unread.update(unread_today)
+        for (code, _, _), item in sorted(collected.items()):
+            rows.setdefault(code, []).append(item)
+    return rows, sorted(unread), failed, successful, unread_by_day
 
 
-def check(reports_dir, watchlist_path, now, fetch, **options):
-    """Write and return the morning's check. A later failure never replaces a complete earlier check of the same stocks."""
+def check(reports_dir, watchlist_path, now, fetch, holdings_path=None, broker_dir=None, **options):
+    """Write every attempt, including the disclosures retrieved during an incomplete check."""
     now = now.astimezone(JAPAN.timezone)
     today = now.date()
-    previous, wanted = stocks(reports_dir, watchlist_path, today)
-    rows, unread, failed = read(wanted, previous, now, fetch, **options)
-    status = "ok" if not failed else "partial" if set(failed) == {str(today)} and today != previous else "failed"
+    previous, wanted = stocks(reports_dir, watchlist_path, today, holdings_path, broker_dir)
+    earlier = saved_check(reports_dir, today) or {}
+    if earlier.get("previous_session") != str(previous):
+        earlier = {}
+    rows, unread, failed, successful, by_day = read(wanted, previous, now, fetch, earlier=earlier, **options)
+    status = "ok" if not failed else "partial" if set(failed) == {str(today)} else "failed"
     result = dict(date=str(today), previous_session=str(previous), checked_at=now.isoformat(), status=status,
                   codes=sorted(wanted), names={c: n for c, (n, _) in wanted.items()},
-                  held=sorted(c for c, (_, held) in wanted.items() if held), rows=rows, unread=unread, failed=failed)
-    target = path(reports_dir, today)
-    try:
-        earlier = json.loads(target.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        earlier = {}
-    order = ("failed", "partial", "ok")
-    if earlier.get("previous_session") == str(previous) and set(wanted) <= set(earlier.get("codes", [])) \
-            and order.index(earlier["status"]) > order.index(status):
-        return earlier
-    publish(target, json.dumps(result, ensure_ascii=False, indent=1) + "\n")
+                  held=sorted(c for c, (_, held) in wanted.items() if held), rows=rows, unread=unread, failed=failed,
+                  successful=successful, unread_by_day=by_day)
+    publish(path(reports_dir, today), json.dumps(result, ensure_ascii=False, indent=1) + "\n")
     return result
 
 
 def mark_failed(reports_dir, today, now, reason):
-    """The check itself did not run: say so on the page and in the notification, unless an earlier one stands."""
-    target = path(reports_dir, today)
-    if target.exists():
-        return
-    days = [p.stem for p in sorted(Path(reports_dir).glob("????-??-??.json")) if p.stem < str(today)]
-    publish(target, json.dumps(dict(date=str(today), previous_session=days[-1] if days else None, checked_at=now.isoformat(),
-                                    status="failed", codes=[], names={}, held=[], rows={}, unread=[],
-                                    failed={str(today): reason}), ensure_ascii=False, indent=1) + "\n")
+    """Keep already known warnings, but never present a stopped check as a successful refresh."""
+    saved = saved_check(reports_dir, today)
+    if not saved:
+        days = [p.stem for p in sorted(Path(reports_dir).glob("????-??-??.json")) if p.stem < str(today)]
+        saved = dict(date=str(today), previous_session=days[-1] if days else None, codes=[], names={}, held=[], rows={}, unread=[])
+    saved.update(checked_at=now.isoformat(), status="failed", failed={str(today): reason})
+    publish(path(reports_dir, today), json.dumps(saved, ensure_ascii=False, indent=1) + "\n")
 
 
-def outdated(reports_dir, watchlist_path, today):
+def outdated(reports_dir, watchlist_path, today, holdings_path=None, broker_dir=None):
     """Whether today's check is missing, follows an older session, or does not cover every stock watched now."""
     try:
         saved = json.loads(path(reports_dir, today).read_text(encoding="utf-8"))
-        previous, wanted = stocks(reports_dir, watchlist_path, today)
+        previous, wanted = stocks(reports_dir, watchlist_path, today, holdings_path, broker_dir)
     except (OSError, ValueError):
         return True
-    return saved.get("previous_session") != str(previous) or not set(wanted) <= set(saved.get("codes", []))
+    held = {code for code, (_, own) in wanted.items() if own}
+    return (saved.get("previous_session") != str(previous) or not set(wanted) <= set(saved.get("codes", []))
+            or held != set(saved.get("held", [])))
 
 
 def for_session(reports_dir, day):
@@ -160,8 +186,8 @@ def for_session(reports_dir, day):
 def reason_to_wait(saved, code):
     """Why a stock is not to be ordered this morning; None when nothing speaks against it or no check was made."""
     code = code[:4]
-    if saved is None or saved["status"] == "failed":
-        return None  # the page says at its head that nothing is checked
+    if saved is None or not saved["codes"]:
+        return None
     if code in saved["unread"] or code not in saved["codes"]:
         return "開示を確認できず"
     rows = saved["rows"].get(code, [])
@@ -199,7 +225,7 @@ def important(saved):
     if saved is None:
         return None
     rows = sorted((c, r["published_at"], r["title"]) for c, found in saved["rows"].items() for r in found if r["hold"])
-    return json.dumps([rows, saved["unread"]], ensure_ascii=False)
+    return json.dumps([rows, saved["unread"], saved["status"], saved.get("held", [])], ensure_ascii=False)
 
 
 def state_path(reports_dir, today):
@@ -274,18 +300,20 @@ def failure_alert(reports_dir, today):
 
 
 def alerts(saved, told=None):
-    """The notification of a check; ``told`` is the key of the last one told (``[status, rows, unread]``).
+    """The notification of a check; ``told`` is the key of the last one told (``[status, rows, unread, held]``).
 
     Before the open it is the morning's summary. During the session only what is new and must be read, per stock."""
     if told is None or datetime.fromisoformat(saved["checked_at"]).time() < OPEN:
         return ["朝の開示確認：" + summary(saved).replace("**", "")]
-    _, rows, unread = told
+    _, rows, unread = told[:3]
+    newly_held = set(saved["held"]) - set(told[3]) if len(told) > 3 else set()
     out = []
     for code in saved["codes"]:
         known = {(r["published_at"], r["title"]) for r in rows.get(code, [])}
-        new = [r for r in saved["rows"].get(code, []) if r["hold"] and (r["published_at"], r["title"]) not in known]
+        new = [r for r in saved["rows"].get(code, []) if r["hold"]
+               and (code in newly_held or (r["published_at"], r["title"]) not in known)]
         what = [f"{r['published_at'][11:16]} {r['title']}" for r in sorted(new, key=lambda r: r["published_at"])]
-        if code in saved["unread"] and code not in unread:
+        if code in saved["unread"] and (code in newly_held or code not in unread):
             what.append(UNREAD)
         if what:
             act = f"保有中。{HELD_ACTION}" if code in saved["held"] else WATCHED_ACTION
@@ -298,19 +326,26 @@ def summary(saved):
     if saved is None:
         return "確認待ち（取引日の朝7:00と8:40に自動で確認）"
     at = saved["checked_at"][11:16]
-    if saved["status"] == "failed":
-        return f"**未確認**（{at}に読み取り失敗）。TDnetを自分で確かめるまで注文しない"
     found = [c for c in saved["codes"] if reason_to_wait(saved, c)]
     own = [name_of(saved, c) for c in found if c in saved["held"]]
     left = [name_of(saved, c) for c in found if c not in saved["held"]]
-    text = f"{at}時点で{len(saved['codes'])}銘柄を確認。" + (f"**保有中で開示あり** {'・'.join(own)}（{HELD_ACTION}）。" if own else "") \
-        + (f"**見送り** {'・'.join(left)}" if left else "見送りなし")
-    if saved["status"] == "partial":
-        text += "。ただし**今朝の開示一覧はまだ読めていない**ので、注文前にTDnetを確かめる"
-    return text
+    alerts = []
+    if own:
+        alerts.append(f"**保有中で開示あり** {'・'.join(own)}（{HELD_ACTION}）")
+    if left:
+        alerts.append(f"**見送り** {'・'.join(left)}")
+    if saved["status"] == "ok":
+        text = f"{at}時点で{len(saved['codes'])}銘柄を確認"
+        if not left:
+            alerts.append("見送りなし")
+    elif saved["status"] == "partial":
+        text = f"{at}時点で**今朝の開示一覧はまだ読めていない**ので、注文前にTDnetを確かめる"
+    else:
+        text = f"**未確認**（{at}に読み取り失敗）。TDnetを自分で確かめるまで注文しない"
+    return "。".join([text, *alerts])
 
 
-def banner(checked, report, sessions, codes=()):
+def banner(checked, report, sessions, codes=(), missing=()):
     """The warning at the head of the page as a table: what to read, the last check and the next ones announced.
 
     ``checked`` is the morning's check (renewed through the session) or None, when ``report``, the evening check,
@@ -345,9 +380,11 @@ def banner(checked, report, sessions, codes=()):
                   HELD_ACTION if code in held else WATCHED_ACTION)
         if not report.get("disclosures_read") or any("TDnet" in str(m) for m in report.get("missing") or []):
             out.append("| 未確認 | 夕方の確認で、読めなかった開示があります。TDnetを自分で確かめる |")
+    if missing:
+        out.append("| 未確認 | 開示の再確認が必要です " + "・".join(sorted(missing)) + "。確認するまで注文しない |")
     if not out:
         added = len({c[:4] for c in codes} - read_codes)
-        out = ["| なし | 重要な開示はありません" + (f"（後から監視に追加した{added}銘柄は未確認。次の確認で読む）" if added else "") + " |"]
+        out = ["| なし | 重要な開示はありません" + (f"（後から追加した監視・保有{added}銘柄は未確認。次の確認で読む）" if added else "") + " |"]
     last = last[:16].replace("T", " ")
     day = date.fromisoformat(report["date"])
     ahead = sessions or [d for d in (day + timedelta(days=k) for k in range(1, 8)) if d.weekday() < 5]
@@ -378,11 +415,14 @@ def found_lines(saved):
            "- **取引時間中** 9:00〜15:30も約15分おきに確認し、決算・業績修正などの開示が新しく出たら、Macに通知してこのページを書き換えます。"
            "何も出なくても、12:00と14:30の確認の後に一番上の確認時刻を新しくします。"
            "Macが止まっている間は確認できません。買い注文は自動では取り消されません", ""]
-    if saved is None or saved["status"] == "failed":
+    if saved is None:
         return out
+    for day in sorted(saved.get("failed", {})):
+        last = saved.get("successful", {}).get(day)
+        out.append(f"- **{day} の一覧を取得できず** 前回の成功 " + (last[:16].replace("T", " ") if last else "不明"))
     rows = [(c, r) for c in saved["codes"] for r in sorted(saved["rows"].get(c, []), key=lambda r: r["published_at"])]
     if not rows and not saved["unread"]:
-        return out + ["監視中・保有中の銘柄に開示はありません。", ""]
+        return out + (["監視中・保有中の銘柄に開示はありません。", ""] if saved["status"] == "ok" else [""])
     out += ["| 銘柄 | 判断 | 開示 |", "| --- | --- | --- |"]
     for code, r in rows:
         own = f"保有中：{HELD_ACTION}" if code in saved["held"] else \

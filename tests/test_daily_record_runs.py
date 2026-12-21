@@ -2,6 +2,7 @@
 
 from datetime import date, datetime
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -341,6 +342,30 @@ class IntradayTests(unittest.TestCase):
                     dr.intraday_page(self.at(13, minute))
             cli.assert_called_with("watch-page", "--date", "2026-12-18")
             self.assertEqual(publish.call_count, 2)
+
+    def test_intraday_page_also_tracks_changed_orders_and_a_stopped_check(self):
+        from stockpilot import morning_news as mn
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            reports = root / "holdings" / "reports"
+            reports.mkdir(parents=True)
+            page = root / "2026-12-18-doc.md"
+            page.write_text("x")
+            os.utime(page, (1, 1))
+            saved = dict(status="ok", date="2026-12-21", previous_session="2026-12-18",
+                         checked_at="2026-12-21T08:40:00+09:00", rows={}, unread=[])
+            mn.path(reports, saved["date"]).write_text(json.dumps(saved))
+            with mock.patch.multiple(dr, HOLDINGS=reports.parent, WATCH=root), mock.patch.object(dr, "cli") as cli:
+                dr.intraday_page(self.at(9, 0))
+                cli.assert_not_called()
+                (root / "stockorder(JP)_20261221.csv").touch()
+                dr.intraday_page(self.at(9, 15))
+                cli.assert_called_once_with("watch-page", "--date", "2026-12-18")
+                cli.return_value = False
+                dr.intraday_check(self.at(9, 30))
+                self.assertEqual(mn.saved_check(reports, saved["date"])["status"], "failed")
+                self.assertTrue(mn.page_due(reports, saved["date"]))
 
     def test_page_is_renewed_after_an_announced_check_without_any_disclosure(self):
         from stockpilot import morning_news as mn

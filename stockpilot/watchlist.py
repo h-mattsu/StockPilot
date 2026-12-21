@@ -210,7 +210,7 @@ def evaluate(entry, day, bars, slots_free, held_codes, earnings=None, news=(), m
     # Shares: the loss the user accepts at the stop, capped at ``max_shares`` per stock; the cap alone when no loss
     # is set. ``max_yen`` does not cut the count (the user buys whole units): it marks a stock whose shares cost more.
     by_loss = floor(entry.max_loss_yen / (close * stop)) if entry.max_loss_yen else None
-    shares = min(n for n in (by_loss, max_shares) if n is not None) if (by_loss or max_shares) else None
+    shares = min((n for n in (by_loss, max_shares) if n is not None), default=None)
     if shares is not None:
         row["size"] = dict(shares=shares, yen=round(shares * close), loss_at_stop_yen=round(shares * close * stop),
                            capped=max_shares is not None and (by_loss is None or by_loss > max_shares))

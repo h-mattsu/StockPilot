@@ -29,8 +29,11 @@ def load_funds(path):
     if not path.exists():
         return None
     saved = json.loads(path.read_text(encoding="utf-8"))
-    return check_funds(datetime.fromisoformat(saved["at"]), saved["yen"], saved["basis"], saved["open_buys"],
-                       saved.get("open_buys_yen"))
+    funds = check_funds(datetime.fromisoformat(saved["at"]), saved["yen"], saved["basis"], saved["open_buys"],
+                        saved.get("open_buys_yen"))
+    if "purchases" in saved:
+        funds["purchases"] = saved["purchases"]
+    return funds
 
 
 def check_funds(at, yen, basis, open_buys, open_buys_yen=None):
@@ -41,6 +44,8 @@ def check_funds(at, yen, basis, open_buys, open_buys_yen=None):
         raise ValueError("買付余力（または現金）と、出ている買い注文の件数を0以上の整数で入れてください")
     if open_buys and not (whole(open_buys_yen) and open_buys_yen > 0):
         raise ValueError("買い注文が出ているときは、その合計金額（--open-buys-yen）も入れてください")
+    if not open_buys and open_buys_yen not in (None, 0):
+        raise ValueError("買い注文が0件のとき、合計金額は0円です")
     return dict(at=at, yen=yen, basis=basis, open_buys=open_buys, open_buys_yen=open_buys_yen or 0)
 
 
@@ -62,36 +67,61 @@ def order_yen(o):
     return None if o["limit_yen"] is None else round((o["ordered"] - o["filled"]) * o["limit_yen"])
 
 
-def position_of_funds(funds, buys, day, target, now):
-    """``(free yen after every resting buy, yen of those buys, their number, problem)`` for the order day ``target``."""
-    counted = len({o["code"][:4] for o in buys})
+def purchase_snapshot(orders, positions, target):
+    """The CSV gives order time, not fill time. Compare cumulative fills and recorded purchases on the order day."""
+    from .trade_log import file_day
+
+    def last_possible_day(o):
+        # A carried order without a parseable expiry may have filled on the export day.
+        return o["expires"] or (file_day(o["file"]) if o.get("file") else o["at"].date())
+
+    fills = sorted([o["code"], o["at"].isoformat(), o.get("number", ""), o["filled"]]
+                   for o in orders if o["side"] == "buy" and o["filled"] and o["at"].date() <= target
+                   and last_possible_day(o) >= target)
+    held = sorted([p.code, p.shares] for p in positions if p.bought_on == target)
+    return dict(fills=fills, held=held)
+
+
+def position_of_funds(funds, buys, day, target, now, purchases=None):
+    """Free cash, cash reserved, resting order count and any reason the balance is unconfirmed."""
+    counted = len(buys)
     if funds is None:
         return None, None, counted, "買付余力の記録がありません"
     if target is None:
         return None, None, counted, "注文する日（次の取引日）を確かめられません"
     closed = datetime.combine(day, CLOSE, JAPAN.timezone)
-    if not closed <= funds["at"] <= now or funds["at"].astimezone(JAPAN.timezone).date() > target:
+    if not closed <= funds["at"] <= now or funds["at"].astimezone(JAPAN.timezone).date() > target or now.date() > target:
         return None, None, counted, f"買付余力の記録が古い（{stamp(funds['at'])}）"
-    later = [o for o in buys if o["at"].replace(tzinfo=JAPAN.timezone) > funds["at"]]
-    if any(order_yen(o) is None for o in later):
-        return None, None, funds["open_buys"] + len({o["code"][:4] for o in later}), "値段の分からない買い注文（成行）が出ています"
-    extra = sum(order_yen(o) for o in later)
-    reserved = funds["open_buys_yen"] + extra
-    free = funds["yen"] - extra - (funds["open_buys_yen"] if funds["basis"] == "cash" else 0)
-    return free, reserved, funds["open_buys"] + len({o["code"][:4] for o in later}), None
+    earlier = [o for o in buys if o["at"].replace(tzinfo=JAPAN.timezone) <= funds["at"]]
+    resting = max(counted, funds["open_buys"] + counted - len(earlier))
+    if purchases is not None and purchases != funds.get("purchases", dict(fills=[], held=[])):
+        return None, None, resting, "買付の約定・保有と余力記録が一致しません。買付余力を再確認して記録してください"
+    if any(order_yen(o) is None or order_yen(o) <= 0 or not o["code"] for o in buys):
+        return None, None, resting, "銘柄・残株数・指値を確認できない買い注文があります"
+    if len(earlier) != funds["open_buys"] or sum(map(order_yen, earlier)) != funds["open_buys_yen"]:
+        return None, None, resting, "未約定の買い注文の件数・金額を注文CSVと照合できません。最新の注文CSVと買付余力を確認してください"
+    reserved = sum(map(order_yen, buys))
+    cash = funds["yen"] + (funds["open_buys_yen"] if funds["basis"] == "buying_power" else 0)
+    return cash - reserved, reserved, resting, None
 
 
-def make(offers, rules, held, buys, funds, day, target, now, max_fills=None, other_problems=()):
+def make(offers, rules, held, buys, funds, day, target, now, max_fills=None, other_problems=(), purchases=None):
     """The orders that may rest together, in the order of ``offers`` (dicts with ``code``, ``name``, ``limit``, ``stop``).
 
     ``held`` are ``(code, value in yen or None)`` of the stocks held, ``buys`` the live buy orders of the CSV,
     ``max_fills`` a lower limit for the day (the morning after a US crash). A stock that breaks its own limit is passed
     over and the next one is tried. With a ``problem`` the result only says what the slots would allow."""
     names = {c[:4] for c, _ in held}
-    free, reserved, resting, problem = position_of_funds(funds, buys, day, target, now)
+    free, reserved, resting, problem = position_of_funds(funds, buys, day, target, now, purchases)
     values = [v for _, v in held]
     if problem is None and None in values:
         problem = "評価額の分からない保有があります"
+    waiting = {o["code"][:4] for o in buys}
+    if not problem and (len(waiting) < len(buys) or waiting & names):
+        problem = "同一銘柄に保有や買い注文が重なっています。残株数と上限を確認してください"
+    if not problem and any((rules.get("max_shares") and o["ordered"] > rules["max_shares"])
+                           or (rules.get("max_yen") and order_yen(o) > rules["max_yen"]) for o in buys):
+        problem = "未約定の買い注文が1銘柄の上限を超えています"
     problems = [p for p in (problem, *other_problems) if p]
     room = {"保有の枠がない": rules["max_names"] - len(names) - resting}
     if rules.get("max_orders"):
@@ -101,25 +131,37 @@ def make(offers, rules, held, buys, funds, day, target, now, max_fills=None, oth
     full = min(room, key=room.get)
     slots = max(room[full], 0)
     keep = (rules.get("min_cash_pct") or 0) / 100
-    account = None if problem else free + reserved + sum(values)
-    waiting = {o["code"][:4] for o in buys}
+    account = None if problems else free + reserved + sum(values)
     chosen, passed, total = [], [], 0
     for offer in offers:
         cost = round(offer["limit"] * LOT)
-        why = ("保有中" if offer["code"][:4] in names else "もう買い注文が出ている" if offer["code"][:4] in waiting
-               else f"1銘柄の株数の上限（{rules['max_shares']}株）" if rules["max_shares"] < LOT
-               else "1銘柄の金額の上限" if rules.get("max_yen") and cost > rules["max_yen"]
-               else full if len(chosen) >= slots
-               else "買付余力が足りない" if problem is None and cost > free - total
-               else f"約定後の現金が{rules['min_cash_pct']:g}%を割る" if problem is None and free - total - cost < keep * account
-               else None)
+        loss = round((offer["limit"] - offer["stop"]) * LOT)
+        why = None
+        if offer["code"][:4] in names:
+            why = "保有中"
+        elif offer["code"][:4] in waiting:
+            why = "もう買い注文が出ている"
+        elif any(o["code"][:4] == offer["code"][:4] for o in chosen):
+            why = "同じ銘柄を選択済み"
+        elif rules.get("max_shares") and rules["max_shares"] < LOT:
+            why = f"1銘柄の株数の上限（{rules['max_shares']}株）"
+        elif rules.get("max_yen") and cost > rules["max_yen"]:
+            why = "1銘柄の金額の上限"
+        elif offer.get("max_loss_yen") is not None and loss > offer["max_loss_yen"]:
+            why = "1銘柄の許容損失額を超える"
+        elif len(chosen) >= slots:
+            why = full
+        elif not problems and cost > free - total:
+            why = "買付余力が足りない"
+        elif not problems and free - total - cost < keep * account:
+            why = f"約定後の現金が{rules['min_cash_pct']:g}%を割る"
         if why:
             passed.append(dict(offer, why=why))
             continue
         total += cost
-        chosen.append(dict(offer, yen=cost, loss=round((offer["limit"] - offer["stop"]) * LOT)))
+        chosen.append(dict(offer, yen=cost, loss=loss))
     needs = []
-    if problem and None not in values:
+    if problem and funds is None and None not in values and all(order_yen(o) is not None for o in buys):
         # The buying power that keeps the cash share after the first 1, 2, ... orders fill; the resting buys of the CSV
         # stay part of the account, as the broker has already taken them from the buying power.
         stocks, spent = sum(values) + sum(order_yen(o) or 0 for o in buys), 0
@@ -129,7 +171,7 @@ def make(offers, rules, held, buys, funds, day, target, now, max_fills=None, oth
     return dict(orders=chosen, passed=passed, problems=problems, slots=slots, held=len(names), resting=resting,
                 max_names=rules["max_names"], yen=total, loss=sum(o["loss"] for o in chosen), needs=needs,
                 names_after=len(names) + resting + len(chosen), keep_pct=rules.get("min_cash_pct") or 0,
-                cash_after=None if problem else free - total, funds_at=None if problem else funds["at"],
+                cash_after=None if problems else free - total, funds_at=None if problems else funds["at"],
                 cash_after_pct=None if problem or not account else 100 * (free - total) / account,
                 status="empty" if not offers else "full" if not slots else "unconfirmed" if problems
                 else "ready" if chosen else "short")

@@ -132,6 +132,20 @@ class HolidayTest(TestCase):
 class BuyCheckTest(TestCase):
     RULES = dict(max_names=5, max_shares=100)
 
+    def test_loss_limit_still_applies_without_a_share_cap(self):
+        out = buy_check.check("58570", "ARE HD", 100, Decimal(3400), Decimal(800_000), [], -3.0,
+                              dict(self.RULES, max_shares=None), "buy", max_loss_yen=1000)
+        self.assertTrue(any("許容損失額" in w for w in out["warnings"]))
+
+    def test_stop_order_uses_the_page_tick_before_comparing_the_loss_cap(self):
+        out = buy_check.check("84100", None, 100, Decimal(331), Decimal(800_000), [], -3.0,
+                              self.RULES, "buy", max_loss_yen=995, stop_order=True)
+        self.assertEqual(out["losses"][0]["yen"], -1000)
+        text = "\n".join(buy_check.lines(out, None, []))
+        self.assertIn("許容損失額", text)
+        self.assertIn("逆指値 321円", text)
+        self.assertNotIn("引けで判定", text)
+
     def test_numbers(self):
         out = buy_check.check("58570", "ARE HD", 30, Decimal(3400), Decimal(400_000),
                               [held("40440", 300_000), held("19610", 100_000)], -8.0, self.RULES, "buy")

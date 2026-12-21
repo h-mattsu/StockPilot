@@ -194,6 +194,10 @@ class WatchPageTest(TestCase):
         # The ordinary one first, then at most two deep ones; they share the account's slots (order_plan).
         self.assertEqual([(o["code"], o["limit"], o["until"]) for o in wp.offers(rows)],
                          [("10000", 990, "3営業日目の引け"), ("20000", 930, "当日の引け"), ("30000", 930, "当日の引け")])
+        deadlines = wp.new_deadline(wp.offers(rows)[:2], [date(2026, 12, d) for d in (18, 21, 22)])
+        self.assertIn("12/18（金）の引け（買った当日。持ち越さない） N20000", deadlines)
+        self.assertIn("12/22（火）の引け（買付日を含む3営業日目） N10000", deadlines)
+        self.assertNotIn("N30000", deadlines)
         self.assertIn("| 2 | N20000（2000） | 条件達成・値動き大（別の表へ） | 1,000円 | — |", text)
         self.assertIn("| 5 | N50000（5000） | 待つ（値動き大） | 1,000円 | — |", text)
         self.assertIn("| N30000（3000）<br>終値 1,000円<br>値幅 4.0% | **条件を満たす** | **930円**<br>−7.0% | 2% | "
@@ -321,11 +325,11 @@ class WatchPageTest(TestCase):
                         {"10000": bars([3540.0] * 61, low_gap=0.015)})
         text = wp.lead("2026-12-17", rows, 1, [date(2026, 12, 18), date(2026, 12, 21), date(2026, 12, 22)])
         self.assertIn("**注文対象日** 12/18（金）", text)
-        self.assertEqual(wp.new_deadline(rows, [date(2026, 12, 18), date(2026, 12, 21), date(2026, 12, 22)]),
+        self.assertEqual(wp.new_deadline(wp.offers(rows), [date(2026, 12, 18), date(2026, 12, 21), date(2026, 12, 22)]),
                          "12/22（火）の引け（買付日を含む3営業日目）")
-        self.assertEqual(wp.new_deadline(rows, [date(2026, 12, 18)]), "未確認")
+        self.assertEqual(wp.new_deadline(wp.offers(rows), [date(2026, 12, 18)]), "未確認")
         rows[0]["plan"] = dict(rows[0]["plan"], max_sessions=1)
-        self.assertIn("12/18（金）の引け（買った当日。持ち越さない）", wp.new_deadline(rows, [date(2026, 12, 18)]))
+        self.assertIn("12/18（金）の引け（買った当日。持ち越さない）", wp.new_deadline(wp.offers(rows), [date(2026, 12, 18)]))
         self.assertIn("100株は上限超え", "\n".join(wp.body(rows)))
 
     def test_evening_and_morning_keep_the_same_page_sections_and_orders(self):
@@ -373,7 +377,7 @@ class WatchPageTest(TestCase):
         self.assertIn("同時に出す買い注文は3銘柄まで（深い指値も含む）", text)
         self.assertEqual([(o["code"], o["limit"], o["stop"], o["until"]) for o in wp.offers(rows, -3.4)],
                          [("10000", 960, 931, "当日の引け")])  # that morning's limit, not the ordinary 990
-        self.assertIn("（買った当日。持ち越さない）", wp.new_deadline(rows, [date(2026, 12, 18)], -3.4))
+        self.assertIn("（買った当日。持ち越さない）", wp.new_deadline(wp.offers(rows, -3.4), [date(2026, 12, 18)]))
         self.assertLess(text.index("## 米国急落の朝の指値"), text.index("## 監視銘柄と指値"))
         section = text[text.index("## 米国急落の朝の指値"):text.index("## 監視銘柄と指値")]
         self.assertIn("| **N10000（1000）**<br>終値 1,000円 | **960円**<br>−4.0% | 931円 | 96,000円 |", section)

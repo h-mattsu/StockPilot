@@ -94,9 +94,10 @@ class OrderPlanTest(TestCase):
 
     def test_resting_orders_take_slots_and_are_not_subtracted_twice(self):
         # The broker already took 200,000 out of the buying power: it stays part of the account, not of the free money.
-        plan = make(funds=funds(800_000, open_buys=2, open_yen=200_000))
+        buys = [resting("11110", 1000), resting("22220", 1000)]
+        plan = make(funds=funds(800_000, open_buys=2, open_yen=200_000), buys=buys)
         self.assertEqual((plan["slots"], codes(plan), plan["cash_after"]), (2, ["84250", "79840"], 800_000 - 222_700))
-        cash = make(funds=funds(1_000_000, basis="cash", open_buys=2, open_yen=200_000))
+        cash = make(funds=funds(1_000_000, basis="cash", open_buys=2, open_yen=200_000), buys=buys)
         self.assertEqual((cash["cash_after"], cash["cash_after_pct"]), (plan["cash_after"], plan["cash_after_pct"]))
         # A buy of the CSV placed before the record is in it; one placed after is not, and is taken off once.
         known = make(funds=funds(800_000, open_buys=1, open_yen=200_000), buys=[resting("97570", 2000)])
@@ -107,6 +108,37 @@ class OrderPlanTest(TestCase):
         blind = make(buys=[resting("84250", 1353)])
         self.assertEqual((blind["slots"], codes(blind)), (3, ["79840", "84100", "27300"]))
         self.assertEqual(why(blind)["84250"], "もう買い注文が出ている")
+
+    def test_unknown_or_conflicting_resting_orders_are_not_orderable(self):
+        record = funds(800_000, open_buys=1, open_yen=200_000)
+        for buys in ([], [resting("11110", 1000)], [resting("11110", None)],
+                     [resting("11110", 1000), resting("22220", 1000)]):
+            plan = make(funds=record, buys=buys)
+            self.assertEqual(plan["status"], "unconfirmed")
+            self.assertIsNone(plan["cash_after"])
+        self.assertRaises(ValueError, funds, 800_000, open_yen=1)
+
+    def test_fills_invalidate_the_record_until_confirmed_again(self):
+        order = dict(resting("22220", 4000), live=False, filled=100)
+        after = op.purchase_snapshot([order], [], TARGET)
+        plan = make(800_000, purchases=after, now=at(2026, 12, 21, 10, 0))
+        self.assertEqual((plan["status"], plan["cash_after"]), ("unconfirmed", None))
+        record = dict(funds(400_000, at(2026, 12, 21, 10, 0)), purchases=after)
+        plan = make(funds=record, held=[("22220", 400_000)], purchases=after, now=at(2026, 12, 21, 10, 1))
+        self.assertEqual((plan["status"], plan["cash_after"]), ("ready", 177_300))
+        partial = op.purchase_snapshot([dict(order, live=True, filled=50)], [], TARGET)
+        self.assertEqual(make(800_000, purchases=partial)["status"], "unconfirmed")
+        carried = dict(order, at=datetime(2026, 12, 18, 18), expires=None, file="stockorder(JP)_20261221.csv")
+        self.assertTrue(op.purchase_snapshot([carried], [], TARGET)["fills"])
+
+    def test_unlimited_shares_and_the_actual_stop_loss_of_a_lot(self):
+        rules = dict(RULES, max_shares=None)
+        candidates = [dict(offer("11110", 1980, 1920), max_loss_yen=1000),
+                      dict(offer("22220", 1980, 1920), max_loss_yen=6000)]
+        plan = op.make(candidates, rules, [], [], funds(800_000), DAY, TARGET, NOW)
+        self.assertEqual(codes(plan), ["22220"])
+        self.assertEqual(plan["loss"], 6000)
+        self.assertIn("許容損失額", why(plan)["11110"])
 
     def test_only_waiting_unexpired_buys_rest(self):
         found = op.live_buys([resting("1", 1), resting("2", 1, expires=DAY), resting("3", 1, live=False),
@@ -169,6 +201,10 @@ class OrderPlanTest(TestCase):
         self.assertEqual(run("--buying-power", "800000", "--open-buys", "1", "--open-buys-yen", "87400",
                              "--at", "2026-12-21T07:30:00+09:00"), 0)
         self.assertEqual(op.load_funds(path), funds(800_000, open_buys=1, open_yen=87_400))
+        with patch("stockpilot.trade_log.load", return_value=([dict(resting("22220", 1000), filled=50)], [])):
+            self.assertEqual(run("--buying-power", "750000", "--open-buys", "1", "--open-buys-yen", "50000",
+                                 "--at", "2026-12-21T10:30:00+09:00", "--file", str(path.parent / "empty.json")), 0)
+        self.assertEqual(op.load_funds(path)["purchases"]["fills"], [["22220", "2026-12-21T07:00:00", "", 50]])
         self.assertRaises(SystemExit, run, "--buying-power", "800000")  # the resting orders were not told
         self.assertRaises(SystemExit, run, "--open-buys", "0", "--cash", "1", "--buying-power", "1")
 
@@ -198,13 +234,42 @@ class WholePageTest(TestCase):
     def write(self, name, value):
         (self.dir / name).write_text(json.dumps(value, ensure_ascii=False))
 
-    def page(self):
+    def page(self, made=at(2026, 12, 20, 22, 0)):
         sessions = [date(2026, 12, d) for d in (18, 21, 22, 23)]
         with patch.object(wp, "recent_bars", lambda *a, **k: self.bars):
-            path = wp.make(self.dir, self.dir / "watchlist.json", None, DAY, self.dir / "out", self.dir / "supply", at(2026, 12, 20, 22, 0),
+            path = wp.make(self.dir, self.dir / "watchlist.json", None, DAY, self.dir / "out", self.dir / "supply", made,
                            sessions[1:], holdings_path=self.dir / "holdings.json", broker_dir=self.dir,
                            funds_path=self.dir / "funds.json", sessions=sessions)
         return path.read_text()
+
+    def test_coverage_and_loss_limits_are_checked_on_the_finished_page(self):
+        op.save_funds(self.dir / "funds.json", funds(1_000_000))
+        saved = dict(date=str(TARGET), previous_session=str(DAY), checked_at=NOW.isoformat(), status="ok",
+                     codes=[c[:4] for c in self.codes], names={}, held=[], rows={}, unread=[], failed={})
+        self.write("2026-12-21-disclosures.json", saved)
+        page = self.page(NOW)
+        self.assertIn("開示未確認の銘柄 8020", page)
+        self.assertNotIn("今日出せる新しい買い注文", page)
+        saved["codes"].append("8020")
+        saved["held"].append("8020")
+        self.write("2026-12-21-disclosures.json", saved)
+        self.assertIn("今日出せる新しい買い注文：4銘柄", self.page(NOW))
+        watch = json.loads((self.dir / "watchlist.json").read_text())
+        watch["rules"]["max_shares"] = None
+        for entry in watch["entries"]:
+            entry["max_loss_yen"] = 1000
+        self.write("watchlist.json", watch)
+        page = self.page(NOW)
+        self.assertNotIn("今日出せる新しい買い注文", page)
+        self.assertIn("許容損失額を超える 6銘柄", page)
+
+    def test_a_position_only_in_the_csv_still_takes_a_slot(self):
+        self.write("holdings.json", dict(positions=[]))
+        with patch("stockpilot.trade_log.match", return_value=([], [dict(code="8020", name="兼松", shares=100)])):
+            page = self.page()
+        self.assertIn("注文CSVと保有記録の照合が必要", page)
+        self.assertNotIn("個別株なし", page)
+        self.assertIn("枠だけなら最大4銘柄", page)
 
     def test_from_the_files(self):
         text = self.page()

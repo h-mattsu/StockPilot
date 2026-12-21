@@ -55,7 +55,7 @@ from math import floor
 from pathlib import Path
 import json
 
-from . import held_today, morning_news, order_plan
+from . import daily_picks, held_today, morning_news, order_plan
 
 CRASH_DEPTHS = (0.04, 0.05)  # the limits after an S&P 500 night of -3% or worse (us_overnight.deep_limits, seen data)
 CRASH_FILLS = 3  # at most this many purchases, so this many orders at once, on such a day (the user, 2026-12-20; not measured)
@@ -239,7 +239,7 @@ TIGHT_STOP = -2.0  # shown beside the plan's stop for comparison (the user, 2026
 REACH_MULTIPLES = {"上げる": {50: 0.335, 30: 0.553, 10: 0.953}, "目安": {50: 0.327, 30: 0.529, 10: 0.957},
                    "下げる": {50: 0.344, 30: 0.587, 10: 1.137}}
 BEST_SHARE = 50  # the standard take-profit: reached on half of the fills (the user, 2026-12-21; 30 from 2026-12-20)
-MEASURED_PLAN = dict(target_pct=0.5, stop_pct=-3.0, max_sessions=3)  # the standard plan (daily_picks.DEFAULT_PLAN): its entries get the three sell prices
+MEASURED_PLAN = {k: daily_picks.DEFAULT_PLAN[k] for k in ("target_pct", "stop_pct", "max_sessions")}
 # In % of the fills at the suggested limit, held to the day's close and to the third session's: the same sell prices
 # reached before the -3% stop, and the stops touched (docs/analysis/mini-swing/reach-days.json, seen data).
 REACH_DAY1, REACH_DAY3 = {50: 50, 30: 32, 10: 11}, {50: 77, 30: 66, 10: 44}
@@ -349,7 +349,7 @@ def build(report, watch_entries, bars, screen_rank=None, waiting=None):
                    next_earnings=r.get("next_earnings"), earnings_in_plan=r.get("earnings_in_plan"),
                    earnings_announced=r.get("earnings_announced"),
                    disclosures=r.get("disclosures", []), plan=r["plan"], size=r.get("size"), note=entry.get("note"),
-                   cancel_terms=entry.get("cancel", {}), fill_days=days,
+                   cancel_terms=entry.get("cancel", {}), fill_days=days, max_loss_yen=entry.get("max_loss_yen"),
                    waiting=morning_news.results_reason(r.get("disclosures"), report.get("date"))
                    or (waiting(r["code"]) if waiting else None))
         if close is None:
@@ -443,14 +443,22 @@ def short_day(d):
     return f"{d.month}/{d.day}（{WEEKDAYS[d.weekday()]}）"
 
 
-def new_deadline(rows, next_sessions, crash=None):
-    """The last session of a purchase on the next session, under the plan most candidates share."""
-    held_days = [r["plan"]["max_sessions"] for r in rows if is_candidate(r)] or [1]
-    hold = 1 if crash is not None else max(held_days, key=held_days.count)
-    if not next_sessions or len(next_sessions) < hold:
-        return "未確認"
-    return f"{short_day(next_sessions[hold - 1])}の引け" + ("（買った当日。持ち越さない）" if hold == 1
-                                                       else f"（買付日を含む{hold}営業日目）")
+def new_deadline(orders, next_sessions):
+    """Group only the selected orders by their actual holding period, including same-day exits."""
+    groups = {}
+    for order in orders:
+        groups.setdefault(order["sessions"], []).append(order["name"])
+    deadlines = []
+    for hold, names in sorted(groups.items()):
+        if not next_sessions or len(next_sessions) < hold:
+            when = "未確認"
+        else:
+            when = f"{short_day(next_sessions[hold - 1])}の引け"
+        duration = "買った当日。持ち越さない" if hold == 1 else f"買付日を含む{hold}営業日目"
+        if len(groups) == 1:
+            return f"{when}（{duration}）" if when != "未確認" else when
+        deadlines.append(f"{when}（{duration}） {'・'.join(names)}")
+    return " ／ ".join(deadlines)
 
 
 def lead(day, rows, slots_free=None, next_sessions=None, news=None, crash=None, surge=None):
@@ -487,16 +495,17 @@ def offers(rows, crash=None):
         if crash is None:
             hold = r["plan"]["max_sessions"]
             out.append(dict(code=r["code"], name=label(r), limit=x["price"], stop=x["stop"],
+                            sessions=hold, max_loss_yen=r.get("max_loss_yen"),
                             target=x["sells"].get(BEST_SHARE) or x.get("target"),
                             until="当日の引け" if hold == 1 else f"{hold}営業日目の引け"))
             continue
         price = crash_price(r, CRASH_DEPTHS[0])
         out.append(dict(code=r["code"], name=label(r), limit=price, stop=plan_prices(price, dict(stop_pct=-3.0))[1],
-                        target=None, until="当日の引け"))
+                        target=None, sessions=1, max_loss_yen=r.get("max_loss_yen"), until="当日の引け"))
     for r in deep_choice(rows)[:DEEP_MAX]:
         price = r["deep"]["price"]
         out.append(dict(code=r["code"], name=label(r), limit=price, stop=plan_prices(price, r["plan"])[1], target=None,
-                        until="当日の引け", kind="（深い指値）"))
+                        sessions=1, max_loss_yen=r.get("max_loss_yen"), until="当日の引け", kind="（深い指値）"))
     return out
 
 
@@ -913,17 +922,20 @@ def earnings_from_cache(supply_root, code, day, days=400):
 REACHED = ("plan_target", "plan_target_limit", "plan_stop", "plan_stop_order", "sell_rule", "price_missing")
 
 
-def disclosure_checks(checked):
+def disclosure_checks(checked, missing=()):
     """What the disclosures still ask before an order (the morning's check is the user's rule, 2026-12-19)."""
     if checked is None:
         return ["朝の開示確認がまだです（取引日の7:00と8:40に自動で確認）"]
+    checks = []
     if checked["status"] != "ok":
-        return ["今朝の開示を確認できていません。TDnetを自分で確かめるまで注文しない"]
-    return []
+        checks.append("今朝の開示を確認できていません。TDnetを自分で確かめるまで注文しない")
+    if missing:
+        checks.append("開示未確認の銘柄 " + "・".join(sorted(missing)) + "。開示を再確認するまで注文しない")
+    return checks
 
 
 def book_now(report, holdings_path, broker_dir):
-    """``(open positions, orders, day of the newest CSV, what does not fit)``: the user's files as they are now, or
+    """``(open positions, orders, day of the newest CSV, discrepancies, all held codes)``: the user's files as they are now, or
     the report's positions when no holdings file is given."""
     from . import holdings, trade_log
 
@@ -933,15 +945,18 @@ def book_now(report, holdings_path, broker_dir):
         positions = [holdings.Position.from_json(dict({k: p.get(k) for k in ("code", "name", "shares", "bought_on", "plan")},
                                                       price=p.get("entry_adjusted")))
                      for p in report.get("positions", []) if not p.get("sold_on")]
-    if not broker_dir:
-        return positions, [], None, []
-    orders, files = trade_log.load(broker_dir)
-    if not files:
-        return positions, [], None, []
+    orders, files = trade_log.load(broker_dir) if broker_dir else ([], [])
     held = {p.code[:4] for p in positions}
-    unknown = [f"{p['name']}（{p['code'][:4]}）" for p in trade_log.match(orders)[1] if p["code"][:4] not in held]
+    broker_held = trade_log.match(orders)[1]
+    unknown = [f"{p['name']}（{p['code'][:4]}）" for p in broker_held if p["code"][:4] not in held]
     gaps = [f"注文CSVでは{'・'.join(unknown)}も保有中です。アプリの保有の記録と合っていません"] if unknown else []
-    return positions, orders, max(trade_log.file_day(f) for f in files), gaps
+    for p in broker_held:
+        code = p["code"][:4]
+        shares = sum(x.shares for x in positions if x.code[:4] == code)
+        if shares and shares != p["shares"]:
+            gaps.append(f"{code}の株数が注文CSVと保有記録で違います（{p['shares']:g}株・{shares}株）")
+    held.update(p["code"][:4] for p in broker_held)
+    return positions, orders, max((trade_log.file_day(f) for f in files), default=None), gaps, held
 
 
 def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/supply", made=None, next_sessions=None,
@@ -960,19 +975,17 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
     from . import watchlist as watch
     from .holdings import ACTIONS
 
-    positions, orders, csv_day, gaps = book_now(report, holdings_path, broker_dir)
+    positions, orders, csv_day, gaps, held_codes = book_now(report, holdings_path, broker_dir)
     rules = watch.load(watchlist_path)[0]
-    slots = rules["max_names"] - len({p.code for p in positions})
+    slots = max(0, rules["max_names"] - len(held_codes))
     found = current_rows(report, watchlist_path, bars, day, supply_root, dates)
     for row in found:  # a purchase or sale recorded after the evening check changes who is held and whether a slot is free
-        if row["code"] in {p.code for p in positions}:
+        if row["code"][:4] in held_codes:
             row["status"] = "held"
         elif row["status"] in ("buy", "buy_no_slot"):
             row["status"] = "buy" if slots > 0 else "buy_no_slot"
     live = dict(report, watchlist=dict(report["watchlist"], entries=found))
     active = [e for e in entries if not e.get("removed_on")]
-    from . import daily_picks
-
     top = daily_picks.load(reports_dir, day) or {}
     from . import watch_fill
 
@@ -998,22 +1011,31 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
     made_line = stamp(made, preopen or checked, order_day)
     target = Path(out_dir) / f"{day}.md"
     crash = watch_market.crash(preopen, order_day)
-    values = {(p["code"], p["bought_on"]): p.get("value_yen") for p in report.get("positions", [])}
-    worth = lambda p: values.get((p.code, str(p.bought_on))) or (float(p.price * p.shares) if p.price is not None else None)
-    plan = order_plan.make(offers(rows, crash), rules, [(p.code, worth(p)) for p in positions],
+    values = {(p["code"], p["bought_on"], p["shares"]): p.get("value_yen") for p in report.get("positions", [])}
+    worth = lambda p: values.get((p.code, str(p.bought_on), p.shares)) or (float(p.price * p.shares) if p.price is not None else None)
+    held = [(p.code, worth(p)) for p in positions]
+    held.extend((code, None) for code in sorted(held_codes - {p.code[:4] for p in positions}))
+    plan = order_plan.make(offers(rows, crash), rules, held,
                            order_plan.live_buys(orders, order_day or day), order_plan.load_funds(funds_path) if funds_path else None,
-                           day, order_day, made, CRASH_FILLS if crash is not None else None, gaps)
+                           day, order_day, made, CRASH_FILLS if crash is not None else None, gaps,
+                           purchases=order_plan.purchase_snapshot(orders, positions, order_day) if order_day else None)
     touched = [f"{held_today.label(p['name'], p['code'])}：{ACTIONS[a]}" for p in report.get("positions", [])
                for a in p.get("alerts", []) if a in REACHED and p["code"] in {x.code for x in positions}]
-    cards, checks = held_today.cards(positions, order_day, sessions, orders, csv_day), disclosure_checks(checked)
-    today = ["## 今日のまとめ", "", held_today.digest(cards), *order_plan.digest(plan, checks), ""] \
-        + held_today.lines(cards, order_day, touched) \
-        + order_plan.lines(plan, short_day(order_day) if order_day else "注文日は未確認", new_deadline(rows, next_sessions, crash),
+    cards = held_today.cards(positions, order_day, sessions, orders, csv_day)
+    wanted = held_codes | {e["code"][:4] for e in active}
+    missing = wanted - set(checked["codes"]) if checked else set()
+    if checked:
+        missing.update(held_codes.intersection(checked["unread"]))
+        missing.update(held_codes - set(checked["held"]))
+    checks = disclosure_checks(checked, missing)
+    today = ["## 今日のまとめ", "", held_today.digest(cards, gaps), *order_plan.digest(plan, checks), ""] \
+        + held_today.lines(cards, order_day, [*gaps, *touched]) \
+        + order_plan.lines(plan, short_day(order_day) if order_day else "注文日は未確認", new_deadline(plan["orders"], next_sessions),
                            checks)
 
     rendered = lines(day, rows, slots, market, made_line, next_sessions, history,
                      morning_news.summary(checked), crash, watch_market.surge(preopen, order_day),
-                     morning_news.banner(checked, report, next_sessions, [e["code"] for e in active]), today)
+                     morning_news.banner(checked, report, next_sessions, wanted, missing), today)
     publish(target, "\n".join(rendered) + "\n")
     publish(Path(out_dir) / f"{day}-doc.md", "\n".join(rendered[2:]) + "\n")
     return target
