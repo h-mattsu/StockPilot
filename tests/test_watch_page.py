@@ -33,10 +33,10 @@ class ReachSellsTest(TestCase):
         entry = dict(row("10000", "buy", 1000.0, met), plan=dict(target_pct=1.0, stop_pct=-3.0, max_sessions=3))
         rows = wp.build(dict(watchlist=dict(slots_free=1, entries=[entry])), [], {"10000": bars([1000.0] * 61, low_gap=0.015)})
         table = wp.buy_table([(1, rows[0])])
-        self.assertIn("| 5割で届く<br>売値<br>全銘柄計<br>当日50%<br>3日目まで77% | 3割で届く<br>売値（標準）<br>全銘柄計<br>当日32%<br>3日目まで66% | 1割で届く<br>売値<br>全銘柄計<br>当日11%<br>3日目まで44% | 損切り<br>−2%<br>この銘柄 | 損切り<br>−3%（基本）<br>この銘柄 |", table[0])
-        # Bought at 990, daily range 2.5%: +0.82%, +1.32% and +2.39%, down to the tick.
-        self.assertIn("終値 1,000円<br>標準の注文例<br>買い 990円<br>売り 1,003円 | ", table[2])
-        self.assertIn("**目安 990円**<br>−1.0% | 100% | 998円<br>+0.8% | **1,003円**<br>+1.3% | 1,013円<br>+2.3% | 970円", "\n".join(table))
+        self.assertIn("| 5割で届く<br>売値（標準）<br>全銘柄計<br>当日50%<br>3日目まで77% | 3割で届く<br>売値<br>全銘柄計<br>当日32%<br>3日目まで66% | 1割で届く<br>売値<br>全銘柄計<br>当日11%<br>3日目まで44% | 損切り<br>−2%<br>この銘柄 | 損切り<br>−3%（基本）<br>この銘柄 |", table[0])
+        # Bought at 990, daily range 2.5%: +0.82%, +1.32% and +2.39%, down to the tick; the standard is the first.
+        self.assertIn("終値 1,000円<br>標準の注文例<br>買い 990円<br>売り 998円 | ", table[2])
+        self.assertIn("**目安 990円**<br>−1.0% | 100% | **998円**<br>+0.8% | 1,003円<br>+1.3% | 1,013円<br>+2.3% | 970円", "\n".join(table))
 
     def test_shares_by_session_are_the_measured_ones(self):
         found = json.loads((Path(wp.__file__).parent.parent / "docs/analysis/mini-swing/reach-days.json").read_text())
@@ -46,7 +46,7 @@ class ReachSellsTest(TestCase):
         for n, day in enumerate(("1", "3")):
             self.assertEqual({k: v[n] for k, v in wp.TOUCHED.items()}, {float(k): round(v) for k, v in days[day]["touched"].items()})
         guide = "\n".join(wp.SELL_GUIDE)
-        for day, name in (("1", "当日の引けで売る"), ("3", "3営業日目の引けまで待つ")):
+        for day, name in (("1", "3割で届く売値・当日の引け"), ("3", "3割で届く売値・3営業日目の引けまで待つ")):
             sale = days[day]["sale"]
             mean = f"{sale['mean_pct']:+.2f}".replace("-", "−")
             self.assertIn(f"| {name} | {sale['win_pct']:.0f}% | {sale['loss_3_pct']:.0f}% | {mean}% | −{-sale['worst_pct']:.1f}% |", guide)
@@ -84,13 +84,13 @@ class WatchPageTest(TestCase):
         self.assertEqual(rows[2]["pick"]["price"], 960)
         text = "\n".join(wp.lines("2026-12-17", rows, 3))
         self.assertIn("**終値条件を満たした** 1銘柄", text)
-        self.assertIn("| 5割で届く<br>売値<br>全銘柄計<br>当日50%<br>3日目まで77% | 3割で届く<br>売値（標準）<br>全銘柄計<br>当日32%<br>3日目まで66% | 1割で届く<br>売値<br>全銘柄計<br>当日11%<br>3日目まで44% | 損切り<br>−2%<br>この銘柄 | 損切り<br>−5%（基本）<br>この銘柄 |", text)
+        self.assertIn("| 5割で届く<br>売値（標準）<br>全銘柄計<br>当日50%<br>3日目まで77% | 3割で届く<br>売値<br>全銘柄計<br>当日32%<br>3日目まで66% | 1割で届く<br>売値<br>全銘柄計<br>当日11%<br>3日目まで44% | 損切り<br>−2%<br>この銘柄 | 損切り<br>−5%（基本）<br>この銘柄 |", text)
         stock = "| **1 N20000（2000）**<br>終値条件を満たした<br>終値 1,000円 | "
-        self.assertIn(stock + "**目安 990円**<br>−1.0% | 100% | — | **1,019円**<br>自分の決まり +3% | — | "
+        self.assertIn(stock + "**目安 990円**<br>−1.0% | 100% | **1,019円**<br>自分の決まり +3% | — | — | "
                       "970円<br>過去58回中<br>0回 損切り | **940円**<br>過去58回中<br>0回 損切り |", text)
         # A row for each buy limit, sold from its own price: +3% of 995 is 1,024.
-        self.assertIn(stock + "上げる 995円<br>−0.5% | 100% | — | **1,024円**<br>", text)
-        self.assertIn(stock + "下げる 985円<br>−1.5% | 0% | — | **1,014円**<br>", text)
+        self.assertIn(stock + "上げる 995円<br>−0.5% | 100% | **1,024円**<br>自分の決まり +3% | — | — | ", text)
+        self.assertIn(stock + "下げる 985円<br>−1.5% | 0% | **1,014円**<br>自分の決まり +3% | — | — | ", text)
         self.assertIn("**今は買い注文を置かない4銘柄**", text)
         self.assertIn("| 3 | N10000（1000） | 待つ | 1,000円 | 960円（−4.0%） | 0% |", text)
         for n in range(1, 6):  # every stock of the list is there
@@ -339,7 +339,7 @@ class WatchPageTest(TestCase):
         self.assertEqual(morning[2], "**朝版** ／ 更新 2026-12-18 07:02 JST")
         sections = [line for line in evening if line.startswith("## ")]
         self.assertEqual(sections, [line for line in morning if line.startswith("## ")])
-        order = [sections.index(x) for x in ("## 監視銘柄と指値", "## 指値ごとのシミュレーション（過去60日で買えていたら）", "## 買えた後の売り方（3営業日目の引けまで）",
+        order = [sections.index(x) for x in ("## 監視銘柄と指値", "## 指値ごとのシミュレーション（過去60日で買えていたら）", "## 買えた後の売り方（その日のうちに売り終える）",
                                              "## 深い指値・当日売り（値動きの大きい銘柄）", "## 買う条件・やめる理由・メモ")]
         self.assertEqual(order, sorted(order))
         self.assertEqual(evening[evening.index("## 監視銘柄と指値"):], morning[morning.index("## 監視銘柄と指値"):])

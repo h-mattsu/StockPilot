@@ -25,10 +25,10 @@ RESERVE = 20  # places 21-40, kept to fill the watchlist (``watch_fill``)
 # Since 2026-12-20 (the user's choice) an unsold purchase waits until the 3rd session's close, the day of the purchase
 # being the first; from 2026-12-19 it was sold at that day's close, before that +3% / -5% / the 3rd session's close. Not
 # validated: waiting reaches the sell price more often and the -3% stop more often (reach-days.json, seen data).
-DEFAULT_PLAN = dict(target_pct=1.0, target_limit=True, stop_pct=-3.0, stop_order=True, max_sessions=3, exit_close=True)
+DEFAULT_PLAN = dict(target_pct=0.5, target_limit=True, stop_pct=-3.0, stop_order=True, max_sessions=1, exit_close=True)
 NOTE = ("自動の上位20は毎日の候補スクリーニング（v2、100株が1銘柄の上限以内、1業種2銘柄まで）の参考の一覧で、ここから直接は買わない。"
         "監視リストは、同じスクリーニングの対象から、業績（予想ROEと会社予想の修正）と下がりにくさで選ぶ（watch_fill、利用者が2026-12-19に決定）。"
-        "売りの条件（+1% の指値・−3% の逆指値・3営業日目の引け。ページの利益確定は「3割で届く売値」）は、利用者が選んだもので、平均の利益が出ることは確かめられていない。"
+        "売りの条件（+0.5% の指値・−3% の逆指値・当日の引け。ページの利益確定は「5割で届く売値」）は、利用者が選んだもので、平均の利益が出ることは確かめられていない。"
         "買う前に悪い材料がないかを確かめる。空売りの大口報告が対象の上位20%の銘柄は外している（mini-swing-v2）")
 SHORT_RULE = "mini-swing-v2"
 SHORT_DAYS = 90
