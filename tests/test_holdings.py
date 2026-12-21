@@ -75,7 +75,7 @@ class HoldingsTest(TestCase):
         self.assertEqual(report["top20"]["picks"], [])  # the top 20 is a reference: only watched stocks are bought
         text = (self.dir / "reports" / f"{DAY}.md").read_text()
         self.assertIn("## 自動の上位20", text)
-        self.assertIn("「今日の注文案」だけを見る", text)
+        self.assertIn("「今日のまとめ」だけを見る", text)
         row = lambda code, first: dict(code=code, name="N", status="buy", reasons=[first], plan=dict(stop_pct=-3.0), breaks=[],
                                        cancel=[], disclosures=[], conditions=[], size=None, close=1000.0)
         report["watchlist"] = dict(entries=[row("99990", "自動：x"), row("99980", "自動：y"), row("99970", "自分で")])

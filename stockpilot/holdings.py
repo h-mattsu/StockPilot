@@ -322,11 +322,11 @@ def action_lines(report, morning=False):
             automatic.append(name)
         elif row["status"] == "buy":
             stop = f"。ただし先に「{'・'.join(row['breaks'])}」が起きていないか確かめる" if row["breaks"] else ""
-            out.append(f"監視の{name}：終値の条件を満たした（候補。出す注文は監視リストのページの「今日の注文案」だけ）{stop}")
+            out.append(f"監視の{name}：終値の条件を満たした（候補。出す注文は監視リストのページの「今日のまとめ」だけ）{stop}")
         elif row["status"] == "cancel":
             out.append(f"監視の{name}：監視をやめる条件に該当（{'・'.join(row['cancel'])}）")
     if automatic:
-        out.append(f"監視の自動の銘柄のうち{len(automatic)}銘柄が、終値の条件を満たした（候補）。出す注文はページの「今日の注文案」だけ")
+        out.append(f"監視の自動の銘柄のうち{len(automatic)}銘柄が、終値の条件を満たした（候補）。出す注文はページの「今日のまとめ」だけ")
     return out
 
 

@@ -228,7 +228,7 @@ def preopen_lines(view, actions):
         out += [f"- {a}" for a in actions] or ["- なし"]
     if view.get("held") is not None:
         out += ["", "## 保有株：今日すること"] + ([f"- {t}" for t in view["held"]] or ["- 保有中の個別株はない"])
-    out += ["", "新しい買いの注文は、ここには出さない。監視リストのページの「今日の注文案」だけを見る。", "", f"注：{view['note']}"]
+    out += ["", "新しい買いの注文は、ここには出さない。監視リストのページの「今日のまとめ」だけを見る。", "", f"注：{view['note']}"]
     return out
 
 

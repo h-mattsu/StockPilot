@@ -234,9 +234,9 @@ class WholePageTest(TestCase):
     def write(self, name, value):
         (self.dir / name).write_text(json.dumps(value, ensure_ascii=False))
 
-    def page(self, made=at(2026, 12, 20, 22, 0)):
+    def page(self, made=at(2026, 12, 20, 22, 0), sections=True):
         sessions = [date(2026, 12, d) for d in (18, 21, 22, 23)]
-        with patch.object(wp, "recent_bars", lambda *a, **k: self.bars):
+        with patch.object(wp, "recent_bars", lambda *a, **k: self.bars), patch.object(wp, "ORDER_SECTIONS", sections):
             path = wp.make(self.dir, self.dir / "watchlist.json", None, DAY, self.dir / "out", self.dir / "supply", made,
                            sessions[1:], holdings_path=self.dir / "holdings.json", broker_dir=self.dir,
                            funds_path=self.dir / "funds.json", sessions=sessions)
@@ -270,6 +270,14 @@ class WholePageTest(TestCase):
         self.assertIn("注文CSVと保有記録の照合が必要", page)
         self.assertNotIn("個別株なし", page)
         self.assertIn("枠だけなら最大4銘柄", page)
+
+    def test_the_page_leaves_off_the_holdings_and_order_sections(self):
+        text = self.page(sections=False)
+        self.assertNotIn("## 保有株：先にすること", text)
+        self.assertNotIn("## 今日の注文案", text)
+        brief = text.split("## 今日のまとめ")[1].split("## この版の前提")[0]
+        self.assertIn("- **保有** 兼松（8020）：期限12/22（火）。売り注文が有効か確かめる\n", brief)
+        self.assertIn("枠だけなら最大4銘柄", brief)
 
     def test_from_the_files(self):
         text = self.page()

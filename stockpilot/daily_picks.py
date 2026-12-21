@@ -156,7 +156,7 @@ def plan_text(plan):
 def lines(sec):
     out = [f"## 次の取引日の買い注文（この時点の空き {sec['free_slots']}枠）",
            "- ここには銘柄を出さない。監視リストはこの後に入れ替わることがあり、出してよい注文は枠・現金・出ている注文で変わるため、"
-           "監視リストのページの「今日の注文案」だけを見る"]
+           "監視リストのページの「今日のまとめ」だけを見る"]
     out += ["", f"## 自動の上位20（{sec['as_of']} の終値、毎日入れ替え）"]
     for r in sec["entries"]:
         per = "—" if r["forward_per"] is None else f"{r['forward_per']:.1f}"

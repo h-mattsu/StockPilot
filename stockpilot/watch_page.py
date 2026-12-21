@@ -238,6 +238,9 @@ TIGHT_STOP = -2.0  # shown beside the plan's stop for comparison (the user, 2026
 # by the kind of buy limit, on minute bars (mini-swing-v10, 2024-12-20 to 2026-11-30).
 REACH_MULTIPLES = {"上げる": {50: 0.335, 30: 0.553, 10: 0.953}, "目安": {50: 0.327, 30: 0.529, 10: 0.957},
                    "下げる": {50: 0.344, 30: 0.587, 10: 1.137}}
+# The sections "保有株：先にすること" and "今日の注文案" are left off the page (the user, 2026-12-21); the summary at the
+# head still gives the holdings' deadlines and how many new orders fit.
+ORDER_SECTIONS = False
 BEST_SHARE = 50  # the standard take-profit: reached on half of the fills (the user, 2026-12-21; 30 from 2026-12-20)
 MEASURED_PLAN = {k: daily_picks.DEFAULT_PLAN[k] for k in ("target_pct", "stop_pct", "max_sessions")}
 # In % of the fills at the suggested limit, held to the day's close and to the third session's: the same sell prices
@@ -520,7 +523,7 @@ def crash_section(rows, crash):
         return []
     out = ["## 米国急落の朝の指値", "",
            f"前夜のS&P 500は{crash:+.2f}%でした。今日は下の「監視銘柄と指値」の値段ではなく、**終値の−4〜−5%の指値**を使います。",
-           f"- **同時に出す買い注文は{CRASH_FILLS}銘柄まで**（深い指値も数に入れます）。出す銘柄は上の「今日の注文案」で絞っています",
+           f"- **同時に出す買い注文は{CRASH_FILLS}銘柄まで**（深い指値も数に入れます）。出す銘柄数は上の「今日のまとめ」で絞っています",
            "- **1銘柄の買い注文は−4%か−5%のどちらか1つ**。届かなければ見送ります",
            "- **買えたら−3%の逆指値を置き、残ればその日の引けで売ります**。寄付きで指値より安く買えたら、買えた値段の−3%に置き直します", ""]
     found = [r for r in ordered(rows) if is_candidate(r)]
@@ -747,7 +750,7 @@ def deep_section(rows):
     such purchases in the past."""
     out = ["## 深い指値・当日売り（値動きの大きい銘柄）", "",
            f"1日の値幅が平均3%以上のリスクが高い銘柄は、終値の−{100 * DEEP_DEPTH:g}%の指値だけを候補にします。"
-           f"保有の枠・現金・注文数は普通の注文と同じものを使い、その中で**最大{DEEP_MAX}銘柄**まで（今日出せるかは一番上の「今日の注文案」）。**買えたら、その日の引けで売ります**。", ""]
+           f"保有の枠・現金・注文数は普通の注文と同じものを使い、その中で**最大{DEEP_MAX}銘柄**まで（今日出せるかは一番上の「今日のまとめ」）。**買えたら、その日の引けで売ります**。", ""]
     found = [r for r in ordered(rows) if r["group"] in (0, 1) and r.get("wide")]
     if not found:
         return out + ["今日の該当はありません。", ""]
@@ -788,14 +791,14 @@ def body(rows, market=(), history=()):
     rest = [(n, r) for n, r in numbered if not is_candidate(r)]
     out = list(market) + ["## 監視銘柄と指値", "",
                           "**並びは「下がりにくい順」で、もうかりやすい順ではありません**（自分で入れた銘柄と、条件の手前の銘柄はその後）。"
-                          "ここは候補の一覧で、全部は注文しません。出せる注文は一番上の「今日の注文案」です。", "",
+                          "ここは候補の一覧で、全部は注文しません。出せる注文の数は一番上の「今日のまとめ」です。", "",
                           *buy_table([(n, r) for n, r in numbered if is_candidate(r)]), ""]
     if rest:
         out += [f"**今は買い注文を置かない{len(rest)}銘柄**", "", *rest_table(rest), ""]
     out += [
         f"「先に指値を置く」は、終値が20日平均の下に来るのを待っている銘柄のうち、あと{100 * NEAR_MAX:g}%以内のものです。"
         "指値は20日平均より上にしないので、買えた時点で平均を下回っています。買える機会を増やすためのもので、成績が良くなる証明はありません。",
-        "「終値条件を満たした」は、買う条件を終値で満たしたという意味だけで、注文してよいという意味ではありません。注文は、保有枠・現金・出ている注文・開示を確かめた「今日の注文案」の分だけです。",
+        "「終値条件を満たした」は、買う条件を終値で満たしたという意味だけで、注文してよいという意味ではありません。注文は、保有枠・現金・出ている注文・開示を確かめた「今日のまとめ」の「新しい買い」の数だけです。",
         "候補の銘柄は、買いの指値ごとに「上げる・目安・下げる」の行があります（20日平均を超える「上げる」は出しません）。**1銘柄で置く買い注文はどれか1つ**で、迷ったら「目安」です。",
         "「目安」は過去60日で30%以上届いた中で一番安い値段です。届いた割合が25%未満（または不明）の銘柄は「届きにくい」とし、1日の値幅（高値と安値の差、20日平均）が0.5%未満の銘柄とともに候補から外します。",
         "「上げる」は、届かずに終わるより買いたい朝のための1段浅い指値（終値より上にはしない）と、過去60日で届いた割合です。"
@@ -1028,10 +1031,11 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
         missing.update(held_codes.intersection(checked["unread"]))
         missing.update(held_codes - set(checked["held"]))
     checks = disclosure_checks(checked, missing)
-    today = ["## 今日のまとめ", "", held_today.digest(cards, gaps), *order_plan.digest(plan, checks), ""] \
-        + held_today.lines(cards, order_day, [*gaps, *touched]) \
-        + order_plan.lines(plan, short_day(order_day) if order_day else "注文日は未確認", new_deadline(plan["orders"], next_sessions),
-                           checks)
+    today = ["## 今日のまとめ", "", held_today.digest(cards, gaps), *order_plan.digest(plan, checks), ""]
+    if ORDER_SECTIONS:
+        today += held_today.lines(cards, order_day, [*gaps, *touched]) \
+            + order_plan.lines(plan, short_day(order_day) if order_day else "注文日は未確認",
+                               new_deadline(plan["orders"], next_sessions), checks)
 
     rendered = lines(day, rows, slots, market, made_line, next_sessions, history,
                      morning_news.summary(checked), crash, watch_market.surge(preopen, order_day),
