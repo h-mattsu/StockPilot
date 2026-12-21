@@ -23,20 +23,26 @@ def row(code, status, close, conditions, earnings=False, cancel=()):
 
 class ReachSellsTest(TestCase):
     def test_prices_follow_the_range_and_only_the_measured_plan_has_them(self):
-        plan = dict(target_pct=1.0, stop_pct=-3.0, max_sessions=3)
+        plan = dict(target_pct=0.5, stop_pct=-3.0, max_sessions=3)
         self.assertEqual(wp.reach_sells("目安", 1000, plan, 0.02), {50: 1006, 30: 1010, 10: 1019})
         self.assertEqual(wp.reach_sells("目安", 1000, dict(plan, target_pct=3.0), 0.02), {})
         self.assertEqual(wp.reach_sells("目安", 1000, plan, None), {})
 
     def test_table_shows_the_suggested_limit_and_three_in_ten(self):
         met = [dict(key="above_sma", label="20日平均", met=True)]
-        entry = dict(row("10000", "buy", 1000.0, met), plan=dict(target_pct=1.0, stop_pct=-3.0, max_sessions=3))
+        entry = dict(row("10000", "buy", 1000.0, met), plan=dict(target_pct=0.5, stop_pct=-3.0, max_sessions=3))
         rows = wp.build(dict(watchlist=dict(slots_free=1, entries=[entry])), [], {"10000": bars([1000.0] * 61, low_gap=0.015)})
         table = wp.buy_table([(1, rows[0])])
         self.assertIn("| 5割で届く<br>売値（標準）<br>全銘柄計<br>当日50%<br>3日目まで77% | 3割で届く<br>売値<br>全銘柄計<br>当日32%<br>3日目まで66% | 1割で届く<br>売値<br>全銘柄計<br>当日11%<br>3日目まで44% | 損切り<br>−2%<br>この銘柄 | 損切り<br>−3%（基本）<br>この銘柄 |", table[0])
         # Bought at 990, daily range 2.5%: +0.82%, +1.32% and +2.39%, down to the tick; the standard is the first.
         self.assertIn("終値 1,000円<br>標準の注文例<br>買い 990円<br>売り 998円 | ", table[2])
         self.assertIn("**目安 990円**<br>−1.0% | 100% | **998円**<br>+0.8% | 1,003円<br>+1.3% | 1,013円<br>+2.3% | 970円", "\n".join(table))
+
+    def test_the_standard_plan_gets_the_three_sell_prices(self):
+        from stockpilot.daily_picks import DEFAULT_PLAN
+
+        self.assertEqual(wp.MEASURED_PLAN, {k: DEFAULT_PLAN[k] for k in wp.MEASURED_PLAN})
+        self.assertEqual(set(wp.reach_sells("目安", 990, dict(DEFAULT_PLAN), 0.025)), {50, 30, 10})
 
     def test_shares_by_session_are_the_measured_ones(self):
         found = json.loads((Path(wp.__file__).parent.parent / "docs/analysis/mini-swing/reach-days.json").read_text())
@@ -259,7 +265,7 @@ class WatchPageTest(TestCase):
     def test_stop_counts_use_the_sale_the_page_shows(self):
         """Counted with a fixed +1% the trade was over before the stop; with the page's price it was stopped out."""
         d = date(2026, 9, 1)
-        plan = dict(target_pct=1.0, stop_pct=-3.0, max_sessions=3)
+        plan = dict(target_pct=0.5, stop_pct=-3.0, max_sessions=3)
         days = [(d, 1000.0, 1010.0, 990.0, 1000.0)] * 25  # 2% a day
         days += [(d, 1000.0, 1000.0, 985.0, 990.0), (d, 990.0, 1001.0, 990.0, 995.0), (d, 990.0, 990.0, 950.0, 960.0)]
         fixed, shown = wp.exit_rates(days, 0.01, plan, 3), wp.exit_rates(days, 0.01, plan, 3, multiple=2.0)

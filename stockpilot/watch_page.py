@@ -239,7 +239,7 @@ TIGHT_STOP = -2.0  # shown beside the plan's stop for comparison (the user, 2026
 REACH_MULTIPLES = {"上げる": {50: 0.335, 30: 0.553, 10: 0.953}, "目安": {50: 0.327, 30: 0.529, 10: 0.957},
                    "下げる": {50: 0.344, 30: 0.587, 10: 1.137}}
 BEST_SHARE = 50  # the standard take-profit: reached on half of the fills (the user, 2026-12-21; 30 from 2026-12-20)
-MEASURED_PLAN = dict(target_pct=1.0, stop_pct=-3.0, max_sessions=3)  # the plan the shares were measured with
+MEASURED_PLAN = dict(target_pct=0.5, stop_pct=-3.0, max_sessions=3)  # the standard plan (daily_picks.DEFAULT_PLAN): its entries get the three sell prices
 # In % of the fills at the suggested limit, held to the day's close and to the third session's: the same sell prices
 # reached before the -3% stop, and the stops touched (docs/analysis/mini-swing/reach-days.json, seen data).
 REACH_DAY1, REACH_DAY3 = {50: 50, 30: 32, 10: 11}, {50: 77, 30: 66, 10: 44}
