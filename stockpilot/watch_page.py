@@ -241,6 +241,10 @@ REACH_MULTIPLES = {"上げる": {50: 0.335, 30: 0.553, 10: 0.953}, "目安": {50
 # The sections "保有株：先にすること" and "今日の注文案" are left off the page (the user, 2026-12-21); the summary at the
 # head still gives the holdings' deadlines and how many new orders fit.
 ORDER_SECTIONS = False
+# The list shows every stock whose conditions are met, with its limits, whether or not it is held or a slot is free
+# (the user, 2026-12-22: "保有銘柄の件は忘れてもいい。純粋にリストを出して"). How many new orders fit is still the
+# summary's at the head of the page.
+LIST_IGNORES_HOLDINGS = True
 SIM_SECTION = False  # "指値ごとのシミュレーション" is left off too: the page is long (the user, 2026-12-21)
 BEST_SHARE = 50  # the standard take-profit: reached on half of the fills (the user, 2026-12-21; 30 from 2026-12-20)
 MEASURED_PLAN = {k: daily_picks.DEFAULT_PLAN[k] for k in ("target_pct", "stop_pct", "max_sessions")}
@@ -984,7 +988,11 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
     slots = max(0, rules["max_names"] - len(held_codes))
     found = current_rows(report, watchlist_path, bars, day, supply_root, dates)
     for row in found:  # a purchase or sale recorded after the evening check changes who is held and whether a slot is free
-        if row["code"][:4] in held_codes:
+        if LIST_IGNORES_HOLDINGS:
+            if row["status"] in ("held", "buy", "buy_no_slot"):
+                met = [c["met"] for c in row.get("conditions", [])]
+                row["status"] = "data_short" if None in met else "buy" if all(met) else "wait"
+        elif row["code"][:4] in held_codes:
             row["status"] = "held"
         elif row["status"] in ("buy", "buy_no_slot"):
             row["status"] = "buy" if slots > 0 else "buy_no_slot"

@@ -271,6 +271,20 @@ class WholePageTest(TestCase):
         self.assertNotIn("個別株なし", page)
         self.assertIn("枠だけなら最大4銘柄", page)
 
+    def test_the_list_shows_its_limits_when_no_slot_is_free(self):
+        watch = json.loads((self.dir / "watchlist.json").read_text())
+        watch["rules"]["max_names"] = 1  # the one name held fills every slot
+        self.write("watchlist.json", watch)
+        table = lambda text: text.split("## 買い候補の銘柄と指値")[1].split("今は買い注文を置かない")[0]
+        text = self.page(sections=False)
+        self.assertNotIn("該当なし", table(text))
+        self.assertNotIn("条件を満たしたが枠がない", text)
+        self.assertIn("N1（1000）", table(text))
+        with patch.object(wp, "LIST_IGNORES_HOLDINGS", False):
+            text = self.page(sections=False)
+        self.assertIn("該当なし", table(text))
+        self.assertIn("条件を満たしたが枠がない", text)
+
     def test_the_page_leaves_off_the_holdings_and_order_sections(self):
         text = self.page(sections=False)
         self.assertNotIn("## 保有株：先にすること", text)
