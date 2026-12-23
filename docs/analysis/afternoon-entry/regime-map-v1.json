@@ -1,0 +1,1276 @@
+{
+ "version": "regime-map-v1",
+ "made_on": "2026-12-23",
+ "owner": "regime_map",
+ "note_ja": "朝（寄り付き前）にわかる前夜の米国・ドル円・米金利の値だけで、その日の種類を上から順に1つに決める。しきい値は各担当が発見用で決めた値。見方は各担当の報告で発見用と確認用の両方で同じ向きに残ったものだけ。確認用は各担当がすでに見たので、この地図の新しい検証にはならない。既に見たデータでの探索で、前向きの記録で確かめるまで売買の根拠にしない",
+ "inputs": [
+  "spx_since_prev",
+  "djia_since_prev",
+  "nasdaq_since_prev",
+  "sox_since_prev",
+  "vix_since_prev",
+  "usdjpy_since_prev",
+  "us10y_since_prev",
+  "nasdaq_minus_djia_since_prev",
+  "sox_minus_spx_since_prev"
+ ],
+ "units_ja": "since_prev は前の東証の日から寄り付き前までの合計。株価指数・ドル円は率（0.011=1.1%）、vix・us10y は差（ポイント）。ドル円の＋は円安。mean は %",
+ "periods": {
+  "discovery": "2016-12..2023-12",
+  "holdout": "2024-01..2026-12",
+  "days_discovery": 1729,
+  "days_holdout": 725
+ },
+ "missing_rule_ja": "上から順に判定する。条件に使う値が欠けていて、わかる値だけでは当たらないと決まらない種類は『判定できない』。最初に当たると決まった種類を採り、それより上に判定できない種類があれば provisional=true とする。判定できない種類の見方は使わない（見方は値がそろって当たったときだけ）。寄り付き前に欠けた値を別の取得元で埋められるなら埋めて判定し直す。落ち着いた日は6つの値が全部そろわないと当たらない",
+ "regimes": [
+  {
+   "id": "us_broad_down",
+   "name_ja": "米国全体の下げ",
+   "order": 1,
+   "group": "down",
+   "condition": {
+    "all": [
+     {
+      "col": "spx_since_prev",
+      "op": "<=",
+      "value": -0.011
+     },
+     {
+      "col": "djia_since_prev",
+      "op": "<=",
+      "value": -0.01
+     }
+    ],
+    "source": "us_types（発見用の下位10%付近）"
+   },
+   "watch": [
+    {
+     "stock_filter": "beta_spx250 上位20%（米国に連動しやすい銘柄）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "米国に連動しやすい銘柄は寄り付きで大きく下げ、その後の寄り→引けで戻しやすい。寄りで買い当日の引けで売る形が両期間で残った",
+     "strength": "強い（両期間 |t|≥2.5、上位1,000の平均との差でも残る）",
+     "evidence": {
+      "report": "us_types",
+      "candidate": "broad_hibeta_oc",
+      "measure": "TOPIXとの差（寄り→引け、%）",
+      "discovery": {
+       "days": 155,
+       "mean": 0.59,
+       "t": 5.2
+      },
+      "holdout": {
+       "days": 46,
+       "mean": 1.14,
+       "t": 3.5
+      },
+      "note_ja": "上位1,000の平均との差：+0.25%（t 3.6）／+0.51%（t 2.8）。普通の日はほぼ0（−0.01%）。最も良かった3日を除いても +0.51%（t 4.8）／+0.71%（t 3.4）"
+     }
+    },
+    {
+     "stock_filter": "beta_spx250 上位20%",
+     "entry": "寄り付き",
+     "exit": "3営業日目の引け",
+     "action_ja": "同じ銘柄を3日目の引けまで持っても TOPIX に勝った（平均との差では発見用 t 1.9）",
+     "strength": "中（TOPIX との差は両期間 |t|≥2.5、平均との差は発見用 t 1.9）",
+     "evidence": {
+      "report": "us_types",
+      "candidate": "broad_hibeta_otc3",
+      "measure": "TOPIXとの差（寄り買い3日目の引け、%）",
+      "discovery": {
+       "days": 155,
+       "mean": 0.55,
+       "t": 2.9
+      },
+      "holdout": {
+       "days": 46,
+       "mean": 1.6,
+       "t": 2.7
+      },
+      "note_ja": "上位1,000の平均との差：+0.25%（t 1.9）／+1.01%（t 2.1）"
+     }
+    }
+   ],
+   "avoid": [],
+   "limit_ja": "根拠は寄り付きで買った場合だけ。寄りより下の指値で待つ形は測っていない。寄り付き後に −3% に触れる割合は 21%／23%（普通の日 17%）で、損切り −3% には当たりやすい。損切りを置いた場合の平均は測っていない",
+   "no_view_text_ja": null,
+   "unconfirmed_ja": [
+    "直近20日の勝ち組（ret20 上位20%）は翌日に負けやすい（発見用 t −4.1 → 確認用 t −1.8）",
+    "守りの業種（食料品・電気ガス・陸運・小売）の強さは大部分が寄り付きの時点で付いており、寄りで買う使い方には残りが小さい",
+    "強い・業績の良い銘柄を下げた日に拾うと早く戻る（stock_traits、|t|<1）"
+   ],
+   "share_discovery": 9.1,
+   "share_holdout": 6.3,
+   "days_discovery": 158,
+   "days_holdout": 46
+  },
+  {
+   "id": "vix_spike",
+   "name_ja": "VIX急上昇（米国全体の下げに当たらない日）",
+   "order": 2,
+   "group": "down",
+   "condition": {
+    "all": [
+     {
+      "col": "vix_since_prev",
+      "op": ">=",
+      "value": 2.7
+     }
+    ],
+    "source": "us_types（発見用の上位5%）"
+   },
+   "watch": [
+    {
+     "stock_filter": "beta_spx250 上位20%",
+     "entry": "寄り付き",
+     "exit": "当日の引け／3営業日目の引け",
+     "action_ja": "米国全体の下げと同じ向き（米国連動の銘柄を寄りで買う）",
+     "strength": "弱い（根拠はVIX急上昇の日全体で、多くは米国全体の下げと重なる。この種類に残る日は年に数日しかなく、ここだけでは確かめていない）",
+     "evidence": {
+      "report": "us_types",
+      "candidate": "vix_hibeta_oc / vix_hibeta_otc3",
+      "measure": "TOPIXとの差（寄り→引け、%）",
+      "discovery": {
+       "days": 84,
+       "mean": 0.97,
+       "t": 6.6
+      },
+      "holdout": {
+       "days": 37,
+       "mean": 0.97,
+       "t": 2.3
+      },
+      "note_ja": "3日目の引け：+0.61%（t 2.3）／+1.61%（t 2.7）。最も良かった3日を除くと確認用の寄り→引けは +0.40%（t 1.5）に下がる"
+     }
+    }
+   ],
+   "avoid": [],
+   "limit_ja": "米国全体の下げと同じ（寄り付き買いだけで測った）",
+   "no_view_text_ja": null,
+   "unconfirmed_ja": [
+    "この種類に残る日（発見用10日・確認用11日）だけでの確認"
+   ],
+   "share_discovery": 0.6,
+   "share_holdout": 1.5,
+   "days_discovery": 10,
+   "days_holdout": 11
+  },
+  {
+   "id": "yen_strong",
+   "name_ja": "円高",
+   "order": 3,
+   "group": "down",
+   "condition": {
+    "all": [
+     {
+      "col": "usdjpy_since_prev",
+      "op": "<=",
+      "value": -0.005
+     }
+    ],
+    "source": "rates_fx（全日の下位約12%）"
+   },
+   "watch": [
+    {
+     "stock_filter": "beta_usdjpy250 下位20%（内需寄り）の中で eqar（自己資本比率）上位半分",
+     "entry": "寄り付き",
+     "exit": "3営業日目の引け",
+     "condition_extra_ja": "東証が下げた日（TOPIX の寄り付きか引けが −1% 以下）になった場合だけの証拠。この種類の朝のうち、そうなったのは 17%／21%。下げなかった円高の日には差がない",
+     "action_ja": "円高で東証が下げたら、買うなら輸出寄りより内需寄りで財務の強い銘柄（比較の話で、絶対の損益は −0.40%／+0.54%）",
+     "strength": "弱い（確認用 t 3.3 だが、上乗せの多くは『TOPIX（大型）より中型株が強い』分で、上位1,000の平均を超える分は約 +0.66%（未検定）。朝には下げた日になるか分からない）",
+     "evidence": {
+      "report": "rates_fx",
+      "candidate": "C9_yenstrong_domestic_strongBS_xTOPIX_otc3",
+      "measure": "TOPIXとの差（寄り買い3日目の引け、%）",
+      "discovery": {
+       "days": 57,
+       "mean": 0.58,
+       "t": 2.8
+      },
+      "holdout": {
+       "days": 33,
+       "mean": 1.84,
+       "t": 3.3
+      }
+     }
+    }
+   ],
+   "avoid": [],
+   "limit_ja": "指値の深さは測っていない（寄り付き買いだけ）",
+   "no_view_text_ja": null,
+   "unconfirmed_ja": [
+    "円高で下げた日に、下げた輸出株（beta_usdjpy250 上位20%）を戻り狙いで寄りから買うのは内需寄りより不利（3日目の引け −0.57%（t −2.5）→ −0.86%（t −1.5）、同じ向きだが確認用 |t|<2）",
+    "円高の下げ日に銀行・保険が5日後まで弱い（確認用 |t|<2）",
+    "輸出株の中で寄りの下げが大きい方がその日に戻す（確認用 t 1.9）"
+   ],
+   "share_discovery": 10.1,
+   "share_holdout": 12.7,
+   "days_discovery": 175,
+   "days_holdout": 92
+  },
+  {
+   "id": "sox_only_down",
+   "name_ja": "米国の半導体（SOX）だけの下げ",
+   "order": 4,
+   "group": "down",
+   "condition": {
+    "all": [
+     {
+      "col": "sox_minus_spx_since_prev",
+      "op": "<=",
+      "value": -0.015
+     },
+     {
+      "col": "sox_since_prev",
+      "op": "<=",
+      "value": -0.02
+     }
+    ],
+    "source": "us_types"
+   },
+   "watch": [],
+   "avoid": [],
+   "limit_ja": "いつもどおり",
+   "no_view_text_ja": "特別な見方なし（いつもの監視リストどおり）",
+   "unconfirmed_ja": [
+    "半導体連動の銘柄（beta_sox250 上位20%）が寄り後に戻る・翌日以降に戻る・続落する（どれも |t|<2）",
+    "半導体に連動しない勢いのある銘柄が寄り後に強い（+0.04%（t 0.4）／+0.20%（t 1.5））",
+    "東証の半導体が大きく下げた日の後に半導体が TOPIX に勝って戻る（|t|<2）。TOPIX 自体の5日後は高め（+0.87%（t 2.4）／+1.08%（t 2.7））だが、これは東証の引けを見た分け方で朝の種類ではない"
+   ],
+   "share_discovery": 3.6,
+   "share_holdout": 9.0,
+   "days_discovery": 63,
+   "days_holdout": 65
+  },
+  {
+   "id": "nasdaq_led_down",
+   "name_ja": "NASDAQ 中心の下げ",
+   "order": 5,
+   "group": "down",
+   "condition": {
+    "all": [
+     {
+      "col": "nasdaq_minus_djia_since_prev",
+      "op": "<=",
+      "value": -0.009
+     },
+     {
+      "col": "nasdaq_since_prev",
+      "op": "<=",
+      "value": -0.008
+     }
+    ],
+    "source": "us_types"
+   },
+   "watch": [],
+   "avoid": [],
+   "limit_ja": "いつもどおり",
+   "no_view_text_ja": "特別な見方なし（いつもの監視リストどおり）",
+   "unconfirmed_ja": [
+    "NASDAQ寄り（beta_nasdaq_vs_dow250 上位20%）が寄り後も弱い（−0.51%（t −3.9）→ −0.36%（t −1.5）、同じ向きだが確認用19日で |t|<2）",
+    "値動きの大きい銘柄（range20 上位20%）が寄り後も弱い（−0.75%（t −4.3）→ −0.32%（t −1.2））"
+   ],
+   "share_discovery": 2.5,
+   "share_holdout": 2.5,
+   "days_discovery": 44,
+   "days_holdout": 18
+  },
+  {
+   "id": "good_broad",
+   "name_ja": "いい日：米国全体の上げ",
+   "order": 6,
+   "group": "good",
+   "condition": {
+    "all": [
+     {
+      "col": "spx_since_prev",
+      "op": ">=",
+      "value": 0.012
+     },
+     {
+      "col": "djia_since_prev",
+      "op": ">=",
+      "value": 0.011
+     }
+    ],
+    "source": "good_days"
+   },
+   "share_discovery": 7.2,
+   "share_holdout": 3.9,
+   "days_discovery": 125,
+   "days_holdout": 28,
+   "watch": [
+    {
+     "stock_filter": "gap<=0（寄り付きが前日終値以下）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "高く寄らなかった銘柄は、寄り後に平均へ少し追いつく（差は +0.1% 未満。普通の日も小さく同じ向き）",
+     "strength": "弱い（両期間 |t|≥2 だが差が小さく、普通の日も同じ向き）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_lowgap_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 419,
+       "mean": 0.06,
+       "t": 2.7
+      },
+      "holdout": {
+       "days": 208,
+       "mean": 0.09,
+       "t": 2.4
+      },
+      "note_ja": "いい日全体（5つの種類のどれか）で確かめた値。種類別には確認していない"
+     }
+    }
+   ],
+   "avoid": [
+    {
+     "stock_filter": "r_ret20>0.8 かつ dist_sma20>0（勢いのある銘柄）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "勢いのある銘柄を寄りで買わない（寄り後に平均より −0.1% 前後弱い。3日目の引けでは差なし）",
+     "strength": "中（両期間 |t|≥2。普通の日との差は確認用で t −1.4）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_mom_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 417,
+       "mean": -0.13,
+       "t": -4.4
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.09,
+       "t": -2.1
+      },
+      "note_ja": "いい日全体で確かめた値。種類別には確認していない"
+     }
+    },
+    {
+     "stock_filter": "r_fop_growth>0.8 かつ fop_last_revision==1（業績の良い銘柄）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "業績の良い銘柄を寄りで買わない（普段の上乗せがいい日には逆になる。3日目の引けでは差なし）",
+     "strength": "中（両期間 |t|≥2。普通の日との差は確認用で t −1.6）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_earn_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 408,
+       "mean": -0.12,
+       "t": -3.8
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.12,
+       "t": -2.4
+      },
+      "note_ja": "いい日全体で確かめた値。種類別には確認していない"
+     }
+    },
+    {
+     "stock_filter": "r_gap>0.8（寄り付きの上げが上位20%）。特に gap>+3%",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "高く寄った銘柄を寄りで追わない（+3%超は寄り→引け −0.5%、−3% に触れる割合4割強）。いい日は該当が多いだけで、普通の日も同じ（共通の欄）",
+     "strength": "強い（両期間 |t|≥3。ただしいい日だけの性質ではない）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_gaptop_oc / mg_gapgt3_oc_raw",
+      "measure": "上位20%：上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 419,
+       "mean": -0.11,
+       "t": -4.1
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.14,
+       "t": -3.3
+      },
+      "note_ja": "+3%超の生の寄り→引け：−0.52%（t −5.6）／−0.51%（t −3.2）"
+     }
+    }
+   ],
+   "limit_ja": "0〜+2%で寄りそうな銘柄なら、前日の終値の指値は約3分の2が届く（64%／66%、目安）。届いた分の3日目の引け +0.27%（t 2.6）／+0.29%（t 1.9）は確認用で |t|<2 のため上乗せは主張しない。+2%超で寄った銘柄は前日終値まで戻るのが3割で、待つ利点は小さい",
+   "no_view_text_ja": "この種類だけの見方はなし（いい日全体の見方を使う）",
+   "unconfirmed_ja": [
+    "前夜の上げ方の種類ごとに効く銘柄の特徴（米国連動が寄り後に負ける、円安で上げる銘柄が寄り後も強い、など8通り）は確認用で残らなかった",
+    "前日終値の指値に届いた分の上乗せ（確認用 t 1.9）",
+    "前日終値より深い指値（−1%・−2%）の届いた分の +0.4% 前後（固定した候補ではない）"
+   ]
+  },
+  {
+   "id": "good_sox",
+   "name_ja": "いい日：米国の半導体主導の上げ",
+   "order": 7,
+   "group": "good",
+   "condition": {
+    "all": [
+     {
+      "col": "sox_minus_spx_since_prev",
+      "op": ">=",
+      "value": 0.015
+     },
+     {
+      "col": "sox_since_prev",
+      "op": ">=",
+      "value": 0.025
+     }
+    ],
+    "source": "good_days"
+   },
+   "share_discovery": 4.0,
+   "share_holdout": 10.1,
+   "days_discovery": 69,
+   "days_holdout": 73,
+   "watch": [
+    {
+     "stock_filter": "gap<=0（寄り付きが前日終値以下）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "高く寄らなかった銘柄は、寄り後に平均へ少し追いつく（差は +0.1% 未満。普通の日も小さく同じ向き）",
+     "strength": "弱い（両期間 |t|≥2 だが差が小さく、普通の日も同じ向き）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_lowgap_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 419,
+       "mean": 0.06,
+       "t": 2.7
+      },
+      "holdout": {
+       "days": 208,
+       "mean": 0.09,
+       "t": 2.4
+      },
+      "note_ja": "いい日全体（5つの種類のどれか）で確かめた値。種類別には確認していない"
+     }
+    }
+   ],
+   "avoid": [
+    {
+     "stock_filter": "r_ret20>0.8 かつ dist_sma20>0（勢いのある銘柄）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "勢いのある銘柄を寄りで買わない（寄り後に平均より −0.1% 前後弱い。3日目の引けでは差なし）",
+     "strength": "中（両期間 |t|≥2。普通の日との差は確認用で t −1.4）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_mom_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 417,
+       "mean": -0.13,
+       "t": -4.4
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.09,
+       "t": -2.1
+      },
+      "note_ja": "いい日全体で確かめた値。種類別には確認していない"
+     }
+    },
+    {
+     "stock_filter": "r_fop_growth>0.8 かつ fop_last_revision==1（業績の良い銘柄）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "業績の良い銘柄を寄りで買わない（普段の上乗せがいい日には逆になる。3日目の引けでは差なし）",
+     "strength": "中（両期間 |t|≥2。普通の日との差は確認用で t −1.6）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_earn_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 408,
+       "mean": -0.12,
+       "t": -3.8
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.12,
+       "t": -2.4
+      },
+      "note_ja": "いい日全体で確かめた値。種類別には確認していない"
+     }
+    },
+    {
+     "stock_filter": "r_gap>0.8（寄り付きの上げが上位20%）。特に gap>+3%",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "高く寄った銘柄を寄りで追わない（+3%超は寄り→引け −0.5%、−3% に触れる割合4割強）。いい日は該当が多いだけで、普通の日も同じ（共通の欄）",
+     "strength": "強い（両期間 |t|≥3。ただしいい日だけの性質ではない）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_gaptop_oc / mg_gapgt3_oc_raw",
+      "measure": "上位20%：上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 419,
+       "mean": -0.11,
+       "t": -4.1
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.14,
+       "t": -3.3
+      },
+      "note_ja": "+3%超の生の寄り→引け：−0.52%（t −5.6）／−0.51%（t −3.2）"
+     }
+    }
+   ],
+   "limit_ja": "0〜+2%で寄りそうな銘柄なら、前日の終値の指値は約3分の2が届く（64%／66%、目安）。届いた分の3日目の引け +0.27%（t 2.6）／+0.29%（t 1.9）は確認用で |t|<2 のため上乗せは主張しない。+2%超で寄った銘柄は前日終値まで戻るのが3割で、待つ利点は小さい",
+   "no_view_text_ja": "この種類だけの見方はなし（いい日全体の見方を使う）",
+   "unconfirmed_ja": [
+    "前夜の上げ方の種類ごとに効く銘柄の特徴（米国連動が寄り後に負ける、円安で上げる銘柄が寄り後も強い、など8通り）は確認用で残らなかった",
+    "前日終値の指値に届いた分の上乗せ（確認用 t 1.9）",
+    "前日終値より深い指値（−1%・−2%）の届いた分の +0.4% 前後（固定した候補ではない）"
+   ]
+  },
+  {
+   "id": "good_nasdaq",
+   "name_ja": "いい日：NASDAQ主導の上げ",
+   "order": 8,
+   "group": "good",
+   "condition": {
+    "all": [
+     {
+      "col": "nasdaq_minus_djia_since_prev",
+      "op": ">=",
+      "value": 0.009
+     },
+     {
+      "col": "nasdaq_since_prev",
+      "op": ">=",
+      "value": 0.009
+     }
+    ],
+    "source": "good_days"
+   },
+   "share_discovery": 2.4,
+   "share_holdout": 3.3,
+   "days_discovery": 42,
+   "days_holdout": 24,
+   "watch": [
+    {
+     "stock_filter": "gap<=0（寄り付きが前日終値以下）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "高く寄らなかった銘柄は、寄り後に平均へ少し追いつく（差は +0.1% 未満。普通の日も小さく同じ向き）",
+     "strength": "弱い（両期間 |t|≥2 だが差が小さく、普通の日も同じ向き）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_lowgap_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 419,
+       "mean": 0.06,
+       "t": 2.7
+      },
+      "holdout": {
+       "days": 208,
+       "mean": 0.09,
+       "t": 2.4
+      },
+      "note_ja": "いい日全体（5つの種類のどれか）で確かめた値。種類別には確認していない"
+     }
+    }
+   ],
+   "avoid": [
+    {
+     "stock_filter": "r_ret20>0.8 かつ dist_sma20>0（勢いのある銘柄）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "勢いのある銘柄を寄りで買わない（寄り後に平均より −0.1% 前後弱い。3日目の引けでは差なし）",
+     "strength": "中（両期間 |t|≥2。普通の日との差は確認用で t −1.4）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_mom_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 417,
+       "mean": -0.13,
+       "t": -4.4
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.09,
+       "t": -2.1
+      },
+      "note_ja": "いい日全体で確かめた値。種類別には確認していない"
+     }
+    },
+    {
+     "stock_filter": "r_fop_growth>0.8 かつ fop_last_revision==1（業績の良い銘柄）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "業績の良い銘柄を寄りで買わない（普段の上乗せがいい日には逆になる。3日目の引けでは差なし）",
+     "strength": "中（両期間 |t|≥2。普通の日との差は確認用で t −1.6）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_earn_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 408,
+       "mean": -0.12,
+       "t": -3.8
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.12,
+       "t": -2.4
+      },
+      "note_ja": "いい日全体で確かめた値。種類別には確認していない"
+     }
+    },
+    {
+     "stock_filter": "r_gap>0.8（寄り付きの上げが上位20%）。特に gap>+3%",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "高く寄った銘柄を寄りで追わない（+3%超は寄り→引け −0.5%、−3% に触れる割合4割強）。いい日は該当が多いだけで、普通の日も同じ（共通の欄）",
+     "strength": "強い（両期間 |t|≥3。ただしいい日だけの性質ではない）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_gaptop_oc / mg_gapgt3_oc_raw",
+      "measure": "上位20%：上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 419,
+       "mean": -0.11,
+       "t": -4.1
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.14,
+       "t": -3.3
+      },
+      "note_ja": "+3%超の生の寄り→引け：−0.52%（t −5.6）／−0.51%（t −3.2）"
+     }
+    }
+   ],
+   "limit_ja": "0〜+2%で寄りそうな銘柄なら、前日の終値の指値は約3分の2が届く（64%／66%、目安）。届いた分の3日目の引け +0.27%（t 2.6）／+0.29%（t 1.9）は確認用で |t|<2 のため上乗せは主張しない。+2%超で寄った銘柄は前日終値まで戻るのが3割で、待つ利点は小さい",
+   "no_view_text_ja": "この種類だけの見方はなし（いい日全体の見方を使う）",
+   "unconfirmed_ja": [
+    "前夜の上げ方の種類ごとに効く銘柄の特徴（米国連動が寄り後に負ける、円安で上げる銘柄が寄り後も強い、など8通り）は確認用で残らなかった",
+    "前日終値の指値に届いた分の上乗せ（確認用 t 1.9）",
+    "前日終値より深い指値（−1%・−2%）の届いた分の +0.4% 前後（固定した候補ではない）"
+   ]
+  },
+  {
+   "id": "good_yen",
+   "name_ja": "いい日：円安での上げ",
+   "order": 9,
+   "group": "good",
+   "condition": {
+    "all": [
+     {
+      "col": "usdjpy_since_prev",
+      "op": ">=",
+      "value": 0.006
+     },
+     {
+      "col": "spx_since_prev",
+      "op": ">",
+      "value": -0.005
+     }
+    ],
+    "source": "good_days"
+   },
+   "share_discovery": 4.6,
+   "share_holdout": 5.2,
+   "days_discovery": 79,
+   "days_holdout": 38,
+   "watch": [
+    {
+     "stock_filter": "gap<=0（寄り付きが前日終値以下）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "高く寄らなかった銘柄は、寄り後に平均へ少し追いつく（差は +0.1% 未満。普通の日も小さく同じ向き）",
+     "strength": "弱い（両期間 |t|≥2 だが差が小さく、普通の日も同じ向き）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_lowgap_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 419,
+       "mean": 0.06,
+       "t": 2.7
+      },
+      "holdout": {
+       "days": 208,
+       "mean": 0.09,
+       "t": 2.4
+      },
+      "note_ja": "いい日全体（5つの種類のどれか）で確かめた値。種類別には確認していない"
+     }
+    }
+   ],
+   "avoid": [
+    {
+     "stock_filter": "r_ret20>0.8 かつ dist_sma20>0（勢いのある銘柄）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "勢いのある銘柄を寄りで買わない（寄り後に平均より −0.1% 前後弱い。3日目の引けでは差なし）",
+     "strength": "中（両期間 |t|≥2。普通の日との差は確認用で t −1.4）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_mom_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 417,
+       "mean": -0.13,
+       "t": -4.4
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.09,
+       "t": -2.1
+      },
+      "note_ja": "いい日全体で確かめた値。種類別には確認していない"
+     }
+    },
+    {
+     "stock_filter": "r_fop_growth>0.8 かつ fop_last_revision==1（業績の良い銘柄）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "業績の良い銘柄を寄りで買わない（普段の上乗せがいい日には逆になる。3日目の引けでは差なし）",
+     "strength": "中（両期間 |t|≥2。普通の日との差は確認用で t −1.6）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_earn_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 408,
+       "mean": -0.12,
+       "t": -3.8
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.12,
+       "t": -2.4
+      },
+      "note_ja": "いい日全体で確かめた値。種類別には確認していない"
+     }
+    },
+    {
+     "stock_filter": "r_gap>0.8（寄り付きの上げが上位20%）。特に gap>+3%",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "高く寄った銘柄を寄りで追わない（+3%超は寄り→引け −0.5%、−3% に触れる割合4割強）。いい日は該当が多いだけで、普通の日も同じ（共通の欄）",
+     "strength": "強い（両期間 |t|≥3。ただしいい日だけの性質ではない）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_gaptop_oc / mg_gapgt3_oc_raw",
+      "measure": "上位20%：上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 419,
+       "mean": -0.11,
+       "t": -4.1
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.14,
+       "t": -3.3
+      },
+      "note_ja": "+3%超の生の寄り→引け：−0.52%（t −5.6）／−0.51%（t −3.2）"
+     }
+    }
+   ],
+   "limit_ja": "0〜+2%で寄りそうな銘柄なら、前日の終値の指値は約3分の2が届く（64%／66%、目安）。届いた分の3日目の引け +0.27%（t 2.6）／+0.29%（t 1.9）は確認用で |t|<2 のため上乗せは主張しない。+2%超で寄った銘柄は前日終値まで戻るのが3割で、待つ利点は小さい",
+   "no_view_text_ja": "この種類だけの見方はなし（いい日全体の見方を使う）",
+   "unconfirmed_ja": [
+    "前夜の上げ方の種類ごとに効く銘柄の特徴（米国連動が寄り後に負ける、円安で上げる銘柄が寄り後も強い、など8通り）は確認用で残らなかった",
+    "前日終値の指値に届いた分の上乗せ（確認用 t 1.9）",
+    "前日終値より深い指値（−1%・−2%）の届いた分の +0.4% 前後（固定した候補ではない）"
+   ]
+  },
+  {
+   "id": "good_vix",
+   "name_ja": "いい日：VIX急低下",
+   "order": 10,
+   "group": "good",
+   "condition": {
+    "all": [
+     {
+      "col": "vix_since_prev",
+      "op": "<=",
+      "value": -1.6
+     }
+    ],
+    "source": "good_days"
+   },
+   "share_discovery": 2.5,
+   "share_holdout": 2.5,
+   "days_discovery": 43,
+   "days_holdout": 18,
+   "watch": [
+    {
+     "stock_filter": "gap<=0（寄り付きが前日終値以下）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "高く寄らなかった銘柄は、寄り後に平均へ少し追いつく（差は +0.1% 未満。普通の日も小さく同じ向き）",
+     "strength": "弱い（両期間 |t|≥2 だが差が小さく、普通の日も同じ向き）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_lowgap_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 419,
+       "mean": 0.06,
+       "t": 2.7
+      },
+      "holdout": {
+       "days": 208,
+       "mean": 0.09,
+       "t": 2.4
+      },
+      "note_ja": "いい日全体（5つの種類のどれか）で確かめた値。種類別には確認していない"
+     }
+    }
+   ],
+   "avoid": [
+    {
+     "stock_filter": "r_ret20>0.8 かつ dist_sma20>0（勢いのある銘柄）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "勢いのある銘柄を寄りで買わない（寄り後に平均より −0.1% 前後弱い。3日目の引けでは差なし）",
+     "strength": "中（両期間 |t|≥2。普通の日との差は確認用で t −1.4）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_mom_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 417,
+       "mean": -0.13,
+       "t": -4.4
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.09,
+       "t": -2.1
+      },
+      "note_ja": "いい日全体で確かめた値。種類別には確認していない"
+     }
+    },
+    {
+     "stock_filter": "r_fop_growth>0.8 かつ fop_last_revision==1（業績の良い銘柄）",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "業績の良い銘柄を寄りで買わない（普段の上乗せがいい日には逆になる。3日目の引けでは差なし）",
+     "strength": "中（両期間 |t|≥2。普通の日との差は確認用で t −1.6）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_earn_oc",
+      "measure": "上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 408,
+       "mean": -0.12,
+       "t": -3.8
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.12,
+       "t": -2.4
+      },
+      "note_ja": "いい日全体で確かめた値。種類別には確認していない"
+     }
+    },
+    {
+     "stock_filter": "r_gap>0.8（寄り付きの上げが上位20%）。特に gap>+3%",
+     "entry": "寄り付き",
+     "exit": "当日の引け",
+     "action_ja": "高く寄った銘柄を寄りで追わない（+3%超は寄り→引け −0.5%、−3% に触れる割合4割強）。いい日は該当が多いだけで、普通の日も同じ（共通の欄）",
+     "strength": "強い（両期間 |t|≥3。ただしいい日だけの性質ではない）",
+     "evidence": {
+      "report": "good_days",
+      "candidate": "mg_gaptop_oc / mg_gapgt3_oc_raw",
+      "measure": "上位20%：上位1,000の日平均との差（寄り→引け、%）",
+      "discovery": {
+       "days": 419,
+       "mean": -0.11,
+       "t": -4.1
+      },
+      "holdout": {
+       "days": 208,
+       "mean": -0.14,
+       "t": -3.3
+      },
+      "note_ja": "+3%超の生の寄り→引け：−0.52%（t −5.6）／−0.51%（t −3.2）"
+     }
+    }
+   ],
+   "limit_ja": "0〜+2%で寄りそうな銘柄なら、前日の終値の指値は約3分の2が届く（64%／66%、目安）。届いた分の3日目の引け +0.27%（t 2.6）／+0.29%（t 1.9）は確認用で |t|<2 のため上乗せは主張しない。+2%超で寄った銘柄は前日終値まで戻るのが3割で、待つ利点は小さい",
+   "no_view_text_ja": "この種類だけの見方はなし（いい日全体の見方を使う）",
+   "unconfirmed_ja": [
+    "前夜の上げ方の種類ごとに効く銘柄の特徴（米国連動が寄り後に負ける、円安で上げる銘柄が寄り後も強い、など8通り）は確認用で残らなかった",
+    "前日終値の指値に届いた分の上乗せ（確認用 t 1.9）",
+    "前日終値より深い指値（−1%・−2%）の届いた分の +0.4% 前後（固定した候補ではない）"
+   ]
+  },
+  {
+   "id": "rate_up",
+   "name_ja": "米金利の急上昇",
+   "order": 11,
+   "group": "rates",
+   "condition": {
+    "all": [
+     {
+      "col": "us10y_since_prev",
+      "op": ">=",
+      "value": 0.06
+     }
+    ],
+    "source": "rates_fx（全日の上位約10%）"
+   },
+   "watch": [],
+   "avoid": [],
+   "limit_ja": "いつもどおり",
+   "no_view_text_ja": "特別な見方なし（いつもの監視リストどおり）",
+   "unconfirmed_ja": [
+    "銀行がその日の寄り→引けで強い（TOPIX比 +0.75%（t 3.0）→ +0.63%（t 1.7）、東証が下げた日だけの値）",
+    "守りの業種（食料品・陸運）が強い：確認用で逆向き"
+   ],
+   "share_discovery": 4.9,
+   "share_holdout": 3.6,
+   "days_discovery": 84,
+   "days_holdout": 26
+  },
+  {
+   "id": "rate_down",
+   "name_ja": "米金利の急低下",
+   "order": 12,
+   "group": "rates",
+   "condition": {
+    "all": [
+     {
+      "col": "us10y_since_prev",
+      "op": "<=",
+      "value": -0.06
+     }
+    ],
+    "source": "rates_fx（全日の下位約10%）"
+   },
+   "watch": [],
+   "avoid": [],
+   "limit_ja": "いつもどおり",
+   "no_view_text_ja": "特別な見方なし（いつもの監視リストどおり）",
+   "unconfirmed_ja": [
+    "自己資本比率の高い銘柄が寄り→引けで強い（C10：+0.26%（t 3.4）／+0.32%（t 2.2、16日））は東証が下げた日だけの値。この種類の朝で東証が下げた日は 17%／0% と少なく、ここでは見方にしない"
+   ],
+   "share_discovery": 2.4,
+   "share_holdout": 2.8,
+   "days_discovery": 42,
+   "days_holdout": 20
+  },
+  {
+   "id": "calm",
+   "name_ja": "落ち着いた日",
+   "order": 13,
+   "group": "calm",
+   "condition": {
+    "all": [
+     {
+      "col": "spx_since_prev",
+      "op": "abs<=",
+      "value": 0.006
+     },
+     {
+      "col": "nasdaq_since_prev",
+      "op": "abs<=",
+      "value": 0.008
+     },
+     {
+      "col": "sox_since_prev",
+      "op": "abs<=",
+      "value": 0.015
+     },
+     {
+      "col": "vix_since_prev",
+      "op": "abs<=",
+      "value": 1.0
+     },
+     {
+      "col": "usdjpy_since_prev",
+      "op": "abs<=",
+      "value": 0.004
+     },
+     {
+      "col": "us10y_since_prev",
+      "op": "abs<=",
+      "value": 0.05
+     }
+    ],
+    "source": "calm_days"
+   },
+   "watch": [
+    {
+     "stock_filter": "vol20 下位20%（値動きの小さい銘柄、日々の値動き約1.3%以下）",
+     "entry": "前日終値 −1% の指値",
+     "exit": "当日の引け",
+     "action_ja": "−1% の指値は値動きの小さい銘柄に置く。届くのは3割だが、届いた後が少し良く、当日 −3% にほぼ触れない（約2%）",
+     "strength": "中（両期間 |t|≥3。ただし1回 +0.1% 程度で、落ち着いた日だけの性質ではない）",
+     "evidence": {
+      "report": "calm_days",
+      "candidate": "B_vol20_low20_r0_k1.0",
+      "measure": "同じ日に指値に届いた全銘柄の平均との差（当日の引け、%）",
+      "discovery": {
+       "days": 397,
+       "mean": 0.08,
+       "t": 3.7
+      },
+      "holdout": {
+       "days": 120,
+       "mean": 0.12,
+       "t": 3.1
+      }
+     }
+    },
+    {
+     "stock_filter": "op_margin 中央値以上 かつ vol20 中央値以下 かつ ret5 中央値以下",
+     "entry": "前日終値 −1% の指値",
+     "exit": "当日の引け",
+     "action_ja": "利益率が高め・値動きが小さめ・最近下げた銘柄も、当日の引けで少し良い",
+     "strength": "弱い（確認用 t 2.0、差 +0.08%）",
+     "evidence": {
+      "report": "calm_days",
+      "candidate": "F_combo_r0_k1.0",
+      "measure": "同じ日に指値に届いた全銘柄の平均との差（当日の引け、%）",
+      "discovery": {
+       "days": 397,
+       "mean": 0.08,
+       "t": 4.3
+      },
+      "holdout": {
+       "days": 120,
+       "mean": 0.08,
+       "t": 2.0
+      }
+     }
+    },
+    {
+     "stock_filter": "sector33 が 3600 機械 または 3650 電気機器",
+     "entry": "前日終値 −1% の指値",
+     "exit": "当日の引け",
+     "action_ja": "機械・電気機器は届いた後の当日の引けが少し良い（3日目の引けは確認用で |t|<2）",
+     "strength": "弱い〜中（両期間 |t|≥2.9、差 +0.1%。他の日も同じ向き）",
+     "evidence": {
+      "report": "calm_days",
+      "candidate": "S_machine_elec_r0_k1.0",
+      "measure": "同じ日に指値に届いた全銘柄の平均との差（当日の引け、%）",
+      "discovery": {
+       "days": 397,
+       "mean": 0.1,
+       "t": 5.2
+      },
+      "holdout": {
+       "days": 120,
+       "mean": 0.13,
+       "t": 2.9
+      }
+     }
+    }
+   ],
+   "avoid": [
+    {
+     "stock_filter": "vol20 上位20%（値動きの大きい銘柄）",
+     "entry": "前日終値 −1% の指値",
+     "exit": "3営業日目の引け",
+     "action_ja": "値動きの大きい銘柄を指値で買って3日持たない（届きやすいが、届いた全体より −0.2〜−0.3%、当日 −3% に触れる割合 25%）",
+     "strength": "中（両期間 |t|≥2.6。落ち着いた日だけの性質ではない）",
+     "evidence": {
+      "report": "calm_days",
+      "candidate": "G_vol20_top20_avoid_r3_k1.0",
+      "measure": "同じ日に指値に届いた全銘柄の平均との差（3日目の引け、%）",
+      "discovery": {
+       "days": 397,
+       "mean": -0.23,
+       "t": -4.3
+      },
+      "holdout": {
+       "days": 120,
+       "mean": -0.3,
+       "t": -2.6
+      }
+     }
+    }
+   ],
+   "limit_ja": "−1% の指値は約48%の銘柄で届くが、届いた分の平均はほぼ0（当日の引け +0.03%／+0.00%）。指値を深くしても両期間でそろって良くはならない",
+   "no_view_text_ja": null,
+   "unconfirmed_ja": [
+    "落ち着いた日だけに効く特徴（直近の予想修正が上げ、この5日下げた銘柄は確認用で消えた）",
+    "−1% より深い指値が得か（発見用の当日の引け +0.10% → 確認用 −0.01%）",
+    "B を他の日に広げる（担当が確認用を見た後の思いつき、未検証）"
+   ],
+   "share_discovery": 22.1,
+   "share_holdout": 16.1,
+   "days_discovery": 382,
+   "days_holdout": 117
+  },
+  {
+   "id": "other",
+   "name_ja": "その他（上のどれにも当たらない）",
+   "order": 14,
+   "group": "other",
+   "condition": {
+    "all": [],
+    "source": "上のどれにも当たらない日"
+   },
+   "watch": [],
+   "avoid": [],
+   "limit_ja": "いつもどおり",
+   "no_view_text_ja": "特別な見方なし（いつもの監視リストどおり）",
+   "unconfirmed_ja": [
+    "この種類だけの検証はしていない"
+   ],
+   "share_discovery": 23.9,
+   "share_holdout": 20.6,
+   "days_discovery": 413,
+   "days_holdout": 149
+  }
+ ],
+ "common": [
+  {
+   "id": "range_stop",
+   "text_ja": "−3% の損切りに触れるかは、ほぼ値動きの大きさ（range20・vol20）で決まる。range20 上位20%は普通の日でも当日 32%、下げた日は 40〜50% が −3% に触れる。下位20%は 5〜7%",
+   "reports": [
+    "jp_streak",
+    "stock_traits",
+    "calm_days"
+   ],
+   "strength": "強い（両期間・どの日でも同じ）"
+  },
+  {
+   "id": "no_chase_gap",
+   "text_ja": "+3%超で寄った銘柄を寄り付きで追わない（寄り→引け −0.5〜−0.8%、−3% に触れる割合4〜5割。いい日も普通の日も同じ）",
+   "reports": [
+    "good_days"
+   ],
+   "strength": "強い（両期間 |t|≥3）"
+  },
+  {
+   "id": "post_disclosure",
+   "text_ja": "決算などの開示から約半月（16〜19日）以内の銘柄は、指値に届いた後も弱い（開示からの日数 上位−下位、3日目の引け +0.18%（t 3.6）／+0.30%（t 2.8））。どの日でも同じ向き",
+   "reports": [
+    "calm_days",
+    "stock_traits"
+   ],
+   "strength": "中（両期間 |t|≥2.8。ただし事前に候補に選んだ形ではない）"
+  },
+  {
+   "id": "downday_opmargin",
+   "text_ja": "東証が下げた日は、営業利益率の高い銘柄が3日目の引けで少し良い（上位−下位 +0.28%（t 4.1）／+0.26%（t 2.9）。上位20%の平均との差は +0.10%（確認用 t 1.7））。並べるときの加点程度。下げた日かは引けまで分からない",
+   "reports": [
+    "stock_traits"
+   ],
+   "strength": "弱い（差が小さい）"
+  },
+  {
+   "id": "downday_sectors",
+   "text_ja": "東証が下げた日、守りの業種（食料品・小売・陸運・電気ガス・医薬品）は当日の下げが小さく、機械・電気機器・非鉄・輸送用機器は大きい（両期間）。差の多くは寄り付きで付く。その後まで続いたのは輸送用機器の弱さだけ（3日目の引け −0.30%／−0.31%、事前の候補ではない）",
+   "reports": [
+    "stock_traits",
+    "us_types"
+   ],
+   "strength": "当日は強い、その後は弱い"
+  },
+  {
+   "id": "strong_dip_stop",
+   "text_ja": "強い・業績の良い銘柄を下げた日に拾っても早くは戻らず（|t|<1）、−3% に触れる割合が 26〜30% と高い（全体 19〜20%）",
+   "reports": [
+    "stock_traits"
+   ],
+   "strength": "両期間で同じ（『戻らない』側）"
+  },
+  {
+   "id": "jp_only_intraday",
+   "text_ja": "米国が平穏なのに東証が寄り後に下げていく日は、値動きの小さい銘柄が寄り→引けで強く（+0.73%（t 4.4）／+0.80%（t 3.3））、−2% の指値で買った分は3日目の引けでも損（−0.78%／−1.04%）。ただし下げる日かは朝には分からない（日中の条件として分足で別に確かめる必要あり）",
+   "reports": [
+    "jp_streak",
+    "us_types"
+   ],
+   "strength": "両期間で残ったが朝には使えない"
+  }
+ ],
+ "forward_test": {
+  "status_ja": "未実装。この仕様を日次の自動実行に組み込むかは利用者が決める。台帳（records/）は自動実行だけが書く",
+  "why_ja": "確認用（2024-01〜2026-12）は各担当がすでに見たので、この地図にとって新しい検証にならない。地図の効果は確認用の成績で主張せず、これからの記録だけで判断する",
+  "frozen": {
+   "version": "regime-map-v1",
+   "made_on": "2026-12-23",
+   "rule_ja": "種類の条件・しきい値・各種類の見る/避ける銘柄の条件は記録期間中に変えない。変えるときは版を上げ、記録を数え直す"
+  },
+  "record_each_morning": [
+   "day",
+   "map_version",
+   "regime_id",
+   "provisional（上位の種類が欠けた値で判定できなかったか）",
+   "unknown_above",
+   "inputs（spx・djia・nasdaq・sox・vix・usdjpy・us10y の since_prev と取得元・取得時刻）",
+   "shown: 種類ごとの見る銘柄（code・名前・当てはまった stock_filter・指値・入り方 寄り付き/指値・出口 当日の引け/3日目の引け）",
+   "avoided: 避ける条件に当たって外した監視リストの銘柄（code・当てはまった条件）",
+   "baseline: その日のいつもの監視リストの銘柄と指値（比較の基準）"
+  ],
+  "score": {
+   "fill": "指値に届いたか（当日の安値 ≤ 指値。寄り付きが指値より下なら寄り付きで約定）",
+   "ret_close_d1": "当日の引け／約定値 −1",
+   "ret_close_d3": "3営業日目の引け／約定値 −1（買った日を1日目）",
+   "touched_minus3_d1": "当日の安値 ≤ 約定値×0.97",
+   "excess_vs_top1000": "同じ入り方・同じ出口で計算した上位1,000銘柄（前日までの20日平均売買代金）の平均との差",
+   "excess_vs_watchlist": "同じ日のいつもの監視リストの銘柄との差",
+   "avoid_check": "避けた銘柄の同じ結果（避けたのが正しかったか）"
+  },
+  "unit_ja": "日を単位に数える（その日に出した銘柄の平均を1つの値にする）",
+  "decide": {
+   "min_days_per_regime": 30,
+   "expected_wait_ja": "米国全体の下げは年に約15〜22日なので30日まで約1.5〜2年。円高・落ち着いた日・いい日（まとめて）は1年以内。VIX急上昇（この地図に残る日は年に約1〜4日）は判断できる見込みが薄い",
+   "adopt_ja": "種類ごとに30日以上たった時点で、見る銘柄の上位1,000平均との差（当日の引け・3日目の引け）の日平均が発見用と同じ向きで t≥2、かつ当日 −3% に触れる割合が上位1,000の同じ日の割合 +10ポイント以内なら、その見方を残す",
+   "stop_ja": [
+    "30日の時点で差の日平均が逆向き（見るはずの銘柄が平均より悪い／避ける銘柄が平均より良い）なら、その見方を外して『特別な見方なし』に戻す",
+    "30日の時点で同じ向きでも t<1 なら、60日まで続けて t<2 のままなら外す",
+    "どの時点でも、見る銘柄の当日 −3% に触れる割合が上位1,000の割合より 15ポイント以上高い状態が20日続いたら、その見方を止める",
+    "地図全体：どの種類の見方も残らなければ、地図は監視リストのタブの参考表示だけにして売買の判断に使わない"
+   ],
+   "no_peeking_ja": "途中の成績を見てしきい値・銘柄の条件を直さない。直したくなったら新しい版として別に記録を始める"
+  }
+ },
+ "examples": {
+  "2026-12-22": {
+   "regime_id": "other",
+   "provisional": false,
+   "unknown_above": [],
+   "inputs": {
+    "spx_since_prev": 0.00655,
+    "djia_since_prev": 0.00454,
+    "nasdaq_since_prev": 0.00519,
+    "sox_since_prev": -0.00675,
+    "vix_since_prev": -0.39,
+    "usdjpy_since_prev": 1e-05,
+    "us10y_since_prev": 0.04,
+    "nasdaq_minus_djia_since_prev": 0.00064,
+    "sox_minus_spx_since_prev": -0.0133
+   }
+  },
+  "2026-12-23": {
+   "regime_id": "nasdaq_led_down",
+   "provisional": true,
+   "unknown_above": [
+    "vix_spike",
+    "sox_only_down"
+   ],
+   "inputs": {
+    "spx_since_prev": -0.00423,
+    "djia_since_prev": -0.00037,
+    "nasdaq_since_prev": -0.01084,
+    "sox_since_prev": null,
+    "vix_since_prev": null,
+    "usdjpy_since_prev": 0.00043,
+    "us10y_since_prev": null,
+    "nasdaq_minus_djia_since_prev": -0.01047,
+    "sox_minus_spx_since_prev": null
+   }
+  }
+ }
+}
