@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>谷と押し目の形の図鑑</title>
-<meta name="claude:search" content="日本株の日足で、谷や押し目に見える形と、そのまま下がっていく形を集めた図鑑。形ごとに模式図、機械的な決め方、実際の銘柄でうまくいった例といかなかった例のローソク足、これまでの検証の結果を並べる。チャートパターン集、ローソク足の教科書のような一覧。">
+<meta name="claude:search" content="日本株の日足で、谷や押し目に見える形と、そのまま下がっていく形を集めた図鑑。形ごとに模式図、機械的な決め方、実際の銘柄でうまくいった例といかなかった例のローソク足、2016〜2026年の全部の回数で確かめた検証の結果を並べる。チャートパターン集、ローソク足の教科書のような一覧。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;800&display=swap" rel="stylesheet">
 <style>
@@ -55,10 +55,10 @@ ol{padding-left:1.3em;margin:6px 0}li{margin:4px 0;max-width:70ch}
 <body>
 <header class="band"><div class="wrap">
 <h1>谷と押し目の形の図鑑</h1>
-<p class="lead">「ここが谷」「上がる前の押し目」に見える形と、「そのまま下がっていく」形を9つ集めました。<b>どの形も、図のとおりに動く日と逆に動く日の両方があります。</b>近い形を検証したものは、平均では差がないか、避ける側でした。残りは未検証で、次に検証します。</p>
+<p class="lead">「ここが谷」「上がる前の押し目」に見える形と、「そのまま下がっていく」形を9つ集めました。<b>2016〜2026年の全部の回数で確かめると、どの形も図のとおりにはなりませんでした。</b>形が出た翌朝に買っても、その日に何でも買った平均と変わりません。はっきりしたのは「窓を開けて下げた銘柄を翌朝すぐ拾うと悪い」の1つだけです。</p>
 <p class="mute">例は、2025〜2026年のプライムで売買の多い300銘柄（100株50万円以下）の日足から、形が出た最新の日をプログラムで拾いました。「うまくいった例」は翌朝の寄りで買って3日目の引けで +3%以上（下げの形は −3%以下）、「いかなかった例」はその逆です。結果を見て選んだ図の例で、平均や勝率ではありません。日足は株式分割に合わせて調整済みです。</p>
 <div class="summary" id="summary"></div>
-<nav class="scroll" aria-label="章"><a href="#up">谷・押し目に見える形</a><a href="#down">そのまま下がる形</a><a href="#next">次に検証すること</a></nav>
+<nav class="scroll" aria-label="章"><a href="#up">谷・押し目に見える形</a><a href="#down">そのまま下がる形</a><a href="#next">検証の結果</a></nav>
 </div></header>
 
 <div class="band"><div class="wrap">
@@ -67,15 +67,15 @@ ol{padding-left:1.3em;margin:6px 0}li{margin:4px 0;max-width:70ch}
 </div></div>
 
 <div class="band" id="next"><div class="wrap">
-<h2>次に検証すること</h2>
+<h2>検証の結果（2026-12-24）</h2>
 <div class="note">
-<p>図のとおりに動くかは、例ではなく、全部の回数で確かめます。これまでと同じく、手順を結果を見る前に固定します。</p>
+<p>8つの形（窓を開けた下げは別の日に検証済み）を、上の「決め方」のまま、形が出た翌朝の寄りで買い、3日目の引けで比べました。比べる相手は、同じ日に何でも買った平均です。2016〜2023年で見つけ、2024年以降でも同じになった形だけを「図のとおり」とする決まりを、結果を見る前に固定しました。</p>
 <ol>
-<li>未検証の形（陽の包み線・ダブルボトム・大商いの投げ・戻り売り・安値割れ）と、近い形だけ検証済みの形（下ヒゲ・25日線の押し目・大陰線）を、上の「決め方」のまま翌朝の寄りで買い、3日目の引けで比べる。</li>
-<li>比べる相手は、同じ日に何でも買った平均。谷の形はそれより上、下げの形はそれより下になるかを見る。</li>
-<li>2016〜2023年で見つけ、2024年以降でも同じになった形だけを「図のとおり」とする。</li>
+<li>谷・押し目の5つは、どれも平均との差が −0.2〜+0.6% の範囲で、偶然と区別できませんでした。ダブルボトムは 2016〜2023年ではむしろ平均より悪い側でした。</li>
+<li>下がる3つも、その後に平均より下がるとは言えませんでした。</li>
+<li>大商いの投げと出来高を伴う大陰線は、買った日に3割前後が −3%に触れました。1〜3日の売買には荒すぎます。</li>
 </ol>
-<p class="mute">日足は既に見たデータです。残った形があっても、すぐには売買に使わず、前向きに記録してから決めます。</p>
+<p class="mute">日足は既に見たデータです。形だけで谷や押し目を見分けることは、このデータではできませんでした。</p>
 </div>
 </div></div>
 
@@ -83,7 +83,7 @@ ol{padding-left:1.3em;margin:6px 0}li{margin:4px 0;max-width:70ch}
 {
 const D=/*DATA*/;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const chipClass={todo:'todo',near:'near',avoid:'avoid'};
+const chipClass={todo:'todo',near:'near',avoid:'avoid',none:'near'};
 
 function sma(c,k){return c.map((_,i)=>i<k-1?null:c.slice(i-k+1,i+1).reduce((a,b)=>a+b,0)/k)}
 
