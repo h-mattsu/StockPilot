@@ -289,6 +289,10 @@ def main() -> int:
     swing_ledger.add_argument("--root", default="records/swing-ledger", help="Folder for the signal files (records repo)")
     swing_ledger.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
     swing_ledger.add_argument("--date", type=date.fromisoformat, help="Decision date (default: today in JST)")
+    live = commands.add_parser("live-prices", help="Write (and copy into the doc) the tab of the price now against the limit")
+    live.add_argument("--date", type=date.fromisoformat, help="Session day (default: today in JST)")
+    live.add_argument("--out", default="data/watch", help="Folder of the watchlist page (not in git)")
+    live.add_argument("--publish", action="store_true", help="Copy it into the doc's tab named in doc.json")
     regime_page = commands.add_parser("regime-page", help="Write (and copy into the doc) the morning's market type tab")
     regime_page.add_argument("--date", type=date.fromisoformat, help="Session day (default: today in JST)")
     regime_page.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
@@ -326,6 +330,22 @@ def main() -> int:
                                      signals={s: len(v) for s, v in ledger["signals"].items()}))
         except (OSError, ValueError, KeyError, MarketDataError) as err:
             swing_ledger.exit(1, f"swing-ledger: {err}\n")
+    if args.command == "live-prices":
+        from . import live_prices
+        from .watch_publish import publish_live
+
+        now = datetime.now(JAPAN.timezone)
+        day = args.date or now.date()
+        out, read = live_prices.make(day, now, args.out)
+        if out is None:
+            live.exit(1, "live-prices: no page with limits before this day\n")
+        result = dict(path=str(out), prices=read)
+        if args.publish and read:  # no price of today yet (before about 9:20, a holiday): the tab is left as it is
+            result["published"] = publish_live(".", day, print)
+            if not result["published"]:
+                write_result(result)
+                return 1
+        return write_result(result)
     if args.command == "regime-page":
         from . import regime_today
         from .market_view import cboe_series

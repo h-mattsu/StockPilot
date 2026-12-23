@@ -1051,4 +1051,12 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
                      morning_news.banner(checked, report, next_sessions, wanted, missing), today)
     publish(target, "\n".join(rendered) + "\n")
     publish(Path(out_dir) / f"{day}-doc.md", "\n".join(rendered[2:]) + "\n")
+    publish(Path(out_dir) / f"{day}-limits.json", json.dumps(limits(day, rows), ensure_ascii=False, indent=1) + "\n")
     return target
+
+
+def limits(day, rows):
+    """The page's limits in page order, for the tab of the price now (``live_prices``)."""
+    return dict(day=str(day), rows=[dict(code=r["code"], name=label(r), status=r["status"], group=r["group"],
+                                         close=r.get("close"), limit=(r.get("pick") or {}).get("price"))
+                                    for r in ordered(rows)])

@@ -423,17 +423,17 @@ def publish(repo, day, log, runner=subprocess.run):
     return False
 
 
-def publish_regime(repo, day, log, runner=subprocess.run):
-    """Copy ``<day>-regime.md`` (``stockpilot.regime_today``) into the doc's tab of the morning's market type, once:
-    the tab named by ``regime_node`` in ``doc.json`` (a title and a byline, then the body, as the main tab). True when
-    it is there (now or before), False when the doc has no such tab or the copy failed (retried by the next run)."""
+def publish_tab(repo, day, log, node_key, source, mark_name, what, runner=subprocess.run):
+    """Copy the markdown ``source`` (a file of ``data/watch``) into the doc's tab whose body node ``doc.json`` names
+    under ``node_key`` (a title and a byline, then the body, as the main tab), once per change. True when it is there
+    (now or before), False when the doc has no such tab or the copy failed (retried by the next run)."""
     repo = Path(repo)
     folder = repo / FOLDER
-    config, page, mark = folder / "doc.json", folder / f"{day}-regime.md", folder / "published-regime.json"
+    config, page, mark = folder / "doc.json", folder / source, folder / mark_name
     if not (config.exists() and page.exists()):
         return False
     doc = json.loads(config.read_text(encoding="utf-8"))
-    if not doc.get("regime_node"):
+    if not doc.get(node_key):
         return False
     html = to_html(page.read_text(encoding="utf-8"))
     digest = sha256(html.encode()).hexdigest()
@@ -445,14 +445,24 @@ def publish_regime(repo, day, log, runner=subprocess.run):
         return True
     binary = claude_binary()
     if not binary:
-        log("Claude Code の CLI が見つからないため、相場の種類のタブを更新できません")
+        log(f"Claude Code の CLI が見つからないため、{what}ができません")
         return False
-    body = folder / f"{day}-regime-body.html"
+    body = folder / (Path(source).stem + "-body.html")
     body.write_text(html, encoding="utf-8")
     files = [((FOLDER / body.name).as_posix(), None)]
-    if run_agent(repo, folder, binary, prompt(day, dict(doc, node=doc["regime_node"]), files), log,
-                 "相場の種類のタブの更新", runner):
+    if run_agent(repo, folder, binary, prompt(day, dict(doc, node=doc[node_key]), files), log, what, runner):
         mark.write_text(json.dumps(dict(day=str(day), sha256=digest)) + "\n", encoding="utf-8")
         return True
     return False
 
+
+def publish_regime(repo, day, log, runner=subprocess.run):
+    """The tab of the morning's market type (``stockpilot.regime_today``, ``regime_node``)."""
+    return publish_tab(repo, day, log, "regime_node", f"{day}-regime.md", "published-regime.json",
+                       "相場の種類のタブの更新", runner)
+
+
+def publish_live(repo, day, log, runner=subprocess.run):
+    """The tab of the price now against the limit (``stockpilot.live_prices``, ``live_node``)."""
+    return publish_tab(repo, day, log, "live_node", f"{day}-live.md", "published-live.json",
+                       "今の値段のタブの更新", runner)

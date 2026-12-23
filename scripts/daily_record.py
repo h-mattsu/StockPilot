@@ -35,6 +35,8 @@
 ``--intraday`` (launchd, about every 15 minutes from 9:00 to 15:30 on weekdays) only reads the TDnet disclosures of the
 watched and held stocks again, and ``--intraday-page`` copies the page into the user's doc when one that must be read
 came out. The two are separate so that the notification does not wait for the page. Neither touches the ledgers.
+``--intraday-page`` then writes the tab of the price now against the page's limits (``live-prices``, Yahoo, about 20
+minutes late) and copies it into the doc, about every 15 minutes in the session (the user, 2026-12-23).
 
 Only one run works at a time (a lock in the records repository's git folder, shared by every checkout); a second
 one started meanwhile exits at once. A fixed ledger file that git already holds and that was changed, deleted or
@@ -593,7 +595,19 @@ def unpushed():
     return ahead.stdout.strip() not in ("", "0")
 
 
-INTRADAY = {"--intraday": intraday_check, "--intraday-page": intraday_page}
+def live_prices_tab(now):
+    """The tab of the price now against the page's limit (``live-prices --publish``, the user, 2026-12-23), at every
+    run of ``--intraday-page`` in the session, after the page. Outside the ledgers: a failure is only logged."""
+    if in_session(now) and (WATCH / "doc.json").exists() and "live_node" in json.loads((WATCH / "doc.json").read_text()):
+        cli("live-prices", "--date", str(now.date()), "--publish")
+
+
+def intraday_pages(now):
+    intraday_page(now)
+    live_prices_tab(now)
+
+
+INTRADAY = {"--intraday": intraday_check, "--intraday-page": intraday_pages}
 
 
 def main(args=()):
