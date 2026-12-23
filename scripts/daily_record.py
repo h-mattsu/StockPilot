@@ -5,6 +5,8 @@
    forward ledger root (v1 and v2).
 3. ``screen-ledger record`` + ``verify`` for every ready session not recorded yet (latest 5).
 4. ``swing-ledger record`` for every ready session from 2026-12-01 not recorded yet (latest 5, oldest first).
+   Before the open of a session day (07:00-09:00 JST) ``us-drop record`` freezes the day's file of the US-drop
+   ledger (``records/us-drop-ledger``, idea 1 of docs/analysis/second-screen), with or without a signal.
 5. For the latest session without a decision, run Claude Code headless (``claude -p``) to gather news and write
    ``news.json`` and ``ai.json``, then ``forward commit`` (see ``stockpilot/agent_run.py``). Other roots with the
    same input reuse those two files. From 21:00 a day the agent could not finish is fixed without AI views.
@@ -74,6 +76,7 @@ FORWARD_ROOTS = ["docs/forward", "docs/forward-v2"]  # the first one's agent run
 RECORDS = REPO / "records"
 SCREEN = RECORDS / "screen-ledger"
 SWING = RECORDS / "swing-ledger"
+US_DROP = "us-drop-ledger"  # folder in records/: idea 1 of docs/analysis/second-screen, frozen before each open
 SUPPLY_LAG = 2  # sessions: short reports come out at 18:00 on the day, margin balances at 16:30 the next session
 SUPPLY_SPAN = 10  # sessions looked back, so a missed run is filled in
 HOLDINGS = REPO / "data" / "holdings"
@@ -85,7 +88,8 @@ SCORECARDS = [  # (folder in records/, key of the last session scored, command)
     ("forward", "scored_through", ("forward", "score", "--root", "docs/forward")),
     ("forward-v2", "scored_through", ("forward", "score", "--root", "docs/forward-v2")),
     ("plan-test", "prices_through", ("plan-test", "forward")),
-    ("mini-swing-f1", "data_through", ("mini-swing", "--version", "f1", "--out", "records/mini-swing-f1"))]
+    ("mini-swing-f1", "data_through", ("mini-swing", "--version", "f1", "--out", "records/mini-swing-f1")),
+    ("us-drop-ledger", "data_through", ("us-drop", "score"))]
 
 
 def log(message):
@@ -128,6 +132,21 @@ def check_preopen(now, sessions):
     if not (HOLDINGS / "holdings.json").exists() or (HOLDINGS / "reports" / f"{now.date()}-preopen.json").exists():
         return
     cli("holdings", "preopen", "--date", str(now.date()))
+
+
+def check_us_drop(now, sessions, status):
+    """Before the open of a session day (07:00-09:00 JST): freeze the day's file of the US-drop ledger, with or
+    without a signal (``stockpilot.us_drop_ledger``). Returns the file to commit: written now, or written by a run
+    that stopped before its commit (only while the open has not passed). It waits for last night's US close until
+    08:30 and then uses the latest one known."""
+    path = RECORDS / US_DROP / f"{now.date()}.json"
+    if now.date() not in sessions or not (time(7) <= now.time() < SESSION_OPEN):
+        return []
+    if path.exists():
+        return [path] if path.resolve() in status else []
+    if cli("us-drop", "record", "--date", str(now.date())) and path.exists():
+        return [path]
+    return []
 
 
 def stock_inputs():
@@ -366,11 +385,12 @@ def ledger_folders():
 
 
 def protected(path):
-    """A fixed day file: forward ledger files, screen rankings and swing signals (not scorecards)."""
+    """A fixed day file: forward ledger files, screen rankings, swing signals and US-drop days (not scorecards)."""
     forward_ledgers, screen, swing = ledger_folders()
     if any(path.parent.parent == ledger for _, ledger in forward_ledgers):
         return is_day(path.parent.name) and path.suffix == ".json"
-    return path.parent in (screen, swing) and is_day(path.stem) and path.suffix == ".json"
+    folders = (screen, swing, (RECORDS / US_DROP).resolve())
+    return path.parent in folders and is_day(path.stem) and path.suffix == ".json"
 
 
 def tampered(status):
@@ -622,13 +642,14 @@ def record():
     check_holdings(latest)
     check_trades()
     check_preopen(now, calendar_sessions)
+    us_drop = check_us_drop(now, calendar_sessions, records_status())
     if now.time() < SESSION_OPEN:  # the morning's page must not wait for the ledgers and the AI views
         check_watch_page(latest)
-    if not (pending or forward_due or context_due or swing_due or decision_due or recovered):
+    if not (pending or forward_due or context_due or swing_due or decision_due or recovered or us_drop):
         check_watch_page(latest)
         log("記録済み。することはありません")
         return 0 if ok and (not unpushed() or push()) else 1
-    written, days = list(recovered), set(recovered_days)
+    written, days = list(recovered) + us_drop, set(recovered_days) | ({str(now.date())} if us_drop else set())
     for root, folder in folders.items():
         if root in forward_due:
             if cli("forward", "prepare", "--root", root, "--date", str(latest)):

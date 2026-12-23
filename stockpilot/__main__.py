@@ -289,6 +289,11 @@ def main() -> int:
     swing_ledger.add_argument("--root", default="records/swing-ledger", help="Folder for the signal files (records repo)")
     swing_ledger.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
     swing_ledger.add_argument("--date", type=date.fromisoformat, help="Decision date (default: today in JST)")
+    us_drop = commands.add_parser("us-drop", help="Freeze or score idea 1 of the second screen (US-wide drop mornings)")
+    us_drop.add_argument("ledger_step", choices=("record", "score"))
+    us_drop.add_argument("--root", default="records/us-drop-ledger", help="Folder for the day files (records repo)")
+    us_drop.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
+    us_drop.add_argument("--date", type=date.fromisoformat, help="Session day (default: today in JST)")
     args = parser.parse_args()
 
     api_key = os.environ.get("JQUANTS_API_KEY", "").strip()
@@ -314,6 +319,24 @@ def main() -> int:
                                      signals={s: len(v) for s, v in ledger["signals"].items()}))
         except (OSError, ValueError, KeyError, MarketDataError) as err:
             swing_ledger.exit(1, f"swing-ledger: {err}\n")
+    if args.command == "us-drop":
+        from . import us_drop_ledger as drop
+        from .market_view import cboe_series
+        from .us_overnight import download
+
+        try:
+            if args.ledger_step == "score":
+                report = drop.score(args.data, args.root)
+                publish(Path(args.root) / "scorecard.json", json.dumps(report, ensure_ascii=False, indent=1) + "\n")
+                return write_result({k: v for k, v in report.items() if k != "days"})
+            now = datetime.now(JAPAN.timezone)
+            ledger = drop.record(args.data, args.root, args.date or now.date(), now, download, cboe_series)
+            if ledger is None:
+                return write_result(dict(waiting="米国の終値がまだ出ていません"))
+            return write_result(dict(date=ledger["date"], signal=ledger["signal"], stocks=len(ledger["stocks"]),
+                                     us=ledger.get("us"), reason=ledger.get("reason")))
+        except (OSError, ValueError, KeyError) as err:
+            us_drop.exit(1, f"us-drop: {err}\n")
     if args.command == "supply-data":
         from . import supply_data
 
