@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>谷と押し目の形の図鑑</title>
+<meta name="claude:search" content="日本株の日足で、谷や押し目に見える形と、そのまま下がっていく形を集めた図鑑。形ごとに模式図、機械的な決め方、実際の銘柄でうまくいった例といかなかった例のローソク足、これまでの検証の結果を並べる。チャートパターン集、ローソク足の教科書のような一覧。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1116);--ink:light-dark(#111418,#e9ecf1);--mute:light-dark(#59606b,#a3abb7);--rule:light-dark(#e3e6ea,#262c36);--up:#e6261f;--down:light-dark(#0a5cff,#4d8bff);--amber:#ffb400;--panel:light-dark(#f5f6f8,#161b23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,"Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0 0 14px;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.2;margin:0 0 6px;font-weight:800}
+h3{font-size:20px;margin:0 0 6px;font-weight:800}
+p{margin:0 0 10px;max-width:70ch}
+.lead{font-size:18px}
+.mute{color:var(--mute);font-size:14px}
+header{border-bottom:10px solid var(--ink)}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 32px;margin-top:22px}
+.srow{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--rule);text-decoration:none;color:inherit}
+.srow b{flex:1;font-weight:500}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.dot.up{background:var(--up)}.dot.down{background:var(--down)}
+.chip{font-size:13px;padding:3px 9px;border-radius:99px;white-space:nowrap;flex:none}
+.chip.todo{background:var(--amber);color:#111}
+.chip.near{background:var(--panel);border:1px solid var(--rule)}
+.chip.avoid{background:var(--up);color:#fff}
+.side{border-left:10px solid var(--up);padding-left:clamp(14px,3vw,28px)}
+.side.down{border-color:var(--down)}
+section.side+section.side{margin-top:24px}
+.pat{padding:26px 0;border-top:1px solid var(--rule)}
+.top{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}}
+.sketch{background:var(--panel);border-radius:10px;padding:8px}
+dl{margin:8px 0 0;display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 12px;font-size:15px}
+dt{color:var(--mute)}dd{margin:0}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+figure{margin:0;border:1px solid var(--rule);border-radius:10px;padding:10px 12px}
+figcaption{font-size:14px}
+figcaption strong{font-size:15px}
+.good{color:var(--up)}.bad{color:var(--down)}
+svg{display:block;width:100%}
+svg text{font:12px Figtree,"Hiragino Sans",sans-serif;fill:var(--mute)}
+.note{background:var(--panel);border-radius:10px;padding:16px 18px;margin-top:8px}
+ol{padding-left:1.3em;margin:6px 0}li{margin:4px 0;max-width:70ch}
+.scroll{overflow-x:auto;display:flex;gap:16px;white-space:nowrap;padding:10px 0}
+.scroll a{flex:none;color:inherit}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>谷と押し目の形の図鑑</h1>
+<p class="lead">「ここが谷」「上がる前の押し目」に見える形と、「そのまま下がっていく」形を9つ集めました。<b>どの形も、図のとおりに動く日と逆に動く日の両方があります。</b>近い形を検証したものは、平均では差がないか、避ける側でした。残りは未検証で、次に検証します。</p>
+<p class="mute">例は、2025〜2026年のプライムで売買の多い300銘柄（100株50万円以下）の日足から、形が出た最新の日をプログラムで拾いました。「うまくいった例」は翌朝の寄りで買って3日目の引けで +3%以上（下げの形は −3%以下）、「いかなかった例」はその逆です。結果を見て選んだ図の例で、平均や勝率ではありません。日足は株式分割に合わせて調整済みです。</p>
+<div class="summary" id="summary"></div>
+<nav class="scroll" aria-label="章"><a href="#up">谷・押し目に見える形</a><a href="#down">そのまま下がる形</a><a href="#next">次に検証すること</a></nav>
+</div></header>
+
+<div class="band"><div class="wrap">
+<section class="side" id="up"><h2>谷・押し目に見える形</h2><p class="mute">赤い線の形。教科書では「ここから上がる」とされる。</p><div id="ups"></div></section>
+<section class="side down" id="down"><h2>そのまま下がる形</h2><p class="mute">青い線の形。教科書では「まだ下がる」とされる。</p><div id="downs"></div></section>
+</div></div>
+
+<div class="band" id="next"><div class="wrap">
+<h2>次に検証すること</h2>
+<div class="note">
+<p>図のとおりに動くかは、例ではなく、全部の回数で確かめます。これまでと同じく、手順を結果を見る前に固定します。</p>
+<ol>
+<li>未検証の形（陽の包み線・ダブルボトム・大商いの投げ・戻り売り・安値割れ）と、近い形だけ検証済みの形（下ヒゲ・25日線の押し目・大陰線）を、上の「決め方」のまま翌朝の寄りで買い、3日目の引けで比べる。</li>
+<li>比べる相手は、同じ日に何でも買った平均。谷の形はそれより上、下げの形はそれより下になるかを見る。</li>
+<li>2016〜2023年で見つけ、2024年以降でも同じになった形だけを「図のとおり」とする。</li>
+</ol>
+<p class="mute">日足は既に見たデータです。残った形があっても、すぐには売買に使わず、前向きに記録してから決めます。</p>
+</div>
+</div></div>
+
+<script>
+{
+const D=/*DATA*/;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chipClass={todo:'todo',near:'near',avoid:'avoid'};
+
+function sma(c,k){return c.map((_,i)=>i<k-1?null:c.slice(i-k+1,i+1).reduce((a,b)=>a+b,0)/k)}
+
+function draw(svg,o){
+  const W=svg.clientWidth||320,H=o.h||200,vol=o.vol&&o.vol.some(v=>v),VH=vol?36:0,pad=8,top=o.labels?18:6,bot=o.labels?20:6;
+  const n=o.bars.length,hi=Math.max(...o.bars.map(b=>b[1]),...(o.line||[]).filter(v=>v!=null),o.level||-1e9),lo=Math.min(...o.bars.map(b=>b[2]),...(o.line||[]).filter(v=>v!=null),o.level||1e9);
+  const cw=(W-pad*2)/n,ph=H-top-bot-VH,y=v=>top+(hi-v)/(hi-lo||1)*ph,x=i=>pad+cw*(i+.5);
+  let s='';
+  if(o.mark!=null)s+=`<rect x="${x(o.mark)-cw/2}" y="${top-4}" width="${cw}" height="${ph+8}" fill="var(--amber)" opacity=".28"/>`;
+  if(o.hold)s+=`<rect x="${x(o.hold[0])-cw/2}" y="${top-4}" width="${cw*(o.hold[1]-o.hold[0]+1)}" height="${ph+8}" fill="var(--ink)" opacity=".06"/>`;
+  if(o.level!=null)s+=`<line x1="${pad}" x2="${W-pad}" y1="${y(o.level)}" y2="${y(o.level)}" stroke="var(--mute)" stroke-dasharray="4 4"/>`;
+  if(o.line){const pts=o.line.map((v,i)=>v==null?null:`${x(i)},${y(v)}`).filter(Boolean);if(pts.length>1)s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="var(--amber)" stroke-width="2.5"/>`}
+  const bw=Math.max(2,Math.min(cw*.62,16));
+  o.bars.forEach((b,i)=>{const[op,h,l,c]=b,col=c>=op?'var(--up)':'var(--down)',yt=y(Math.max(op,c)),yb=y(Math.min(op,c));
+    s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${y(h)}" y2="${y(l)}" stroke="${col}" stroke-width="1.3"/>`;
+    s+=`<rect x="${x(i)-bw/2}" y="${yt}" width="${bw}" height="${Math.max(1.2,yb-yt)}" fill="${c>=op?'var(--bg)':col}" stroke="${col}" stroke-width="1.3"/>`;
+    if(vol){const m=Math.max(...o.vol),vh=(o.vol[i]||0)/m*(VH-6);s+=`<rect x="${x(i)-bw/2}" y="${H-bot-vh}" width="${bw}" height="${vh}" fill="var(--mute)" opacity=".45"/>`}
+  });
+  if(o.labels)o.labels.forEach(([i,t,pos])=>{const anchor=i>n*.7?'end':i<n*.3?'start':'middle';s+=`<text x="${x(i)}" y="${pos==='top'?12:H-5}" text-anchor="${anchor}">${esc(t)}</text>`});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('height',H);svg.innerHTML=s;
+}
+
+const charts=[];
+function chart(svg,o){charts.push([svg,o])}
+
+function example(p,kind){
+  const e=(D.examples[p.id]||{})[kind];
+  if(!e)return `<figure><figcaption class="mute">この期間には例がありません。</figcaption></figure>`;
+  const up=p.side==='up',went=kind==='went';
+  const title=up?(went?'うまくいった例':'うまくいかなかった例'):(went?'そのまま下がった例':'下がらずに戻した例');
+  const cls=(up===went)?'good':'bad';
+  const id=`c-${p.id}-${kind}`;
+  const d=e.signal.slice(5).replace('-','/'),b=e.buy.slice(5).replace('-','/');
+  return `<figure><figcaption><strong class="${cls}">${title}</strong>　${esc(e.name)}（${esc(e.code)}）<br><span class="mute">${d} に形 → ${b} の寄りで買って3日目の引け：<b>${e.result_pct>0?'+':''}${e.result_pct.toFixed(1)}%</b></span></figcaption><svg id="${id}" role="img" aria-label="${esc(e.name)}の日足"></svg></figure>`;
+}
+
+function card(p){
+  const sk=`sk-${p.id}`;
+  return `<article class="pat" id="${p.id}"><div class="top"><div class="sketch"><svg id="${sk}" role="img" aria-label="${esc(p.name)}の模式図"></svg></div>
+  <div><h3>${esc(p.name)}</h3><span class="chip ${chipClass[p.status]}">${esc(p.verdict)}</span>
+  <dl><dt>見た目</dt><dd>${esc(p.looks)}</dd><dt>教科書では</dt><dd>${esc(p.says)}</dd><dt>決め方</dt><dd>${esc(p.rule)}</dd>${p.note?`<dt>これまで</dt><dd>${esc(p.note)}</dd>`:''}</dl></div></div>
+  <div class="ex">${example(p,'went')}${example(p,'failed')}</div></article>`;
+}
+
+document.getElementById('summary').innerHTML=D.patterns.map(p=>`<a class="srow" href="#${p.id}"><span class="dot ${p.side}"></span><b>${esc(p.name)}</b><span class="chip ${chipClass[p.status]}">${esc(p.verdict)}</span></a>`).join('');
+document.getElementById('ups').innerHTML=D.patterns.filter(p=>p.side==='up').map(card).join('');
+document.getElementById('downs').innerHTML=D.patterns.filter(p=>p.side==='down').map(card).join('');
+
+const AVG={pullback:25,rejected:25};
+for(const p of D.patterns){
+  chart(document.getElementById(`sk-${p.id}`),{bars:p.sketch,mark:p.mark,line:p.line,level:p.level,vol:p.volume,h:150});
+  for(const kind of['went','failed']){
+    const e=(D.examples[p.id]||{})[kind];if(!e)continue;
+    const bars=e.bars.map(r=>[r[1],r[2],r[3],r[4]]),t=e.signal_index;
+    const closes=bars.map(b=>b[3]);
+    const line=AVG[p.id]?sma(closes,AVG[p.id]):null;
+    let level=null;if(p.id==='breakdown')level=Math.min(...e.bars.slice(Math.max(0,t-20),t).map(r=>r[3+0]));
+    chart(document.getElementById(`c-${p.id}-${kind}`),{bars,mark:t,hold:[t+1,Math.min(t+3,bars.length-1)],line,level,
+      vol:['climax','heavy_red'].includes(p.id)?e.bars.map(r=>r[5]):null,h:210,
+      labels:[[0,e.bars[0][0].slice(5).replace('-','/'),'bottom'],[t,'形','top'],[Math.min(t+2,bars.length-1),'持つ3日','top'],[bars.length-1,e.bars[bars.length-1][0].slice(5).replace('-','/'),'bottom']]});
+  }
+}
+const ro=new ResizeObserver(()=>charts.forEach(([s,o])=>draw(s,o)));
+charts.forEach(([s])=>ro.observe(s));
+}
+</script>
+</body>
+</html>
