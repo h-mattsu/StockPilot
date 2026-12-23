@@ -49,11 +49,50 @@ class State(unittest.TestCase):
         return dict(price=price, low=low)
 
     def test_words(self):
-        row = dict(limit=100.0, status="buy")
+        row = dict(limit=100.0, status="buy", wide=False)
         self.assertTrue(lp.state(row, self.q(101, 100)).startswith("**届いた**"))
         self.assertEqual(lp.state(row, self.q(100.8, 100.5)), "あと 0.8%（指値の近く）")
         self.assertEqual(lp.state(row, self.q(103, 102)), "まだ上")
         self.assertTrue(lp.state(dict(row, status="held"), self.q(90, 90)).startswith("保有中"))
+
+
+ROW = dict(code="84100", name="セブン銀行（8410）", status="buy", group=0, close=100.0, limit=95.0, target=96.0,
+           stop=92.0, verdict="終値条件を満たした", candidate=True, cancel=False, waiting=None, wide=False,
+           range_pct=1.0, deep=None, deep_stop=None, max_yen=500000, next_earnings=None, earnings_in_plan=False)
+
+
+class IfBuying(unittest.TestCase):
+    def test_the_evening_terms(self):
+        self.assertEqual(lp.if_buying(ROW), "95円以下・逆指値 92円・利確 96円・100株 9,500円")
+
+    def test_over_the_cap(self):
+        self.assertIn("**上限超え**", lp.if_buying(dict(ROW, limit=6000.0, max_yen=500000)))
+
+    def test_wide_movers_use_the_deep_limit_and_sell_the_same_day(self):
+        row = dict(ROW, wide=True, deep=90.0, deep_stop=87.0)
+        self.assertTrue(lp.if_buying(row).startswith("深い指値 90円以下・当日の引けで売る・逆指値 87円"))
+        self.assertEqual(lp.shown_limit(row), 90.0)
+
+    def test_not_bought(self):
+        self.assertEqual(lp.if_buying(dict(ROW, cancel=True, verdict="やめる条件に当たった")), "買わない（やめる条件に当たった）")
+        self.assertEqual(lp.if_buying(dict(ROW, candidate=False, verdict="待つ")), "候補外（待つ）")
+
+
+class Warnings(unittest.TestCase):
+    def q(self, price, open_, high=None, previous=100.0):
+        return dict(price=price, open=open_, high=high or max(price, open_), low=min(price, open_), previous=previous)
+
+    def test_a_fall_of_the_stock_alone_or_with_the_market(self):
+        market = self.q(99.5, 100.0)
+        self.assertIn("この銘柄だけの下げ", lp.warnings(ROW, self.q(97.0, 100.0), market, set(), TODAY))
+        self.assertIn("相場と一緒の下げ", lp.warnings(ROW, self.q(97.0, 100.0), self.q(97.5, 100.0), set(), TODAY))
+        self.assertEqual(lp.warnings(ROW, self.q(99.0, 100.0), market, set(), TODAY), "—")
+
+    def test_high_open_disclosure_and_earnings(self):
+        text = lp.warnings(dict(ROW, next_earnings="2026-12-28"), self.q(104.0, 104.0), None, {"8410"}, TODAY,
+                           {"84100": date(2026, 12, 15)})
+        for words in ("今日の開示あり", "寄り +4.0%：追わない", "12/15 に決算などを開示", "決算 12/28"):
+            self.assertIn(words, text)
 
 
 class Make(unittest.TestCase):
@@ -61,19 +100,24 @@ class Make(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             for day, limit in (("2026-12-22", 1.0), ("2026-12-23", 95.0), ("2026-12-24", 2.0)):
                 Path(tmp, f"{day}-limits.json").write_text(json.dumps(dict(day=day, rows=[
-                    dict(code="84100", name="セブン銀行（8410）", status="buy", group=0, close=100.0, limit=limit),
-                    dict(code="27300", name="エディオン（2730）", status="buy", group=0, close=100.0, limit=limit)])))
+                    dict(ROW, limit=limit), dict(ROW, code="27300", name="エディオン（2730）", limit=limit)])))
+            Path(tmp, f"{TODAY}-disclosures.json").write_text(json.dumps(dict(rows={"84100": [
+                dict(title="x", published_at="2026-12-24T10:00:00+09:00", hold=True)]})))
 
             def fetch(url):
                 if "2730" in url:
                     raise OSError("down")
+                if "1306" in url:
+                    return chart(100.0, at(10, 5), 99.0, opens=(100.0,), previous=100.0)
                 return chart(99.0, at(10, 5), 98.0)
 
-            path, read = lp.make(TODAY, at(10, 30), tmp, fetch)
+            path, read = lp.make(TODAY, at(10, 30), tmp, fetch, reports_dir=tmp, supply_root=tmp)
             text = path.read_text(encoding="utf-8")
         self.assertEqual((path.name, read), ("2026-12-24-live.md", 1))
         self.assertIn("12/23 の夜のページ", text)
-        self.assertIn("| セブン銀行（8410） | 99 | -2.0% | 95 | +4.2% | 98 | まだ上 |", text)
+        self.assertIn("相場（TOPIX連動ETF 1306）：前日比 +0.0%、寄りから +0.0%", text)
+        self.assertIn("| セブン銀行（8410） | 99<br>-2.0% | -1.0%<br>-1.0% | 95<br>まだ上 | 95円以下", text)
+        self.assertIn("**今日の開示あり：先に読む**", text)
         self.assertIn("読めなかった銘柄：エディオン（2730）", text)
 
     def test_nothing_without_a_page(self):

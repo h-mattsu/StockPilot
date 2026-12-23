@@ -1057,6 +1057,21 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
 
 def limits(day, rows):
     """The page's limits in page order, for the tab of the price now (``live_prices``)."""
-    return dict(day=str(day), rows=[dict(code=r["code"], name=label(r), status=r["status"], group=r["group"],
-                                         close=r.get("close"), limit=(r.get("pick") or {}).get("price"))
-                                    for r in ordered(rows)])
+    def sells(r):
+        x = next((x for x in r.get("options") or [] if x["name"] == "目安"), None)
+        if x is None:
+            return None, None
+        return (x["sells"].get(BEST_SHARE) if x["sells"] else x.get("target")), x.get("stop")
+
+    out = []
+    for r in ordered(rows):
+        target, stop = sells(r)
+        deep = r.get("deep") or {}
+        out.append(dict(code=r["code"], name=label(r), status=r["status"], group=r["group"], close=r.get("close"),
+                        limit=(r.get("pick") or {}).get("price"), target=target, stop=stop,
+                        verdict=verdict(r), candidate=is_candidate(r), cancel=bool(r.get("cancel")),
+                        waiting=r.get("waiting"), wide=bool(r.get("wide")), range_pct=r.get("range_pct"),
+                        deep=deep.get("price"), deep_stop=plan_prices(deep["price"], r["plan"])[1] if deep else None,
+                        max_yen=r.get("max_yen"), next_earnings=r.get("next_earnings"),
+                        earnings_in_plan=bool(r.get("earnings_in_plan"))))
+    return dict(day=str(day), rows=out)
