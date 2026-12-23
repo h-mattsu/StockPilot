@@ -289,6 +289,13 @@ def main() -> int:
     swing_ledger.add_argument("--root", default="records/swing-ledger", help="Folder for the signal files (records repo)")
     swing_ledger.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
     swing_ledger.add_argument("--date", type=date.fromisoformat, help="Decision date (default: today in JST)")
+    regime_page = commands.add_parser("regime-page", help="Write (and copy into the doc) the morning's market type tab")
+    regime_page.add_argument("--date", type=date.fromisoformat, help="Session day (default: today in JST)")
+    regime_page.add_argument("--data", default="data/swing", help="Cache of daily bars (not in git)")
+    regime_page.add_argument("--supply", default="data/supply", help="Cache of earnings disclosures (not in git)")
+    regime_page.add_argument("--watchlist", default="data/holdings/watchlist.json")
+    regime_page.add_argument("--out", default="data/watch")
+    regime_page.add_argument("--publish", action="store_true", help="Copy it into the doc's tab named in doc.json")
     us_drop = commands.add_parser("us-drop", help="Freeze or score idea 1 of the second screen (US-wide drop mornings)")
     us_drop.add_argument("ledger_step", choices=("record", "score"))
     us_drop.add_argument("--root", default="records/us-drop-ledger", help="Folder for the day files (records repo)")
@@ -319,6 +326,26 @@ def main() -> int:
                                      signals={s: len(v) for s, v in ledger["signals"].items()}))
         except (OSError, ValueError, KeyError, MarketDataError) as err:
             swing_ledger.exit(1, f"swing-ledger: {err}\n")
+    if args.command == "regime-page":
+        from . import regime_today
+        from .market_view import cboe_series
+        from .us_overnight import download
+        from .watch_publish import publish_regime
+
+        now = datetime.now(JAPAN.timezone)
+        day = args.date or now.date()
+        try:
+            out, regime, provisional = regime_today.make(day, now, args.data, args.supply, args.watchlist, args.out,
+                                                         download, cboe_series)
+        except (OSError, ValueError, KeyError) as err:
+            regime_page.exit(1, f"regime-page: {err}\n")
+        result = dict(path=str(out), regime=regime, provisional=provisional)
+        if args.publish:
+            result["published"] = publish_regime(".", day, print)
+            if not result["published"]:
+                write_result(result)
+                return 1
+        return write_result(result)
     if args.command == "us-drop":
         from . import us_drop_ledger as drop
         from .market_view import cboe_series

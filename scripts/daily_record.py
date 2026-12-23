@@ -7,6 +7,8 @@
 4. ``swing-ledger record`` for every ready session from 2026-12-01 not recorded yet (latest 5, oldest first).
    Before the open of a session day (07:00-09:00 JST) ``us-drop record`` freezes the day's file of the US-drop
    ledger (``records/us-drop-ledger``, idea 1 of docs/analysis/second-screen), with or without a signal.
+   In the same hours ``regime-page --publish`` writes the morning's market type (regime-map-v1) and the marks of the
+   watched stocks into a tab of the watchlist doc (``stockpilot/regime_today.py``); outside the ledgers.
 5. For the latest session without a decision, run Claude Code headless (``claude -p``) to gather news and write
    ``news.json`` and ``ai.json``, then ``forward commit`` (see ``stockpilot/agent_run.py``). Other roots with the
    same input reuse those two files. From 21:00 a day the agent could not finish is fixed without AI views.
@@ -147,6 +149,17 @@ def check_us_drop(now, sessions, status):
     if cli("us-drop", "record", "--date", str(now.date())) and path.exists():
         return [path]
     return []
+
+
+def check_regime_page(now, sessions):
+    """Before the open of a session day (07:00-09:00 JST): the tab of the morning's market type in the watchlist doc
+    (``regime-page --publish``), at every morning run so that a value missing at 07:00 is filled in at 08:40; the
+    copy is skipped when the page did not change. Outside the ledgers: a failure is only logged."""
+    if now.date() not in sessions or not (time(7) <= now.time() < SESSION_OPEN):
+        return
+    if not (WATCH / "doc.json").exists():
+        return
+    cli("regime-page", "--date", str(now.date()), "--publish")
 
 
 def stock_inputs():
@@ -643,6 +656,7 @@ def record():
     check_trades()
     check_preopen(now, calendar_sessions)
     us_drop = check_us_drop(now, calendar_sessions, records_status())
+    check_regime_page(now, calendar_sessions)
     if now.time() < SESSION_OPEN:  # the morning's page must not wait for the ledgers and the AI views
         check_watch_page(latest)
     if not (pending or forward_due or context_due or swing_due or decision_due or recovered or us_drop):
