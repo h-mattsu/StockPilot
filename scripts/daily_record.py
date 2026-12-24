@@ -237,6 +237,20 @@ def check_trades():
         cli("trades")
 
 
+def check_long_record(latest):
+    """Once a month (the first evening run of a month), the tab of the long-term record against the TOPIX ETF
+    (``long-record report --publish``, the user, 2026-12-24), when the doc has the tab. Only logged on failure."""
+    config, mark = WATCH / "doc.json", WATCH / "published-long.json"
+    if not (latest and config.exists() and "long_node" in json.loads(config.read_text())):
+        return
+    try:
+        last = json.loads(mark.read_text()).get("day", "")
+    except (OSError, ValueError):
+        last = ""
+    if last[:7] < str(latest)[:7]:
+        cli("long-record", "report", "--date", str(latest), "--publish")
+
+
 def check_watch_page(latest):
     """The watchlist page from the evening check, made once (again when the watchlist changed) and copied into the
     user's doc (``watch_publish``). The first time for a session it also drops ended entries and fills the list to
@@ -676,6 +690,7 @@ def record():
     check_top20(latest)
     check_holdings(latest)
     check_trades()
+    check_long_record(latest)
     check_preopen(now, calendar_sessions)
     us_drop = check_us_drop(now, calendar_sessions, records_status())
     check_regime_page(now, calendar_sessions)

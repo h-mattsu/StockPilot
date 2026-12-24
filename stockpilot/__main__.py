@@ -293,6 +293,17 @@ def main() -> int:
     live.add_argument("--date", type=date.fromisoformat, help="Session day (default: today in JST)")
     live.add_argument("--out", default="data/watch", help="Folder of the watchlist page (not in git)")
     live.add_argument("--publish", action="store_true", help="Copy it into the doc's tab named in doc.json")
+    long_record = commands.add_parser("long-record", help="Record long-term stocks and set them against the TOPIX ETF")
+    long_record.add_argument("step", choices=("add", "sell", "report"))
+    long_record.add_argument("--code", help="Stock code (4 or 5 digits)")
+    long_record.add_argument("--name", help="Stock name (add)")
+    long_record.add_argument("--date", type=date.fromisoformat, help="Day bought or sold; for report the day (default: today in JST)")
+    long_record.add_argument("--price", type=float, help="Price per share paid or received")
+    long_record.add_argument("--shares", type=int, help="Shares bought (add)")
+    long_record.add_argument("--reason", default="", help="Why it was bought (add)")
+    long_record.add_argument("--record", default="data/longterm/record.json", help="The record (not in git)")
+    long_record.add_argument("--out", default="data/watch", help="Folder of the tab's page (not in git)")
+    long_record.add_argument("--publish", action="store_true", help="Copy the report into the doc's tab named in doc.json")
     close = commands.add_parser("close-picks", help="Write (and copy into the doc) the tab of the stocks to buy at the close")
     close.add_argument("--date", type=date.fromisoformat, help="Session day (default: today in JST)")
     close.add_argument("--out", default="data/watch", help="Folder of the watchlist page (not in git)")
@@ -335,6 +346,33 @@ def main() -> int:
                                      signals={s: len(v) for s, v in ledger["signals"].items()}))
         except (OSError, ValueError, KeyError, MarketDataError) as err:
             swing_ledger.exit(1, f"swing-ledger: {err}\n")
+    if args.command == "long-record":
+        from . import long_record as lr
+        from .watch_publish import publish_long
+
+        day = args.date or datetime.now(JAPAN.timezone).date()
+        try:
+            if args.step == "report":
+                out = lr.make(day, args.record, args.out, candidates_path="data/longterm/candidates.json")
+                result = dict(path=str(out))
+                if args.publish:
+                    result["published"] = publish_long(".", day, print)
+                    if not result["published"]:
+                        write_result(result)
+                        return 1
+                return write_result(result)
+            if not (args.code and args.price and args.date):
+                long_record.exit(1, "long-record: --code, --date and --price are required\n")
+            record = lr.load(args.record)
+            if args.step == "add":
+                entry = lr.add(record, args.code, args.name or args.code, args.date, args.price, args.shares or 0,
+                               args.reason)
+            else:
+                entry = lr.sell(record, args.code, args.date, args.price)
+            lr.save(args.record, record)
+            return write_result(entry)
+        except ValueError as err:
+            long_record.exit(1, f"long-record: {err}\n")
     if args.command == "close-picks":
         from . import close_picks
         from .watch_publish import publish_close

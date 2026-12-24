@@ -74,3 +74,11 @@
 ## 次
 
 物差し（業績の伸び・稼ぐ力・割安さ・株価の流れ・組み合わせ）と、発見用（2016〜2021年）・確認用（2022年〜）の期間、比べ方を、結果を見る前に手順として固定してから測る。
+
+## 個別株の記録と候補（2026-12-24、利用者が決定）
+
+検証の結果（[result-v1.md](result-v1.md)・[result-timing-v1.md](result-timing-v1.md)）から、中長期のお金の中心は 1306 を長く持つことにした。その一部で利用者が選んだ個別株を、同じ日に 1306 を買った場合と比べて記録する。
+
+- **記録**：`python -m stockpilot long-record add --code 8020 --name 兼松 --date 2027-01-05 --price 2600 --shares 100 --reason "…"`。売ったら `long-record sell`。記録は `data/longterm/record.json`（git の外）。利用者が伝えたときだけ書く。
+- **表**：`long-record report --publish` が、監視リストのページの「中長期の記録と候補」タブに書く。毎月の最初の夜の自動実行でも書き換える（`daily_record.py`）。配当・分配金は数えない。
+- **候補**：`candidates.py`（分析用の venv）が、最新の月末の表から「安くて配当が多く、財務が固い」を数字にした条件で10銘柄を選び、`data/longterm/candidates.json` に書く。検証したルールではない。表を作り直したとき（`build_panel.py`）に、手で走らせる。
