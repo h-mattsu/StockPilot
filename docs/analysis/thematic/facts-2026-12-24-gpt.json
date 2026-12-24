@@ -1,0 +1,1006 @@
+{
+ "day": "2026-12-24",
+ "panel_month_end": "2026-12-23",
+ "rows": [
+  {
+   "code": "8331",
+   "name": "千葉銀行",
+   "theme": "gpt_bank",
+   "close": 2345.0,
+   "lot_yen": 234500,
+   "cap_oku": 15901,
+   "per": 13.0,
+   "pbr": 1.24,
+   "roe_pct": 7.5,
+   "op_margin_pct": NaN,
+   "sales_growth_last_fy_pct": 22.9,
+   "op_growth_last_fy_pct": NaN,
+   "op_forecast_growth_pct": NaN,
+   "op_ytd_growth_pct": NaN,
+   "forecast_revision_3m_pct": NaN,
+   "div_yield_pct": NaN,
+   "ret_3m_pct": -16.1,
+   "ret_12m_pct": 36.1,
+   "from_52w_high_pct": -20.1,
+   "vs_26w_avg_pct": -11.1,
+   "day_5_up": true,
+   "week_13_up": false,
+   "margin_date": "2026-12-22",
+   "margin_long_days": 0.3,
+   "margin_ratio": 1.7,
+   "last_report": "2026-11-09",
+   "measure": "経常利益",
+   "quarters": [
+    {
+     "fy_end": "2025-03-31",
+     "quarter": "3Q",
+     "disclosed": "2025-02-07",
+     "profit_oku": 253.9,
+     "yoy_pct": 12.4
+    },
+    {
+     "fy_end": "2025-03-31",
+     "quarter": "FY",
+     "disclosed": "2025-05-08",
+     "profit_oku": 277.8,
+     "yoy_pct": 57.0
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "1Q",
+     "disclosed": "2025-08-04",
+     "profit_oku": 310.7,
+     "yoy_pct": 8.1
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "2Q",
+     "disclosed": "2025-11-07",
+     "profit_oku": 333.2,
+     "yoy_pct": 30.1
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "3Q",
+     "disclosed": "2026-02-02",
+     "profit_oku": 353.2,
+     "yoy_pct": 39.1
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "FY",
+     "disclosed": "2026-05-15",
+     "profit_oku": 391.0,
+     "yoy_pct": 40.7
+    },
+    {
+     "fy_end": "2027-03-31",
+     "quarter": "1Q",
+     "disclosed": "2026-08-04",
+     "profit_oku": 418.1,
+     "yoy_pct": 34.6
+    },
+    {
+     "fy_end": "2027-03-31",
+     "quarter": "2Q",
+     "disclosed": "2026-11-09",
+     "profit_oku": 396.5,
+     "yoy_pct": 19.0
+    }
+   ],
+   "forecasts": [
+    {
+     "date": "2025-08-04",
+     "period": "1Q",
+     "fy_end": "2026-03-31",
+     "forecast_oku": 1243.0
+    },
+    {
+     "date": "2025-11-07",
+     "period": "2Q",
+     "fy_end": "2026-03-31",
+     "forecast_oku": 1243.0
+    },
+    {
+     "date": "2026-02-02",
+     "period": "3Q",
+     "fy_end": "2026-03-31",
+     "forecast_oku": 1316.0
+    },
+    {
+     "date": "2026-05-15",
+     "period": "FY",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 1543.0
+    },
+    {
+     "date": "2026-08-04",
+     "period": "1Q",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 1543.0
+    },
+    {
+     "date": "2026-11-09",
+     "period": "2Q",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 1764.0
+    }
+   ]
+  },
+  {
+   "code": "8368",
+   "name": "百五銀行",
+   "theme": "gpt_bank",
+   "close": 1685.0,
+   "lot_yen": 168500,
+   "cap_oku": 4008,
+   "per": 12.9,
+   "pbr": 0.78,
+   "roe_pct": 5.2,
+   "op_margin_pct": NaN,
+   "sales_growth_last_fy_pct": 30.5,
+   "op_growth_last_fy_pct": NaN,
+   "op_forecast_growth_pct": NaN,
+   "op_ytd_growth_pct": NaN,
+   "forecast_revision_3m_pct": NaN,
+   "div_yield_pct": 0.6,
+   "ret_3m_pct": -33.2,
+   "ret_12m_pct": 56.7,
+   "from_52w_high_pct": -39.6,
+   "vs_26w_avg_pct": -21.4,
+   "day_5_up": false,
+   "week_13_up": false,
+   "margin_date": "2026-12-22",
+   "margin_long_days": 0.6,
+   "margin_ratio": 3.3,
+   "last_report": "2026-11-10",
+   "measure": "経常利益",
+   "quarters": [
+    {
+     "fy_end": "2025-03-31",
+     "quarter": "3Q",
+     "disclosed": "2025-02-04",
+     "profit_oku": 76.1,
+     "yoy_pct": 53.4
+    },
+    {
+     "fy_end": "2025-03-31",
+     "quarter": "FY",
+     "disclosed": "2025-05-09",
+     "profit_oku": 52.7,
+     "yoy_pct": 54.1
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "1Q",
+     "disclosed": "2025-07-31",
+     "profit_oku": 51.2,
+     "yoy_pct": -29.6
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "2Q",
+     "disclosed": "2025-11-10",
+     "profit_oku": 89.7,
+     "yoy_pct": 61.3
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "3Q",
+     "disclosed": "2026-02-03",
+     "profit_oku": 82.1,
+     "yoy_pct": 7.9
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "FY",
+     "disclosed": "2026-05-12",
+     "profit_oku": 147.4,
+     "yoy_pct": 179.7
+    },
+    {
+     "fy_end": "2027-03-31",
+     "quarter": "1Q",
+     "disclosed": "2026-07-31",
+     "profit_oku": 113.1,
+     "yoy_pct": 120.9
+    },
+    {
+     "fy_end": "2027-03-31",
+     "quarter": "2Q",
+     "disclosed": "2026-11-10",
+     "profit_oku": 100.4,
+     "yoy_pct": 11.9
+    }
+   ],
+   "forecasts": [
+    {
+     "date": "2025-07-31",
+     "period": "1Q",
+     "fy_end": "2026-03-31",
+     "forecast_oku": 264.0
+    },
+    {
+     "date": "2025-11-10",
+     "period": "2Q",
+     "fy_end": "2026-03-31",
+     "forecast_oku": 288.0
+    },
+    {
+     "date": "2026-02-03",
+     "period": "3Q",
+     "fy_end": "2026-03-31",
+     "forecast_oku": 288.0
+    },
+    {
+     "date": "2026-05-12",
+     "period": "FY",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 412.0
+    },
+    {
+     "date": "2026-07-31",
+     "period": "1Q",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 412.0
+    },
+    {
+     "date": "2026-11-10",
+     "period": "2Q",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 446.0
+    }
+   ]
+  },
+  {
+   "code": "9143",
+   "name": "ＳＧホールディングス",
+   "theme": "gpt_logistics",
+   "close": 1677.0,
+   "lot_yen": 167700,
+   "cap_oku": 9992,
+   "per": 15.4,
+   "pbr": 1.81,
+   "roe_pct": 10.8,
+   "op_margin_pct": 5.5,
+   "sales_growth_last_fy_pct": 11.2,
+   "op_growth_last_fy_pct": 2.7,
+   "op_forecast_growth_pct": 10.8,
+   "op_ytd_growth_pct": 7.5,
+   "forecast_revision_3m_pct": 3.1,
+   "div_yield_pct": 3.3,
+   "ret_3m_pct": 10.3,
+   "ret_12m_pct": 14.8,
+   "from_52w_high_pct": -1.2,
+   "vs_26w_avg_pct": 8.2,
+   "day_5_up": true,
+   "week_13_up": true,
+   "margin_date": "2026-12-22",
+   "margin_long_days": 0.2,
+   "margin_ratio": 3.8,
+   "last_report": "2026-11-06",
+   "measure": "営業利益",
+   "quarters": [
+    {
+     "fy_end": "2025-03-31",
+     "quarter": "3Q",
+     "disclosed": "2025-02-07",
+     "profit_oku": 375.3,
+     "yoy_pct": 13.7
+    },
+    {
+     "fy_end": "2025-03-31",
+     "quarter": "FY",
+     "disclosed": "2025-05-09",
+     "profit_oku": 111.9,
+     "yoy_pct": -36.2
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "1Q",
+     "disclosed": "2025-08-08",
+     "profit_oku": 174.5,
+     "yoy_pct": -10.5
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "2Q",
+     "disclosed": "2025-11-07",
+     "profit_oku": 210.9,
+     "yoy_pct": 7.5
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "3Q",
+     "disclosed": "2026-02-06",
+     "profit_oku": 339.9,
+     "yoy_pct": -9.4
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "FY",
+     "disclosed": "2026-05-08",
+     "profit_oku": 177.1,
+     "yoy_pct": 58.3
+    },
+    {
+     "fy_end": "2027-03-31",
+     "quarter": "1Q",
+     "disclosed": "2026-08-07",
+     "profit_oku": 200.6,
+     "yoy_pct": 15.0
+    },
+    {
+     "fy_end": "2027-03-31",
+     "quarter": "2Q",
+     "disclosed": "2026-11-06",
+     "profit_oku": 213.8,
+     "yoy_pct": 1.4
+    }
+   ],
+   "forecasts": [
+    {
+     "date": "2025-08-08",
+     "period": "1Q",
+     "fy_end": "2026-03-31",
+     "forecast_oku": 920.0
+    },
+    {
+     "date": "2025-11-07",
+     "period": "2Q",
+     "fy_end": "2026-03-31",
+     "forecast_oku": 920.0
+    },
+    {
+     "date": "2026-02-06",
+     "period": "3Q",
+     "fy_end": "2026-03-31",
+     "forecast_oku": 900.0
+    },
+    {
+     "date": "2026-05-08",
+     "period": "FY",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 970.0
+    },
+    {
+     "date": "2026-08-07",
+     "period": "1Q",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 970.0
+    },
+    {
+     "date": "2026-11-06",
+     "period": "2Q",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 1000.0
+    }
+   ]
+  },
+  {
+   "code": "9069",
+   "name": "センコーグループホールディングス",
+   "theme": "gpt_logistics",
+   "close": 2120.5,
+   "lot_yen": 212050,
+   "cap_oku": 3572,
+   "per": 10.7,
+   "pbr": 1.45,
+   "roe_pct": 7.3,
+   "op_margin_pct": 4.1,
+   "sales_growth_last_fy_pct": 5.3,
+   "op_growth_last_fy_pct": 5.9,
+   "op_forecast_growth_pct": 21.6,
+   "op_ytd_growth_pct": 33.5,
+   "forecast_revision_3m_pct": 4.7,
+   "div_yield_pct": 2.8,
+   "ret_3m_pct": -10.1,
+   "ret_12m_pct": 14.1,
+   "from_52w_high_pct": -16.6,
+   "vs_26w_avg_pct": -4.7,
+   "day_5_up": false,
+   "week_13_up": false,
+   "margin_date": "2026-12-22",
+   "margin_long_days": 0.2,
+   "margin_ratio": 2.4,
+   "last_report": "2026-12-04",
+   "measure": "営業利益",
+   "quarters": [
+    {
+     "fy_end": "2025-03-31",
+     "quarter": "3Q",
+     "disclosed": "2025-02-13",
+     "profit_oku": 120.8,
+     "yoy_pct": 13.9
+    },
+    {
+     "fy_end": "2025-03-31",
+     "quarter": "FY",
+     "disclosed": "2025-05-12",
+     "profit_oku": 60.1,
+     "yoy_pct": 33.0
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "1Q",
+     "disclosed": "2025-08-08",
+     "profit_oku": 86.9,
+     "yoy_pct": 1.0
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "2Q",
+     "disclosed": "2025-11-13",
+     "profit_oku": 75.1,
+     "yoy_pct": -9.0
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "3Q",
+     "disclosed": "2026-02-13",
+     "profit_oku": 125.6,
+     "yoy_pct": 4.0
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "FY",
+     "disclosed": "2026-05-13",
+     "profit_oku": 82.3,
+     "yoy_pct": 36.9
+    },
+    {
+     "fy_end": "2027-03-31",
+     "quarter": "1Q",
+     "disclosed": "2026-08-12",
+     "profit_oku": 106.8,
+     "yoy_pct": 22.9
+    },
+    {
+     "fy_end": "2027-03-31",
+     "quarter": "2Q",
+     "disclosed": "2026-12-04",
+     "profit_oku": 109.5,
+     "yoy_pct": 45.8
+    }
+   ],
+   "forecasts": [
+    {
+     "date": "2025-11-13",
+     "period": "2Q",
+     "fy_end": "2026-03-31",
+     "forecast_oku": 370.0
+    },
+    {
+     "date": "2026-02-13",
+     "period": "3Q",
+     "fy_end": "2026-03-31",
+     "forecast_oku": 370.0
+    },
+    {
+     "date": "2026-05-13",
+     "period": "FY",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 430.0
+    },
+    {
+     "date": "2026-08-12",
+     "period": "1Q",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 430.0
+    },
+    {
+     "date": "2026-11-12",
+     "period": "2Q",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 450.0
+    },
+    {
+     "date": "2026-12-04",
+     "period": "2Q",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 450.0
+    }
+   ]
+  },
+  {
+   "code": "6351",
+   "name": "鶴見製作所",
+   "theme": "gpt_water",
+   "close": 2385.0,
+   "lot_yen": 238500,
+   "cap_oku": 1121,
+   "per": 14.8,
+   "pbr": 1.05,
+   "roe_pct": 5.0,
+   "op_margin_pct": 13.9,
+   "sales_growth_last_fy_pct": 13.5,
+   "op_growth_last_fy_pct": 4.5,
+   "op_forecast_growth_pct": 0.8,
+   "op_ytd_growth_pct": 10.5,
+   "forecast_revision_3m_pct": 14.9,
+   "div_yield_pct": 1.5,
+   "ret_3m_pct": -7.6,
+   "ret_12m_pct": 10.3,
+   "from_52w_high_pct": -16.7,
+   "vs_26w_avg_pct": -4.5,
+   "day_5_up": false,
+   "week_13_up": false,
+   "margin_date": "2026-12-22",
+   "margin_long_days": 0.3,
+   "margin_ratio": 1.1,
+   "last_report": "2026-11-12",
+   "measure": "営業利益",
+   "quarters": [
+    {
+     "fy_end": "2025-03-31",
+     "quarter": "3Q",
+     "disclosed": "2025-02-10",
+     "profit_oku": 21.8,
+     "yoy_pct": -0.5
+    },
+    {
+     "fy_end": "2025-03-31",
+     "quarter": "FY",
+     "disclosed": "2025-06-05",
+     "profit_oku": 36.5,
+     "yoy_pct": 37.7
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "1Q",
+     "disclosed": "2025-08-08",
+     "profit_oku": 30.0,
+     "yoy_pct": 42.2
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "2Q",
+     "disclosed": "2025-11-12",
+     "profit_oku": 23.8,
+     "yoy_pct": 3.5
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "3Q",
+     "disclosed": "2026-02-13",
+     "profit_oku": 19.9,
+     "yoy_pct": -8.7
+    },
+    {
+     "fy_end": "2026-03-31",
+     "quarter": "FY",
+     "disclosed": "2026-05-12",
+     "profit_oku": 33.5,
+     "yoy_pct": -8.2
+    },
+    {
+     "fy_end": "2027-03-31",
+     "quarter": "1Q",
+     "disclosed": "2026-08-07",
+     "profit_oku": 28.5,
+     "yoy_pct": -5.0
+    },
+    {
+     "fy_end": "2027-03-31",
+     "quarter": "2Q",
+     "disclosed": "2026-11-12",
+     "profit_oku": 30.9,
+     "yoy_pct": 29.8
+    }
+   ],
+   "forecasts": [
+    {
+     "date": "2025-11-12",
+     "period": "2Q",
+     "fy_end": "2026-03-31",
+     "forecast_oku": 110.0
+    },
+    {
+     "date": "2026-02-13",
+     "period": "3Q",
+     "fy_end": "2026-03-31",
+     "forecast_oku": 110.0
+    },
+    {
+     "date": "2026-05-12",
+     "period": "FY",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 73.0
+    },
+    {
+     "date": "2026-08-06",
+     "period": "2Q",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 94.0
+    },
+    {
+     "date": "2026-08-07",
+     "period": "1Q",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 94.0
+    },
+    {
+     "date": "2026-11-12",
+     "period": "2Q",
+     "fy_end": "2027-03-31",
+     "forecast_oku": 108.0
+    }
+   ]
+  },
+  {
+   "code": "6328",
+   "name": "荏原実業",
+   "theme": "gpt_water",
+   "close": 2475.0,
+   "lot_yen": 247500,
+   "cap_oku": 573,
+   "per": 12.7,
+   "pbr": 1.91,
+   "roe_pct": 15.7,
+   "op_margin_pct": 14.9,
+   "sales_growth_last_fy_pct": 9.9,
+   "op_growth_last_fy_pct": 44.0,
+   "op_forecast_growth_pct": 2.9,
+   "op_ytd_growth_pct": -0.5,
+   "forecast_revision_3m_pct": 0.0,
+   "div_yield_pct": 3.1,
+   "ret_3m_pct": 1.8,
+   "ret_12m_pct": 13.6,
+   "from_52w_high_pct": -18.4,
+   "vs_26w_avg_pct": 1.4,
+   "day_5_up": true,
+   "week_13_up": true,
+   "margin_date": "2026-12-22",
+   "margin_long_days": 1.8,
+   "margin_ratio": 49.8,
+   "last_report": "2026-11-05",
+   "measure": "営業利益",
+   "quarters": [
+    {
+     "fy_end": "2024-12-31",
+     "quarter": "FY",
+     "disclosed": "2025-02-10",
+     "profit_oku": 12.2,
+     "yoy_pct": 17.3
+    },
+    {
+     "fy_end": "2025-12-31",
+     "quarter": "1Q",
+     "disclosed": "2025-05-08",
+     "profit_oku": 30.0,
+     "yoy_pct": 5.3
+    },
+    {
+     "fy_end": "2025-12-31",
+     "quarter": "2Q",
+     "disclosed": "2025-08-05",
+     "profit_oku": 5.0,
+     "yoy_pct": null
+    },
+    {
+     "fy_end": "2025-12-31",
+     "quarter": "3Q",
+     "disclosed": "2025-11-06",
+     "profit_oku": 8.0,
+     "yoy_pct": 90.5
+    },
+    {
+     "fy_end": "2025-12-31",
+     "quarter": "FY",
+     "disclosed": "2026-02-09",
+     "profit_oku": 18.1,
+     "yoy_pct": 48.4
+    },
+    {
+     "fy_end": "2026-12-31",
+     "quarter": "1Q",
+     "disclosed": "2026-05-11",
+     "profit_oku": 34.8,
+     "yoy_pct": 16.0
+    },
+    {
+     "fy_end": "2026-12-31",
+     "quarter": "2Q",
+     "disclosed": "2026-08-05",
+     "profit_oku": 2.9,
+     "yoy_pct": -42.0
+    },
+    {
+     "fy_end": "2026-12-31",
+     "quarter": "3Q",
+     "disclosed": "2026-11-05",
+     "profit_oku": 5.2,
+     "yoy_pct": -35.0
+    }
+   ],
+   "forecasts": [
+    {
+     "date": "2025-08-05",
+     "period": "2Q",
+     "fy_end": "2025-12-31",
+     "forecast_oku": 45.0
+    },
+    {
+     "date": "2025-11-06",
+     "period": "3Q",
+     "fy_end": "2025-12-31",
+     "forecast_oku": 51.0
+    },
+    {
+     "date": "2026-02-09",
+     "period": "FY",
+     "fy_end": "2026-12-31",
+     "forecast_oku": 63.0
+    },
+    {
+     "date": "2026-05-11",
+     "period": "1Q",
+     "fy_end": "2026-12-31",
+     "forecast_oku": 63.0
+    },
+    {
+     "date": "2026-08-05",
+     "period": "2Q",
+     "fy_end": "2026-12-31",
+     "forecast_oku": 63.0
+    },
+    {
+     "date": "2026-11-05",
+     "period": "3Q",
+     "fy_end": "2026-12-31",
+     "forecast_oku": 63.0
+    }
+   ]
+  },
+  {
+   "code": "4493",
+   "name": "サイバーセキュリティクラウド",
+   "theme": "gpt_cyber",
+   "close": 2785.0,
+   "lot_yen": 278500,
+   "cap_oku": 273,
+   "per": 35.0,
+   "pbr": 5.92,
+   "roe_pct": 18.6,
+   "op_margin_pct": 21.7,
+   "sales_growth_last_fy_pct": 31.8,
+   "op_growth_last_fy_pct": 42.6,
+   "op_forecast_growth_pct": 0.0,
+   "op_ytd_growth_pct": 5.9,
+   "forecast_revision_3m_pct": -8.2,
+   "div_yield_pct": 0.2,
+   "ret_3m_pct": 37.2,
+   "ret_12m_pct": 53.0,
+   "from_52w_high_pct": -38.3,
+   "vs_26w_avg_pct": 26.2,
+   "day_5_up": true,
+   "week_13_up": true,
+   "margin_date": "2026-12-22",
+   "margin_long_days": 0.7,
+   "margin_ratio": 3.9,
+   "last_report": "2026-11-13",
+   "measure": "営業利益",
+   "quarters": [
+    {
+     "fy_end": "2024-12-31",
+     "quarter": "FY",
+     "disclosed": "2025-02-14",
+     "profit_oku": 0.8,
+     "yoy_pct": 0.0
+    },
+    {
+     "fy_end": "2025-12-31",
+     "quarter": "1Q",
+     "disclosed": "2025-05-15",
+     "profit_oku": 2.4,
+     "yoy_pct": -22.6
+    },
+    {
+     "fy_end": "2025-12-31",
+     "quarter": "2Q",
+     "disclosed": "2025-08-14",
+     "profit_oku": 2.4,
+     "yoy_pct": 41.2
+    },
+    {
+     "fy_end": "2025-12-31",
+     "quarter": "3Q",
+     "disclosed": "2025-11-14",
+     "profit_oku": 3.7,
+     "yoy_pct": 76.2
+    },
+    {
+     "fy_end": "2025-12-31",
+     "quarter": "FY",
+     "disclosed": "2026-02-13",
+     "profit_oku": 2.6,
+     "yoy_pct": 225.0
+    },
+    {
+     "fy_end": "2026-12-31",
+     "quarter": "1Q",
+     "disclosed": "2026-05-15",
+     "profit_oku": 3.6,
+     "yoy_pct": 50.0
+    },
+    {
+     "fy_end": "2026-12-31",
+     "quarter": "2Q",
+     "disclosed": "2026-08-14",
+     "profit_oku": 2.6,
+     "yoy_pct": 8.3
+    },
+    {
+     "fy_end": "2026-12-31",
+     "quarter": "3Q",
+     "disclosed": "2026-11-13",
+     "profit_oku": 2.8,
+     "yoy_pct": -24.3
+    }
+   ],
+   "forecasts": [
+    {
+     "date": "2025-08-14",
+     "period": "2Q",
+     "fy_end": "2025-12-31",
+     "forecast_oku": 10.0
+    },
+    {
+     "date": "2025-11-14",
+     "period": "3Q",
+     "fy_end": "2025-12-31",
+     "forecast_oku": 10.0
+    },
+    {
+     "date": "2026-02-13",
+     "period": "FY",
+     "fy_end": "2026-12-31",
+     "forecast_oku": 12.0
+    },
+    {
+     "date": "2026-05-15",
+     "period": "1Q",
+     "fy_end": "2026-12-31",
+     "forecast_oku": 12.0
+    },
+    {
+     "date": "2026-08-14",
+     "period": "2Q",
+     "fy_end": "2026-12-31",
+     "forecast_oku": 12.0
+    },
+    {
+     "date": "2026-11-13",
+     "period": "3Q",
+     "fy_end": "2026-12-31",
+     "forecast_oku": 11.0
+    }
+   ]
+  },
+  {
+   "code": "4441",
+   "name": "トビラシステムズ",
+   "theme": "gpt_cyber",
+   "close": 1494.0,
+   "lot_yen": 149400,
+   "cap_oku": 155,
+   "per": 21.4,
+   "pbr": 4.81,
+   "roe_pct": 20.7,
+   "op_margin_pct": 23.8,
+   "sales_growth_last_fy_pct": 32.3,
+   "op_growth_last_fy_pct": -1.6,
+   "op_forecast_growth_pct": 18.8,
+   "op_ytd_growth_pct": -0.5,
+   "forecast_revision_3m_pct": NaN,
+   "div_yield_pct": 1.6,
+   "ret_3m_pct": -0.1,
+   "ret_12m_pct": 42.5,
+   "from_52w_high_pct": -11.0,
+   "vs_26w_avg_pct": 0.9,
+   "day_5_up": true,
+   "week_13_up": false,
+   "margin_date": "2026-12-22",
+   "margin_long_days": 0.8,
+   "margin_ratio": null,
+   "last_report": "2026-12-10",
+   "measure": "営業利益",
+   "quarters": [
+    {
+     "fy_end": "2025-10-31",
+     "quarter": "1Q",
+     "disclosed": "2025-03-10",
+     "profit_oku": 2.6,
+     "yoy_pct": 30.0
+    },
+    {
+     "fy_end": "2025-10-31",
+     "quarter": "2Q",
+     "disclosed": "2025-06-10",
+     "profit_oku": 2.7,
+     "yoy_pct": 12.5
+    },
+    {
+     "fy_end": "2025-10-31",
+     "quarter": "3Q",
+     "disclosed": "2025-09-10",
+     "profit_oku": 2.3,
+     "yoy_pct": 0.0
+    },
+    {
+     "fy_end": "2025-10-31",
+     "quarter": "FY",
+     "disclosed": "2025-12-10",
+     "profit_oku": 1.4,
+     "yoy_pct": -12.5
+    },
+    {
+     "fy_end": "2026-10-31",
+     "quarter": "1Q",
+     "disclosed": "2026-03-10",
+     "profit_oku": 2.3,
+     "yoy_pct": -11.5
+    },
+    {
+     "fy_end": "2026-10-31",
+     "quarter": "2Q",
+     "disclosed": "2026-06-10",
+     "profit_oku": 2.6,
+     "yoy_pct": -3.7
+    },
+    {
+     "fy_end": "2026-10-31",
+     "quarter": "3Q",
+     "disclosed": "2026-09-10",
+     "profit_oku": 2.7,
+     "yoy_pct": 17.4
+    },
+    {
+     "fy_end": "2026-10-31",
+     "quarter": "FY",
+     "disclosed": "2026-12-10",
+     "profit_oku": 1.3,
+     "yoy_pct": -7.1
+    }
+   ],
+   "forecasts": [
+    {
+     "date": "2025-09-10",
+     "period": "3Q",
+     "fy_end": "2025-10-31",
+     "forecast_oku": 8.3
+    },
+    {
+     "date": "2025-12-10",
+     "period": "FY",
+     "fy_end": "2026-10-31",
+     "forecast_oku": 7.8
+    },
+    {
+     "date": "2026-03-10",
+     "period": "1Q",
+     "fy_end": "2026-10-31",
+     "forecast_oku": 7.8
+    },
+    {
+     "date": "2026-06-10",
+     "period": "2Q",
+     "fy_end": "2026-10-31",
+     "forecast_oku": 7.8
+    },
+    {
+     "date": "2026-09-10",
+     "period": "3Q",
+     "fy_end": "2026-10-31",
+     "forecast_oku": 7.8
+    },
+    {
+     "date": "2026-12-10",
+     "period": "FY",
+     "fy_end": "2027-10-31",
+     "forecast_oku": 10.5
+    }
+   ]
+  }
+ ]
+}

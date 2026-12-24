@@ -30,6 +30,12 @@ CODES = {  # code: theme key (design.md)
     "58030": "ai_contrarian",
     "83060": "rates",
 }
+GPT_CODES = {  # GPT's own picks of stage 1 (gpt-2026-12-24/gpt-stage1-2026-12-24.csv), kept apart from CODES
+    "83310": "gpt_bank", "83680": "gpt_bank",
+    "91430": "gpt_logistics", "90690": "gpt_logistics",
+    "63510": "gpt_water", "63280": "gpt_water",
+    "44930": "gpt_cyber", "44410": "gpt_cyber",
+}
 
 
 def num(x):
@@ -79,7 +85,8 @@ def quarters(rows):
     return dict(measure="営業利益" if key == "OP" else "経常利益", quarters=q[-8:], forecasts=fc[-6:])
 
 
-def main():
+def main(CODES=CODES, suffix=""):
+    """``python facts.py`` writes facts-<DAY>.json for CODES; ``python facts.py gpt`` facts-<DAY>-gpt.json."""
     P = pd.read_parquet(ROOT / "data" / "longterm" / "panel.parquet")
     month_end = P.day.max()
     M = P[P.day == month_end].set_index("code")
@@ -118,11 +125,11 @@ def main():
             margin_date=g.get("Date"), margin_long_days=round(long_ / v20, 1) if v20 else None,
             margin_ratio=round(long_ / short, 1) if short else None, last_report=m.last_disc and str(m.last_disc)[:10],
             **quarters(reps[c])))
-    (HERE / f"facts-{DAY}.json").write_text(json.dumps(dict(day=str(DAY), panel_month_end=str(month_end.date()), rows=out),
+    (HERE / f"facts-{DAY}{suffix}.json").write_text(json.dumps(dict(day=str(DAY), panel_month_end=str(month_end.date()), rows=out),
                                                       ensure_ascii=False, indent=1))
     for r in out:
         print(json.dumps({k: v for k, v in r.items() if k not in ("forecasts",)}, ensure_ascii=False))
 
 
 if __name__ == "__main__":
-    main()
+    main(GPT_CODES, "-gpt") if sys.argv[1:] == ["gpt"] else main()
