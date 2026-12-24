@@ -466,3 +466,9 @@ def publish_live(repo, day, log, runner=subprocess.run):
     """The tab of the price now against the limit (``stockpilot.live_prices``, ``live_node``)."""
     return publish_tab(repo, day, log, "live_node", f"{day}-live.md", "published-live.json",
                        "今の値段のタブの更新", runner)
+
+
+def publish_close(repo, day, log, runner=subprocess.run):
+    """The tab of the stocks to buy at the close by the user's way (``stockpilot.close_picks``, ``close_node``)."""
+    return publish_tab(repo, day, log, "close_node", f"{day}-close.md", "published-close.json",
+                       "引けで買う候補のタブの更新", runner)

@@ -602,9 +602,17 @@ def live_prices_tab(now):
         cli("live-prices", "--date", str(now.date()), "--publish")
 
 
+def close_picks_tab(now):
+    """The tab of the stocks to buy at the close by the user's way (``close-picks --publish``, the user, 2026-12-24),
+    with the tab of the price now. Outside the ledgers: a failure is only logged."""
+    if in_session(now) and (WATCH / "doc.json").exists() and "close_node" in json.loads((WATCH / "doc.json").read_text()):
+        cli("close-picks", "--date", str(now.date()), "--publish")
+
+
 def intraday_pages(now):
     intraday_page(now)
     live_prices_tab(now)
+    close_picks_tab(now)
 
 
 INTRADAY = {"--intraday": intraday_check, "--intraday-page": intraday_pages}
