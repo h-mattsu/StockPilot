@@ -1,0 +1,20 @@
+{
+ "day": "2026-12-24",
+ "design": "design.md",
+ "candidates": "candidates-2026-12-24.md",
+ "facts": "facts-2026-12-24.json",
+ "price_basis": "2026-12-24 の終値（調整前）。照合は 3・6・12か月後に、同じ期間の 1306 と比べる",
+ "rows": [
+  {"code": "1803", "name": "清水建設", "theme": "A", "verdict": "buy", "close": 2386.5, "buy_zone": [2300, 2390], "stop": 2150, "check": "2月上旬の第3四半期決算"},
+  {"code": "1762", "name": "高松コンストラクショングループ", "theme": "A", "verdict": "buy", "close": 4460, "buy_zone": [4350, 4460], "stop": 4100, "check": "2月中旬の第3四半期決算"},
+  {"code": "6080", "name": "M&Aキャピタルパートナーズ", "theme": "C", "verdict": "buy", "close": 4295, "buy_zone": [4200, 4300], "stop": 3950, "check": "1月末の第1四半期決算"},
+  {"code": "1946", "name": "トーエネック", "theme": "A", "verdict": "wait", "close": 2020, "check": "2月上旬の決算で利益の再加速"},
+  {"code": "2331", "name": "ALSOK", "theme": "B", "verdict": "wait", "close": 1476, "check": "1,400円近くまでの押し目"},
+  {"code": "6196", "name": "ストライクグループ", "theme": "C", "verdict": "wait", "close": 1924, "check": "1,900円以下"},
+  {"code": "9621", "name": "建設技術研究所", "theme": "D", "verdict": "wait", "close": 3195, "check": "2月中旬の決算で来期の予想"},
+  {"code": "5803", "name": "フジクラ", "theme": "E", "verdict": "wait", "close": 2388, "check": "週足の下げ止まりと2月上旬の決算"},
+  {"code": "1941", "name": "中電工", "theme": "A", "verdict": "skip", "close": 5570, "reason": "100株が上限50万円を超える"},
+  {"code": "9075", "name": "福山通運", "theme": "B", "verdict": "skip", "close": 6600, "reason": "100株が上限を超える・既に上昇"},
+  {"code": "8306", "name": "三菱UFJフィナンシャル・グループ", "theme": "F", "verdict": "skip", "close": 3061, "reason": "ズレがない"}
+ ]
+}
