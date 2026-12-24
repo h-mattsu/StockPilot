@@ -7,7 +7,8 @@ sessions (kept until it fills) and by a -3% stop. On data already seen it was ab
 the two test periods), with its worst loss -9.6% against -22.6% of buying every candidate. The stocks are put in the
 order of how often they opened higher in the last 60 sessions, which the user asked for, though that share hardly
 tells tomorrow's open (an exploratory count of 2017-12..2026-11, seen data: about 50% of the candidates opened higher
-whatever their share, 51-52% for the third with the highest share). Every 15 minutes in the session with the tab of
+whatever their share, 51-52% for the third with the highest share). Keeping only the half that reached the sell
+price more often in the past was no better either (protocol-v3, -0.09% in 2022..2024-12), so the order stays. Every 15 minutes in the session with the tab of
 the price now (``daily_record.py --intraday-page``), from Yahoo's prices about 20 minutes late.
 """
 
@@ -146,6 +147,8 @@ def page(limits_day, rows, quotes, market, past, now, disclosed=(), today=None):
             "指値は届くまで置いたまま（検証では最長20営業日）。",
             "- 並びは過去60日に寄りが前日の引けより上だった割合の順。ただし、この割合は明日の寄りをほとんど当てない"
             "（既に見たデータ 2017-12〜2026-11 の集計では、割合の高い3分の1でも寄りが上は51〜52%、全体で約50%）。",
+            "- 過去に売値によく届いた銘柄だけを買う形も、損切りまで含めた平均は良くならなかった"
+            "（2022〜2024-12 で −0.09%。docs/analysis/close-small-target/result-v3.md）。",
             "- 寄りで売値に届くのは約4回に1回。この買い方の平均は既に見たデータでほぼ0（2017-12〜2024-12）で、"
             "全部の候補を買う形より大きな負けは減った（最大 −9.6%）。利益を約束するものではありません。",
             "- 同時に持つのは保有の上限（5銘柄）と現金20%の範囲で。"]
