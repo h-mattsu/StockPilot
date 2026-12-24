@@ -66,9 +66,16 @@ class Page(unittest.TestCase):
         text = lr.page(record, [(0.2, 0.1, D("2026-06-30"))], D("2026-06-30"), cands)
         self.assertIn("| 兼松（8020） | 2026-01-05・2,000円 | 100 | 06/30 | +20.0% | +10.0% | +10.0% | 安くて配当が多い |", text)
         self.assertIn("1306 に勝っている記録：1／1", text)
-        self.assertIn("| テクノ菱和（1965） | 建設業 | — | 1,938円 | 193,800円 | 10.1倍 | 1.73倍 | 9.1%（特別配当かも） | — |", text)
-        cands["rows"][0].update(cap_oku=1193, payout_pct=92)
-        self.assertIn("| テクノ菱和（1965） | 建設業 | 1,193億円 | 1,938円 |", lr.page(record, [None], D("2026-06-30"), cands))
+        self.assertIn("| テクノ菱和（1965） | 建設業 | — | — | — | 1,938円 | 193,800円 | 10.1倍 | 1.73倍 | 9.1%（特別配当かも） | — |", text)
+        cands["rows"][0].update(cap_oku=1193, payout_pct=92, shape="日↑週↓ 反発の初期", growth=True)
+        cands.update(trend=[], shapes={"日↑週↓": 1})
+        text = lr.page(record, [None], D("2026-06-30"), cands)
+        self.assertIn("| テクノ菱和（1965） | 建設業 | 日↑週↓ 反発の初期 | プラス | 1,193億円 | 1,938円 |", text)
+        self.assertIn("日↑週↑ 0・日↑週↓ 1・日↓週↑ 0・日↓週↓ 0。", text)
+        self.assertIn("今は当てはまる銘柄がない。", text)
+        cands["trend"] = [dict(cands["rows"][0], shape="日↑週↑ 上昇")]
+        self.assertIn("| テクノ菱和（1965） | 建設業 | 1,938円 | 193,800円 | 10.1倍 | 9.1% |", lr.page(record, [None], D("2026-06-30"), cands))
+        self.assertIn("| 入っている |", lr.page(record, [None], D("2026-06-30"), cands))
 
     def test_empty(self):
         self.assertIn("まだ記録はありません", lr.page(dict(entries=[]), [], D("2026-12-24")))

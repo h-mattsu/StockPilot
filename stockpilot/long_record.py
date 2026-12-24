@@ -103,6 +103,15 @@ def yen(v):
     return f"{v:,.0f}" if v == int(v) else f"{v:,.1f}"
 
 
+def shape(c):
+    """The daily and weekly shape of a candidate, '—' when the candidates file is older than the column."""
+    return c.get("shape") or "—"
+
+
+def growth(c):
+    return "—" if c.get("growth") is None else ("プラス" if c["growth"] else "—")
+
+
 def page(record, results, today, candidates=None):
     out = [f"{today:%Y-%m-%d} の確認。中長期のお金の中心は TOPIX連動ETF（1306）。この表は、その一部で利用者が選んだ個別株を、"
            "同じ日に 1306 を買った場合と比べる。配当・分配金は数えない（個別株の配当が多いと、実際はこの差より少し有利）。", ""]
@@ -129,16 +138,35 @@ def page(record, results, today, candidates=None):
     if candidates:
         out += [f"## 候補（{candidates['day']} の月末の表から）", "",
                 f"条件：{candidates['rule']} 条件を通ったのは {candidates['passed']} 銘柄。", "",
-                "| 銘柄 | 業種 | 時価総額 | 値段 | 100株 | 予想PER | PBR | 配当利回り | 配当性向 | ROE | 自己資本比率 | 今期の利益予想 | 12か月の値動き |",
-                "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+                "| 銘柄 | 業種 | 日足・週足の形 | 業績 | 時価総額 | 値段 | 100株 | 予想PER | PBR | 配当利回り | 配当性向 | ROE | 自己資本比率 | 今期の利益予想 | 12か月の値動き |",
+                "| --- | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
         for c in candidates["rows"]:
             y = f"{c['yield_pct']:.1f}%" + ("（特別配当かも）" if c["yield_pct"] >= HIGH_YIELD else "")
             cap = f"{c['cap_oku']:,}億円" if c.get("cap_oku") is not None else "—"
             payout = f"{c['payout_pct']}%" if c.get("payout_pct") is not None else "—"
-            out.append(f"| {c['name']}（{c['code'][:4]}） | {c['sector']} | {cap} | {yen(c['price'])}円 | {yen(c['price'] * 100)}円 | "
+            out.append(f"| {c['name']}（{c['code'][:4]}） | {c['sector']} | {shape(c)} | {growth(c)} | {cap} | {yen(c['price'])}円 | {yen(c['price'] * 100)}円 | "
                        f"{c['per']:.1f}倍 | {c['pbr']:.2f}倍 | {y} | {payout} | {c['roe_pct']:.1f}% | {c['equity_pct']}% | "
                        f"{c['op_forecast_pct']:+.1f}% | " + (f"{c['ret_12m_pct']:+.1f}%" if c.get("ret_12m_pct") is not None
                                                              else "—") + " |")
+        if candidates.get("trend") is not None:
+            counts = candidates.get("shapes", {})
+            out += ["", "### 上昇の形（日足・週足とも上向き）で、プラス業績の候補", "",
+                    "同じ条件を通った銘柄のうち、5日線が5日前より上・13週線が4週前より上で、今期の営業利益の予想と直近の累計がどちらも"
+                    "前の年より増えているもの（上の点数の順）。条件を通った銘柄の形："
+                    + "・".join(f"{k} {counts.get(k, 0)}" for k in ("日↑週↑", "日↑週↓", "日↓週↑", "日↓週↓")) + "。", ""]
+            if candidates["trend"]:
+                out += ["| 銘柄 | 業種 | 値段 | 100株 | 予想PER | 配当利回り | 今期の利益予想 | 上の10銘柄 |",
+                        "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |"]
+                top = {c["code"] for c in candidates["rows"]}
+                for c in candidates["trend"]:
+                    out.append(f"| {c['name']}（{c['code'][:4]}） | {c['sector']} | {yen(c['price'])}円 | {yen(c['price'] * 100)}円 | "
+                               f"{c['per']:.1f}倍 | {c['yield_pct']:.1f}% | {c['op_forecast_pct']:+.1f}% | "
+                               f"{'入っている' if c['code'] in top else '—'} |")
+            else:
+                out.append("今は当てはまる銘柄がない。")
+            out += ["", "- 2017〜2021年の候補に当てはめると（既に見たデータでの探索）、12か月で 1306 との差は、上昇の形で −0.1%、"
+                    "上昇の形でプラス業績で +3.7%（46件、勝ったのは59%）、反発の初期（日足だけ上向き）で −6.0% と一番悪かった。"
+                    "件数が少なく、年ごとに入れ替わるので、買う時の目安で、確かめたルールではない（docs/analysis/long-term/ma-shape-explore.md）。"]
         out += ["", "- 候補は「大きい会社で、安くて配当が多く、財務が固い」を数字にしたもので、検証したルールではない。過去10年の検証では、"
                 "割安や配当の物差しは2018〜2021年に 1306 に負け、2022年から勝った（docs/analysis/long-term/result-v1.md）。",
                 "- 1つに絞らず、業種を分けて5〜10銘柄にする。買う前に、決算短信と配当の予想（特別配当でないか）を確かめる。", ""]
