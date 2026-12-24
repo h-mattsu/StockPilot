@@ -68,6 +68,7 @@ RANGE_DAYS = 20
 RANGE_MIN = 0.005  # a stock moving less than this a day (high - low) hardly trades: not a candidate (the user, 2026-12-19)
 RANGE_MAX = 0.03  # from this daily range on: only the deep limit, sold the same day
 NEAR_MAX = 0.015  # a stock at most this far above the 20-day average it waits to fall under is ordered in advance
+NO_CAP = "no_cap"  # slots_free shown on the page when the user keeps no limit on the names held
 DEEP_MAX = 2  # deep limits resting at once, within the same slots and cash as the ordinary orders
 DEEP_DEPTH = 0.07
 # After a deep fill: the change from the purchase, the share there at that day's close (for the fall: touched that day),
@@ -476,7 +477,7 @@ def lead(day, rows, slots_free=None, next_sessions=None, news=None, crash=None, 
     near = sum(r["group"] == 1 for r in buyable)
     left_out = len(met) - (len(buyable) - near)
     target = short_day(next_sessions[0]) if next_sessions else "未確認"
-    slots = f"{slots_free}銘柄" if slots_free is not None else "未確認"
+    slots = "上限なし" if slots_free == NO_CAP else f"{slots_free}銘柄" if slots_free is not None else "未確認"
     out = [f"- **米国急落の朝（S&P 500 {crash:+.2f}%）** 今日の指値は「米国急落の朝の指値」の表を使う。"
            f"同時に出す買い注文は{CRASH_FILLS}銘柄まで（深い指値も含む）"] if crash is not None else []
     if surge is not None:
@@ -905,7 +906,8 @@ def current_rows(report, watchlist_path, bars, day, supply_root="data/supply", d
             continue
         closes = [(b[0], b[5], b[4]) for b in bars.get(e.code, [])]
         earnings = earnings_from_cache(supply_root, e.code, day)
-        rows.append(watch.evaluate(e, day, closes, slots or 0, held, dates.apply(e.code, earnings) if dates else earnings,
+        free = None if rules["max_names"] is None else slots or 0
+        rows.append(watch.evaluate(e, day, closes, free, held, dates.apply(e.code, earnings) if dates else earnings,
                                    (), rules["max_shares"], rules["max_yen"]))
     return rows
 
@@ -985,7 +987,7 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
 
     positions, orders, csv_day, gaps, held_codes = book_now(report, holdings_path, broker_dir)
     rules = watch.load(watchlist_path)[0]
-    slots = max(0, rules["max_names"] - len(held_codes))
+    slots = None if rules["max_names"] is None else max(0, rules["max_names"] - len(held_codes))
     found = current_rows(report, watchlist_path, bars, day, supply_root, dates)
     for row in found:  # a purchase or sale recorded after the evening check changes who is held and whether a slot is free
         if LIST_IGNORES_HOLDINGS:
@@ -995,7 +997,7 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
         elif row["code"][:4] in held_codes:
             row["status"] = "held"
         elif row["status"] in ("buy", "buy_no_slot"):
-            row["status"] = "buy" if slots > 0 else "buy_no_slot"
+            row["status"] = "buy" if slots is None or slots > 0 else "buy_no_slot"
     live = dict(report, watchlist=dict(report["watchlist"], entries=found))
     active = [e for e in entries if not e.get("removed_on")]
     top = daily_picks.load(reports_dir, day) or {}
@@ -1046,7 +1048,7 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
             + order_plan.lines(plan, short_day(order_day) if order_day else "注文日は未確認",
                                new_deadline(plan["orders"], next_sessions), checks)
 
-    rendered = lines(day, rows, slots, market, made_line, next_sessions, history,
+    rendered = lines(day, rows, NO_CAP if rules["max_names"] is None else slots, market, made_line, next_sessions, history,
                      morning_news.summary(checked), crash, watch_market.surge(preopen, order_day),
                      morning_news.banner(checked, report, next_sessions, wanted, missing), today)
     publish(target, "\n".join(rendered) + "\n")

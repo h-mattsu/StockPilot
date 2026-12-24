@@ -123,13 +123,13 @@ def make(offers, rules, held, buys, funds, day, target, now, max_fills=None, oth
                            or (rules.get("max_yen") and order_yen(o) > rules["max_yen"]) for o in buys):
         problem = "未約定の買い注文が1銘柄の上限を超えています"
     problems = [p for p in (problem, *other_problems) if p]
-    room = {"保有の枠がない": rules["max_names"] - len(names) - resting}
+    room = {} if rules.get("max_names") is None else {"保有の枠がない": rules["max_names"] - len(names) - resting}
     if rules.get("max_orders"):
         room["同時に出す注文の上限"] = rules["max_orders"] - resting
     if max_fills is not None:
         room["米国急落の朝の上限"] = max_fills - resting
-    full = min(room, key=room.get)
-    slots = max(room[full], 0)
+    full = min(room, key=room.get) if room else None
+    slots = max(room[full], 0) if room else len(offers)
     keep = (rules.get("min_cash_pct") or 0) / 100
     account = None if problems else free + reserved + sum(values)
     chosen, passed, total = [], [], 0
@@ -169,7 +169,7 @@ def make(offers, rules, held, buys, funds, day, target, now, max_fills=None, oth
             spent += o["yen"]
             needs.append(ceil((spent + keep * stocks) / (1 - keep) / 1000) * 1000)
     return dict(orders=chosen, passed=passed, problems=problems, slots=slots, held=len(names), resting=resting,
-                max_names=rules["max_names"], yen=total, loss=sum(o["loss"] for o in chosen), needs=needs,
+                max_names=rules.get("max_names"), yen=total, loss=sum(o["loss"] for o in chosen), needs=needs,
                 names_after=len(names) + resting + len(chosen), keep_pct=rules.get("min_cash_pct") or 0,
                 cash_after=None if problems else free - total, funds_at=None if problems else funds["at"],
                 cash_after_pct=None if problem or not account else 100 * (free - total) / account,
@@ -234,7 +234,7 @@ def lines(plan, target, new_deadline, checks=()):
         cash = "未確認" if plan["cash_after"] is None else f"{plan['cash_after']:,}円（{plan['cash_after_pct']:.0f}%）"
         resting = f"＋注文中{plan['resting']}" if plan["resting"] else ""
         out += ["", f"- **全部約定したら** 追加の買付 **{plan['yen']:,}円**、保有 {plan['names_after']}銘柄"
-                    f"（今{plan['held']}{resting}＋新規{len(plan['orders'])}、上限{plan['max_names']}）、残る現金 {cash}",
+                    f"（今{plan['held']}{resting}＋新規{len(plan['orders'])}、上限{'なし' if plan['max_names'] is None else plan['max_names']}）、残る現金 {cash}",
                 f"- **逆指値での概算損失** 全件で **{plan['loss']:,}円**。最大損失ではなく、急落や翌朝の値飛びではこれより大きくなります",
                 f"- **今日買えた株の期限** {new_deadline}（保有中の株の期限とは別）"]
         if plan["needs"]:

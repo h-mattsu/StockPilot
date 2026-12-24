@@ -19,7 +19,7 @@ from pathlib import Path
 
 from .names import label
 
-DEFAULT_RULES = dict(max_names=5, max_entries=10, max_shares=100, max_yen=None, min_cash_pct=None, max_orders=None)
+DEFAULT_RULES = dict(max_names=None, max_entries=10, max_shares=100, max_yen=None, min_cash_pct=None, max_orders=None)
 BUY_KEYS = ("at_or_below", "at_or_above", "above_sma", "below_sma", "not_before")
 CANCEL_KEYS = ("below", "until")
 PLAN_KEYS = ("target_pct", "stop_pct", "max_sessions")
@@ -112,8 +112,8 @@ def load(path):
         return dict(DEFAULT_RULES), []
     saved = json.loads(path.read_text(encoding="utf-8"))
     rules = dict(DEFAULT_RULES, **saved.get("rules", {}))
-    if not (isinstance(rules["max_names"], int) and rules["max_names"] > 0):
-        raise ValueError("rules: max_names は正の整数にしてください")
+    if rules["max_names"] is not None and not (isinstance(rules["max_names"], int) and rules["max_names"] > 0):
+        raise ValueError("rules: max_names（保有の銘柄数の上限）は正の整数か null にしてください")
     if rules["max_shares"] is not None and not (isinstance(rules["max_shares"], int) and rules["max_shares"] > 0):
         raise ValueError("rules: max_shares は正の整数か null にしてください")
     if rules["max_yen"] is not None and not positive(rules["max_yen"]):
@@ -224,7 +224,7 @@ def evaluate(entry, day, bars, slots_free, held_codes, earnings=None, news=(), m
     elif None in met:
         row["status"] = "data_short"
     elif all(met):
-        row["status"] = "buy" if slots_free > 0 else "buy_no_slot"
+        row["status"] = "buy" if slots_free is None or slots_free > 0 else "buy_no_slot"
     else:
         row["status"] = "wait"
     return row
@@ -234,7 +234,7 @@ def report(source, path, day, held_codes, earnings_for=None, news_for=None):
     """The watchlist section of the holdings check, and what could not be read."""
     rules, entries = load(path)
     active = [e for e in entries if e.removed_on is None and e.added_on <= day]
-    slots_free = rules["max_names"] - len(held_codes)
+    slots_free = None if rules["max_names"] is None else rules["max_names"] - len(held_codes)
     rows, missing = [], []
     for entry in active:
         try:
@@ -264,8 +264,9 @@ def yen(value):
 
 
 def lines(section):
-    out = [f"## 監視リスト（保有 {section['held_names']}銘柄／上限 {section['rules']['max_names']}、"
-           f"空き {max(section['slots_free'], 0)}）"]
+    cap = section["rules"].get("max_names")
+    out = [f"## 監視リスト（保有 {section['held_names']}銘柄／上限なし）" if cap is None else
+           f"## 監視リスト（保有 {section['held_names']}銘柄／上限 {cap}、空き {max(section['slots_free'], 0)}）"]
     if not section["entries"]:
         return out + ["- 監視中の銘柄はありません"]
     for row in section["entries"]:

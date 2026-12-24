@@ -155,6 +155,16 @@ class OrderPlanTest(TestCase):
         self.assertEqual((full["status"], full["orders"]), ("full", []))
         self.assertIn("空き枠ゼロ", "\n".join(op.lines(full, "x", "y")))
 
+    def test_no_cap_on_names_leaves_cash_and_per_stock_limits(self):
+        nocap = dict(RULES, max_names=None, max_orders=None)
+        plan = make(5_000_000, rules=nocap, held=[(f"{n}0000", 1000.0) for n in range(1, 8)])
+        self.assertEqual((plan["status"], len(plan["orders"]), plan["max_names"]), ("ready", 6, None))
+        self.assertIn("上限なし", "\n".join(op.lines(plan, "x", "y")))
+        short = make(1_000_000, rules=nocap)  # the cash kept after every fill now decides how many
+        self.assertEqual(set(why(short).values()), {"約定後の現金が20%を割る"})
+        self.assertLess(len(short["orders"]), 6)
+        self.assertEqual(make(1_000_000, rules=nocap, funds=None)["status"], "unconfirmed")
+
     def test_limits_of_one_stock_and_of_the_number_of_orders(self):
         plan = make(5_000_000, rows=[("10000", 3500, 3400), *TOP])
         self.assertEqual((why(plan)["10000"], len(plan["orders"])), ("1銘柄の金額の上限", 4))
@@ -284,6 +294,15 @@ class WholePageTest(TestCase):
             text = self.page(sections=False)
         self.assertIn("該当なし", table(text))
         self.assertIn("条件を満たしたが枠がない", text)
+
+    def test_the_page_shows_no_cap(self):
+        watch = json.loads((self.dir / "watchlist.json").read_text())
+        watch["rules"]["max_names"] = None
+        self.write("watchlist.json", watch)
+        with patch.object(wp, "LIST_IGNORES_HOLDINGS", False):
+            text = self.page(sections=False)
+        self.assertIn("**保有の空き枠** 上限なし", text)
+        self.assertNotIn("条件を満たしたが枠がない", text)
 
     def test_the_page_leaves_off_the_holdings_and_order_sections(self):
         text = self.page(sections=False)

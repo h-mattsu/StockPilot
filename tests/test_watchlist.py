@@ -203,6 +203,7 @@ class WithHoldingsTest(TestCase):
         self.assertEqual([r["code"] for r in section["entries"]], ["58570"])  # the removed entry is left out
         row = section["entries"][0]
         self.assertEqual(row["status"], "buy_no_slot")
+
         self.assertEqual(row["disclosures"][0]["title"], "業績予想の修正に関するお知らせ")
         self.assertEqual(source.asked["code"], "58570")
         text = (folder / "r" / f"{DAY}.md").read_text(encoding="utf-8")
@@ -210,3 +211,14 @@ class WithHoldingsTest(TestCase):
         self.assertIn("終値の条件を満たしたが、保有の枠が空いていないので買わない", text)
         self.assertIn("ARE HD（5857）：終値 3,100円", text)
         self.assertIn("買うなら 16株・約49,600円（損切りで約3,968円の損失）", text)
+
+    def test_no_cap_on_names(self):
+        folder = Path(tempfile.mkdtemp())
+        (folder / "w.json").write_text(json.dumps(dict(rules=dict(max_names=None), entries=[])), encoding="utf-8")
+        rules, _ = watch.load(folder / "w.json")
+        self.assertIsNone(rules["max_names"])
+        (folder / "w.json").write_text(json.dumps(dict(rules=dict(max_names=0), entries=[])), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            watch.load(folder / "w.json")
+        section = dict(rules=dict(max_names=None, max_shares=100), held_names=7, slots_free=None, entries=[], note="")
+        self.assertIn("保有 7銘柄／上限なし", "\n".join(watch.lines(section)))

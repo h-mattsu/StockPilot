@@ -679,7 +679,7 @@ def check(source, holdings_path, reports_dir, day, now, fetch, earnings_for=None
         if top is None:
             missing.append(f"自動の上位20: {day} のスクリーニングがない（holdings top20 で作る）")
         else:
-            limit = (report.get("watchlist") or {}).get("rules", {}).get("max_names") or watch.DEFAULT_RULES["max_names"]
+            limit = (report.get("watchlist") or {}).get("rules", {}).get("max_names", watch.DEFAULT_RULES["max_names"])
             report["top20"] = daily_picks.section(top, {p.code for p in open_positions}, report.get("watchlist"), limit)
     except (OSError, ValueError, KeyError) as err:
         missing.append(f"自動の上位20: {err}")

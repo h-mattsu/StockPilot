@@ -91,7 +91,7 @@ def check(code, name, shares, price, cash, held, stop_pct, rules, entry_status=N
     warnings = []
     if out["cash_after_yen"] < 0:
         warnings.append(f"現金が {-out['cash_after_yen']:,}円 足りない")
-    if len(names) > rules["max_names"]:
+    if rules.get("max_names") is not None and len(names) > rules["max_names"]:
         warnings.append(f"買うと {len(names)}銘柄になり、上限 {rules['max_names']}銘柄を超える")
     this_yen = round(by_name[code])
     if rules.get("max_yen") and this_yen > rules["max_yen"]:

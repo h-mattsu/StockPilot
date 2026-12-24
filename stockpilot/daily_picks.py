@@ -129,9 +129,9 @@ def section(top, held_codes, watch_section, max_names):
     held_codes = set(held_codes)
     watch_rows = (watch_section or {}).get("entries", [])
     watched = {r["code"] for r in watch_rows}
-    free = max(max_names - len(held_codes), 0)
+    free = None if max_names is None else max(max_names - len(held_codes), 0)
     picks = [dict(code=r["code"], name=r["name"], source="watchlist", plan=r["plan"])
-             for r in watch_rows if r["status"] == "buy"][:free]
+             for r in watch_rows if r["status"] == "buy"][:free]  # free None: no cap
     entries = []
     for row in top["entries"]:
         tag = "held" if row["code"] in held_codes else "watched" if row["code"] in watched else None
@@ -154,7 +154,7 @@ def plan_text(plan):
 
 
 def lines(sec):
-    out = [f"## 次の取引日の買い注文（この時点の空き {sec['free_slots']}枠）",
+    out = [f"## 次の取引日の買い注文（この時点の空き {'上限なし' if sec['free_slots'] is None else str(sec['free_slots']) + '枠'}）",
            "- ここには銘柄を出さない。監視リストはこの後に入れ替わることがあり、出してよい注文は枠・現金・出ている注文で変わるため、"
            "監視リストのページの「今日のまとめ」だけを見る"]
     out += ["", f"## 自動の上位20（{sec['as_of']} の終値、毎日入れ替え）"]

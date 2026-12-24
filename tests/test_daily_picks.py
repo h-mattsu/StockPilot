@@ -45,6 +45,13 @@ class DailyPicksTest(TestCase):
         self.assertEqual((sec["free_slots"], sec["picks"]), (0, []))
         self.assertIn("空き 0枠", "\n".join(picks.lines(sec)))
 
+    def test_no_cap_on_names(self):
+        top = picks.save(self.dir, "2026-12-16", screen(["10000", "20000"]))
+        watch = dict(entries=[dict(code=f"9{k}000", name="W", status="buy", plan={}) for k in range(3)])
+        sec = picks.section(top, {f"{k}0000" for k in range(3, 8)}, watch, None)
+        self.assertEqual((sec["free_slots"], len(sec["picks"])), (None, 3))
+        self.assertIn("空き 上限なし", "\n".join(picks.lines(sec)))
+
 
 class ShortFilterTest(TestCase):
     def ranked(self, n, sectors=None):
