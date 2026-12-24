@@ -30,7 +30,29 @@ class WithApi(pt.CachedSource):
 
 
 pt.CachedSource = WithApi
-first, last, out = date.fromisoformat(sys.argv[1]), date.fromisoformat(sys.argv[2]), Path(sys.argv[3])
+
+# 2020-10-01: the exchange's system failure, no trading all day. The day has no bars, which the 121-session screening
+# window cannot take: it is left out of the sessions, as if the market had been closed.
+from stockpilot import swing_data  # noqa: E402
+
+HALTED = {date(2020, 10, 1)}
+_load = swing_data.load
+
+
+def load_without_halt(root, first=None, last=None):
+    sessions, bars, masters, topix = _load(root, first, last)
+
+    def kept():
+        for day, rows in bars():
+            if day not in HALTED:
+                yield day, rows
+
+    return [d for d in sessions if d not in HALTED], kept, masters, topix
+
+
+swing_data.load = load_without_halt
+first, last = date.fromisoformat(sys.argv[1]), date.fromisoformat(sys.argv[2])
+out = Path(sys.argv[3]).resolve() if Path(sys.argv[3]).is_absolute() else Path(__file__).parent / sys.argv[3]
 book, split = mw.orders("data/swing", "data/supply", "data/plan-test", first=first, last=last,
                         log=lambda m: print(m, flush=True))
 rows = [dict(day=str(d), code=c, limit=limit) for d, made in book.items() for c, limit, _ in made]
