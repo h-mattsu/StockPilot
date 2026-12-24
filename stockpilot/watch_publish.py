@@ -474,6 +474,11 @@ def publish_close(repo, day, log, runner=subprocess.run):
                        "引けで買う候補のタブの更新", runner)
 
 
+def publish_etf(repo, day, log, runner=subprocess.run):
+    """The tab of the ETF plan (``stockpilot.etf_plan``, ``etf_node``)."""
+    return publish_tab(repo, day, log, "etf_node", f"{day}-etf.md", "published-etf.json", "ETFのタブの更新", runner)
+
+
 def publish_long(repo, day, log, runner=subprocess.run):
     """The tab of the long-term stocks against the TOPIX ETF and the candidates (``stockpilot.long_record``)."""
     return publish_tab(repo, day, log, "long_node", f"{day}-long.md", "published-long.json",

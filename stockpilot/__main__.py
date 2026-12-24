@@ -304,6 +304,15 @@ def main() -> int:
     long_record.add_argument("--record", default="data/longterm/record.json", help="The record (not in git)")
     long_record.add_argument("--out", default="data/watch", help="Folder of the tab's page (not in git)")
     long_record.add_argument("--publish", action="store_true", help="Copy the report into the doc's tab named in doc.json")
+    etf = commands.add_parser("etf-plan", help="The ETF plan: this month's buys and what is held (report), or record a buy")
+    etf.add_argument("step", choices=("buy", "report"))
+    etf.add_argument("--code", help="ETF code (4 or 5 digits, buy)")
+    etf.add_argument("--date", type=date.fromisoformat, help="Day bought; for report the day (default: today in JST)")
+    etf.add_argument("--units", type=int, help="Units bought (buy)")
+    etf.add_argument("--price", type=float, help="Price per unit paid (buy)")
+    etf.add_argument("--plan", default="data/etf/plan.json", help="The plan and its purchases (not in git)")
+    etf.add_argument("--out", default="data/watch", help="Folder of the tab's page (not in git)")
+    etf.add_argument("--publish", action="store_true", help="Copy the report into the doc's tab named in doc.json")
     close = commands.add_parser("close-picks", help="Write (and copy into the doc) the tab of the stocks to buy at the close")
     close.add_argument("--date", type=date.fromisoformat, help="Session day (default: today in JST)")
     close.add_argument("--out", default="data/watch", help="Folder of the watchlist page (not in git)")
@@ -373,6 +382,28 @@ def main() -> int:
             return write_result(entry)
         except ValueError as err:
             long_record.exit(1, f"long-record: {err}\n")
+    if args.command == "etf-plan":
+        from . import etf_plan
+        from .watch_publish import publish_etf
+
+        day = args.date or datetime.now(JAPAN.timezone).date()
+        try:
+            if args.step == "report":
+                result = dict(path=str(etf_plan.make(day, args.plan, args.out)))
+                if args.publish:
+                    result["published"] = publish_etf(".", day, print)
+                    if not result["published"]:
+                        write_result(result)
+                        return 1
+                return write_result(result)
+            if not (args.code and args.date and args.units and args.price):
+                etf.exit(1, "etf-plan: --code, --date, --units and --price are required\n")
+            plan = etf_plan.load(args.plan)
+            entry = etf_plan.buy(plan, args.code, args.date, args.units, args.price)
+            etf_plan.save(args.plan, plan)
+            return write_result(entry)
+        except (OSError, ValueError) as err:
+            etf.exit(1, f"etf-plan: {err}\n")
     if args.command == "close-picks":
         from . import close_picks
         from .watch_publish import publish_close

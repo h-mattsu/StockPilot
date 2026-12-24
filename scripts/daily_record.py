@@ -251,6 +251,16 @@ def check_long_record(latest):
         cli("long-record", "report", "--date", str(latest), "--publish")
 
 
+def check_etf_plan(latest):
+    """Every evening run, the tab of the ETF plan (``etf-plan report --publish``, the user, 2026-12-24) at the
+    session's close, when the plan and the doc's tab exist; copied only when the page changed. Logged on failure."""
+    config = WATCH / "doc.json"
+    if not (latest and (REPO / "data" / "etf" / "plan.json").exists() and config.exists()
+            and "etf_node" in json.loads(config.read_text())):
+        return
+    cli("etf-plan", "report", "--date", str(latest), "--publish")
+
+
 def check_watch_page(latest):
     """The watchlist page from the evening check, made once (again when the watchlist changed) and copied into the
     user's doc (``watch_publish``). The first time for a session it also drops ended entries and fills the list to
@@ -691,6 +701,7 @@ def record():
     check_holdings(latest)
     check_trades()
     check_long_record(latest)
+    check_etf_plan(latest)
     check_preopen(now, calendar_sessions)
     us_drop = check_us_drop(now, calendar_sessions, records_status())
     check_regime_page(now, calendar_sessions)
