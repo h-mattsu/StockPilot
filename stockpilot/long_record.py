@@ -129,15 +129,17 @@ def page(record, results, today, candidates=None):
     if candidates:
         out += [f"## 候補（{candidates['day']} の月末の表から）", "",
                 f"条件：{candidates['rule']} 条件を通ったのは {candidates['passed']} 銘柄。", "",
-                "| 銘柄 | 業種 | 値段 | 100株 | 予想PER | PBR | 配当利回り | ROE | 自己資本比率 | 今期の利益予想 | 12か月の値動き |",
-                "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
+                "| 銘柄 | 業種 | 時価総額 | 値段 | 100株 | 予想PER | PBR | 配当利回り | 配当性向 | ROE | 自己資本比率 | 今期の利益予想 | 12か月の値動き |",
+                "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
         for c in candidates["rows"]:
             y = f"{c['yield_pct']:.1f}%" + ("（特別配当かも）" if c["yield_pct"] >= HIGH_YIELD else "")
-            out.append(f"| {c['name']}（{c['code'][:4]}） | {c['sector']} | {yen(c['price'])}円 | {yen(c['price'] * 100)}円 | "
-                       f"{c['per']:.1f}倍 | {c['pbr']:.2f}倍 | {y} | {c['roe_pct']:.1f}% | {c['equity_pct']}% | "
+            cap = f"{c['cap_oku']:,}億円" if c.get("cap_oku") is not None else "—"
+            payout = f"{c['payout_pct']}%" if c.get("payout_pct") is not None else "—"
+            out.append(f"| {c['name']}（{c['code'][:4]}） | {c['sector']} | {cap} | {yen(c['price'])}円 | {yen(c['price'] * 100)}円 | "
+                       f"{c['per']:.1f}倍 | {c['pbr']:.2f}倍 | {y} | {payout} | {c['roe_pct']:.1f}% | {c['equity_pct']}% | "
                        f"{c['op_forecast_pct']:+.1f}% | " + (f"{c['ret_12m_pct']:+.1f}%" if c.get("ret_12m_pct") is not None
                                                              else "—") + " |")
-        out += ["", "- 候補は「安くて配当が多く、財務が固い」を数字にしたもので、検証したルールではない。過去10年の検証では、"
+        out += ["", "- 候補は「大きい会社で、安くて配当が多く、財務が固い」を数字にしたもので、検証したルールではない。過去10年の検証では、"
                 "割安や配当の物差しは2018〜2021年に 1306 に負け、2022年から勝った（docs/analysis/long-term/result-v1.md）。",
                 "- 1つに絞らず、業種を分けて5〜10銘柄にする。買う前に、決算短信と配当の予想（特別配当でないか）を確かめる。", ""]
     return "\n".join(out) + "\n"
