@@ -1,0 +1,247 @@
+{
+ "day": "2026-12-25",
+ "revision": "v2-select",
+ "design": "design.md 第9節（2026-12-25）",
+ "candidates": "candidates-2026-12-25.md",
+ "facts": "screen-2026-12-25.json（screen.py の出力）",
+ "price_basis": "2026-12-25 の終値",
+ "verdicts": {
+  "active": "対応中：直近の四半期の営業利益が前年比 +20% 以上、かつ12か月で上方修正1回以上",
+  "future": "今後に期待：それ以外"
+ },
+ "note": "テーマへの当てはめは Claude の判断（会社の事業の知識は2026年6月ごろまで）。12/25 は売買の評価（買ってもいい・待つ）をしていない。損切りは終値の −8%。",
+ "rows": [
+  {
+   "code": "1813",
+   "name": "不動テトラ",
+   "theme": "防災・インフラ更新",
+   "verdict": "active",
+   "close": 2947.0,
+   "stop": 2710
+  },
+  {
+   "code": "1926",
+   "name": "ライト工業",
+   "theme": "防災・インフラ更新",
+   "verdict": "active",
+   "close": 1084.0,
+   "stop": 1000
+  },
+  {
+   "code": "6741",
+   "name": "日本信号",
+   "theme": "防災・インフラ更新",
+   "verdict": "future",
+   "close": 1748.0,
+   "stop": 1610
+  },
+  {
+   "code": "6745",
+   "name": "ホーチキ",
+   "theme": "防災・インフラ更新",
+   "verdict": "future",
+   "close": 2374.0,
+   "stop": 2180
+  },
+  {
+   "code": "5288",
+   "name": "アジアパイルホールディングス",
+   "theme": "防災・インフラ更新",
+   "verdict": "future",
+   "close": 1619.0,
+   "stop": 1490
+  },
+  {
+   "code": "6013",
+   "name": "タクマ",
+   "theme": "防災・インフラ更新",
+   "verdict": "active",
+   "close": 3510.0,
+   "stop": 3230
+  },
+  {
+   "code": "1939",
+   "name": "四電工",
+   "theme": "電力網・データセンター",
+   "verdict": "active",
+   "close": 2637.0,
+   "stop": 2430
+  },
+  {
+   "code": "1982",
+   "name": "日比谷総合設備",
+   "theme": "電力網・データセンター",
+   "verdict": "active",
+   "close": 3515.0,
+   "stop": 3230
+  },
+  {
+   "code": "9960",
+   "name": "東テク",
+   "theme": "電力網・データセンター",
+   "verdict": "future",
+   "close": 4430.0,
+   "stop": 4080
+  },
+  {
+   "code": "8061",
+   "name": "西華産業",
+   "theme": "電力網・データセンター",
+   "verdict": "active",
+   "close": 3140.0,
+   "stop": 2890
+  },
+  {
+   "code": "1946",
+   "name": "トーエネック",
+   "theme": "電力網・データセンター",
+   "verdict": "future",
+   "close": 2008.0,
+   "stop": 1850
+  },
+  {
+   "code": "6383",
+   "name": "ダイフク",
+   "theme": "人手不足・省力化",
+   "verdict": "future",
+   "close": 4678.0,
+   "stop": 4300
+  },
+  {
+   "code": "6914",
+   "name": "オプテックスグループ",
+   "theme": "人手不足・省力化",
+   "verdict": "active",
+   "close": 3160.0,
+   "stop": 2910
+  },
+  {
+   "code": "6845",
+   "name": "アズビル",
+   "theme": "人手不足・省力化",
+   "verdict": "future",
+   "close": 1681.0,
+   "stop": 1550
+  },
+  {
+   "code": "4828",
+   "name": "ビジネスエンジニアリング",
+   "theme": "人手不足・省力化",
+   "verdict": "future",
+   "close": 1278.0,
+   "stop": 1180
+  },
+  {
+   "code": "3854",
+   "name": "アイル",
+   "theme": "人手不足・省力化",
+   "verdict": "future",
+   "close": 2368.0,
+   "stop": 2180
+  },
+  {
+   "code": "7003",
+   "name": "三井Ｅ＆Ｓ",
+   "theme": "防衛・造船・港湾",
+   "verdict": "future",
+   "close": 3829.0,
+   "stop": 3520
+  },
+  {
+   "code": "4617",
+   "name": "中国塗料",
+   "theme": "防衛・造船・港湾",
+   "verdict": "active",
+   "close": 3400.0,
+   "stop": 3130
+  },
+  {
+   "code": "6702",
+   "name": "富士通",
+   "theme": "防衛・造船・港湾",
+   "verdict": "future",
+   "close": 4195.0,
+   "stop": 3860
+  },
+  {
+   "code": "4368",
+   "name": "扶桑化学工業",
+   "theme": "半導体材料",
+   "verdict": "active",
+   "close": 2775.0,
+   "stop": 2550
+  },
+  {
+   "code": "4462",
+   "name": "石原ケミカル",
+   "theme": "半導体材料",
+   "verdict": "active",
+   "close": 2676.0,
+   "stop": 2460
+  },
+  {
+   "code": "4187",
+   "name": "大阪有機化学工業",
+   "theme": "半導体材料",
+   "verdict": "active",
+   "close": 4980.0,
+   "stop": 4580
+  },
+  {
+   "code": "5384",
+   "name": "フジミインコーポレーテッド",
+   "theme": "半導体材料",
+   "verdict": "active",
+   "close": 2794.0,
+   "stop": 2570
+  },
+  {
+   "code": "3774",
+   "name": "インターネットイニシアティブ",
+   "theme": "政府IT・セキュリティ",
+   "verdict": "future",
+   "close": 4300.0,
+   "stop": 3960
+  },
+  {
+   "code": "2327",
+   "name": "日鉄ソリューションズ",
+   "theme": "政府IT・セキュリティ",
+   "verdict": "active",
+   "close": 4421.0,
+   "stop": 4070
+  },
+  {
+   "code": "5592",
+   "name": "くすりの窓口",
+   "theme": "医療・福祉",
+   "verdict": "active",
+   "close": 2155.0,
+   "stop": 1980
+  },
+  {
+   "code": "7366",
+   "name": "ＬＩＴＡＬＩＣＯ",
+   "theme": "医療・福祉",
+   "verdict": "future",
+   "close": 1923.0,
+   "stop": 1770
+  },
+  {
+   "code": "6080",
+   "name": "Ｍ＆Ａキャピタルパートナーズ",
+   "theme": "事業承継",
+   "verdict": "active",
+   "close": 4305.0,
+   "stop": 3960
+  },
+  {
+   "code": "8316",
+   "name": "三井住友フィナンシャルグループ",
+   "theme": "金利上昇",
+   "verdict": "future",
+   "close": 2945.0,
+   "stop": 2710
+  }
+ ]
+}
