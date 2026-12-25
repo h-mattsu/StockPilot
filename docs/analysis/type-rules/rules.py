@@ -35,7 +35,17 @@ def v1(r):
     return t
 
 
-VERSIONS = {"v1": v1}
+def v2(r):
+    """v1 + A: the price has not run yet (12 months <= +20%, 3 months <= 0); B: beaten down (12 months <= -20%)."""
+    t = v1(r)
+    if "A" in t and not (g(r, "ret_12m", 1) <= 0.2 and g(r, "ret_3m", 1) <= 0):
+        t.discard("A")
+    if "B" in t and not g(r, "ret_12m", 0) <= -0.2:
+        t.discard("B")
+    return t
+
+
+VERSIONS = {"v1": v1, "v2": v2}
 EXPLORE = ("2018", "2019", "2020", "2021", "2022")
 HOLDOUT = ("2023-06", "2023-12", "2024-06", "2024-12", "2025-06")
 
