@@ -562,3 +562,13 @@ class PublishTest(TestCase):
         pub.claude_binary = lambda: "claude"
         self.assertFalse(pub.publish(self.repo, "2026-12-17", lambda m: None, self.runner("FAILED guard")))
         self.assertFalse((self.repo / "data/watch/published.json").exists())
+
+
+class TypeTextTest(TestCase):
+    def test_down_types_bold_and_a_plain(self):
+        from stockpilot import watch_page as wp
+
+        self.assertEqual(wp.type_text(dict(types=["A", "E"])), "**下がる型 E 赤字**")
+        self.assertEqual(wp.type_text(dict(types=["A"])), "上がる型 A（3日では差なし）")
+        self.assertEqual(wp.type_text(dict(types=[])), "")
+        self.assertEqual(wp.type_text({}), "")

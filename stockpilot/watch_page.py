@@ -434,6 +434,14 @@ STATUS = dict(held="保有中", cancel="やめる条件に当たった", buy="�
               buy_no_slot="条件を満たしたが枠がない", data_short="データ不足", price_missing="値段なし")
 
 
+def type_text(row):
+    """The stock's type (``stock_types``), bold when it is a down type, or ""."""
+    from .stock_types import DOWN, mark
+
+    text = mark(row.get("types") or [])
+    return f"**{text}**" if set(row.get("types") or []) & set(DOWN) else text
+
+
 def label(row):
     code = row["code"][:4]
     return row["name"] if f"（{code}）" in row["name"] else f"{row['name']}（{code}）"
@@ -640,7 +648,8 @@ def buy_table(numbered):
            + f" | 損切り<br>−{-TIGHT_STOP:g}%<br>この銘柄 | 損切り<br>−{-stop:g}%（基本）<br>この銘柄 |",
            "|" + " --- |" * 8]
     for n, r in numbered:
-        start = f"| **{n} {label(r)}**<br>{verdict(r)}<br>終値 {yen(r['close'])}円{best_pair(r)}"
+        kind = type_text(r)
+        start = f"| **{n} {label(r)}**<br>{verdict(r)}<br>{kind + '<br>' if kind else ''}終値 {yen(r['close'])}円{best_pair(r)}"
         for x in r["options"]:
             bold = "**" if x["name"] == "目安" else ""
             over = "<br>100株は上限超え" if r["max_yen"] and x["price"] * 100 > r["max_yen"] else ""
@@ -658,7 +667,8 @@ def rest_table(numbered):
         shown = x if r["close"] is not None and r["group"] in (0, 1) and not r.get("wide") else None
         close = "—" if r["close"] is None else f"{yen(r['close'])}円"
         limit = f"{yen(x['price'])}円（{option_text(x)}） | {fill_text(x)}" if shown else "— | —"
-        out.append(f"| {n} | {label(r)} | {verdict(r)} | {close} | {limit} |")
+        kind = type_text(r)
+        out.append(f"| {n} | {label(r)} | {verdict(r)}{'<br>' + kind if kind else ''} | {close} | {limit} |")
     return out
 
 
@@ -811,7 +821,9 @@ def body(rows, market=(), history=()):
         "届きやすくなる代わりに高く買い、平均が良くなるかは検証していません。",
         "「下げる」は、約定しなくてもよいので安く買いたい日のための1段深い指値と、過去60日で届いた割合です。"
         "安く買えますが約定は減り、過去の日足では深くしても1回平均はほぼ変わりませんでした。",
-        "銘柄は、予想ROEと会社の利益予想の修正が良い半分と、急に下がることが少ない半分の両方に入るものから、下がりにくい順に選びます（ご自分で入れた銘柄は除く）。",
+        "銘柄は、予想ROEと会社の利益予想の修正が良い半分と、急に下がることが少ない半分の両方に入るものから、下がりにくい順に選びます（ご自分で入れた銘柄は除く）。"
+        "「下がる型」（C 期待の剥落・D 市況の下り・E 赤字）の銘柄は自動では選びません。2018〜2025年（既に見たデータ）では、3日以内に−3%へ触れた割合が型のない銘柄の38%に対して54〜71%でした。"
+        "ご自分で入れた銘柄は外さず、型だけ示します。「上がる型 A」は6〜12か月で安定せず、3日では差がなかったので、並び順には使っていません。",
         "下の表の「待つ」の指値は参考値で、まだ注文しません。終値条件を満たした日の終値で計算し直します。",
         "1日の値幅が平均3%以上の銘柄には、ここでは指値を出しません。下の「深い指値・当日売り」の表に、候補か見送りかを出します。",
         "**割合は2種類あります。**「この銘柄が指値まで下げた日」は、その銘柄だけの過去60日の割合です。青い列の見出しの％は「全銘柄計」で、買えた後に売値へ届いた割合を全銘柄まとめて数えたものです。"
@@ -843,7 +855,7 @@ def body(rows, market=(), history=()):
         conds = "・".join(f"{c['label']}{'（済）' if c['met'] else '（まだ）'}" for c in r["conditions"]) or "—"
         breaks = "／".join(r["breaks"]) or "—"
         extra = [f"開示：{d.get('title') or d}" for d in r["disclosures"][:2]]
-        note = "。".join([r.get("note") or ""] + extra).strip("。") or "—"
+        note = "。".join([type_text(r), r.get("note") or ""] + extra).strip("。") or "—"
         terms = r.get("cancel_terms") or {}
         stop = "・".join(x for x in (f"終値 {yen(terms['below'])}円割れ" if terms.get("below") else "",
                                      f"{terms['until']} まで" if terms.get("until") else "") if x) or "—"
@@ -1004,11 +1016,14 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
     from . import watch_fill
 
     chosen = watch_fill.selection_path(reports_dir, day)
-    ranked = json.loads(chosen.read_text(encoding="utf-8"))["rows"] if chosen.exists() else \
+    saved = json.loads(chosen.read_text(encoding="utf-8")) if chosen.exists() else {}
+    ranked = saved["rows"] if saved else \
         [dict(code=r["code"], rank=r["place"]) for r in top.get("entries", []) + top.get("reserve", [])]
     checked = morning_news.for_session(reports_dir, day)
     rows = build(live, active, bars, {r["code"]: r["rank"] for r in ranked},
                  lambda code: morning_news.reason(checked, report, code))
+    for row in rows:  # the types the evening's selection judged (``watch_fill``); none on a page made without it
+        row["types"] = saved.get("types", {}).get(row["code"], [])
     from . import watch_market
 
     found = watch_market.sectors(supply_root, day)

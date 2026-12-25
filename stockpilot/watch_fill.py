@@ -13,6 +13,11 @@ They are ranked by the second measure, the calmest first: stocks under their 20-
 every evening; the entries the user added stay until their own end condition. Stocks held, with results estimated in the
 holding days, or just dropped by an end condition are left out.
 
+On 2026-12-25 the user chose to leave out the stocks of a down type (``stock_types``: C expectations run out, D a market
+turning down, E a loss with no forecast profit), which touched -3% within 3 sessions in 54-71% of cases (2018-2025, seen
+data) against 38% without a type. An automatic entry that becomes one is dropped; the user's own entries stay, and the
+page shows the type of every stock (``<day>-selection.json``'s ``types``).
+
 Over 2017-2026 (seen data, not a validation) the ten calmest under the average lost 3% or more on 1-2 of 100 fills against
 3-5 for every stock, and the mean sold at the close stayed about 0: the rules avoid large losses, they earn nothing extra.
 """
@@ -22,6 +27,7 @@ import json
 from math import ceil
 from pathlib import Path
 
+from . import stock_types
 from . import watchlist as watch
 from .daily_picks import DEFAULT_PLAN
 from .files import publish
@@ -103,8 +109,10 @@ def new_entry(row, day, history, earnings):
         plan=dict(DEFAULT_PLAN, set_on=str(day)), max_loss_yen=None, note=note))
 
 
-def fill(watchlist_path, top, cache, day, held, supply_root="data/supply", earnings_for=None, reports_dir=None):
-    """Update the watchlist file for ``day``; return (added entries, removed entries)."""
+def fill(watchlist_path, top, cache, day, held, supply_root="data/supply", earnings_for=None, reports_dir=None,
+         types_for=None):
+    """Update the watchlist file for ``day``; return (added entries, removed entries). ``types_for(codes)`` gives
+    ``{code: types}`` (``stock_types.types_for`` from the cached prices and statements by default)."""
     day = date.fromisoformat(str(day))
     rules, entries = watch.load(watchlist_path)
     before = json.dumps([e.to_json() for e in entries], ensure_ascii=False)
@@ -123,9 +131,16 @@ def fill(watchlist_path, top, cache, day, held, supply_root="data/supply", earni
         if why:
             drop(e, why)
     chosen = choose(pool, bars, day)
+    types = {}
+    if chosen:
+        types_for = types_for or (lambda codes: stock_types.types_for(supply_root, cache, codes, day))
+        types = types_for(sorted({r["code"] for r in chosen} | {e.code for e in active}))
+        chosen = [dict(r, types=list(types.get(r["code"], []))) for r in chosen]
+    down = {c for c, t in types.items() if set(t) & set(stock_types.DOWN)}
     if reports_dir is not None and chosen:
-        publish(selection_path(reports_dir, day), json.dumps(dict(as_of=str(day), pool=len(pool), rows=chosen),
-                                                             ensure_ascii=False, indent=1) + "\n")
+        publish(selection_path(reports_dir, day), json.dumps(
+            dict(as_of=str(day), pool=len(pool), rows=chosen, types={c: list(t) for c, t in sorted(types.items())}),
+            ensure_ascii=False, indent=1) + "\n")
     added = []
     if chosen:  # without prices or a saved pool the list is left as it is
         earnings_for = earnings_for or (lambda code: earnings_from_cache(supply_root, code, day))
@@ -136,7 +151,7 @@ def fill(watchlist_path, top, cache, day, held, supply_root="data/supply", earni
             if len(wanted) >= room:
                 break
             sector = row.get("sector")
-            if row["code"] in out or (sector and sectors.get(sector, 0) >= MAX_PER_SECTOR):
+            if row["code"] in out or row["code"] in down or (sector and sectors.get(sector, 0) >= MAX_PER_SECTOR):
                 continue
             earnings = earnings_for(row["code"])
             if in_plan(earnings, day, DEFAULT_PLAN["max_sessions"]):
@@ -144,6 +159,9 @@ def fill(watchlist_path, top, cache, day, held, supply_root="data/supply", earni
             sectors[sector] = sectors.get(sector, 0) + 1
             wanted[row["code"]] = (row, earnings)
         for e in [e for e in entries if e.removed_on is None and is_automatic(e) and e.code not in held]:
+            if e.code in down:
+                drop(e, f"自動：{stock_types.mark(types[e.code])}になった")
+                continue
             if e.code not in wanted:
                 drop(e, "自動：業績と下がりにくさの今日の上位に入らなかった")
                 continue

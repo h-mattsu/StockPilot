@@ -70,6 +70,7 @@ class FillTest(TestCase):
         bars = {c: history(wide=0.01 + i / 1000) for i, c in enumerate(good)}
         bars.update({c: history(falls=9) for c in bad})
         bars.update({c: history(v) for c, v in (closes or {}).items()})
+        options.setdefault("types_for", lambda codes: {})
         with patch.object(wf, "recent_bars", lambda cache, codes, day: {c: bars.get(c, []) for c in codes}):
             return wf.fill(self.path, dict(pool=pool), "cache", DAY, set(held),
                            earnings_for=earnings or (lambda code: None), **options)
@@ -122,3 +123,16 @@ class FillTest(TestCase):
         self.assertEqual(self.fill([], pool=[], closes={"30000": 1000.0}), ([], []))
         self.assertEqual(self.fill([], pool=[stock("50000")]), ([], []))
         self.assertEqual(self.path.read_text(), before)
+
+    def test_down_types_left_out(self):
+        self.write([entry("10000", "自動：x"), entry("20000")])
+        kinds = {"10000": ["E"], "20000": ["C"], "40000": ["D"], "50000": ["A"]}
+        added, removed = self.fill(["10000", "40000", "50000", "60000"], closes={"10000": 1000.0, "20000": 1000.0},
+                                   reports_dir=self.dir, types_for=lambda codes: {c: kinds.get(c, []) for c in codes})
+        self.assertEqual([e.code for e in removed], ["10000"])
+        self.assertIn("下がる型 E 赤字", removed[0].removed_reason)
+        self.assertEqual([e.code for e in added], ["50000", "60000"])  # 40000 is chosen but of a down type
+        self.assertEqual([e.code for e in self.active()], ["20000", "50000", "60000"])  # the user's own stays
+        saved = json.loads(wf.selection_path(self.dir, DAY).read_text())
+        self.assertEqual(saved["types"]["20000"], ["C"])
+        self.assertEqual({r["code"]: r["types"] for r in saved["rows"]}["40000"], ["D"])
