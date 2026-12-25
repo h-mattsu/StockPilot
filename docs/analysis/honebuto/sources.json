@@ -1,0 +1,32 @@
+{
+ "2016": {
+  "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/cabinet/honebuto/2016/2016_basicpolicies_ja.pdf",
+  "sha256": "e7e49d4f5f1cdcd824a629b19e0d0ab9f0cb31455afdff73d34a9bccfa529531",
+  "text_sha256": "7507fd7e977e516ebf99b7303c64193885daf0028c95234b0e9404b708b7ed62"
+ },
+ "2017": {
+  "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/cabinet/honebuto/2017/2017_basicpolicies_ja.pdf",
+  "sha256": "7dde66cf9b1eacbf76cdfcb2baeff801633260f4e980852d259a96f51bed865a",
+  "text_sha256": "4c4114181f81cd30408714dc318a27f0b049c55738f285f6488f11ae5b07e386"
+ },
+ "2018": {
+  "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/cabinet/honebuto/2018/2018_basicpolicies_ja.pdf",
+  "sha256": "0172eaac1a9ee6d8ed4cad111013fb77967be0ac6587d939e796c5855416b985",
+  "text_sha256": "3c59c4f1f395a76b7e3c00fb53a78dd9e1a38bdbe872babf388af09afcf05345"
+ },
+ "2019": {
+  "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/cabinet/honebuto/2019/2019_basicpolicies_ja.pdf",
+  "sha256": "b1c41b3fd6e03332629b3b0afe9b1060a85e59358d7cf03ab8e3196b47df6756",
+  "text_sha256": "4bbe963f5c9ab41f011914afebf494e4acecd865b0af2e9f580484a4ad6f0d4b"
+ },
+ "2020": {
+  "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/cabinet/honebuto/2020/2020_basicpolicies_ja.pdf",
+  "sha256": "8e4900b7e5313a7ee856e040359319df1f59100a0fc303915700951bc24ec81d",
+  "text_sha256": "52028aae893b85d5384d253fb06d13f251f03236d57c5cf11147ab550039ab65"
+ },
+ "2021": {
+  "url": "https://www5.cao.go.jp/keizai-shimon/kaigi/cabinet/honebuto/2021/2021_basicpolicies_ja.pdf",
+  "sha256": "e6e17748e84c5ec5825793f9aecbf9ff8006d3ce3900676b0fb72453031b0a13",
+  "text_sha256": "c9123ff7810dafad065a30937fd71bb78c57f8f3c17b2d38c42f57a1e50b8925"
+ }
+}
