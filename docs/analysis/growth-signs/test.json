@@ -1,0 +1,65 @@
+{
+ "protocol": "protocol.md",
+ "found": {
+  "roe": 1,
+  "sales_growth": 1,
+  "revision": -1,
+  "turnover": 1,
+  "big_short": -1
+ },
+ "points": [
+  {
+   "start": "2021-06-30",
+   "exit": "2022-07-01",
+   "n": 1441,
+   "top_n": 144,
+   "top_excess_pt": -2.75,
+   "all_excess_pt": 0.3
+  },
+  {
+   "start": "2021-12-30",
+   "exit": "2023-01-04",
+   "n": 1380,
+   "top_n": 138,
+   "top_excess_pt": -8.36,
+   "all_excess_pt": 0.09
+  },
+  {
+   "start": "2022-06-30",
+   "exit": "2023-06-30",
+   "n": 1355,
+   "top_n": 135,
+   "top_excess_pt": 6.63,
+   "all_excess_pt": 0.11
+  },
+  {
+   "start": "2022-12-30",
+   "exit": "2024-01-04",
+   "n": 1383,
+   "top_n": 138,
+   "top_excess_pt": 6.37,
+   "all_excess_pt": 0.17
+  },
+  {
+   "start": "2023-06-30",
+   "exit": "2024-07-03",
+   "n": 1650,
+   "top_n": 165,
+   "top_excess_pt": 1.57,
+   "all_excess_pt": 0.29
+  },
+  {
+   "start": "2023-12-29",
+   "exit": "2024-12-30",
+   "n": 1570,
+   "top_n": 157,
+   "top_excess_pt": 2.04,
+   "all_excess_pt": -0.11
+  }
+ ],
+ "verdict": {
+  "positive": 4,
+  "mean_pt": 0.92,
+  "worked": false
+ }
+}
