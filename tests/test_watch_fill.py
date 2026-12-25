@@ -136,3 +136,17 @@ class FillTest(TestCase):
         saved = json.loads(wf.selection_path(self.dir, DAY).read_text())
         self.assertEqual(saved["types"]["20000"], ["C"])
         self.assertEqual({r["code"]: r["types"] for r in saved["rows"]}["40000"], ["D"])
+
+
+class StockTypesTest(TestCase):
+    def test_theme_surge_without_profit_is_f(self):
+        from stockpilot import stock_types as st
+
+        closes = [100.0] * 230 + [100.0 + 3 * i for i in range(1, 21)]  # +60% in 20 sessions
+        turnover = [1.0] * 170 + [4.0] * 20
+        surge = st.price_facts(closes, 160.0, turnover)
+        self.assertAlmostEqual(surge["turn_ratio"], 4.0)
+        self.assertIn("F", st.classify(dict(surge, q_loss=True)))
+        self.assertNotIn("F", st.classify(dict(surge, q_loss=False, q_yoy=0.3)))  # profit behind it
+        self.assertNotIn("F", st.classify(dict(st.price_facts(closes, 160.0, [1.0] * 190), q_loss=True)))
+        self.assertEqual(st.mark(["E", "F"]), "下がる型 E 赤字、荒い型 F テーマの急騰後")

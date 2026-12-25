@@ -7,6 +7,11 @@ profit). Over 6-12 months the down types lost about 10 points to their sector bo
 hold-out; A won in one, not in the other. Over 3 sessions from the next open (2018-2025, seen data) C, D and E touched
 -3% in 54-71% of cases against 38% for stocks without a type; A did not differ. The user chose on 2026-12-25 that the
 automatic watchlist leaves the down types out and that the page shows every type (``watch_fill``).
+
+F (a theme surge after the fact: 20 sessions +50% or more, turnover of 20 sessions 3 times or more that of the 60 before,
+and no profit behind it) was fixed before its check (protocol-f.md) and touched -3% within 3 sessions in 77% and 73% of
+cases (2018-2022, 2023-2025) against 37-38% for all stocks: it is left out too, as a rough type. Its 6-month mean against
+the sector was -9.9 points in the first period but -0.7 in the second (median -21.7): not a down type by the rule.
 """
 
 from datetime import date, timedelta
@@ -18,8 +23,11 @@ from pathlib import Path
 from .valuation import add_months
 
 DOWN = ("C", "D", "E")
-NAMES = {"A": "上方修正が続く", "B": "立て直し", "C": "期待の剥落", "D": "市況の下り", "E": "赤字"}
-YEAR, QUARTER = 250, 60  # sessions
+ROUGH = ("F",)
+AVOID = DOWN + ROUGH  # left out of the automatic watchlist
+NAMES = {"A": "上方修正が続く", "B": "立て直し", "C": "期待の剥落", "D": "市況の下り", "E": "赤字", "F": "テーマの急騰後"}
+YEAR, QUARTER, MONTH = 250, 60, 20  # sessions
+SURGE, TURNOVER_RISE, TURNOVER_BEFORE = 0.5, 3.0, 60
 FILE_DAYS = 900  # statements read back: 15 months for the year, a year before it, and the revisions of 12 months
 
 
@@ -116,10 +124,18 @@ def facts(rows, day):
     return out
 
 
-def price_facts(closes, raw_close):
-    """12- and 3-month returns from adjusted ``closes`` (oldest first) and the forecast PER at ``raw_close``."""
+def price_facts(closes, raw_close, turnover=()):
+    """12-month, 3-month and 1-month returns from adjusted ``closes`` (oldest first), the forecast PER at ``raw_close``,
+    and the mean turnover of the last 20 sessions over that of the 60 before (``turnover``, oldest first)."""
+    turnover = list(turnover)
+    before = turnover[-MONTH - TURNOVER_BEFORE:-MONTH]
+    ratio = None
+    if len(before) == TURNOVER_BEFORE and sum(before) > 0:
+        ratio = (sum(turnover[-MONTH:]) / MONTH) / (sum(before) / TURNOVER_BEFORE)
     return dict(ret_12m=closes[-1] / closes[-YEAR - 1] - 1 if len(closes) > YEAR else None,
-                ret_3m=closes[-1] / closes[-QUARTER - 1] - 1 if len(closes) > QUARTER else None, raw_close=raw_close)
+                ret_3m=closes[-1] / closes[-QUARTER - 1] - 1 if len(closes) > QUARTER else None,
+                ret_1m=closes[-1] / closes[-MONTH - 1] - 1 if len(closes) > MONTH else None,
+                turn_ratio=ratio, raw_close=raw_close)
 
 
 def g(r, k, default):
@@ -139,29 +155,39 @@ def classify(r):
         t.add("D")
     if r.get("q_loss") and (r.get("plan_op") is None or r["plan_op"] < 0):
         t.add("E")
+    backed = not r.get("q_loss") and g(r, "q_yoy", 0) > 0
+    if g(r, "ret_1m", 0) >= SURGE and g(r, "turn_ratio", 0) >= TURNOVER_RISE and not backed:
+        t.add("F")
     return t
 
 
 def types_for(supply_root, cache, codes, day):
     """``{code: sorted types}`` on ``day``; a stock without a year of prices is judged on its results only."""
-    from .watch_page import recent_bars
+    from .swing_data import load
 
     codes = sorted(set(codes))
     if not codes:
         return {}
-    bars = recent_bars(cache, codes, day, sessions=YEAR + 5)
+    _, bars, _, _ = load(cache, day - timedelta(days=(YEAR + 5) * 2), day)
+    history = {c: [] for c in codes}
+    for _, rows in bars():
+        for c in codes:
+            b = rows.get(c)
+            if b and b[3]:
+                history[c].append((b[3], b[6], b[5] or 0))
     found = statements(supply_root, codes, day)
     out = {}
     for c in codes:
-        history = bars.get(c, [])
-        prices = price_facts([b[4] for b in history], history[-1][5] if history else None)
+        h = history[c][-(YEAR + 5):]
+        prices = price_facts([x[0] for x in h], h[-1][1] if h else None, [x[2] for x in h])
         out[c] = sorted(classify(dict(facts(found.get(c, []), day), **prices)))
     return out
 
 
 def mark(types):
     """The page's words for ``types``, or ""."""
-    down = [t for t in types if t in DOWN]
-    if down:
-        return "下がる型 " + "・".join(f"{t} {NAMES[t]}" for t in down)
+    parts = [kind + " " + "・".join(f"{t} {NAMES[t]}" for t in found) for kind, found in
+             (("下がる型", [t for t in types if t in DOWN]), ("荒い型", [t for t in types if t in ROUGH])) if found]
+    if parts:
+        return "、".join(parts)
     return "上がる型 A（3日では差なし）" if "A" in types else ""

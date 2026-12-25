@@ -436,10 +436,10 @@ STATUS = dict(held="保有中", cancel="やめる条件に当たった", buy="�
 
 def type_text(row):
     """The stock's type (``stock_types``), bold when it is a down type, or ""."""
-    from .stock_types import DOWN, mark
+    from .stock_types import AVOID, mark
 
     text = mark(row.get("types") or [])
-    return f"**{text}**" if set(row.get("types") or []) & set(DOWN) else text
+    return f"**{text}**" if set(row.get("types") or []) & set(AVOID) else text
 
 
 def label(row):
@@ -823,6 +823,7 @@ def body(rows, market=(), history=()):
         "安く買えますが約定は減り、過去の日足では深くしても1回平均はほぼ変わりませんでした。",
         "銘柄は、予想ROEと会社の利益予想の修正が良い半分と、急に下がることが少ない半分の両方に入るものから、下がりにくい順に選びます（ご自分で入れた銘柄は除く）。"
         "「下がる型」（C 期待の剥落・D 市況の下り・E 赤字）の銘柄は自動では選びません。2018〜2025年（既に見たデータ）では、3日以内に−3%へ触れた割合が型のない銘柄の38%に対して54〜71%でした。"
+        "「荒い型」（F テーマの急騰後：1か月で+50%以上、売買代金が3倍以上、利益の裏付けなし）も自動では選びません。2つの期間で、3日以内に−3%へ触れた割合が73〜77%（全体は37〜38%）でした。"
         "ご自分で入れた銘柄は外さず、型だけ示します。「上がる型 A」は6〜12か月で安定せず、3日では差がなかったので、並び順には使っていません。",
         "下の表の「待つ」の指値は参考値で、まだ注文しません。終値条件を満たした日の終値で計算し直します。",
         "1日の値幅が平均3%以上の銘柄には、ここでは指値を出しません。下の「深い指値・当日売り」の表に、候補か見送りかを出します。",

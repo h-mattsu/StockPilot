@@ -136,7 +136,7 @@ def fill(watchlist_path, top, cache, day, held, supply_root="data/supply", earni
         types_for = types_for or (lambda codes: stock_types.types_for(supply_root, cache, codes, day))
         types = types_for(sorted({r["code"] for r in chosen} | {e.code for e in active}))
         chosen = [dict(r, types=list(types.get(r["code"], []))) for r in chosen]
-    down = {c for c, t in types.items() if set(t) & set(stock_types.DOWN)}
+    down = {c for c, t in types.items() if set(t) & set(stock_types.AVOID)}
     if reports_dir is not None and chosen:
         publish(selection_path(reports_dir, day), json.dumps(
             dict(as_of=str(day), pool=len(pool), rows=chosen, types={c: list(t) for c, t in sorted(types.items())}),
