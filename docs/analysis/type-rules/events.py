@@ -236,10 +236,34 @@ def e5_e6(prices):
     return out
 
 
-def build(path):
+def e0():
+    """Every earnings report (any quarter): one per code and disclosure day."""
+    seen = set()
+    for p in sorted((SUPPLY / "fins_summary").glob("*.json.gz")):
+        for r in gz(p):
+            if "FinancialStatements" in (r.get("DocType") or "") and r["DiscDate"] >= "2015-01-01":
+                k = (r["Code"], r["DiscDate"])
+                if k not in seen:
+                    seen.add(k)
+                    yield dict(kind="E0", code=r["Code"], day=r["DiscDate"], note="")
+
+
+def build(path, kinds="E1,E2,E3,E4,E5,E6"):
+    """Events of the given kinds, appended to the file when it exists (other kinds kept)."""
+    kinds = kinds.split(",")
     prices = Prices()
-    events = e1() + e2_e3() + e4(prices) + e5_e6(prices)
-    rows = []
+    events = []
+    if "E0" in kinds:
+        events += list(e0())
+    if "E1" in kinds:
+        events += e1()
+    if "E2" in kinds or "E3" in kinds:
+        events += [e for e in e2_e3() if e["kind"] in kinds]
+    if "E4" in kinds:
+        events += e4(prices)
+    if "E5" in kinds or "E6" in kinds:
+        events += [e for e in e5_e6(prices) if e["kind"] in kinds]
+    rows = [r for r in gz(path) if r["kind"] not in kinds] if Path(path).exists() else []
     for ev in events:
         o = prices.outcome(ev["code"], date.fromisoformat(ev["day"]))
         if o:
@@ -315,14 +339,40 @@ def verdict(s):
     return v
 
 
+class Same(dict):
+    """The same rates for every month."""
+    def __init__(self, rates):
+        super().__init__()
+        self.rates = rates
+
+    def get(self, key, default=None):
+        return self.rates
+
+
+def earnings_base(rows, which):
+    """v2 base of E5/E6: rates of E0 (every earnings report) of the same period, overall and by range band."""
+    a, b = periods("E5")[which]
+    rs = [r for r in rows if r["kind"] == "E0" and a <= r["day"] <= b]
+    out = {}
+    for k in ("all", "小さい", "やや小さい", "やや大きい", "大きい", "不明"):
+        g = rs if k == "all" else [r for r in rs if range_class(r.get("range20")) == k]
+        t = [r["touch3"] for r in g if r.get("touch3") is not None]
+        e = [r["ex12"] for r in g if r.get("ex12") is not None]
+        out[k] = (100 * sum(t) / len(t) if t else None, 100 * sum(v <= -30 for v in e) / len(e) if e else None)
+    return out
+
+
 def run(which, path, view_rows, version):
     rows = [r for r in gz(path) if r.get("turn20") and r["turn20"] >= MIN_YEN]
     base = base_rates(view_rows)
+    if version == "v2":
+        eb = earnings_base(rows, which)
+        ebase = Same(eb)
     out = dict(period=which, version=version, events={})
-    for k in sorted(NAMES):
+    for k in sorted(NAMES) if version == "v1" else ("E1", "E2", "E3", "E4", "E5", "E6"):
         a, b = periods(k)[which]
         rs = [r for r in rows if r["kind"] == k and a <= r["day"] <= b]
-        s = summarize(rs, base)
+        s = summarize(rs, ebase if version == "v2" and k in ("E5", "E6") else base)
         s["verdict"] = verdict(s)
         s["span"] = [a, b]
         out["events"][f"{k} {NAMES[k]}"] = s
@@ -332,6 +382,6 @@ def run(which, path, view_rows, version):
 
 if __name__ == "__main__":
     if sys.argv[1] == "build":
-        build(sys.argv[2])
+        build(sys.argv[2], *sys.argv[3:])
     else:
         run(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4])
