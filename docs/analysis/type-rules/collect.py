@@ -52,6 +52,8 @@ class Fins:
         self.fc = {}        # code -> [(date, fy_end, op forecast)]
         self.eps = {}
         self.first = {}     # code -> first disclosure date seen
+        self.div_actual = {}  # code -> annual dividend of the last full year (actual)
+        self.div_forecast = {}  # code -> latest forecast annual dividend
 
     def upto(self, day):
         while self.i < len(self.files) and self.files[self.i].name[:10] <= str(day):
@@ -67,6 +69,11 @@ class Fins:
                 f_op = op_of(r, "NxF") if fy else op_of(r, "F")
                 if f_end and f_op is not None:
                     self.fc.setdefault(c, []).append((r["DiscDate"], f_end, f_op))
+                if fy and num(r.get("DivAnn")) is not None:
+                    self.div_actual[c] = num(r.get("DivAnn"))
+                dv = num(r.get("NxFDivAnn")) if fy else num(r.get("FDivAnn"))
+                if dv is not None:
+                    self.div_forecast[c] = dv
                 e = num(r.get("NxFEPS")) if fy else num(r.get("FEPS"))
                 if e is not None:
                     self.eps[c] = e
@@ -105,7 +112,7 @@ class Fins:
                 out["q_yoy_prev"] = x / y - 1 if x is not None and y and y > 0 else None
         # forecast revisions within 12 months: changes of the forecast for the same fiscal year
         seq = [t for t in self.fc.get(c, []) if t[0] <= str(day)]
-        ups = downs = 0
+        ups = downs = ups05 = downs05 = 0
         last_dir, last_date = 0, None
         by_fy = {}
         for d, fy_end, v in seq:
@@ -117,7 +124,14 @@ class Fins:
                 elif v < p * 0.99:
                     downs += 1
                     last_dir, last_date = -1, d
+                if v > p * 1.005:
+                    ups05 += 1
+                elif v < p * 0.995:
+                    downs05 += 1
             by_fy[fy_end] = v
+        out["ups_12m_05"], out["downs_12m_05"] = ups05, downs05
+        a, f = self.div_actual.get(c), self.div_forecast.get(c)
+        out["div_up"] = a is not None and f is not None and f > a
         out["ups_12m"], out["downs_12m"] = ups, downs
         out["down_6m"] = last_dir == -1 and last_date is not None and last_date > str(add_months(day, -6))
         out["listed_days"] = (day - date.fromisoformat(self.first[c])).days if c in self.first else None
@@ -147,7 +161,15 @@ def main(out_path):
                 exits[(s, m)] = max(d for d in sessions if d <= add_months(entry[s], m))
     _, bars, masters, _ = swing_data.load(ROOT / "data" / "swing", first=min(starts) - timedelta(days=1100))
     fins = Fins()
-    hist, turn, raw, last_close = {}, {}, {}, {}
+    hist, turn, raw, last_close, rng = {}, {}, {}, {}, {}
+    short = {}  # start -> (entry, third session)
+    for s in starts:
+        if entry[s]:
+            i = sessions.index(entry[s])
+            if i + 2 < len(sessions):
+                short[s] = sessions[i:i + 3]
+    short_days = {d: [s for s, w in short.items() if d in w] for w in short.values() for d in w}
+    lows3, close3 = {}, {}
     snaps, opens, closes = {}, {}, {}
     exit_days = set(exits.values())
     entry_days = {v: k for k, v in entry.items() if v}
@@ -158,6 +180,8 @@ def main(out_path):
                 turn.setdefault(c, deque(maxlen=20)).append(b[5] or 0)
                 raw[c] = b[6]
                 last_close[c] = b[3]
+                if b[1] and b[2]:
+                    rng.setdefault(c, deque(maxlen=20)).append((b[1] - b[2]) / b[3])
         if d in starts:
             fins.upto(d)
             s33 = gz(ROOT / "data" / "supply" / "sector33" / f"{d:%Y-%m}.json.gz")
@@ -178,10 +202,17 @@ def main(out_path):
                 f["from_high_3y"] = h[-1] / max(h) - 1 if len(h) >= 500 else None
                 f["sector"] = s33[c]
                 f["turnover_oku"] = round(sum(turn[c]) / 20 / 1e8, 2)
+                f["range20"] = sum(rng[c]) / len(rng[c]) if rng.get(c) else None
                 snap[c] = f
             snaps[d] = snap
         if d in entry_days:
             opens[entry_days[d]] = {c: b[0] for c, b in rows.items() if b[0]}
+        for s in short_days.get(d, ()):
+            for c, b in rows.items():
+                if b[2]:
+                    lows3.setdefault(s, {}).setdefault(c, []).append(b[2])
+            if d == short[s][2]:
+                close3[s] = {c: b[3] for c, b in rows.items() if b[3]}
         if d in exit_days:
             closes[d] = dict(last_close)
     out = []
@@ -198,9 +229,20 @@ def main(out_path):
                 by.setdefault(snap[c]["sector"], []).append(r)
             avg = {k: sum(v) / len(v) for k, v in by.items()}
             res[m] = {c: round((r - avg[snap[c]["sector"]]) * 100, 2) for c, r in ret.items()}
+        ex3, touch3 = {}, {}
+        if s in close3:
+            op, cl = opens[s], close3[s]
+            ret = {c: cl[c] / op[c] - 1 for c in snap if c in op and c in cl}
+            by = {}
+            for c, r in ret.items():
+                by.setdefault(snap[c]["sector"], []).append(r)
+            avg = {k: sum(v) / len(v) for k, v in by.items()}
+            ex3 = {c: round((r - avg[snap[c]["sector"]]) * 100, 2) for c, r in ret.items()}
+            touch3 = {c: min(lows3[s][c][:3]) <= op[c] * 0.97 for c in snap
+                      if c in op and len(lows3[s].get(c, [])) >= 3}
         rows = {}
         for c, f in snap.items():
-            rows[c] = dict(f, ex6=res.get(6, {}).get(c), ex12=res.get(12, {}).get(c))
+            rows[c] = dict(f, ex6=res.get(6, {}).get(c), ex12=res.get(12, {}).get(c), ex3=ex3.get(c), touch3=touch3.get(c))
         out.append(dict(start=str(s), rows=rows))
     with gzip.open(out_path, "wt") as fh:
         json.dump(out, fh, default=str)
