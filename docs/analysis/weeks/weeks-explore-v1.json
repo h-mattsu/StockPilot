@@ -1,0 +1,118 @@
+{
+ "period": "explore",
+ "version": "v1",
+ "span": [
+  "2018-01-01",
+  "2022-12-31"
+ ],
+ "months": 60,
+ "w1_months_skipped": 4,
+ "w1_per_month_median": 22.0,
+ "groups": {
+  "G0 全銘柄": {
+   "20": {
+    "n": 87030,
+    "months": 59,
+    "excess_month_mean": -0.46,
+    "excess_median": -1.72,
+    "stop_pct": 40.0,
+    "win_pct": 42.0,
+    "beat_etf_pct": 42.0,
+    "mean_return": -0.16,
+    "excess_month_mean_no_stop": -0.32,
+    "etf_month_mean": 0.38
+   },
+   "60": {
+    "n": 86774,
+    "months": 59,
+    "excess_month_mean": -1.19,
+    "excess_median": -4.93,
+    "stop_pct": 62.5,
+    "win_pct": 30.8,
+    "beat_etf_pct": 34.5,
+    "mean_return": -0.55,
+    "excess_month_mean_no_stop": -0.62,
+    "etf_month_mean": 0.73
+   }
+  },
+  "G1 値動きが小さいだけ": {
+   "20": {
+    "n": 22987,
+    "months": 59,
+    "excess_month_mean": -0.18,
+    "excess_median": -0.3,
+    "stop_pct": 23.7,
+    "win_pct": 47.0,
+    "beat_etf_pct": 47.9,
+    "mean_return": -0.33,
+    "excess_month_mean_no_stop": -0.15,
+    "etf_month_mean": 0.38
+   },
+   "60": {
+    "n": 22823,
+    "months": 59,
+    "excess_month_mean": -0.83,
+    "excess_median": -1.67,
+    "stop_pct": 48.9,
+    "win_pct": 38.4,
+    "beat_etf_pct": 44.7,
+    "mean_return": -0.76,
+    "excess_month_mean_no_stop": -0.51,
+    "etf_month_mean": 0.73
+   }
+  },
+  "W1": {
+   "20": {
+    "n": 1681,
+    "months": 55,
+    "excess_month_mean": -0.14,
+    "excess_median": -0.21,
+    "stop_pct": 26.2,
+    "win_pct": 48.1,
+    "beat_etf_pct": 48.6,
+    "mean_return": -0.09,
+    "excess_month_mean_no_stop": -0.05,
+    "etf_month_mean": 0.06
+   },
+   "60": {
+    "n": 1677,
+    "months": 55,
+    "excess_month_mean": -1.34,
+    "excess_median": -2.11,
+    "stop_pct": 52.8,
+    "win_pct": 35.9,
+    "beat_etf_pct": 43.6,
+    "mean_return": -0.95,
+    "excess_month_mean_no_stop": -0.66,
+    "etf_month_mean": 0.25
+   }
+  },
+  "W1 の10銘柄（参考）": {
+   "20": {
+    "n": 515,
+    "months": 55,
+    "excess_month_mean": -0.15,
+    "excess_median": -0.41,
+    "stop_pct": 20.8,
+    "win_pct": 49.1,
+    "beat_etf_pct": 47.2,
+    "mean_return": -0.05,
+    "excess_month_mean_no_stop": -0.02,
+    "etf_month_mean": 0.06
+   },
+   "60": {
+    "n": 513,
+    "months": 55,
+    "excess_month_mean": -1.46,
+    "excess_median": -2.12,
+    "stop_pct": 48.1,
+    "win_pct": 36.6,
+    "beat_etf_pct": 41.5,
+    "mean_return": -1.13,
+    "excess_month_mean_no_stop": -0.77,
+    "etf_month_mean": 0.25
+   }
+  }
+ },
+ "verdict": "大きな負けは減るが、1306 に勝たない"
+}
