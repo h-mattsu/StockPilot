@@ -80,5 +80,5 @@
 検証の結果（[result-v1.md](result-v1.md)・[result-timing-v1.md](result-timing-v1.md)）から、中長期のお金の中心は 1306 を長く持つことにした。その一部で利用者が選んだ個別株を、同じ日に 1306 を買った場合と比べて記録する。
 
 - **記録**：`python -m stockpilot long-record add --code 8020 --name 兼松 --date 2027-01-05 --price 2600 --shares 100 --reason "…"`。売ったら `long-record sell`。記録は `data/longterm/record.json`（git の外）。利用者が伝えたときだけ書く。
-- **表**：`long-record report --publish` が、監視リストのページの「中長期の記録と候補」タブに書く。毎月の最初の夜の自動実行でも書き換える（`daily_record.py`）。配当・分配金は数えない。
+- **表**：`long-record report --publish` が、監視リストのページの「中長期の記録と候補」タブに書く（2026-12-26 に利用者がタブを外したので、今は自動では書かない。`long-record report` で見られる）。毎月の最初の夜の自動実行でも書き換える（`daily_record.py`）。配当・分配金は数えない。
 - **候補**：`candidates.py`（分析用の venv）が、最新の月末の表から「大きい会社で、安くて配当が多く、財務が固い」を数字にした条件で10銘柄を選び（2026-12-24 に時価総額1,000億円以上と配当性向70%以下を追加）、`data/longterm/candidates.json` に書く。検証したルールではない。候補ごとに日足・週足の形と業績プラスかどうかも出し、条件を通った銘柄のうち日足・週足とも上向きで業績プラスのものを別の表にする（2026-12-24、[ma-shape-explore.md](ma-shape-explore.md)。2022〜2025年で確かめた結果は「使えない」：[result-shape-v1.md](result-shape-v1.md)）。表を作り直したとき（`build_panel.py`）に、手で走らせる。
