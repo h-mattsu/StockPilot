@@ -98,6 +98,26 @@ class WatchPageTest(TestCase):
                          [dict(code="30000", buy=dict(at_or_below=1000.0))], {"30000": wide})[0]
         self.assertTrue(swing["wide"])  # the same stock on a short plan
 
+    def test_a_list_held_for_months_gets_its_own_table_and_no_mini_swing_text(self):
+        met = [dict(key="at_or_below", label="終値 1,000円以下", met=True)]
+        plan = dict(stop_pct=-8.0, max_sessions=60, through_earnings=True)
+        months = dict(row("30000", "buy", 990.0, met), plan=plan, earnings_through=True)
+        rows = wp.build(dict(watchlist=dict(slots_free=1, entries=[months])), [dict(code="30000", buy=dict(at_or_below=1000.0))],
+                        {"30000": bars([1000.0] * 61, low_gap=0.015)})
+        text = "\n".join(wp.lines("2026-12-25", rows, 1))
+        self.assertIn("## 数か月持つ銘柄（決算をまたぐ前提）", text)
+        self.assertIn("| 1 | N30000（3000） | 終値条件を満たした（保有中に決算・またぐ前提） | 990円 | **990円**<br>終値と同じ | 100% | 910円<br>−8% | "
+                      "60営業日目の引け | 2027-02-05（推定） |", text)
+        self.assertIn("損切りの逆指値（買えた値段の−8%）を置く。利益確定の指値は置かない", text)
+        for swing in ("## 買い候補の銘柄と指値", "5割で届く", "## 深い指値・当日売り", "3営業日目の引けまで", "## 指値ごとの届きやすさ", "注："):
+            self.assertNotIn(swing, text)
+        mixed = wp.build(dict(watchlist=dict(slots_free=2, entries=[months, row("20000", "buy", 1000.0, met)])), [],
+                         {c: bars([1000.0] * 61, low_gap=0.015) for c in ("20000", "30000")})
+        text = "\n".join(wp.lines("2026-12-25", mixed, 2))
+        self.assertIn("## 数か月持つ銘柄（決算をまたぐ前提）", text)
+        self.assertIn("## 買い候補の銘柄と指値", text)
+        self.assertNotIn("N30000（3000）**", text.split("## 買い候補の銘柄と指値")[1].split("## 買う条件")[0])
+
     def test_order_and_limits(self):
         report = dict(watchlist=dict(slots_free=3, entries=[
             row("10000", "wait", 1000.0, [dict(key="at_or_below", label="終値 960円以下", met=False)]),

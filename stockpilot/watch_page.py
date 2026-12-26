@@ -817,11 +817,102 @@ def deep_section(rows):
         ""]
 
 
+def is_long(row):
+    """A plan held for months through the results (``through_earnings``): its own table and selling terms."""
+    return (row.get("plan") or {}).get("through_earnings") is True
+
+
+def long_section(numbered):
+    """The stocks held for months: one limit at the user's price, the stop, the last session and the results date."""
+    out = ["## 数か月持つ銘柄（決算をまたぐ前提）", "",
+           "自分で決めた買う値段で1本だけ指値を置き、利益確定は置かずに、損切りの逆指値と期限で売る銘柄です。"
+           "**「終値条件を満たした」の銘柄だけが注文の候補**で、出せる数は一番上の「今日のまとめ」です。「待つ」の指値は参考値で、まだ注文しません。", "",
+           "| 順 | 銘柄 | 判定 | 終値 | 買いの指値<br>（終値から） | 指値まで<br>下げた日 | 損切りの<br>逆指値 | 期限 | 次の決算 |",
+           "|" + " --- |" * 9]
+    for n, r in numbered:
+        x = next((x for x in r.get("options") or [] if x["name"] == "目安"), None)
+        close = "—" if r["close"] is None else f"{yen(r['close'])}円"
+        if x is None:
+            limit, fill, stop = "—", "—", "—"
+        else:
+            bold = "**" if is_candidate(r) else ""
+            over = "<br>100株は上限超え" if r.get("max_yen") and x["price"] * 100 > r["max_yen"] else ""
+            limit = f"{bold}{yen(x['price'])}円{bold}<br>{option_text(x)}{over}"
+            fill, stop = fill_text(x), f"{yen(x['stop'])}円<br>−{-r['plan']['stop_pct']:g}%"
+        kind = type_text(r)
+        out.append(f"| {n} | {label(r)} | {verdict(r)}{'<br>' + kind if kind else ''} | {close} | {limit} | {fill} | {stop} | "
+                   f"{r['plan']['max_sessions']}営業日目の引け | {results_text(r)} |")
+    stops = sorted({-r["plan"]["stop_pct"] for _, r in numbered})
+    days = sorted({r["plan"]["max_sessions"] for _, r in numbered})
+    stop = "・".join(f"−{v:g}%" for v in stops)
+    hold = "・".join(f"{v}" for v in days)
+    return out + [
+        "",
+        "- **指値** 自分で決めた買う値段（「○円以下」、または「○日平均より下」のその平均の値段）です。終値の方が低ければ終値にします。"
+        "「指値まで下げた日」は、過去60営業日でその値段まで安値が下げた日の割合で、買えるかどうかの目安です。",
+        "- **買う条件は終値で判定します。** 日中にその値段まで下げても、終値で条件を満たすまでは注文の候補になりません。",
+        "",
+        "### 買えた後の売り方（数か月持つ銘柄）", "",
+        f"1. **買えたらすぐ** 損切りの逆指値（買えた値段の{stop}）を置く。利益確定の指値は置かない。",
+        f"2. **期限** 買った日を1日目と数え、{hold}営業日目の引けで売る（引成）。それまでに損切りに届いたら、そこで売り終わり。",
+        "3. **決算** 持ったまま迎える。決算の翌日に大きく動くことがある。**逆指値は、翌朝に大きく下げて始まると、その値段より下で売れる**。",
+        "4. **毎朝** 開示を確かめる。表の下の「やめる理由」（下方修正・減益に転じる・悪い開示）に当たったら、期限を待たずに売る。"
+        "読んでも良し悪しを判断できない開示も、悪い開示と同じ扱いにする。",
+        "5. **買えていない注文** その日で終わり。翌日は新しいページの指値で置き直す。",
+        "",
+        "これらの銘柄は、Claude と GPT が今の社会の情勢や会社の動きから主観で選び、互いにレビューし、財務のデータで外したものです"
+        "（docs/analysis/thematic/subjective-2026-12-26）。過去のデータで成績を確かめた選び方ではありません。"
+        "3・6・12か月後に、TOPIX連動（1306）と比べて採点します（最初は2027年3月下旬）。",
+        ""]
+
+
 def body(rows, market=(), history=()):
     order = ordered(rows)
     numbered = list(enumerate(order, 1))
+    months = [(n, r) for n, r in numbered if is_long(r)]
+    swing = [(n, r) for n, r in numbered if not is_long(r)]
+    out = list(market) + (long_section(months) if months else [])
+    if swing:
+        out += swing_section(swing, [r for _, r in swing])
+    out += [
+        "## 買う条件・やめる理由・メモ", "",
+        "| 銘柄 | 買う条件（終値で判定） | 監視をやめる値段・期限 | やめる理由（朝に確かめる） | 次の決算 | メモ |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for r in order:
+        conds = "・".join(f"{c['label']}{'（済）' if c['met'] else '（まだ）'}" for c in r["conditions"]) or "—"
+        breaks = "／".join(r["breaks"]) or "—"
+        extra = [f"開示：{d.get('title') or d}" for d in r["disclosures"][:2]]
+        note = "。".join([type_text(r), r.get("note") or ""] + extra).strip("。") or "—"
+        terms = r.get("cancel_terms") or {}
+        stop = "・".join(x for x in (f"終値 {yen(terms['below'])}円割れ" if terms.get("below") else "",
+                                     f"{terms['until']} まで" if terms.get("until") else "") if x) or "—"
+        out.append(f"| {label(r)} | {cell(conds)} | {cell(stop)} | {cell(breaks)} | {results_text(r)} | {cell(note)} |")
+    if swing:
+        out += ["", "## 指値ごとの届きやすさ", ""]
+        priced = [r for _, r in swing if r.get("levels")]
+        if priced:
+            out += ["過去60営業日で、翌日安値が同じ値下がり幅で設定した指値を下回った割合です。同値の日は集計から外しています。", "",
+                    "| 銘柄 | " + " | ".join(f"終値 −{100 * d:g}%" for d in DEPTHS) + " | 20日平均 | 20日の安値 |",
+                    "| --- | " + " | ".join("---" for _ in DEPTHS) + " | --- | --- |"]
+            for r in priced:
+                levels = " | ".join(f"{yen(lv['price'])}円・{lv['fill_pct']}%" if lv["fill_pct"] is not None
+                                    else f"{yen(lv['price'])}円" for lv in r["levels"])
+                sma = f"{yen(r['sma20'])}円" if r["sma20"] else "—"
+                low = f"{yen(r['low20'])}円" if r["low20"] else "—"
+                out.append(f"| {label(r)} | {levels} | {sma} | {low} |")
+        else:
+            out.append("到達率を表示できる銘柄はありません。")
+    if history:
+        out += ["", *history]
+    return out + (["", f"注：{NOTE}"] if swing else [])
+
+
+def swing_section(numbered, rows):
+    """The 1-3 session stocks: the candidates with their limits and sells, the rest, the notes, the selling terms and
+    the deep limits."""
     rest = [(n, r) for n, r in numbered if not is_candidate(r)]
-    out = list(market) + ["## 買い候補の銘柄と指値", "",
+    out = ["## 買い候補の銘柄と指値", "",
                           "**並びは「下がりにくい順」で、もうかりやすい順ではありません**（自分で入れた銘柄と、条件の手前の銘柄はその後）。"
                           "ここは候補の一覧で、全部は注文しません。出せる注文の数は一番上の「今日のまとめ」です。", "",
                           *buy_table([(n, r) for n, r in numbered if is_candidate(r)]), ""]
@@ -864,36 +955,8 @@ def body(rows, market=(), history=()):
         *(sim_section(rows) if SIM_SECTION else ()),
         *SELL_GUIDE,
         *deep_section(rows),
-        "## 買う条件・やめる理由・メモ", "",
-        "| 銘柄 | 買う条件（終値で判定） | 監視をやめる値段・期限 | やめる理由（朝に確かめる） | 次の決算 | メモ |",
-        "| --- | --- | --- | --- | --- | --- |",
     ]
-    for r in order:
-        conds = "・".join(f"{c['label']}{'（済）' if c['met'] else '（まだ）'}" for c in r["conditions"]) or "—"
-        breaks = "／".join(r["breaks"]) or "—"
-        extra = [f"開示：{d.get('title') or d}" for d in r["disclosures"][:2]]
-        note = "。".join([type_text(r), r.get("note") or ""] + extra).strip("。") or "—"
-        terms = r.get("cancel_terms") or {}
-        stop = "・".join(x for x in (f"終値 {yen(terms['below'])}円割れ" if terms.get("below") else "",
-                                     f"{terms['until']} まで" if terms.get("until") else "") if x) or "—"
-        out.append(f"| {label(r)} | {cell(conds)} | {cell(stop)} | {cell(breaks)} | {results_text(r)} | {cell(note)} |")
-    out += ["", "## 指値ごとの届きやすさ", ""]
-    priced = [r for r in order if r.get("levels")]
-    if priced:
-        out += ["過去60営業日で、翌日安値が同じ値下がり幅で設定した指値を下回った割合です。同値の日は集計から外しています。", "",
-                "| 銘柄 | " + " | ".join(f"終値 −{100 * d:g}%" for d in DEPTHS) + " | 20日平均 | 20日の安値 |",
-                "| --- | " + " | ".join("---" for _ in DEPTHS) + " | --- | --- |"]
-        for r in priced:
-            levels = " | ".join(f"{yen(lv['price'])}円・{lv['fill_pct']}%" if lv["fill_pct"] is not None
-                                else f"{yen(lv['price'])}円" for lv in r["levels"])
-            sma = f"{yen(r['sma20'])}円" if r["sma20"] else "—"
-            low = f"{yen(r['low20'])}円" if r["low20"] else "—"
-            out.append(f"| {label(r)} | {levels} | {sma} | {low} |")
-    else:
-        out.append("到達率を表示できる銘柄はありません。")
-    if history:
-        out += ["", *history]
-    return out + ["", f"注：{NOTE}"]
+    return out
 
 
 def lines(day, rows, slots_free=None, market=(), made_line=None, next_sessions=None, history=(),
