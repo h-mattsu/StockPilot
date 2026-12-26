@@ -77,6 +77,27 @@ class WatchPageTest(TestCase):
         self.assertEqual(rows[0]["group"], 0)
         self.assertTrue(wp.verdict(rows[0]).endswith("（保有中に決算・またぐ前提）"))
 
+    def test_a_plan_held_for_months_orders_at_the_users_price(self):
+        met = [dict(key="at_or_below", label="終値 1,000円以下", met=True)]
+        plan = dict(stop_pct=-8.0, max_sessions=60, through_earnings=True)
+        months = dict(row("30000", "buy", 990.0, met), plan=plan, earnings_through=True)
+        wide = bars([1000.0, 920.0] * 40 + [990.0], low_gap=0.05)  # a wide mover: the mini-swing screens would drop it
+        rows = wp.build(dict(watchlist=dict(slots_free=1, entries=[months])), [dict(code="30000", buy=dict(at_or_below=1000.0))],
+                        {"30000": wide})
+        r = rows[0]
+        self.assertEqual((r["group"], r["wide"], r["still"], r["hard_fill"], r["deep"]), (0, False, False, False, None))
+        self.assertEqual((r["pick"]["price"], r["raised"], r["lowered"]), (990, None, None))  # the close is under 1,000
+        self.assertTrue(wp.is_candidate(r))
+        self.assertEqual([o["name"] for o in r["options"]], ["目安"])
+        self.assertEqual(wp.stopped(r["options"][0]["exits"]), "数か月持つので数えない")
+        self.assertEqual(r["options"][0]["stop"], 910)
+        cheaper = wp.build(dict(watchlist=dict(slots_free=1, entries=[dict(months, close=1050.0, status="wait")])),
+                           [dict(code="30000", buy=dict(at_or_below=1000.0))], {"30000": wide})[0]
+        self.assertEqual((cheaper["group"], cheaper["pick"]["price"]), (1, 1000))  # the user's price under the close
+        swing = wp.build(dict(watchlist=dict(slots_free=1, entries=[dict(months, plan=dict(plan, through_earnings=None))])),
+                         [dict(code="30000", buy=dict(at_or_below=1000.0))], {"30000": wide})[0]
+        self.assertTrue(swing["wide"])  # the same stock on a short plan
+
     def test_order_and_limits(self):
         report = dict(watchlist=dict(slots_free=3, entries=[
             row("10000", "wait", 1000.0, [dict(key="at_or_below", label="終値 960円以下", met=False)]),

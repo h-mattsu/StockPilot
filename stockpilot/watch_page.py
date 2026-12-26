@@ -367,6 +367,7 @@ def build(report, watch_entries, bars, screen_rank=None, waiting=None):
             rows.append(row)
             continue
         ceiling = own_ceiling(entry, r)
+        long_hold = r["plan"].get("through_earnings") is True
         levels = []
         for d in DEPTHS:
             price = tick_floor(close * (1 - d))
@@ -374,14 +375,21 @@ def build(report, watch_entries, bars, screen_rank=None, waiting=None):
         steps = fill_rates(history, LADDER)
         depth = max((d for d in LADDER if steps.get(d, 0) >= FILL_MIN), default=LADDER[0])
         pick = dict(price=tick_floor(close * (1 - depth)), fill_pct=round(100 * steps[depth]) if steps else None)
-        if ceiling is not None and pick["price"] > ceiling:
+        if long_hold:
+            # Held for months: one order at the user's own price (or the close when that is lower), not the
+            # mini-swing ladder under the close.
+            price = tick_floor(min(close, ceiling) if ceiling is not None else close)
+            own = fill_rates(history, (1 - price / close,)).get(1 - price / close)
+            pick = dict(price=price, own=ceiling is not None and price < close,
+                        fill_pct=None if own is None else round(100 * own))
+        elif ceiling is not None and pick["price"] > ceiling:
             depth = 1 - ceiling / close
             own = fill_rates(history, (depth,)).get(depth)
             pick = dict(depth_pct=100 * depth, price=tick_floor(ceiling), own=True,
                         fill_pct=None if own is None else round(100 * own))
         pick["depth_pct"] = 100 * (1 - pick["price"] / close)  # from the close to the price actually shown
-        row["raised"] = raised_limit(close, pick, history, ceiling)
-        row["lowered"] = lowered_limit(close, pick, history)
+        row["raised"] = None if long_hold else raised_limit(close, pick, history, ceiling)
+        row["lowered"] = None if long_hold else lowered_limit(close, pick, history)
         row["sims"] = [(name, limit, simulate(history, limit["depth_pct"] / 100, r["plan"]))
                        for name, limit in (("上げる", row["raised"]), ("目安", pick), ("下げる", row["lowered"])) if limit]
         # The stops are counted with the sell limit shown beside them (a past count with another target is another trade).
@@ -390,16 +398,19 @@ def build(report, watch_entries, bars, screen_rank=None, waiting=None):
         row["options"] = [dict(name=name, **{k: limit.get(k) for k in ("price", "depth_pct", "fill_pct")},
                                sells=reach_sells(name, limit["price"], r["plan"], daily_range(history)),
                                target=plan_prices(limit["price"], r["plan"])[0],
-                               exits=exit_rates(history, limit["depth_pct"] / 100, r["plan"], multiple=of[name]),
+                               # Held for months: the few overlapping windows of 85 sessions are not past cases.
+                               exits=False if long_hold else exit_rates(history, limit["depth_pct"] / 100, r["plan"], multiple=of[name]),
                                stop=plan_prices(limit["price"], r["plan"])[1],
                                tight=dict(price=plan_prices(limit["price"], dict(r["plan"], stop_pct=TIGHT_STOP))[1],
-                                          exits=exit_rates(history, limit["depth_pct"] / 100,
+                                          exits=False if long_hold else exit_rates(history, limit["depth_pct"] / 100,
                                                            dict(r["plan"], stop_pct=TIGHT_STOP), multiple=of[name])))
                           for name, limit in (("上げる", row["raised"]), ("目安", pick), ("下げる", row["lowered"])) if limit]
-        row["hard_fill"] = pick.get("fill_pct") is None or pick["fill_pct"] < 100 * CANDIDATE_MIN
+        # The mini-swing screens (hard to fill, hardly moving, wide mover) do not apply to a plan held for months.
+        row["long_hold"] = long_hold
+        row["hard_fill"] = not long_hold and (pick.get("fill_pct") is None or pick["fill_pct"] < 100 * CANDIDATE_MIN)
         moves = daily_range(history)
-        row["still"] = moves is not None and moves < RANGE_MIN
-        row["wide"] = moves is not None and moves >= RANGE_MAX
+        row["still"] = not long_hold and moves is not None and moves < RANGE_MIN
+        row["wide"] = not long_hold and moves is not None and moves >= RANGE_MAX
         row["range_pct"] = None if moves is None else 100 * moves
         row["deep"] = deep_limit(close, ceiling) if row["wide"] else None
         if row["deep"]:
@@ -582,6 +593,8 @@ def cell(text):
 
 def stopped(exits):
     """How many of the past fills ended at the stop, as counts: they are few, and a bare percentage hides that."""
+    if exits is False:
+        return "数か月持つので数えない"
     if not exits:
         return "過去の例なし"
     low, high = exits["stop_min"], exits["stop"]
