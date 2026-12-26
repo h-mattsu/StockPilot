@@ -81,6 +81,8 @@ def sort_out(rows, quotes, past, market_move, today, disclosed=()):
         reason = None
         if r.get("status") == "held":
             reason = "保有中"
+        elif r.get("long"):
+            reason = "数か月持つ銘柄（本体の表で買う）"
         elif r["code"][:4] in disclosed:
             reason = "今日の開示あり"
         elif r.get("cancel") or r.get("waiting") or r.get("earnings_in_plan") or not r.get("candidate"):

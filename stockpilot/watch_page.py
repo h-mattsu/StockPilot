@@ -521,7 +521,7 @@ def offers(rows, crash=None):
         if not is_candidate(r):
             continue
         x = next(x for x in r["options"] if x["name"] == "目安")
-        if crash is None:
+        if crash is None or is_long(r):  # a stock held for months keeps its own limit and selling terms
             hold = r["plan"]["max_sessions"]
             out.append(dict(code=r["code"], name=label(r), limit=x["price"], stop=x["stop"],
                             sessions=hold, max_loss_yen=r.get("max_loss_yen"),
@@ -552,7 +552,9 @@ def crash_section(rows, crash):
            f"- **同時に出す買い注文は{CRASH_FILLS}銘柄まで**（深い指値も数に入れます）。出す銘柄数は上の「今日のまとめ」で絞っています",
            "- **1銘柄の買い注文は−4%か−5%のどちらか1つ**。届かなければ見送ります",
            "- **買えたら−3%の逆指値を置き、残ればその日の引けで売ります**。寄付きで指値より安く買えたら、買えた値段の−3%に置き直します", ""]
-    found = [r for r in ordered(rows) if is_candidate(r)]
+    if any(is_long(r) for r in rows):
+        out[-1:-1] = ["- **数か月持つ銘柄（決算をまたぐ前提）はこの表を使いません。** いつもの指値と売り方（損切り・期限）のままです"]
+    found = [r for r in ordered(rows) if is_candidate(r) and not is_long(r)]
     if not found:
         return out + ["今日は買い注文を置く候補がありません。", ""]
     out += ["| 銘柄 | 買いの指値<br>（終値から） | 損切り<br>−3% | 100株の金額 |", "| --- | --- | --- | --- |"]
@@ -968,7 +970,7 @@ def lines(day, rows, slots_free=None, market=(), made_line=None, next_sessions=N
         + surge_section(surge) + body(rows, market, history)
 
 
-def current_rows(report, watchlist_path, bars, day, supply_root="data/supply", dates=None):
+def current_rows(report, watchlist_path, bars, day, supply_root="data/supply", dates=None, until=None):
     """The check's rows for the stocks still watched, plus a row judged here for each one added after the check.
 
     The added ones are judged on the cached daily closes (``watchlist.evaluate``); their next results date is
@@ -979,7 +981,8 @@ def current_rows(report, watchlist_path, bars, day, supply_root="data/supply", d
     from .earnings_dates import plan_flags
 
     rules, entries = watch.load(watchlist_path)
-    active = [e for e in entries if e.removed_on is None and e.added_on <= day]
+    # An entry added after the close but before the session the page orders for (``until``) is on that session's page.
+    active = [e for e in entries if e.removed_on is None and e.added_on <= (until or day)]
     by_code = {r["code"]: r for r in report["watchlist"]["entries"]}
     held = {p["code"] for p in report.get("positions", []) if not p.get("sold_on")}
     slots = report["watchlist"].get("slots_free")
@@ -1080,7 +1083,8 @@ def make(reports_dir, watchlist_path, cache, day, out_dir, supply_root="data/sup
     positions, orders, csv_day, gaps, held_codes = book_now(report, holdings_path, broker_dir)
     rules = watch.load(watchlist_path)[0]
     slots = None if rules["max_names"] is None else max(0, rules["max_names"] - len(held_codes))
-    found = current_rows(report, watchlist_path, bars, day, supply_root, dates)
+    found = current_rows(report, watchlist_path, bars, day, supply_root, dates,
+                         until=next_sessions[0] if next_sessions else None)
     for row in found:  # a purchase or sale recorded after the evening check changes who is held and whether a slot is free
         if LIST_IGNORES_HOLDINGS:
             if row["status"] in ("held", "buy", "buy_no_slot"):
@@ -1170,5 +1174,5 @@ def limits(day, rows):
                         waiting=r.get("waiting"), wide=bool(r.get("wide")), range_pct=r.get("range_pct"),
                         deep=deep.get("price"), deep_stop=plan_prices(deep["price"], r["plan"])[1] if deep else None,
                         max_yen=r.get("max_yen"), next_earnings=r.get("next_earnings"),
-                        earnings_in_plan=bool(r.get("earnings_in_plan"))))
+                        earnings_in_plan=bool(r.get("earnings_in_plan")), long=is_long(r)))
     return dict(day=str(day), rows=out)

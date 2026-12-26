@@ -97,6 +97,14 @@ class ValuationTests(unittest.TestCase):
         self.assertEqual(next_earnings([r for r in future if r.published_at <= at(date(2025, 9, 1))],
                                        date(2025, 9, 1))["next_period_type"], "2Q")
 
+    def test_a_corrected_statement_filed_later_does_not_move_the_results_date(self):
+        # Nabtesco 2026: last year's results came out on 2/12, a corrected copy on 9/30; the estimate stays in February.
+        fy26 = (date(2026, 1, 1), date(2026, 12, 31))
+        fy25 = (date(2025, 1, 1), date(2025, 12, 31))
+        rows = [statement("a", date(2026, 2, 12), "FY", fy25, 900), statement("b", date(2026, 9, 30), "FY", fy25, 900),
+                statement("c", date(2026, 11, 13), "3Q", fy26, 700)]
+        self.assertEqual(next_earnings(rows, date(2026, 12, 25))["estimated_date"], date(2027, 2, 12))
+
     def test_dividend_dates_follow_t_plus_two_settlement(self):
         # Record date Monday 2025-03-31: last cum date 3/27, ex-date Friday 3/28.
         self.assertEqual(estimated_ex_date(date(2025, 3, 31)), date(2025, 3, 28))

@@ -433,6 +433,17 @@ class WatchPageTest(TestCase):
         self.assertIn("**950円**<br>−5.0% | 921円 | 95,000円 |", section)
         self.assertNotIn("N20000", section)  # held back by the morning's disclosures
 
+    def test_a_stock_held_for_months_keeps_its_terms_after_a_us_crash(self):
+        met = [dict(key="at_or_below", label="終値 1,000円以下", met=True)]
+        months = dict(row("30000", "buy", 990.0, met), plan=dict(stop_pct=-8.0, max_sessions=60, through_earnings=True))
+        rows = wp.build(dict(watchlist=dict(slots_free=1, entries=[months])), [dict(code="30000", buy=dict(at_or_below=1000.0))],
+                        {"30000": bars([1000.0] * 61, low_gap=0.015)})
+        self.assertEqual([(o["limit"], o["stop"], o["sessions"], o["until"]) for o in wp.offers(rows, -3.4)],
+                         [(990, 910, 60, "60営業日目の引け")])
+        section = "\n".join(wp.crash_section(rows, -3.4))
+        self.assertIn("数か月持つ銘柄（決算をまたぐ前提）はこの表を使いません", section)
+        self.assertIn("今日は買い注文を置く候補がありません", section)
+
     def test_warning_only_after_a_us_surge(self):
         met = [dict(key="above_sma", label="20日平均", met=True)]
         report = dict(watchlist=dict(slots_free=4, entries=[row("10000", "buy", 1000.0, met)]))
@@ -472,6 +483,17 @@ class WatchPageTest(TestCase):
         report = dict(watchlist=dict(slots_free=1, entries=[row("10000", "buy", 1000.0, [])]))
         found = wp.current_rows(report, path, {}, date(2026, 12, 17))
         self.assertEqual((found[0]["plan"]["target_pct"], found[0]["plan"]["max_sessions"], found[0]["status"]), (1.0, 1, "buy"))
+
+    def test_an_entry_added_after_the_close_is_on_the_next_sessions_page(self):
+        path = Path(tempfile.mkdtemp()) / "w.json"
+        path.write_text(json.dumps(dict(rules={}, entries=[dict(
+            code="10000", name="N", added_on="2026-12-26", buy=dict(below_sma=20), cancel=dict(until="2027-01-29"),
+            plan=dict(stop_pct=-8.0, max_sessions=60))])))
+        report = dict(watchlist=dict(slots_free=1, entries=[]))
+        history = {"10000": [(date(2026, 12, 25) - timedelta(days=k), 1000.0, 1000.0, 1000.0, 1000.0, 1000.0) for k in range(30, -1, -1)]}
+        self.assertEqual(wp.current_rows(report, path, history, date(2026, 12, 25)), [])  # a page of that close alone
+        found = wp.current_rows(report, path, history, date(2026, 12, 25), until=date(2026, 12, 28))
+        self.assertEqual([r["code"] for r in found], ["10000"])
 
     def test_waiting_for_a_rise_still_has_a_limit(self):
         report = dict(watchlist=dict(slots_free=3, entries=[

@@ -245,7 +245,9 @@ def next_earnings(rows, on_date):
     history = [r for r in reports if r.period_type == upcoming]
     missing = []
     if history:
-        base = max(history, key=lambda r: r.published_at).published_at.date()
+        # The first release of the latest such period: a corrected statement filed months later is not the results date.
+        period = max(r.fiscal_end for r in history)
+        base = min(r.published_at for r in history if r.fiscal_end == period).date()
         years = max(1, end.year - base.year)
         estimate = add_months(base, 12 * years)
         while estimate <= latest.published_at.date():

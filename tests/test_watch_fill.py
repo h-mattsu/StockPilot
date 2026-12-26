@@ -98,6 +98,17 @@ class FillTest(TestCase):
         saved = json.loads(wf.selection_path(self.dir, DAY).read_text())
         self.assertEqual([r["rank"] for r in saved["rows"]], list(range(1, len(saved["rows"]) + 1)))
 
+    def test_no_automatic_entry_when_the_user_turned_it_off(self):
+        self.path.write_text(json.dumps(dict(rules=dict(max_entries=2, auto_fill=False),
+                                             entries=[entry("10000"), entry("20000", below=1100.0)])))
+        added, removed = self.fill(["40000", "50000"], closes={"10000": 1000.0, "20000": 1000.0})
+        # 20000 ended under its own price: its slot stays empty.
+        self.assertEqual(([e.code for e in removed], added), (["20000"], []))
+        self.assertEqual([e.code for e in self.active()], ["10000"])
+        with self.assertRaises(ValueError):
+            self.path.write_text(json.dumps(dict(rules=dict(auto_fill="no"), entries=[])))
+            watch.load(self.path)
+
     def test_held_automatic_entry_stays(self):
         self.write([entry("30000", "自動：x")])
         _, removed = self.fill(["40000"], held={"30000"}, closes={"30000": 1000.0})

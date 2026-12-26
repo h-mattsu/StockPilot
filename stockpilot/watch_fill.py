@@ -146,7 +146,7 @@ def fill(watchlist_path, top, cache, day, held, supply_root="data/supply", earni
         earnings_for = earnings_for or (lambda code: earnings_from_cache(supply_root, code, day))
         staying = [e for e in entries if e.removed_on is None and (not is_automatic(e) or e.code in held)]
         out = {e.code for e in staying} | {e.code for e in removed} | set(held)
-        room, sectors, wanted = rules["max_entries"] - len(staying), {}, {}
+        room, sectors, wanted = rules["max_entries"] - len(staying) if rules["auto_fill"] else 0, {}, {}
         for row in chosen:
             if len(wanted) >= room:
                 break

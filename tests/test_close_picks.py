@@ -68,6 +68,9 @@ class SortOut(unittest.TestCase):
         self.assertTrue(reasons["A"].startswith("下げすぎ"))
         self.assertEqual(reasons["B"], "決算 12/26")
         self.assertTrue(reasons["D"].startswith("夜のページで候補外"))
+        # A stock held for months is bought from the main table, not at the close for a few sessions.
+        _, others = cp.sort_out([row("1", "L", long=True)], {"1": q(99.5)}, PAST, 0.0, TODAY)
+        self.assertEqual(others[0][1], "数か月持つ銘柄（本体の表で買う）")
 
 
 class Page(unittest.TestCase):
