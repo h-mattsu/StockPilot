@@ -203,7 +203,7 @@
 利用者の依頼（2026-12-26）：過去のデータで前もって選ぶ決まりは効かなかった（[monthly-winners](../monthly-winners/README.md)）。そこで、今の社会情勢や会社の動きから、これから何が伸びそうかを Claude と GPT が主観で考えてレビューし合い、その結果を財務データなどで確かめる。
 
 **手順**（材料は [subjective-2026-12-26/](subjective-2026-12-26/)）
-1. **別々に選ぶ**：Claude の候補（[claude.json](subjective-2026-12-26/claude.json)、16社）と GPT への質問文（[prompt-gpt.md](subjective-2026-12-26/prompt-gpt.md)）を、GPT の答えを見る前に同じコミットで固定する。GPT には Claude の候補を見せない。GPT の答えは、受け取ったまま gpt-answer.md に残し、gpt.json に一覧を写す。どちらも、相手を見た後に直さない。
+1. **別々に選ぶ**：Claude の候補（[claude.json](subjective-2026-12-26/claude.json)、16社）と GPT への質問文（[prompt-gpt.md](subjective-2026-12-26/prompt-gpt.md)）を、GPT の答えを見る前に同じコミットで固定する。GPT には Claude の候補を見せない。GPT の答えは gpt-answer.md（全文）と gpt.json（一覧）に残す。質問文で出力先と形式を指定し、GPT がファイルを書けないときは、Claude が受け取った答えをそのまま写す。どちらも、相手を見た後に直さない。
 2. **レビューし合う**：Claude が GPT の候補を、GPT が Claude の候補を批評する（GPT への2回目の質問文は、手順1の後に作って残す）。会社ごとに「両方が残す・片方だけ残す・両方が外す」に分け、理由を残す。
 3. **データで外す**：残った会社に [protocol-judge-2026-12-25.md](protocol-judge-2026-12-25.md) と同じ決まり（伸びが C なら待つ・見送り、決算まで10営業日以内なら待つ、過熱なら待つ、同じテーマは2社まで）を当てはめ、「買ってもいい」には買う目安と −8% の損切りを付ける。データは選ぶためでなく外すために使う。
 4. **記録**：値段の基準はすべて 2026-12-25 の終値（判断の日の 12/26 は土曜）。損切りは終値の −8%（10円単位）。[subjective.py](subjective.py) で record-2026-12-26-<名前>.json に固定する。
