@@ -41,7 +41,7 @@ def check_terms(code, buy, cancel, plan, max_loss_yen):
     buy = {k: v for k, v in (buy or {}).items() if v is not None}
     cancel = {k: v for k, v in (cancel or {}).items() if v is not None}
     plan = {k: v for k, v in (plan or {}).items() if v is not None}
-    if set(buy) - set(BUY_KEYS) or set(cancel) - set(CANCEL_KEYS) or set(plan) - set(PLAN_KEYS) - {"set_on", "target_limit", "stop_order", "exit_close"}:
+    if set(buy) - set(BUY_KEYS) or set(cancel) - set(CANCEL_KEYS) or set(plan) - set(PLAN_KEYS) - {"set_on", "target_limit", "stop_order", "exit_close", "through_earnings"}:
         raise ValueError(f"{code}: 未知の条件があります")
     if not set(buy) - {"not_before"}:
         raise ValueError(f"{code}: 買う条件（価格か移動平均）を1つ以上決めてください")
@@ -61,6 +61,8 @@ def check_terms(code, buy, cancel, plan, max_loss_yen):
         raise ValueError(f"{code}: 買った後の売りの条件（利益確定・損切り・期限）を決めてください")
     if "target_limit" in plan and not (plan["target_limit"] is True and "target_pct" in plan):
         raise ValueError(f"{code}: 指値の利益確定は利益確定（target_pct）と一緒に決めてください")
+    if "through_earnings" in plan and plan["through_earnings"] is not True:
+        raise ValueError(f"{code}: 決算をまたぐ前提（through_earnings）は true にしてください")
     if max_loss_yen is not None and not positive(max_loss_yen):
         raise ValueError(f"{code}: 損切りで受け入れる損失額は正の数にしてください")
     return buy, cancel, plan
@@ -167,7 +169,7 @@ def weekdays_between(start, end):
 
 def evaluate(entry, day, bars, slots_free, held_codes, earnings=None, news=(), max_shares=None, max_yen=None):
     """One entry's row: each buy condition on the close of ``day``, the stop to end the watch, and the size."""
-    from .earnings_dates import in_plan
+    from .earnings_dates import plan_flags
 
     row = dict(code=entry.code, name=entry.name, added_on=str(entry.added_on), reasons=entry.reasons,
                breaks=entry.breaks, plan=entry.plan, conditions=[], cancel=[], disclosures=list(news))
@@ -204,7 +206,7 @@ def evaluate(entry, day, bars, slots_free, held_codes, earnings=None, news=(), m
     if estimate is not None:
         row["next_earnings"] = str(estimate)
         # Bought at the next open and held for max_sessions: would the results come out while held?
-        row["earnings_in_plan"] = in_plan(earnings, day, entry.plan["max_sessions"])
+        row.update(plan_flags(earnings, day, entry.plan))
         row["earnings_announced"] = earnings.get("basis") == "announced"
     stop = abs(entry.plan["stop_pct"]) / 100
     # Shares: the loss the user accepts at the stop, capped at ``max_shares`` per stock; the cap alone when no loss
@@ -295,7 +297,8 @@ def lines(section):
         from .daily_picks import plan_text
         extra.append(f"買った後 {plan_text(plan)}")
         if row.get("next_earnings"):
-            extra.append(f"次の決算 {row['next_earnings']}{'（会社発表）' if row.get('earnings_announced') else 'ごろ'}" + ("（保有期間中に来る）" if row.get("earnings_in_plan") else ""))
+            extra.append(f"次の決算 {row['next_earnings']}{'（会社発表）' if row.get('earnings_announced') else 'ごろ'}" + ("（保有期間中に来る）" if row.get("earnings_in_plan") else "")
+                         + ("（保有期間中に来る・またぐ前提）" if row.get("earnings_through") else ""))
         out.append(f"  - {'、'.join(extra)}")
         for news in row["disclosures"]:
             out.append(f"  - {news['published_at'][:16]} {news['title']} {news['original_url']}")

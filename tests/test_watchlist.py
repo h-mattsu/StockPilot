@@ -76,6 +76,11 @@ class EvaluateTest(TestCase):
         self.assertTrue(row["earnings_in_plan"])
         later = watch.evaluate(e, DAY, bars([3500]), 1, set(), dict(estimated_date=date(2027, 2, 10)))
         self.assertFalse(later["earnings_in_plan"])
+        # Held for months on purpose: the results date stays on show but does not hold the stock back.
+        through = watch.Entry("58570", date(2026, 12, 1), dict(at_or_below=4000), dict(until=date(2027, 1, 31)),
+                              dict(PLAN, through_earnings=True), "ARE HD")
+        row = watch.evaluate(through, DAY, bars([3500]), 1, set(), dict(estimated_date=date(2027, 1, 5)))
+        self.assertEqual((row["earnings_in_plan"], row["earnings_through"]), (False, True))
 
     def test_share_cap(self):
         row = watch.evaluate(entry(dict(at_or_below=4000)), DAY, bars([3500]), 1, set(), max_shares=100)
@@ -132,6 +137,11 @@ class EvaluateTest(TestCase):
         self.assertEqual(watch.check_terms("13060", dict(below_sma=20), dict(until=DAY),
                                            dict(stop_pct=-3, max_sessions=20), None)[2],
                          dict(stop_pct=-3, max_sessions=20))  # no take-profit: the deadline sells
+        self.assertTrue(watch.check_terms("13060", dict(below_sma=20), dict(until=DAY),
+                                          dict(stop_pct=-8, max_sessions=60, through_earnings=True), None)[2]["through_earnings"])
+        with self.assertRaises(ValueError):
+            watch.check_terms("13060", dict(below_sma=20), dict(until=DAY),
+                              dict(stop_pct=-8, max_sessions=60, through_earnings="yes"), None)
         with self.assertRaises(ValueError):  # no exit plan
             watch.check_terms("58570", dict(at_or_below=1), dict(until=DAY), dict(target_pct=10), None)
         with self.assertRaises(ValueError):

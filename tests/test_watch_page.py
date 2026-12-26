@@ -70,6 +70,13 @@ class WatchPageTest(TestCase):
         rates = wp.fill_rates(bars([100.0] * 61, low_gap=0.015))
         self.assertEqual((rates[0.01], rates[0.02]), (1.0, 0.0))
 
+    def test_a_plan_through_the_results_stays_a_candidate(self):
+        met = [dict(key="above_sma", label="20日平均", met=True)]
+        through = dict(row("30000", "buy", 1000.0, met), earnings_through=True)
+        rows = wp.build(dict(watchlist=dict(slots_free=1, entries=[through])), [], {"30000": bars([1000.0] * 61, low_gap=0.015)})
+        self.assertEqual(rows[0]["group"], 0)
+        self.assertTrue(wp.verdict(rows[0]).endswith("（保有中に決算・またぐ前提）"))
+
     def test_order_and_limits(self):
         report = dict(watchlist=dict(slots_free=3, entries=[
             row("10000", "wait", 1000.0, [dict(key="at_or_below", label="終値 960円以下", met=False)]),

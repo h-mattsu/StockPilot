@@ -58,6 +58,17 @@ def in_plan(earnings, day, max_sessions):
     return 0 <= weekdays_between(day, when) <= max_sessions + 1
 
 
+def plan_flags(earnings, day, plan):
+    """``earnings_in_plan`` (results while held: keeps the stock out of the buy candidates) and ``earnings_through``.
+
+    A plan with ``through_earnings`` (held for months on purpose) keeps the results date on show as
+    ``earnings_through`` and is not held back by it."""
+    held = in_plan(earnings, day, plan["max_sessions"])
+    if plan.get("through_earnings"):
+        return dict(earnings_in_plan=False, earnings_through=held)
+    return dict(earnings_in_plan=held)
+
+
 class Dates:
     """The announced dates as known on ``day``, one request per company; the estimate stays when a request fails."""
 

@@ -356,6 +356,7 @@ def build(report, watch_entries, bars, screen_rank=None, waiting=None):
         row = dict(code=r["code"], name=r["name"], status=r["status"], close=close, sma20=sma20, low20=low20,
                    conditions=r["conditions"], cancel=r["cancel"], breaks=r.get("breaks", []),
                    next_earnings=r.get("next_earnings"), earnings_in_plan=r.get("earnings_in_plan"),
+                   earnings_through=r.get("earnings_through"),
                    earnings_announced=r.get("earnings_announced"),
                    disclosures=r.get("disclosures", []), plan=r["plan"], size=r.get("size"), note=entry.get("note"),
                    cancel_terms=entry.get("cancel", {}), fill_days=days, max_loss_yen=entry.get("max_loss_yen"),
@@ -620,6 +621,8 @@ def verdict(row):
         judged = f"見送り（{row['waiting']}）"
     if row.get("earnings_in_plan"):
         judged += "（保有中に決算）"
+    elif row.get("earnings_through"):
+        judged += "（保有中に決算・またぐ前提）"
     return "やめる条件に当たった" if row["cancel"] else judged
 
 
@@ -897,7 +900,7 @@ def current_rows(report, watchlist_path, bars, day, supply_root="data/supply", d
     (``earnings_dates.Dates``) puts the date the company has announced by now in place of every row's estimate.
     """
     from . import watchlist as watch
-    from .earnings_dates import in_plan
+    from .earnings_dates import plan_flags
 
     rules, entries = watch.load(watchlist_path)
     active = [e for e in entries if e.removed_on is None and e.added_on <= day]
@@ -914,7 +917,7 @@ def current_rows(report, watchlist_path, bars, day, supply_root="data/supply", d
                 found = dates.apply(e.code, dict(estimated_date=estimate))
                 if found.get("basis") == "announced":
                     row.update(next_earnings=str(found["estimated_date"]), earnings_announced=True,
-                               earnings_in_plan=in_plan(found, day, e.plan["max_sessions"]))
+                               **plan_flags(found, day, e.plan))
             rows.append(row)
             continue
         closes = [(b[0], b[5], b[4]) for b in bars.get(e.code, [])]
