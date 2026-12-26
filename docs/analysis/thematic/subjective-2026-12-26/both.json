@@ -1,0 +1,101 @@
+{
+ "day": "2026-12-25",
+ "rows": [
+  {
+   "code": "4816",
+   "name": "東映アニメーション",
+   "theme": "コンテンツ",
+   "verdict": "both"
+  },
+  {
+   "code": "9468",
+   "name": "KADOKAWA",
+   "theme": "コンテンツ",
+   "verdict": "both"
+  },
+  {
+   "code": "9551",
+   "name": "メタウォーター",
+   "theme": "上下水道の老朽更新",
+   "verdict": "both"
+  },
+  {
+   "code": "6062",
+   "name": "チャーム・ケア・コーポレーション",
+   "theme": "介護",
+   "verdict": "both"
+  },
+  {
+   "code": "6113",
+   "name": "アマダ",
+   "theme": "省人化（ロボット・自動化）",
+   "verdict": "both"
+  },
+  {
+   "code": "6268",
+   "name": "ナブテスコ",
+   "theme": "省人化（ロボット・自動化）",
+   "verdict": "both"
+  },
+  {
+   "code": "6383",
+   "name": "ダイフク",
+   "theme": "省人化（ロボット・自動化）",
+   "verdict": "both"
+  },
+  {
+   "code": "7014",
+   "name": "名村造船所",
+   "theme": "造船",
+   "verdict": "both"
+  },
+  {
+   "code": "7167",
+   "name": "めぶきフィナンシャルグループ",
+   "theme": "金利の上昇（銀行）",
+   "verdict": "both"
+  },
+  {
+   "code": "8308",
+   "name": "りそなホールディングス",
+   "theme": "金利の上昇（銀行）",
+   "verdict": "both"
+  },
+  {
+   "code": "8331",
+   "name": "千葉銀行",
+   "theme": "金利の上昇（銀行）",
+   "verdict": "both"
+  },
+  {
+   "code": "6946",
+   "name": "日本アビオニクス",
+   "theme": "防衛",
+   "verdict": "both"
+  },
+  {
+   "code": "1951",
+   "name": "エクシオグループ",
+   "theme": "電力網・データセンター",
+   "verdict": "both"
+  },
+  {
+   "code": "5805",
+   "name": "SWCC",
+   "theme": "電力網・データセンター",
+   "verdict": "both"
+  },
+  {
+   "code": "6622",
+   "name": "ダイヘン",
+   "theme": "電力網・データセンター",
+   "verdict": "both"
+  },
+  {
+   "code": "4431",
+   "name": "スマレジ",
+   "theme": "食料品の消費税の引き下げ（レジ）",
+   "verdict": "both"
+  }
+ ]
+}
