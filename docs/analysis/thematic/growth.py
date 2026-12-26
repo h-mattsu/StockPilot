@@ -81,8 +81,8 @@ def grade(f):
     return now, nxt
 
 
-def main(out_path):
-    rec = json.loads((HERE / "record-2026-12-25.json").read_text())
+def main(out_path, record="record-2026-12-25.json"):
+    rec = json.loads((HERE / record).read_text())
     fins = Fins()
     fins.upto(DAY)
     rows = []
@@ -90,8 +90,8 @@ def main(out_path):
         f = facts(fins.reports[r["code"] + "0"])
         f["now"], f["next"] = grade(f)
         rows.append({"code": r["code"], "name": r["name"], "theme": r["theme"], "verdict": r["verdict"], **f})
-    Path(out_path).write_text(json.dumps({"day": str(DAY), "source": "record-2026-12-25.json", "rows": rows}, ensure_ascii=False, indent=1) + "\n")
+    Path(out_path).write_text(json.dumps({"day": str(DAY), "source": record, "rows": rows}, ensure_ascii=False, indent=1) + "\n")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:3])  # OUT.json [RECORD], the record of 2026-12-25 by default

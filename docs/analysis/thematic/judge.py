@@ -39,9 +39,9 @@ def next_earnings(reps, pt, fy_end):
     return d.replace(year=d.year + 1)
 
 
-def main(out_path):
-    growth = {r["code"]: r for r in json.loads((HERE / "growth-2026-12-25.json").read_text())["rows"]}
-    rec = json.loads((HERE / "record-2026-12-25.json").read_text())
+def main(out_path, record="record-2026-12-25.json", growth_file="growth-2026-12-25.json"):
+    growth = {r["code"]: r for r in json.loads((HERE / growth_file).read_text())["rows"]}
+    rec = json.loads((HERE / record).read_text())
     sessions, bars, _, _ = swing_data.load(ROOT / "data" / "swing", first=DAY - timedelta(days=60))
     codes = {r["code"] + "0" for r in rec["rows"]}
     closes = {c: [] for c in codes}
@@ -107,8 +107,9 @@ def main(out_path):
             t = tick(p)
             row["buy"] = math.floor(p / t) * t
             row["stop"] = math.floor(row["buy"] * 0.92 / tick(row["buy"] * 0.92)) * tick(row["buy"] * 0.92)
-    Path(out_path).write_text(json.dumps({"day": str(DAY), "rules": "protocol-judge-2026-12-25.md", "rows": rows}, ensure_ascii=False, indent=1) + "\n")
+    Path(out_path).write_text(json.dumps({"day": str(DAY), "rules": "protocol-judge-2026-12-25.md",
+                                         **({} if record == "record-2026-12-25.json" else {"record": record}), "rows": rows}, ensure_ascii=False, indent=1) + "\n")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    main(*sys.argv[1:4])  # OUT.json [RECORD GROWTH], the record of 2026-12-25 by default

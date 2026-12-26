@@ -1,0 +1,399 @@
+{
+ "day": "2026-12-25",
+ "design": "design.md 第10節（2026-12-26）",
+ "facts": "w1-2026-12-25.json（w1list.py の出力）",
+ "price_basis": "2026-12-25 の終値",
+ "verdicts": {
+  "active": "対応中：直近の四半期の営業利益が前年比 +20% 以上、かつ12か月で上方修正1回以上",
+  "future": "今後に期待：それ以外"
+ },
+ "revision": "w1-all",
+ "candidates": "candidates-2026-12-25-w1.md",
+ "note": "W1 の48社すべて（主観なし）。主観を足した効果を見る比べ相手。損切りは終値の −8%。",
+ "rows": [
+  {
+   "code": "1379",
+   "name": "ホクト",
+   "theme": "—",
+   "verdict": "future",
+   "close": 2151.0,
+   "stop": 1980
+  },
+  {
+   "code": "1720",
+   "name": "東急建設",
+   "theme": "住宅・まちづくり",
+   "verdict": "future",
+   "close": 1298.0,
+   "stop": 1190
+  },
+  {
+   "code": "1813",
+   "name": "不動テトラ",
+   "theme": "防災・インフラ更新",
+   "verdict": "active",
+   "close": 2947.0,
+   "stop": 2710
+  },
+  {
+   "code": "1814",
+   "name": "大末建設",
+   "theme": "—",
+   "verdict": "active",
+   "close": 4295.0,
+   "stop": 3950
+  },
+  {
+   "code": "1861",
+   "name": "熊谷組",
+   "theme": "防災・インフラ更新",
+   "verdict": "future",
+   "close": 1309.0,
+   "stop": 1200
+  },
+  {
+   "code": "1879",
+   "name": "新日本建設",
+   "theme": "—",
+   "verdict": "active",
+   "close": 2152.0,
+   "stop": 1980
+  },
+  {
+   "code": "1925",
+   "name": "大和ハウス工業",
+   "theme": "住宅・まちづくり",
+   "verdict": "future",
+   "close": 2354.0,
+   "stop": 2170
+  },
+  {
+   "code": "1926",
+   "name": "ライト工業",
+   "theme": "防災・インフラ更新",
+   "verdict": "active",
+   "close": 1084.0,
+   "stop": 1000
+  },
+  {
+   "code": "2060",
+   "name": "フィード・ワン",
+   "theme": "食料安全保障",
+   "verdict": "future",
+   "close": 1420.0,
+   "stop": 1310
+  },
+  {
+   "code": "2353",
+   "name": "日本駐車場開発",
+   "theme": "—",
+   "verdict": "future",
+   "close": 258.0,
+   "stop": 240
+  },
+  {
+   "code": "2429",
+   "name": "ワールドホールディングス",
+   "theme": "—",
+   "verdict": "future",
+   "close": 3065.0,
+   "stop": 2820
+  },
+  {
+   "code": "3167",
+   "name": "ＴＯＫＡＩホールディングス",
+   "theme": "—",
+   "verdict": "active",
+   "close": 1295.0,
+   "stop": 1190
+  },
+  {
+   "code": "3465",
+   "name": "ケイアイスター不動産",
+   "theme": "住宅・まちづくり",
+   "verdict": "active",
+   "close": 2866.0,
+   "stop": 2640
+  },
+  {
+   "code": "3964",
+   "name": "オークネット",
+   "theme": "—",
+   "verdict": "active",
+   "close": 1220.0,
+   "stop": 1120
+  },
+  {
+   "code": "4072",
+   "name": "電算システムホールディングス",
+   "theme": "—",
+   "verdict": "future",
+   "close": 3575.0,
+   "stop": 3290
+  },
+  {
+   "code": "4536",
+   "name": "参天製薬",
+   "theme": "医療・福祉",
+   "verdict": "future",
+   "close": 1972.0,
+   "stop": 1810
+  },
+  {
+   "code": "4666",
+   "name": "パーク２４",
+   "theme": "—",
+   "verdict": "future",
+   "close": 1861.5,
+   "stop": 1710
+  },
+  {
+   "code": "4681",
+   "name": "リゾートトラスト",
+   "theme": "—",
+   "verdict": "active",
+   "close": 1779.5,
+   "stop": 1640
+  },
+  {
+   "code": "4732",
+   "name": "ユー・エス・エス",
+   "theme": "—",
+   "verdict": "future",
+   "close": 1811.0,
+   "stop": 1670
+  },
+  {
+   "code": "5021",
+   "name": "コスモエネルギーホールディングス",
+   "theme": "エネルギー安全保障",
+   "verdict": "future",
+   "close": 3540.0,
+   "stop": 3260
+  },
+  {
+   "code": "5195",
+   "name": "バンドー化学",
+   "theme": "—",
+   "verdict": "future",
+   "close": 2390.0,
+   "stop": 2200
+  },
+  {
+   "code": "5288",
+   "name": "アジアパイルホールディングス",
+   "theme": "防災・インフラ更新",
+   "verdict": "future",
+   "close": 1619.0,
+   "stop": 1490
+  },
+  {
+   "code": "6099",
+   "name": "エラン",
+   "theme": "医療・福祉",
+   "verdict": "future",
+   "close": 856.0,
+   "stop": 790
+  },
+  {
+   "code": "6309",
+   "name": "巴工業",
+   "theme": "防災・インフラ更新",
+   "verdict": "future",
+   "close": 2000.0,
+   "stop": 1840
+  },
+  {
+   "code": "6750",
+   "name": "エレコム",
+   "theme": "—",
+   "verdict": "future",
+   "close": 1980.0,
+   "stop": 1820
+  },
+  {
+   "code": "6845",
+   "name": "アズビル",
+   "theme": "人手不足・省力化",
+   "verdict": "future",
+   "close": 1681.0,
+   "stop": 1550
+  },
+  {
+   "code": "7172",
+   "name": "ジャパンインベストメントアドバイザー",
+   "theme": "—",
+   "verdict": "future",
+   "close": 2129.0,
+   "stop": 1960
+  },
+  {
+   "code": "7476",
+   "name": "アズワン",
+   "theme": "—",
+   "verdict": "future",
+   "close": 2506.0,
+   "stop": 2310
+  },
+  {
+   "code": "7595",
+   "name": "アルゴグラフィックス",
+   "theme": "—",
+   "verdict": "future",
+   "close": 1363.0,
+   "stop": 1250
+  },
+  {
+   "code": "7606",
+   "name": "ＴＡＢＡＹＡホールディングス",
+   "theme": "—",
+   "verdict": "future",
+   "close": 2428.0,
+   "stop": 2230
+  },
+  {
+   "code": "7730",
+   "name": "マニー",
+   "theme": "医療・福祉",
+   "verdict": "active",
+   "close": 1563.0,
+   "stop": 1440
+  },
+  {
+   "code": "7864",
+   "name": "フジシールインターナショナル",
+   "theme": "—",
+   "verdict": "future",
+   "close": 3590.0,
+   "stop": 3300
+  },
+  {
+   "code": "7972",
+   "name": "イトーキ",
+   "theme": "—",
+   "verdict": "future",
+   "close": 2473.0,
+   "stop": 2280
+  },
+  {
+   "code": "8001",
+   "name": "伊藤忠商事",
+   "theme": "—",
+   "verdict": "future",
+   "close": 2330.5,
+   "stop": 2140
+  },
+  {
+   "code": "8052",
+   "name": "椿本興業",
+   "theme": "人手不足・省力化",
+   "verdict": "future",
+   "close": 3040.0,
+   "stop": 2800
+  },
+  {
+   "code": "8060",
+   "name": "キヤノンマーケティングジャパン",
+   "theme": "政府IT・セキュリティ",
+   "verdict": "active",
+   "close": 4562.0,
+   "stop": 4200
+  },
+  {
+   "code": "8130",
+   "name": "サンゲツ",
+   "theme": "—",
+   "verdict": "active",
+   "close": 3335.0,
+   "stop": 3070
+  },
+  {
+   "code": "8252",
+   "name": "丸井グループ",
+   "theme": "—",
+   "verdict": "future",
+   "close": 2941.0,
+   "stop": 2710
+  },
+  {
+   "code": "8572",
+   "name": "アコム",
+   "theme": "—",
+   "verdict": "future",
+   "close": 447.5,
+   "stop": 410
+  },
+  {
+   "code": "8707",
+   "name": "岩井コスモホールディングス",
+   "theme": "—",
+   "verdict": "active",
+   "close": 3915.0,
+   "stop": 3600
+  },
+  {
+   "code": "8789",
+   "name": "フィンテック　グローバル",
+   "theme": "—",
+   "verdict": "future",
+   "close": 113.0,
+   "stop": 100
+  },
+  {
+   "code": "8850",
+   "name": "スターツコーポレーション",
+   "theme": "—",
+   "verdict": "future",
+   "close": 4580.0,
+   "stop": 4210
+  },
+  {
+   "code": "8892",
+   "name": "エスコン",
+   "theme": "—",
+   "verdict": "future",
+   "close": 1177.0,
+   "stop": 1080
+  },
+  {
+   "code": "8935",
+   "name": "ＦＪネクストホールディングス",
+   "theme": "—",
+   "verdict": "active",
+   "close": 1750.0,
+   "stop": 1610
+  },
+  {
+   "code": "9031",
+   "name": "西日本鉄道",
+   "theme": "住宅・まちづくり",
+   "verdict": "future",
+   "close": 3096.0,
+   "stop": 2850
+  },
+  {
+   "code": "9619",
+   "name": "イチネンホールディングス",
+   "theme": "—",
+   "verdict": "future",
+   "close": 2489.0,
+   "stop": 2290
+  },
+  {
+   "code": "9746",
+   "name": "ＴＫＣ",
+   "theme": "政府IT・セキュリティ",
+   "verdict": "future",
+   "close": 4350.0,
+   "stop": 4000
+  },
+  {
+   "code": "9759",
+   "name": "ＮＳＤ",
+   "theme": "—",
+   "verdict": "future",
+   "close": 3383.0,
+   "stop": 3110
+  }
+ ]
+}
