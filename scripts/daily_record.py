@@ -75,6 +75,7 @@ from stockpilot.swing_ledger import START as SWING_START, check_saved as check_s
 from stockpilot.watch_publish import publish as publish_watch_page  # noqa: E402
 
 SESSION_OPEN = time(9, 0)
+CLOSE_PICKS_FROM = time(14, 0)  # the close-buy tab is read only near the close (the user, 2026-12-26)
 INTRADAY_END = time(15, 45)
 FORWARD_ROOTS = ["docs/forward", "docs/forward-v2"]  # the first one's agent run is shared with the rest
 RECORDS = REPO / "records"
@@ -628,8 +629,9 @@ def live_prices_tab(now):
 
 def close_picks_tab(now):
     """The tab of the stocks to buy at the close by the user's way (``close-picks --publish``, the user, 2026-12-24),
-    with the tab of the price now. Outside the ledgers: a failure is only logged."""
-    if in_session(now) and (WATCH / "doc.json").exists() and "close_node" in json.loads((WATCH / "doc.json").read_text()):
+    from 14:00 only: the user decides at 14:45-15:00, so earlier tables were not read (the user, 2026-12-26).
+    Outside the ledgers: a failure is only logged."""
+    if in_session(now) and now.time() >= CLOSE_PICKS_FROM and (WATCH / "doc.json").exists() and "close_node" in json.loads((WATCH / "doc.json").read_text()):
         cli("close-picks", "--date", str(now.date()), "--publish")
 
 

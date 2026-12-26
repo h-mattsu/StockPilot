@@ -121,6 +121,16 @@ class DailyRun(unittest.TestCase):
                 dr.close_picks_tab(NOW)
                 cli.assert_called_once_with("close-picks", "--date", "2026-12-24", "--publish")
 
+    def test_not_before_two_in_the_afternoon(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "doc.json").write_text('{"close_node": "x"}')
+            day = date(2026, 12, 24)
+            with mock.patch.object(dr, "WATCH", Path(tmp)), mock.patch.object(dr, "cli") as cli:
+                dr.close_picks_tab(datetime.combine(day, time(13, 59), JAPAN.timezone))
+                cli.assert_not_called()
+                dr.close_picks_tab(datetime.combine(day, time(14, 0), JAPAN.timezone))
+                cli.assert_called_once_with("close-picks", "--date", "2026-12-24", "--publish")
+
 
 if __name__ == "__main__":
     unittest.main()
